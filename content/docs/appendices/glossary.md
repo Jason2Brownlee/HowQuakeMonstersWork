@@ -452,3 +452,153 @@ A pause deadline represents an absolute game-time value rather than a duration o
 A sufficiently distant pause deadline can be used to keep a monster standing indefinitely under ordinary gameplay conditions.
 
 Pause deadline is a descriptive term adopted in this book rather than an explicit abstraction in QuakeC.
+
+## Actual Displacement
+
+The change in an entity's position resulting from movement through the game world.
+
+Actual displacement can be determined from the difference between an entity's origin before and after a movement operation.
+
+The actual displacement resulting from a movement operation need not correspond to its requested movement distance. Movement may be obstructed, redirected, or otherwise affected by the engine and game logic.
+
+## Desired Yaw
+
+The intended horizontal orientation of an entity.
+
+For monsters, the desired yaw is represented by the `ideal_yaw` entity field.
+
+The desired yaw may differ from the monster's current yaw, represented by `angles_y`.
+
+Assigning a desired yaw does not itself turn the monster. Subsequent operations may use the desired yaw when changing the monster's orientation or attempting movement.
+
+## Entity Context
+
+The entity or entities represented by context-dependent global variables during the execution of QuakeC code.
+
+For example, `self` identifies the entity on which a function generally operates, while `other` may identify another entity participating in an interaction.
+
+When the engine invokes the touch callback of a patrol point, `self` initially represents the patrol point and `other` represents the contacting entity.
+
+Changing the entity context changes which entities subsequent operations refer to without necessarily modifying the entities themselves.
+
+Entity context is a descriptive term adopted in this book.
+
+## Entity Reference
+
+A value identifying an entity in the game world.
+
+In QuakeC, values of type `entity` can be stored in variables and entity fields.
+
+For example, a monster's `enemy`, `movetarget`, and `goalentity` fields contain entity references.
+
+An entity reference is distinct from a string used to identify an entity by name.
+
+The `find()` built-in function can be used to resolve a name into an entity reference.
+
+## Event-Driven Execution
+
+The execution of a function in response to an event rather than as the result of reaching a scheduled think time.
+
+For example, the engine may invoke an entity's touch callback when another entity contacts its trigger volume.
+
+Event-driven execution may occur during an operation initiated by a monster's think function.
+
+An event handler may modify entity fields, invoke behavior callbacks, or replace an already scheduled continuation.
+
+Event-driven execution is a descriptive term used in this book to distinguish event-initiated execution from scheduled thinking.
+
+## Goal-Directed Movement
+
+Movement attempted with respect to an entity representing a current movement goal.
+
+For Quake monsters, the movement goal is represented by the `goalentity` field.
+
+The `movetogoal()` built-in function provides an interface through which game code can request goal-directed movement.
+
+Goal-directed movement does not necessarily follow a straight line toward the movement goal, nor does it guarantee that movement succeeds.
+
+## Patrol Point
+
+An entity representing a destination along a patrol route.
+
+In Quake, ordinary patrol points are implemented using `path_corner` entities.
+
+A patrol point can identify a subsequent destination through its `target` field and can be identified by other entities through its `targetname` field.
+
+A patrol point is configured as a trigger. Contact with the appropriate monster can cause the monster to select its next movement target.
+
+Patrol point is a descriptive term adopted in this book.
+
+## Patrol Route
+
+A predefined sequence of destinations that a monster may follow while performing its walking behavior.
+
+In Quake, patrol routes can be specified through named relationships between entities, ordinarily involving `path_corner` entities and their `target` and `targetname` fields.
+
+A patrol route may be arranged to terminate at a destination or repeat through a circular arrangement of entity relationships.
+
+A patrol route specifies destinations rather than an exact movement trajectory.
+
+Patrol route is a descriptive term adopted in this book rather than an explicit data structure in the original implementation.
+
+## Requested Movement Distance
+
+A distance supplied to a function responsible for attempting movement of an entity.
+
+For example, a Knight's walking state function supplies a requested movement distance to `ai_walk()`, which may pass the distance to the `movetogoal()` built-in function.
+
+The requested movement distance is expressed in game-world units and is associated with a particular movement request rather than necessarily representing a movement rate.
+
+The requested movement distance does not necessarily correspond to the actual displacement of the entity.
+
+## Target
+
+A string-valued entity field used to identify another entity or a collection of entities by name.
+
+In QuakeC, the `target` field is commonly used in conjunction with the `targetname` field.
+
+For example, a patrol point's `target` field can identify the next destination along a patrol route.
+
+The `target` field is not an entity reference and should not be confused with the `enemy`, `movetarget`, or `goalentity` fields.
+
+The meaning and use of the field depend on the game logic interpreting it.
+
+## Target Name
+
+A name associated with an entity through its `targetname` field.
+
+Other entities may refer to this name using their `target` fields.
+
+Shared game logic can use the `find()` built-in function to locate an entity whose `targetname` matches a supplied string.
+
+A target name need not uniquely identify an entity. Some game mechanisms intentionally allow multiple entities to share the same target name.
+
+## Touch Callback
+
+A callback registered in an entity's `touch` field that allows the entity to respond to contact with another entity.
+
+For example, `path_corner` entities register `t_movetarget()` as their touch callback.
+
+When the engine invokes a trigger's touch callback, `self` initially represents the trigger and `other` represents the contacting entity.
+
+A touch callback may modify entity fields, invoke behavior callbacks, or replace a monster's scheduled continuation.
+
+## Trigger
+
+An entity configured to respond to contact with another entity without acting as an ordinary solid obstruction.
+
+In Quake, an entity with its `solid` field set to `SOLID_TRIGGER` can act as a trigger.
+
+The engine can invoke the entity's registered touch callback when contact is detected.
+
+Patrol points are examples of triggers used to implement monster behavior.
+
+## Trigger Volume
+
+A spatial region associated with a trigger that participates in the engine's contact detection operations.
+
+A patrol point establishes its nominal trigger volume using the `setsize()` built-in function.
+
+The engine uses absolute bounding box extents when determining contact with triggers. These extents may differ slightly from the nominal bounds established by the game code.
+
+An entity need not reach the origin of a trigger before its touch callback is invoked.

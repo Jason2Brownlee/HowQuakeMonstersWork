@@ -2,14 +2,6 @@
 
 Visit: todo
 
-https://github.com/Jason2Brownlee/HowQuakeMonstersWork
-
-## Resources
-
-* Quake GPL Source Release: https://github.com/id-software/quake
-* Quake Official Archive: https://github.com/Jason2Brownlee/QuakeOfficialArchive
-
-
 ## Licence
 
 Copyright © 2026 Jason Brownlee.
