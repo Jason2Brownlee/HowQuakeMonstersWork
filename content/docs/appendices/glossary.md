@@ -323,3 +323,118 @@ Thinking allows entities to execute functions independently at different times d
 
 For monsters, thinking is used extensively to advance animation sequences, perform AI operations and change behavior.
 
+## Activator
+
+An entity identified as being responsible for the activation of another entity.
+
+The global variable `activator` is used by shared game logic to communicate this relationship when firing targets and invoking use callbacks.
+
+For example, `monster_use()` may assign the activator as the monster's enemy.
+
+The activator need not be the entity whose code directly invokes the use callback.
+
+## Bounding Box
+
+An axis-aligned rectangular volume associated with an entity, defined by minimum and maximum extents relative to its origin.
+
+In QuakeC, an entity's bounding box can be established using the `setsize()` built-in function. Its extents are represented by the `mins` and `maxs` entity fields.
+
+Bounding boxes participate in movement and collision-related operations.
+
+An entity's bounding box need not correspond exactly to the visible dimensions of its model.
+
+## Deferred Initialization
+
+The performance of additional entity initialization through deferred execution.
+
+For example, `walkmonster_start()` schedules `walkmonster_start_go()` to complete the initialization of a walking monster.
+
+Deferred initialization allows some initialization operations to occur after other entities have been created and initialized.
+
+## Entity Flag
+
+A property represented by an individual bit within an entity's `flags` field.
+
+Examples include `FL_MONSTER`, `FL_ONGROUND`, `FL_FLY` and `FL_SWIM`.
+
+Multiple entity flags can be represented simultaneously within the same field.
+
+Entity flags allow the engine and game code to identify properties and conditions of entities without necessarily examining their classnames.
+
+## Movement Goal
+
+The entity toward which a monster is currently attempting to move.
+
+The movement goal is represented by the monster's `goalentity` field.
+
+For a monster following a predefined route, the movement goal may be its current movement target. For a monster pursuing an enemy, the movement goal may instead be the enemy.
+
+## Movement Target
+
+An entity representing a destination along a monster's movement route.
+
+A monster's current movement target is represented by its `movetarget` field.
+
+For example, a movement target may refer to a `path_corner` entity.
+
+A movement target is distinct from an enemy and may differ from the entity identified by `goalentity`.
+
+## Precaching
+
+The process of making resources such as models and sounds available to the engine in advance of their use.
+
+In QuakeC, precaching is performed using built-in functions such as `precache_model()` and `precache_sound()`.
+
+Precaching a resource is distinct from assigning a model to an entity or playing a sound.
+
+## Spawn Function
+
+An ordinary function responsible for initializing a particular type of entity.
+
+When loading a map, the engine uses an entity's classname to identify the corresponding spawn function.
+
+For example, `monster_knight()` is the Knight's spawn function.
+
+A spawn function may establish entity properties, register callbacks, precache resources, remove the entity or schedule further initialization.
+
+A spawn function need not allocate an entity itself.
+
+## Think-Time Offset
+
+An additional interval applied to an entity's scheduled think time.
+
+For example, the initialization functions for walking monsters add random offsets to the entity's `nextthink` field in an attempt to distribute thinking across engine frames.
+
+A think-time offset changes the scheduled time of a function without necessarily changing the scheduled function.
+
+Think-time offset is a descriptive term adopted in this book rather than an explicit abstraction in QuakeC.
+
+## Two-Phase Initialization
+
+An organization of entity initialization in which an initial configuration operation is followed by a separate initialization operation.
+
+For example, `monster_knight()` configures the entity as a Knight and invokes `walkmonster_start()`, which schedules further initialization through `walkmonster_start_go()`.
+
+The second phase is performed through deferred execution.
+
+Two-phase initialization is a descriptive term adopted in this book rather than an explicit initialization mechanism provided by QuakeC.
+
+## Use Callback
+
+A callback registered in an entity's `use` field that allows the entity to respond to activation by another entity.
+
+Use callbacks are commonly invoked by shared game logic such as `SUB_UseTargets()`.
+
+For walking monsters, the function `walkmonster_start_go()` registers `monster_use()` as the use callback.
+
+A use callback may modify the entity's runtime state, invoke other functions or replace its scheduled function.
+
+## View Offset
+
+A vector specifying a viewing position relative to an entity's origin.
+
+An entity's view offset is represented by its `view_ofs` field.
+
+Shared monster AI uses the sum of an entity's origin and view offset when performing operations such as range calculations and visibility checks.
+
+The viewing position established by the view offset need not correspond exactly to the position of the eyes represented in an entity's model.

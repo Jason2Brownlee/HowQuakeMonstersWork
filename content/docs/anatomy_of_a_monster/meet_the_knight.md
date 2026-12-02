@@ -66,12 +66,6 @@ From the perspective of the player, these actions appear to form a coherent repe
 
 The implementation specific to the Knight is located in the file `knight.qc`.
 
-In the version 1.01 GPL source distribution, this file is located alongside the implementations of the other monsters and the shared game logic. In the official GitHub distribution of the original Quake development tools, it can be found at:
-
-```text
-qcc/v101qc/knight.qc
-```
-
 The file is surprisingly small.
 
 Including the license header, comments and blank lines, `knight.qc` contains just 288 lines of source code. Nevertheless, it describes a monster capable of standing, patrolling, pursuing enemies, performing multiple attacks, reacting to damage and dying.

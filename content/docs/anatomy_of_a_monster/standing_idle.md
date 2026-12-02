@@ -1,7 +1,6 @@
 ---
 title: "Standing Idle"
 weight: 50
-draft: true
 ---
 
 # Standing Idle
