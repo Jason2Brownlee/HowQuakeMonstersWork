@@ -1,7 +1,6 @@
 ---
 title: "Walking and Patrolling"
 weight: 70
-draft: true
 ---
 
 # Walking and Patrolling
