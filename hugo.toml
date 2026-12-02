@@ -1,10 +1,60 @@
 baseURL = 'https://example.org/'
 locale = 'en-us'
-title = 'My New Hugo Project'
+title = 'How Quake Monsters Work'
 theme = 'hugo-book'
 
+# Required for mermaid and katex shortcodes
+[markup.goldmark.renderer]
+  unsafe = true
 
 [markup]
   [markup.highlight]
     style = "github"   # light theme instead of a dark Chroma style
     noClasses = false  # lets CSS classes/overrides apply cleanly
+
+[caches]
+  [caches.images]
+    dir = ':cacheDir/images'
+
+[[menu.before]]
+  name = "Home"
+  url = "/"
+  weight = 1
+[[menu.before]]
+  name = "Description"
+  url = "/docs/"
+  weight = 2
+
+# [[menu.after]]
+#   name = "Get on Kindle"
+#   url = "..."
+#   weight = 1
+# [[menu.after]]
+#   name = "Get Paperback"
+#   url = "..."
+#   weight = 2
+
+
+[params]
+  # (Optional, default false) Controlls breadcurms, if true breadcrumbs are displayed at the beginning of the document.
+  # You can also specify this parameter per page in front matter.
+  BookBreadcrumbs = true
+
+  # (Optional, default none) Set the path to a logo for the book.
+  # If the logo is /static/logo.png then the path would be logo.png
+  # BookLogo = 'favicon.svg'
+
+  # (Optional, default true) Enables search function with MiniSearch.
+  # Index is built on fly, therefore it might slowdown your website.
+  # Configuration for indexing can be adjusted in i18n folder per language.
+  BookSearch = false
+
+  # /!\ This is an experimental feature, might be removed or changed at any time
+  # (Optional, experimental, default false) Enables portable links and link checks in markdown pages.
+  # Portable links meant to work with text editors and let you write markdown without {{< relref >}} shortcode
+  # Hugo Book will print warning or error if page referenced in markdown does not exists.
+  # Possible values are false | 'warning' | 'error'
+  BookPortableLinks = 'warning'
+
+  # cover
+  # BookLogo = 'cover_small.png'

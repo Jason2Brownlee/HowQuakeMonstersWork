@@ -13,6 +13,10 @@ Written by Jason Brownlee, November 2026.
 
 ## Read the Book
 
+{{% hint danger %}}
+**Warning:** This site is a work in progress. All content is a draft and subject to change.
+{{% /hint %}}
+
 * Online: [Read Now](docs/)
 * Download: ePub, PDF (*soon*)
 * Purchase: Kindle, Paperback (*soon*)
@@ -22,7 +26,7 @@ Written by Jason Brownlee, November 2026.
 * QuakeC Source Code v1.01 (gpl): [v101qc.zip](/v101qc.zip)
 * Quake Engine Source Code (gpl): [q1source.zip](/q1source.zip)
 
-## Table of Contents
+### Table of Contents
 
 {{< chapter-toc >}}
 

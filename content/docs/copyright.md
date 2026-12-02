@@ -5,8 +5,7 @@ weight: 20
 
 # Copyright
 
-**How Quake Monsters Work**
-
+**How Quake Monsters Work**\
 *Understanding the Original Game AI Source Code*
 
 Copyright © 2026 Jason Brownlee.
