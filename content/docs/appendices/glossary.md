@@ -438,3 +438,17 @@ An entity's view offset is represented by its `view_ofs` field.
 Shared monster AI uses the sum of an entity's origin and view offset when performing operations such as range calculations and visibility checks.
 
 The viewing position established by the view offset need not correspond exactly to the position of the eyes represented in an entity's model.
+
+## Pause Deadline
+
+A point in game time after which a monster's standing logic may initiate its walking behavior.
+
+The pause deadline is represented by the monster's `pausetime` field.
+
+The function `ai_stand()` compares the current value of `time` against `self.pausetime`. If the current time is greater than the pause deadline, and no enemy has been acquired, the function invokes the registered walking behavior callback.
+
+A pause deadline represents an absolute game-time value rather than a duration or countdown.
+
+A sufficiently distant pause deadline can be used to keep a monster standing indefinitely under ordinary gameplay conditions.
+
+Pause deadline is a descriptive term adopted in this book rather than an explicit abstraction in QuakeC.

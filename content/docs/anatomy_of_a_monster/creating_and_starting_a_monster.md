@@ -609,17 +609,29 @@ flowchart TD
         A1["Knight A: 0.1, 0.2, 0.3, 0.4"]
         A2["Knight B: 0.1, 0.2, 0.3, 0.4"]
         A3["Knight C: 0.1, 0.2, 0.3, 0.4"]
-    end
 
+        A1 ~~~ A2
+        A2 ~~~ A3
+    end
+```
+
+```mermaid
+flowchart TD
     subgraph B["Staggered Think Times"]
         direction TB
         B1["Knight A: 0.1, 0.2, 0.3, 0.4"]
         B2["Knight B: 0.13, 0.23, 0.33, 0.43"]
         B3["Knight C: 0.17, 0.27, 0.37, 0.47"]
+
+        B1 ~~~ B2
+        B2 ~~~ B3
     end
 ```
 
-*Figure: Conceptual examples of aligned and staggered think times, expressed in seconds relative to an arbitrary starting time. Staggering the requested execution times may distribute thinking across different engine frames.*
+*Figure: Conceptual examples of aligned (top) and staggered (bottom)
+think times, expressed in seconds relative to an arbitrary starting
+time. Staggering the requested execution times may distribute thinking
+across different engine frames.*
 
 This does not involve executing monsters concurrently on separate threads. The intention is to distribute work over time rather than concentrate it within particular engine frames.
 
