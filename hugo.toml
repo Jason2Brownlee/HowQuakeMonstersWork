@@ -2,3 +2,9 @@ baseURL = 'https://example.org/'
 locale = 'en-us'
 title = 'My New Hugo Project'
 theme = 'hugo-book'
+
+
+[markup]
+  [markup.highlight]
+    style = "github"   # light theme instead of a dark Chroma style
+    noClasses = false  # lets CSS classes/overrides apply cleanly
