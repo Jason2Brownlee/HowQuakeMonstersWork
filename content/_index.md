@@ -13,9 +13,8 @@ Written by Jason Brownlee, November 2026.
 
 ## Read the Book
 
-{{% hint danger %}}
-**Warning:** This site is a work in progress. All content is a draft and subject to change.
-{{% /hint %}}
+> [!WARNING]
+> **Warning:** This site is a work in progress. All content is a draft and subject to change.
 
 * Online: [Read Now](docs/)
 * Download: ePub, PDF (*soon*)

@@ -602,3 +602,113 @@ A patrol point establishes its nominal trigger volume using the `setsize()` buil
 The engine uses absolute bounding box extents when determining contact with triggers. These extents may differ slightly from the nominal bounds established by the game code.
 
 An entity need not reach the origin of a trigger before its touch callback is invoked.
+
+
+## Candidate Entity
+
+An entity being considered by a monster during an attempt to acquire an enemy.
+
+In `FindTarget()`, the candidate entity is represented by the local variable `client`. It may represent a player or another monster and need not be the entity that ultimately becomes the monster's enemy.
+
+Candidate entity is a descriptive term adopted in this book.
+
+## Enemy
+
+An entity identified by a monster as an opponent.
+
+A monster's current enemy is represented by its `enemy` entity field. An enemy need not currently be visible to the monster, and is distinct from the monster's movement goal and movement target.
+
+## Target Acquisition
+
+The process of identifying and assigning an entity as a monster's enemy.
+
+The shared monster AI function `FindTarget()` performs target acquisition through candidate selection, eligibility tests, spatial tests and enemy resolution. Other game mechanisms can also assign an enemy.
+
+## Viewing Position
+
+A position in the game world calculated by adding an entity's view offset to its origin.
+
+Shared monster AI uses viewing positions in range calculations and line-of-sight visibility tests. A viewing position need not coincide with the eyes represented in an entity's model.
+
+## Range Category
+
+A classification of the distance between two entities into one of several predefined intervals.
+
+The function `range()` returns `RANGE_MELEE`, `RANGE_NEAR`, `RANGE_MID` or `RANGE_FAR` according to the distance between the entities' viewing positions. A range category does not necessarily establish whether an attack can reach an enemy.
+
+## Line Trace
+
+A collision-related query performed along a line segment between two positions in the game world.
+
+In QuakeC, a line trace can be performed using the `traceline()` built-in function. Results are made available through shared global variables, including `trace_fraction`, `trace_ent`, `trace_inopen` and `trace_inwater`.
+
+The entities considered during a line trace depend on the supplied arguments and the engine's collision rules.
+
+## Trace Fraction
+
+A value representing the fraction of a requested trace completed before an obstruction is encountered.
+
+The result is exposed in QuakeC through the `trace_fraction` global variable. For an ordinary unobstructed line trace between valid positions, the trace fraction is 1.
+
+## Line-of-Sight Visibility
+
+Visibility determined through a spatial query between two positions in the game world.
+
+The shared monster AI function `visible()` tests line-of-sight visibility between two entities' viewing positions using a line trace and its reported contents flags.
+
+Line-of-sight visibility is independent of the monster's current orientation and does not necessarily imply an unobstructed attack path.
+
+## Potentially Visible Set (PVS)
+
+Precomputed information identifying spatial regions of a map that are potentially visible from a particular region.
+
+The `checkclient()` built-in function uses a cached potentially visible set when deciding whether its current player candidate should be returned to the calling monster.
+
+Potential visibility does not guarantee unobstructed line-of-sight visibility between individual entities.
+
+## Forward Vector
+
+A unit vector representing the forward direction associated with an orientation.
+
+The `makevectors()` built-in function calculates a forward vector and stores it in the shared global variable `v_forward`. Shared monster AI uses this vector when determining whether another entity is in front of a monster.
+
+## Forward Cone
+
+A geometric region containing directions sufficiently close to an entity's forward direction.
+
+The function `infront()` tests whether the dot product of the monster's forward vector and the normalized direction from its origin to another entity's origin is greater than 0.3. For nonzero displacement vectors, this corresponds to a cone with a half-angle of approximately 72.54 degrees.
+
+The forward cone is not a complete representation of the monster's effective detection region. Forward cone is a descriptive term adopted in this book.
+
+## Hostility Deadline
+
+A point in game time used by shared monster AI to determine whether an entity exhibits recent hostility for the purposes of target acquisition.
+
+The hostility deadline is represented by the `show_hostile` entity field. In `FindTarget()`, a candidate whose deadline is greater than or equal to the current game time can pass the near-range direction and hostility test without being in front of the detecting monster.
+
+A hostility deadline is distinct from an enemy relationship and does not necessarily indicate that an entity is currently attacking. Hostility deadline is a descriptive term adopted in this book.
+
+## Sight Entity
+
+An entity identified by the shared `sight_entity` global variable.
+
+The associated `sight_entity_time` global records when the sight entity was established. Under appropriate conditions, `FindTarget()` considers the sight entity as a candidate instead of obtaining a player candidate through `checkclient()`.
+
+The sight entity can allow a monster to acquire a player indirectly through another monster.
+
+## Direct Enemy Acquisition
+
+Target acquisition in which the candidate entity itself becomes the monster's enemy.
+
+For example, a Knight can directly acquire a player supplied by `checkclient()`.
+
+Direct enemy acquisition is a descriptive term adopted in this book.
+
+## Indirect Enemy Acquisition
+
+Target acquisition in which the monster obtains its enemy from an entity reference associated with the candidate entity.
+
+In `FindTarget()`, a non-player candidate can be resolved to a player through the candidate's `enemy` entity field. The function does not repeat its spatial and eligibility tests against the player who ultimately becomes the enemy.
+
+Indirect enemy acquisition is a descriptive term adopted in this book.
+

@@ -112,9 +112,9 @@ Recall that state functions normally establish their continuations for execution
 
 If every movement request results in the requested horizontal displacement, the nominal movement rate is approximately:
 
-$$
+{{< katex displayMode=true >}}
 \frac{43}{1.4} \approx 30.7
-$$
+{{< /katex >}}
 
 That is, approximately 30.7 game-world units per second.
 
