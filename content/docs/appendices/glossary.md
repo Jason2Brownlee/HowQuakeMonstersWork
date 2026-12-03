@@ -759,3 +759,73 @@ The shared monster AI function `SightSound()` selects a sound according to the m
 For example, the Knight's sight sound is the resource `knight/ksight.wav`.
 
 A sight sound provides audible feedback associated with enemy acquisition. Its playback is distinct from the shared sight signal used to influence target acquisition by other monsters.
+
+## Current Yaw
+
+The current horizontal orientation of an entity, expressed as an angle in degrees.
+
+For monsters, the current yaw is represented by the `angles_y` component of the entity's `angles` field. It may differ from the desired yaw and from the direction toward the monster's enemy.
+
+## Yaw Speed
+
+A value that limits the magnitude of horizontal rotation performed by an individual turning operation.
+
+For monsters, yaw speed is represented by the `yaw_speed` entity field. The `ChangeYaw()` built-in function uses this value when adjusting the monster's current yaw toward its desired yaw.
+
+Yaw speed is expressed in degrees per turning operation, rather than necessarily representing a rotation rate in degrees per second.
+
+## Enemy Yaw
+
+The horizontal direction from a monster's origin toward its enemy's origin.
+
+The shared monster AI function `ai_run()` calculates this direction using the `vectoyaw()` built-in function and stores the result in the shared global variable `enemy_yaw`.
+
+Enemy yaw may differ from both the monster's current yaw and its desired yaw.
+
+## Previous Enemy
+
+An entity retained as a previous opponent of a monster.
+
+A previous enemy is represented by the monster's `oldenemy` entity field. Under appropriate conditions, the damage-processing logic can retain a monster's current player enemy before assigning a different enemy.
+
+The shared monster AI function `ai_run()` can restore a living previous enemy when the current enemy dies.
+
+## Search Deadline
+
+A point in game time used by the shared running logic to determine when additional target-acquisition attempts become eligible in cooperative games.
+
+The search deadline is represented by the monster's `search_time` entity field. When `ai_run()` determines that the current enemy is visible, it establishes a search deadline five seconds in the future.
+
+Expiration of the search deadline does not itself cause the monster to abandon its current enemy. Search deadline is a descriptive term adopted in this book.
+
+## Movement Direction
+
+The direction associated with an attempted or actual movement of an entity through the game world.
+
+In the engine's goal-directed movement implementation, a proposed movement direction may be represented as a yaw angle supplied to `SV_StepDirection()`.
+
+A movement direction need not correspond exactly to the entity's current yaw or the direction toward its movement goal.
+
+## Movement Step
+
+An individual attempt to move an entity by a specified displacement through the game world.
+
+The engine function `SV_movestep()` implements movement steps for monsters, including collision-related checks and adjustments for suitable floor positions.
+
+A movement step may fail, resulting in no change to the entity's position. A successful movement step may also be followed by restoration of the original position, as in the orientation check in `SV_StepDirection()`.
+
+A movement step is distinct from an animation frame or state function.
+
+## Floor Support
+
+The physical support provided by surfaces beneath an entity.
+
+The engine function `SV_CheckBottom()` examines the support beneath a monster's bounding box. Floor-support checks help determine whether a proposed position is suitable for ordinary grounded movement.
+
+## Local Directional Search
+
+The examination of candidate movement directions in the vicinity of a moving entity in an attempt to identify a suitable direction of movement.
+
+The engine function `SV_NewChaseDir()` performs local directional search using the previous desired yaw, the relative position of the movement goal, candidate directions, randomness and movement attempts.
+
+Local directional search does not construct a complete route to the movement goal. Local directional search is a descriptive term adopted in this book rather than an explicit abstraction named in the original implementation.

@@ -445,15 +445,31 @@ The two operations have different effects. The immediate function call would exe
 
 ```mermaid
 flowchart TD
-    subgraph Actual["Actual: deferred execution"]
-        A["HuntTarget(): think = th_run"] -.->|"Subsequent engine callback"| B["knight_run1()"]
-    end
-    subgraph Hypothetical["Hypothetical: immediate call"]
-        C["Calling function: th_run()"] -->|"Current invocation"| D["knight_run1()"]
-    end
+    A["HuntTarget()"]
+    B["self.think = self.th_run"]
+    C["self.nextthink = time + 0.1"]
+    D["knight_run1()"]
+
+    A --> B
+    B --> C
+    C -.->|"Subsequent engine callback"| D
 ```
 
-*Figure: Assigning a behavior callback as a scheduled function compared with invoking that callback immediately.*
+*(a) Deferred execution. The behavior callback is assigned to `think`, and the engine invokes the scheduled function when the scheduled think time is reached.*
+
+```mermaid
+flowchart TD
+    A["HuntTarget()"]
+    B["self.th_run()"]
+    C["knight_run1()"]
+
+    A --> B
+    B -->|"Immediate call"| C
+```
+
+*(b) Immediate execution. In this hypothetical alternative, the behavior callback is invoked directly during the current execution of `HuntTarget()`.*
+
+*Figure: Two mechanisms for initiating the Knight's running behavior. The actual implementation uses deferred execution (a) rather than an immediate function call (b).*
 
 This is another example of shared monster AI initiating a monster-specific behavior without directly referring to a monster-specific function.
 
@@ -709,17 +725,31 @@ That function establishes the hostility deadline, publishes the shared sight sig
 
 ```mermaid
 flowchart TD
-    subgraph Detection["Ordinary detection"]
-        A["FindTarget()"] --> B["FoundTarget()"]
-        B --> C["HuntTarget()"]
-        C -.->|"0.1 s"| D["knight_run1()"]
-    end
-    subgraph Activation["Map activation"]
-        E["monster_use()"] -.->|"0.1 s"| F["FoundTarget()"]
-        F --> G["HuntTarget()"]
-        G -.->|"0.1 s"| H["knight_run1()"]
-    end
+    A["FindTarget()"]
+    B["FoundTarget()"]
+    C["HuntTarget()"]
+    D["knight_run1()"]
+
+    A --> B
+    B --> C
+    C -.->|"time + 0.1"| D
 ```
+
+*(a) Ordinary detection. `FindTarget()` immediately calls `FoundTarget()`, which immediately calls `HuntTarget()`. The running behavior is then scheduled to begin 0.1 seconds later.*
+
+```mermaid
+flowchart TD
+    E["monster_use()"]
+    F["FoundTarget()"]
+    G["HuntTarget()"]
+    H["knight_run1()"]
+
+    E -.->|"time + 0.1"| F
+    F --> G
+    G -.->|"time + 0.1"| H
+```
+
+*(b) Map activation. `monster_use()` does not call `FoundTarget()` immediately. Instead, it schedules `FoundTarget()` for 0.1 seconds later. `HuntTarget()` then schedules the running behavior for another 0.1 seconds later.*
 
 *Figure: Comparison of the scheduled delays associated with ordinary detection and map activation. The call to `SightSound()` is omitted for clarity.*
 
@@ -822,17 +852,6 @@ After an enemy has been assigned, `FoundTarget()` processes the enemy relationsh
 The shared sight signal allows other monsters to consider a recently alerted monster as a candidate entity. Through indirect enemy acquisition, those monsters can acquire the player without directly detecting the player themselves. This mechanism is independent of sound playback, despite the appearance that monsters hear one another becoming hostile.
 
 The `HuntTarget()` function establishes the enemy as the movement goal, calculates the desired yaw, and schedules the registered running behavior callback for deferred execution. These operations can replace the default continuation of a standing or walking state function without requiring the current animation sequence to finish.
-
-```mermaid
-flowchart TD
-    A["Acquire an enemy: FindTarget(), monster_use(), or T_Damage()"]
-    B["Process acquisition: FoundTarget()"]
-    C["Prepare to hunt: HuntTarget()"]
-    D["Execute running behavior: knight_run1(), ai_run()"]
-    A --> B --> C --> D
-```
-
-*Figure: Conceptual decomposition of the operations involved in initiating hunting. The arrows represent progression between responsibilities, not literal function calls.*
 
 There is no separate wake-up animation sequence and no centralized behavioral state variable that is assigned a value representing hunting. Instead, the transition is implemented through changes to the monster's runtime state and the replacement of its scheduled function.
 
