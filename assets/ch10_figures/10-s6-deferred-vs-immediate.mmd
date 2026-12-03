@@ -1,0 +1,7 @@
+flowchart TD
+    subgraph Actual["Actual: deferred execution"]
+        A["HuntTarget(): think = th_run"] -.->|"Subsequent engine callback"| B["knight_run1()"]
+    end
+    subgraph Hypothetical["Hypothetical: immediate call"]
+        C["Calling function: th_run()"] -->|"Current invocation"| D["knight_run1()"]
+    end

@@ -712,3 +712,50 @@ In `FindTarget()`, a non-player candidate can be resolved to a player through th
 
 Indirect enemy acquisition is a descriptive term adopted in this book.
 
+## Attack Cooldown
+
+A time-based restriction on the eligibility of a monster to perform certain attacks.
+
+The attack cooldown is represented by the `attack_finished` entity field, which contains an absolute game-time value. Applicable attack-selection logic compares the current game time with this value.
+
+The shared function `SUB_AttackFinished()` can establish an attack cooldown by assigning a future time to `attack_finished`.
+
+An attack cooldown does not necessarily restrict every attack available to a monster. Its effect depends on the attack-selection logic that examines the field.
+
+For example, the generic `CheckAttack()` function evaluates its melee attack branch before examining `attack_finished`.
+
+## Hunting
+
+The high-level behavior of pursuing an established enemy.
+
+The shared monster AI function `HuntTarget()` prepares a monster to hunt by establishing its enemy as its movement goal, calculating its desired yaw, and scheduling its registered running behavior callback.
+
+Hunting encompasses more than the visual presentation of the running animation sequence. It includes the movement and decision-making operations associated with pursuing an enemy.
+
+Hunting is not represented by a single explicit behavioral state value in the original implementation.
+
+## Shared Sight Signal
+
+Information shared between monsters that allows a recently alerted entity to be considered during target acquisition.
+
+The shared sight signal consists of the `sight_entity` and `sight_entity_time` global variables, which identify the sight entity and the time at which it was established.
+
+When `FoundTarget()` processes the acquisition of a player as an enemy, it establishes the acquiring monster as the sight entity and records the current game time.
+
+Other monsters may subsequently examine the sight entity through `FindTarget()`, potentially acquiring the player through indirect enemy acquisition.
+
+The shared sight signal is not a collection or queue of alerts. Establishing a new sight entity replaces the previous shared signal.
+
+The mechanism is independent of sound playback.
+
+Shared sight signal is a descriptive term adopted in this book rather than an explicit abstraction in the original implementation.
+
+## Sight Sound
+
+A monster-specific sound associated with the acquisition of an enemy.
+
+The shared monster AI function `SightSound()` selects a sound according to the monster's classname and requests playback through the `sound()` built-in function.
+
+For example, the Knight's sight sound is the resource `knight/ksight.wav`.
+
+A sight sound provides audible feedback associated with enemy acquisition. Its playback is distinct from the shared sight signal used to influence target acquisition by other monsters.

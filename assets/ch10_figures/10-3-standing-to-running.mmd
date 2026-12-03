@@ -1,0 +1,13 @@
+flowchart TD
+    subgraph NOW["Current engine callback at t"]
+        A["knight_stand1()"] --> B["ai_stand()"]
+        B --> C["FindTarget()"]
+        C -->|"Enemy assigned"| D["FoundTarget()"]
+        D -->|"First"| E["SightSound()"]
+        D -->|"After SightSound returns"| F["HuntTarget()"]
+    end
+    A -.->|"Default continuation; replaced"| G["knight_stand2() (not executed)"]
+    subgraph LATER["Subsequent engine callback"]
+        H["knight_run1()"]
+    end
+    F -.->|"Scheduled for t + 0.1"| H

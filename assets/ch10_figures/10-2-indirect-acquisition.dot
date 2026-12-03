@@ -1,0 +1,9 @@
+digraph G { graph [bgcolor="white",pad="0.25",nodesep="0.4",ranksep="0.52",fontname="DejaVu Sans",fontsize=13]; node [shape=box,style="rounded,filled",fillcolor="#f1f5f9",color="#66778a",fontname="DejaVu Sans",fontsize=12,margin="0.19,0.13"]; edge [color="#526476",fontname="DejaVu Sans",fontsize=10,arrowsize=0.75]; A [label="Knight A acquires player as enemy"];
+B [label="Shared globals
+sight_entity = A
+sight_entity_time = t",fillcolor="#e5effa"];
+C [label="Knight B tests A as candidate entity"];
+D [label="B resolves A.enemy to player"];
+E [label="B acquires player as enemy"];
+F [label="Shared globals now identify B",fillcolor="#e5effa"];
+A->B; B->C [label="B selects recent sight entity"]; C->D [label="Applicable tests pass"]; D->E; E->F; }

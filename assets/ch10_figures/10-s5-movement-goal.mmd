@@ -1,0 +1,12 @@
+flowchart TD
+    subgraph Before["Before: patrolling"]
+        K1["Knight"] -->|goalentity| P1["Patrol point"]
+        K1 -->|movetarget| P1
+        K1 -->|enemy| W["world"]
+    end
+    subgraph After["After: hunting"]
+        K2["Knight"] -->|goalentity| E["Player"]
+        K2 -->|enemy| E
+        K2 -->|movetarget| P2["Patrol point"]
+    end
+    Before --> After

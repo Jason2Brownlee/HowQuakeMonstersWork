@@ -1,0 +1,3 @@
+digraph G { graph [bgcolor="white",pad="0.25",nodesep="0.35",ranksep="0.55",fontname="DejaVu Sans",fontsize=13]; node [shape=box,style="rounded,filled",fillcolor="#f1f5f9",color="#66778a",fontname="DejaVu Sans",fontsize=12,margin="0.19,0.13"]; edge [color="#526476",fontname="DejaVu Sans",fontsize=10,arrowsize=0.75]; subgraph cluster_a {label="Actual: deferred execution"; A [label="HuntTarget()
+think = th_run"]; B [label="knight_run1()",fillcolor="#e0f2e9"]; A->B [style=dashed,label="Subsequent engine callback",color="#26744e"];} subgraph cluster_b {label="Hypothetical: immediate call"; C [label="Calling function
+th_run()"]; D [label="knight_run1()",fillcolor="#e0f2e9"]; C->D [label="Current invocation"];} }
