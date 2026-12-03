@@ -1,7 +1,8 @@
 ---
 title: "Beyond the Knight"
 weight: 90
-draft: true
+params:
+  bookCollapseSection: true
 ---
 
 # Beyond the Knight

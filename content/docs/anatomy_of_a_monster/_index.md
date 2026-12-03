@@ -1,7 +1,8 @@
 ---
 title: "Anatomy of a Monster"
 weight: 70
-draft: true
+params:
+  bookCollapseSection: true
 ---
 
 # Anatomy of a Monster

@@ -720,6 +720,9 @@ Create a top-down geometric illustration showing:
 The origins should be visibly separated when the bounding boxes overlap.
 -->
 
+> **🔴 EDITORIAL — ADD FIGURE** Contact between a Knight and a patrol point.
+
+
 *Figure: A Knight overlapping a patrol point's trigger volume before reaching the patrol point's origin. The figure illustrates nominal bounding boxes.*
 
 The engine expands the absolute bounds of ordinary non-item entities slightly when linking them into the world. Consequently, the nominal bounding boxes do not describe the exact boundary at which a touch callback will be invoked.
@@ -981,6 +984,7 @@ Draw:
 
 Label the current yaw and desired yaw separately.
 -->
+> **🔴 EDITORIAL — ADD FIGURE** Contact between a Knight and a patrol point.
 
 *Figure: Selecting a new movement goal establishes a desired yaw toward the next patrol point. The monster need not already be facing that direction.*
 

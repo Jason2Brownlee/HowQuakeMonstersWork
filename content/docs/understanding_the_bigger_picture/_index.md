@@ -1,7 +1,8 @@
 ---
 title: "Understanding the Bigger Picture"
 weight: 110
-draft: true
+params:
+  bookCollapseSection: true
 ---
 
 # Understanding the Bigger Picture

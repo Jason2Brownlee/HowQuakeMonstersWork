@@ -1,7 +1,8 @@
 ---
 title: "The Foundations"
 weight: 50
-draft: true
+params:
+  bookCollapseSection: true
 ---
 
 # The Foundations
