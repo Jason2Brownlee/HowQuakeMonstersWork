@@ -829,3 +829,37 @@ The examination of candidate movement directions in the vicinity of a moving ent
 The engine function `SV_NewChaseDir()` performs local directional search using the previous desired yaw, the relative position of the movement goal, candidate directions, randomness and movement attempts.
 
 Local directional search does not construct a complete route to the movement goal. Local directional search is a descriptive term adopted in this book rather than an explicit abstraction named in the original implementation.
+
+## Right Vector
+
+A unit vector representing the rightward direction associated with an entity's orientation.
+
+The `makevectors()` built-in function calculates a right vector and stores it in the shared global variable `v_right`.
+
+For example, `ai_charge_side()` uses the right vector to calculate a position offset to one side of a monster's enemy.
+
+The right vector represents a direction rather than a position.
+
+## Melee Reach
+
+The distance within which an enemy may be eligible to receive damage from a melee attack.
+
+The shared monster AI functions `ai_melee()` and `ai_melee_side()` require the distance between the monster's origin and its enemy's origin to be no greater than 60 game-world units.
+
+Melee reach is distinct from a range category and need not correspond to the visible reach of an animated weapon.
+
+Different melee attack implementations may use different distance thresholds and additional conditions.
+
+Melee reach is a descriptive term adopted in this book rather than an explicit abstraction in the original implementation.
+
+## Damage Attempt
+
+An invocation of game logic that examines whether damage should be inflicted on an entity and, when applicable, invokes the shared damage-processing logic.
+
+For example, each invocation of `ai_melee()` during the Knight's standing attack represents a separate damage attempt.
+
+A behavior sequence may contain multiple damage attempts.
+
+A damage attempt does not necessarily result in a call to `T_Damage()` or a reduction in the recipient's health.
+
+Damage attempt is a descriptive term adopted in this book rather than an explicit abstraction in the original implementation.
