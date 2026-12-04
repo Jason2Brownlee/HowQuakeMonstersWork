@@ -863,3 +863,44 @@ A behavior sequence may contain multiple damage attempts.
 A damage attempt does not necessarily result in a call to `T_Damage()` or a reduction in the recipient's health.
 
 Damage attempt is a descriptive term adopted in this book rather than an explicit abstraction in the original implementation.
+
+
+## Attacker
+
+An entity credited with causing damage to another entity.
+
+In shared damage-processing logic, the attacker is supplied through the `attacker` argument of `T_Damage()`. The attacker need not be the entity directly delivering the damage. For example, the attacker associated with a projectile is typically the entity that launched it.
+
+The attacker may become the enemy of a monster receiving damage.
+
+## Inflictor
+
+The entity directly responsible for delivering damage to another entity.
+
+In shared damage-processing logic, the inflictor is supplied through the `inflictor` argument of `T_Damage()`. It may refer to the attacker itself or to a separate entity, such as a projectile or an environmental damage source.
+
+## Pain Callback
+
+A behavior callback registered in an entity's `th_pain` field.
+
+The shared damage-processing function `T_Damage()` invokes the registered pain callback, when present, after applying damage that does not kill the entity and processing any applicable change of enemy.
+
+A pain callback may return without initiating a pain behavior sequence. For example, `knight_pain()` checks the monster's pain deadline before playing a pain sound and selecting a pain sequence.
+
+## Pain Deadline
+
+An absolute game-time value used by applicable monster-specific pain handling to determine whether another pain response is permitted.
+
+The pain deadline is represented by the `pain_finished` entity field. The Knight's pain callback returns without initiating a pain sequence if this value is greater than the current game time.
+
+A pain deadline need not correspond to the scheduled completion of a pain sequence. Shared or monster-specific game logic may modify it independently of animation and thinking.
+
+Pain deadline is a descriptive term adopted in this book rather than an explicit abstraction in the original implementation.
+
+## Monster Infighting
+
+Combat between monsters that can arise when damage-processing logic assigns an attacking monster as the enemy of a damaged monster.
+
+For example, under appropriate conditions, a Knight damaged by an Ogre's grenade may replace its current enemy with the Ogre. The Knight can then use its ordinary hunting and attack behaviors against the new enemy.
+
+The previous enemy may be retained through the `oldenemy` entity field and restored later. Not every instance of damage between monsters results in infighting.
