@@ -935,3 +935,19 @@ The rate of change of an entity's orientation, represented by its `avelocity` en
 The components specify angular rates in degrees per second about the corresponding orientation components. For bouncing entities, the engine updates `angles` using `avelocity` and the engine frame time.
 
 Angular velocity is distinct from linear velocity, which describes the rate of change of an entity's position.
+
+
+## Corpse
+
+A dead monster entity remaining in the game world after
+a normal death sequence.
+
+For example, the Knight's normal death sequences reach
+a final state function that repeatedly schedules itself.
+The dead entity remains in the game world with its final
+animation frame selected, despite no longer performing
+ordinary monster AI or participating in combat.
+
+A corpse need not be a separate entity or have stopped
+scheduled thinking.
+
