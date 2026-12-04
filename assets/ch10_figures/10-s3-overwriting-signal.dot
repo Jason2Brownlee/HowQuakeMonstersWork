@@ -1,7 +1,0 @@
-digraph G { graph [bgcolor="white",pad="0.25",nodesep="0.35",ranksep="0.55",fontname="DejaVu Sans",fontsize=13]; node [shape=box,style="rounded,filled",fillcolor="#f1f5f9",color="#66778a",fontname="DejaVu Sans",fontsize=12,margin="0.19,0.13"]; edge [color="#526476",fontname="DejaVu Sans",fontsize=10,arrowsize=0.75]; A [label="20.00 s
-sight_entity = Knight A
-sight_entity_time = 20.00"]; B [label="20.04 s
-sight_entity = Knight B
-sight_entity_time = 20.04"]; C [label="20.08 s
-sight_entity = Knight C
-sight_entity_time = 20.08"]; A->B [label="Overwritten"]; B->C [label="Overwritten"]; }

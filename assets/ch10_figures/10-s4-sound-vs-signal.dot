@@ -1,6 +1,0 @@
-digraph G { graph [bgcolor="white",pad="0.25",nodesep="0.35",ranksep="0.55",fontname="DejaVu Sans",fontsize=13]; node [shape=box,style="rounded,filled",fillcolor="#f1f5f9",color="#66778a",fontname="DejaVu Sans",fontsize=12,margin="0.19,0.13"]; edge [color="#526476",fontname="DejaVu Sans",fontsize=10,arrowsize=0.75]; A [label="FoundTarget()
-with player enemy"]; B [label="Sight sound
-sound()"]; C [label="Shared sight signal
-sight_entity
-sight_entity_time"]; D [label="Audible feedback"]; E [label="Information available
-to other monsters"]; A->B; A->C; B->D; C->E; }

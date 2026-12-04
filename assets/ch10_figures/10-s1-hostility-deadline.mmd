@@ -1,6 +1,0 @@
-flowchart TD
-    A["Knight A: FoundTarget() sets show_hostile = 21"]
-    B["Knight B: FindTarget() examines A"]
-    C["Near range: client.show_hostile >= time relaxes direction test"]
-    B -->|"Reads A's entity field"| A
-    B --> C

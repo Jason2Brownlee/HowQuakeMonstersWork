@@ -12,3 +12,4 @@ weight: 230
 - Explain where behavioural state resides and how the different levels of state interact.
 - Summarise what makes the Knight a monster rather than a collection of animations. What would need to change to implement another melee monster?
 - First-edition stopping point: the reader now understands an ordinary monster end to end.
+

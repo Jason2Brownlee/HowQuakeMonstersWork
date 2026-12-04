@@ -485,7 +485,7 @@ Subtracting the Knight's origin from the enemy's origin produces a vector direct
 
 Recall that the desired yaw is distinct from the actual yaw of the monster, represented by `angles_y`.
 
-![Top-down conceptual view of actual facing and desired direction.](ch10_figures/10-s7-desired-yaw.png)
+![Top-down conceptual view of actual facing and desired direction.](figures/10-s7-desired-yaw.png)
 
 *Figure: The Knight's actual facing and its newly established desired direction.*
 
@@ -685,7 +685,7 @@ Third, although the scheduled function changes, the scheduled think time remains
 
 Finally, the registered behavior callbacks remain unchanged. The transition does not require the Knight to modify its repertoire of behaviors. It selects a different behavior entry point from those already registered during initialization.
 
-![Illustrative timeline of the transition from standing to running.](ch10_figures/10-4-transition-timeline.png)
+![Illustrative timeline of the transition from standing to running.](figures/10-4-transition-timeline.png)
 
 *Figure 10.4: Illustrative timeline of the transition from standing to running, assuming no intervening interruption. The first running state function selects a running animation frame and establishes its own default continuation. Further execution may immediately change these values again.*
 

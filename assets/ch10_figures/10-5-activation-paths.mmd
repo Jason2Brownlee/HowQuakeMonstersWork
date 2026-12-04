@@ -1,7 +1,0 @@
-flowchart TD
-    A["FindTarget()"] -->|"Enemy assigned"| D["FoundTarget()"]
-    B["monster_use()"] -.->|"Enemy assigned; t + 0.1"| D
-    C["T_Damage()"] -->|"Eligible attacker assigned"| D
-    D -->|"First"| E["SightSound()"]
-    D -->|"After SightSound returns"| F["HuntTarget()"]
-    F -.->|"Scheduled for time + 0.1"| G["knight_run1()"]

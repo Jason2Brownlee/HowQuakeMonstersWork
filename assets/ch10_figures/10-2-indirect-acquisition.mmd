@@ -1,6 +1,0 @@
-flowchart TD
-    A["Knight A acquires player as enemy"] --> B["Shared globals: sight_entity = A; sight_entity_time = t"]
-    B -->|"B selects recent sight entity"| C["Knight B tests A as candidate entity"]
-    C -->|"Applicable tests pass"| D["B resolves A.enemy to player"]
-    D --> E["B acquires player as enemy"]
-    E --> F["Shared globals now identify B"]

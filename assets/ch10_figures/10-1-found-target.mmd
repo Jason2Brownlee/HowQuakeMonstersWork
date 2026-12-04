@@ -1,7 +1,0 @@
-flowchart TD
-    A["FoundTarget()"] --> B{"Enemy is a player?"}
-    B -->|Yes| C["Set sight_entity and sight_entity_time"]
-    B -->|No| D["Set show_hostile to time + 1"]
-    C --> D
-    D --> E["SightSound()"]
-    E -->|"After return"| F["HuntTarget()"]

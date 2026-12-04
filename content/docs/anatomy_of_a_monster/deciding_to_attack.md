@@ -159,7 +159,7 @@ With `nomonsters` set to true, non-BSP solid entities are skipped. With it set t
 
 Consider a Knight with another monster standing between it and its enemy. The visibility trace can pass through the intervening monster and reach the enemy's viewing position. The attack path trace, however, can hit the intervening monster before reaching the enemy.
 
-![Two line traces between the Knight and its enemy, with another monster between them](deciding-to-attack-figures/visibility-and-attack-path.png)
+![Two line traces between the Knight and its enemy, with another monster between them](figures/visibility-and-attack-path.png)
 
 *Figure: A conceptual top-down view of the visibility test and the attack path test. The intervening monster is ignored by the first trace but obstructs the second. The boxes represent solid entities schematically, and the dotted line represents the untraversed part of the requested trace.*
 
@@ -279,7 +279,7 @@ void() knight_attack =
 
 The function calculates the distance between the viewing positions of the Knight and its enemy. The vector expression can be understood as three operations: calculate the enemy's viewing position, subtract the Knight's viewing position, and calculate the length of the resulting displacement vector using `vlen()`.
 
-![Side view showing the origins, view offsets and displacement between viewing positions](deciding-to-attack-figures/viewing-position-distance.png)
+![Side view showing the origins, view offsets and displacement between viewing positions](figures/viewing-position-distance.png)
 
 *Figure: The distance calculated in `knight_attack()` is the length of the displacement between the two viewing positions, not necessarily the distance between the entity origins. The side-view schematic shows a height difference and different view offsets; the actual calculation uses all three spatial components.*
 
@@ -289,7 +289,7 @@ Why calculate the distance again? The earlier call to `range()` returns a range 
 
 If the newly calculated distance is less than 80 units, `knight_attack()` immediately invokes `knight_atk1()`. Otherwise, it invokes `knight_runatk1()`.
 
-![Range categories and an expanded view of the melee interval showing the standing and running attack thresholds](deciding-to-attack-figures/range-and-attack-selection.png)
+![Range categories and an expanded view of the melee interval showing the standing and running attack thresholds](figures/range-and-attack-selection.png)
 
 *Figure: `range()` first classifies the distance between viewing positions. If the melee branch is reached, `knight_attack()` calculates that distance again and divides the melee interval into two parts. The far range category extends indefinitely to the right.*
 
