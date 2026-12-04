@@ -1,7 +1,6 @@
 ---
 title: "Taking Damage and Feeling Pain"
 weight: 190
-draft: true
 ---
 
 # Taking Damage and Feeling Pain

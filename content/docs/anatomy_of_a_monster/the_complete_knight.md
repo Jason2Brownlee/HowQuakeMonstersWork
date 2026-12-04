@@ -1,7 +1,6 @@
 ---
 title: "The Complete Knight"
 weight: 230
-draft: true
 ---
 
 # The Complete Knight

@@ -904,3 +904,34 @@ Combat between monsters that can arise when damage-processing logic assigns an a
 For example, under appropriate conditions, a Knight damaged by an Ogre's grenade may replace its current enemy with the Ogre. The Knight can then use its ordinary hunting and attack behaviors against the new enemy.
 
 The previous enemy may be retained through the `oldenemy` entity field and restored later. Not every instance of damage between monsters results in infighting.
+
+
+## Death Callback
+
+A behavior callback registered in an entity's `th_die` field.
+
+The shared damage-processing function `Killed()` invokes the registered death callback when handling fatal damage. For the Knight, `th_die` references `knight_die()`, which selects a normal death behavior sequence or gibbing according to the monster's remaining health.
+
+A death callback may modify the entity, initiate a behavior sequence, or create additional entities.
+
+## Gib
+
+An entity representing a separated body part produced during a gibbing death.
+
+For example, `ThrowGib()` creates a new entity, assigns a model and initial velocity, configures it for bouncing movement, and schedules its removal. `ThrowHead()` instead reuses the original entity to represent the head.
+
+## Gibbing
+
+A death behavior in which an entity is visually represented by separated body parts rather than an ordinary death animation sequence.
+
+For the Knight, `knight_die()` selects gibbing when the remaining health is less than -40. It invokes shared game logic to transform the original entity into a head and create three additional gib entities.
+
+The health threshold and effects of gibbing depend on the particular death callback.
+
+## Angular Velocity
+
+The rate of change of an entity's orientation, represented by its `avelocity` entity field.
+
+The components specify angular rates in degrees per second about the corresponding orientation components. For bouncing entities, the engine updates `angles` using `avelocity` and the engine frame time.
+
+Angular velocity is distinct from linear velocity, which describes the rate of change of an entity's position.
