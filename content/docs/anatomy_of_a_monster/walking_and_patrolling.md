@@ -136,26 +136,13 @@ The state functions provide a convenient mechanism for coordinating these operat
 
 The movement distances are explicit values in the game code. They are not calculated automatically from the animation frames by `ai_walk()`.
 
-> **🔴 EDITORIAL — EXPERIMENT:** Inspect the original Knight model's fourteen walking animation frames. Compare changes in the apparent positions of the feet with the requested movement distances. Determine whether the variation in movement distance appears to compensate for differences in the animation. The correspondence and its intended purpose have not yet been established.
+![Walk animation frame sheet](/figures/knight/walk_sheet.png)
 
-<!--
-FIGURE: Walking animation contact sheet.
+*Figure: The fourteen animation frames of the Knight's walking animation sequence.*
 
-Render the fourteen walking animation frames of the Knight from a
-consistent side or three-quarter viewing angle.
+![Walk animation frame gif](/figures/knight/walk.gif)
 
-Arrange the frames in two rows of seven. Annotate each image with:
-
-- Animation frame name.
-- Corresponding state function.
-- Requested movement distance.
-
-Optionally include an animated GIF in the web edition.
--->
-
-*Figure: The fourteen animation frames of the Knight's walking animation sequence and their associated requested movement distances.*
-
-> **🔴 EDITORIAL — SOURCE:** Obtain the original Knight model asset, verify the correspondence between the named animation frames and the model frames, and establish permission to reproduce the rendered poses.
+*Figure: Animation of the Knight's walking animation sequence.*
 
 ## Making Sounds While Walking
 

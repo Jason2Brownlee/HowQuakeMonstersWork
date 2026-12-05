@@ -19,9 +19,23 @@ Recall that `knight_attack()` in `fight.qc` selects one of two behavior entry po
 
 The names *standing attack* and *running attack* describe the two recognizable behaviors rather than imposing restrictions on movement. The standing attack is not stationary, and the running attack is not simply the normal running sequence with an additional sword animation. Both have their own movement and damage logic.
 
-> **🔴 EDITORIAL — SOURCE:** Insert a contact sheet of representative poses from the two attack animation sequences in `progs/knight.mdl`, arranged vertically in two rows (standing above running). Label each pose with its `$frame` name and mark the state functions that invoke the damage helpers. The model is not present in the supplied source archives. Verify the mapping from symbolic frame names to model frames, including the duplicate `attackb1` declaration, and confirm permission to reproduce the assets.
+![The Knight's standing attack animation sequence.](/figures/knight/attackb_sheet.png)
 
-*Figure: Selected animation frames from the Knight's standing and running attacks. The two animation sequences accompany different movement and damage logic.*
+*Figure: The Knight's standing attack animation sequence.*
+
+![Animation of the Knight's standing sequence.](/figures/knight/attackb.gif)
+
+*Figure: Animation of the Knight's standing sequence.*
+
+<!-- todo, can we spread these out? -->
+
+![The Knight's running attack animation sequence.](/figures/knight/runattack_sheet.png)
+
+*Figure: The Knight's running attack animation sequence.*
+
+![Animation of the Knight's running attack sequence.](/figures/knight/runattack.gif)
+
+*Figure: Animation of the Knight's running attack sequence.*
 
 ## The Standing Attack Sequence
 

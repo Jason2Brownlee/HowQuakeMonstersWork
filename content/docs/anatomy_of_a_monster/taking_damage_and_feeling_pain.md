@@ -546,9 +546,19 @@ Both sequences finish by scheduling the same running behavior entry point, `knig
 
 The names of the animation frames tell us little about the actual poses stored in the model. To connect these sequences to what the player sees, we need to examine the original Knight model.
 
-> **🔴 EDITORIAL — SOURCE:** Missing illustration. Extract the corresponding animation frames from the original `progs/knight.mdl` using a model viewer or model parser. Produce the short and long pain contact sheets one above the other, using a consistent viewing angle and frame labels. The supplied source archives do not contain this model.
+![](/figures/knight/pain_sheet.png)
 
-*Figure: Contact sheets of the Knight's short and long pain animation sequences, showing the poses associated with each successive state function.*
+*Figure: The three animation frames of the Knight's short pain animation sequence, `$pain1` through `$pain3`.*
+
+![](/figures/knight/pain.gif)
+
+<!-- spread out? -->
+
+![](/figures/knight/painb_sheet.png)
+
+*Figure: The eleven animation frames of the Knight's long pain animation sequence, `$painb1` through `$painb11`.*
+
+![](/figures/knight/painb.gif)
 
 ## Interrupting an Ongoing Behavior
 
@@ -806,9 +816,13 @@ This does not establish why the functions were written or why the forward declar
 
 The apparently unused bow animation must also be distinguished from the longer pain animation. A player may remember seeing the Knight crouch, bend forward, or go down on one knee when hit. The source identifies which animation frames each state function selects; it does not show the corresponding model poses. In particular, the `$painb` and `$kneel` names alone cannot resolve whether the long pain animation resembles kneeling.
 
-> **🔴 EDITORIAL — SOURCE:** Missing illustration. Inspect the original Knight model and compare the `$pain1`–`$pain3`, `$painb1`–`$painb11`, and `$kneel1`–`$kneel5` animation sequences, using the frame indices from the applicable compiled game code and checking them against the model. Also inspect the death poses if necessary. Produce a vertically arranged comparison of the long pain and kneeling contact sheets. The actual visual relationship between these animations remains unverified.
+![](/figures/knight/kneel_sheet.png)
 
-*Figure: Comparison of the Knight's long pain animation and the apparently unused kneeling animation, showing whether the visible poses could be confused during gameplay.*
+*Figure: The five kneeling animation frames, `$kneel1` through `$kneel5`, used by the Knight's apparently unused bowing sequences.*
+
+![](/figures/knight/kneel.gif)
+
+
 
 > **🔴 EDITORIAL — EXPERIMENT:** Observe a controlled encounter using the unmodified game code and identify the animation frames selected when the Knight appears to kneel after damage. Compare the recorded frame sequence with the model contact sheets. If useful, invoke the bow entry points separately in an instrumented test to demonstrate their intended default continuations, clearly distinguishing that test from ordinary gameplay.
 

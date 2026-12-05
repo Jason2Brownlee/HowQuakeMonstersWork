@@ -429,9 +429,19 @@ flowchart TD
 
 The source establishes which frames are selected but does not describe their poses. The two sequences implement essentially the same game logic, leaving the model animation to provide visual variety.
 
-> **🔴 EDITORIAL — EXPERIMENT:** Missing figure. Extract the corresponding Knight model frames from the game assets, or capture both sequences in a controlled game session. Arrange the contact sheets one above the other, with animation frame names beneath each pose. Confirm how the motions and final poses differ, and verify asset publication permissions.
+![](/figures/knight/death_sheet.png)
 
-*Figure: The two normal Knight death animation sequences, showing the ten `death` frames and the eleven `deathb` frames. The third frame and final frame of each sequence should be identified.*
+![](/figures/knight/death.gif)
+
+*Figure: The ten animation frames of the Knight's first normal death animation sequence, `$death1` through `$death10`.*
+
+<!-- TODO spread out? -->
+
+![](/figures/knight/deathb_sheet.png)
+
+![](/figures/knight/deathb.gif)
+
+*Figure: The eleven animation frames of the Knight's second normal death animation sequence, `$deathb1` through `$deathb11`.*
 
 ## Becoming Non-Solid
 

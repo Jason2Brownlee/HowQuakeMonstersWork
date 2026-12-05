@@ -102,11 +102,16 @@ On this basis, running is approximately 4.56 times faster than walking. These ar
 
 The variation in movement distance within the sequence is also interesting. The values may have been chosen to coordinate movement through the game world with the apparent movement of the Knight's legs. We cannot establish that relationship from the state functions alone.
 
+![The eight animation frames of the Knight's running animation sequence, $runb1 through $runb8](/figures/knight/runb_sheet.png)
+
+*Figure: The eight animation frames of the Knight's running animation sequence, `$runb1` through `$runb8`.*
+
+![Animation of the Knight's running animation sequence](/figures/knight/runb.gif)
+
+*Figure: Animation of the Knight's running animation sequence.*
+
+
 > **🔴 EDITORIAL — EXPERIMENT:** Measure the Knight's actual displacement over uninterrupted walking and running cycles on flat, unobstructed ground. Compare the movement requests with the positions of the feet in the original model frames to investigate whether the variation in distance corresponds to the running poses.
-
-> **🔴 EDITORIAL — SOURCE:** Figure 3 is intentionally missing. Obtain `progs/knight.mdl` from an appropriate game asset source, render the eight `runb` poses at a consistent angle and scale, verify the correspondence with the QuakeC frame declarations, and check permission to reproduce the model artwork.
-
-*Figure 3: The eight poses of the Knight's running animation sequence, with their corresponding requested movement distances of 16, 20, 13, 7, 16, 20, 14 and 6 units.*
 
 ## The Shared Running Function
 

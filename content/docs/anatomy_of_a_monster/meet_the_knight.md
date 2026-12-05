@@ -26,8 +26,9 @@ The two monsters are represented by different entity classnames in the game code
 
 Throughout this part of the book, we are concerned exclusively with the ordinary Knight.
 
-<!-- FIGURE: A screenshot of the ordinary Knight in the original Quake. Optionally include a smaller comparison image of the Hell Knight. -->
-> **🔴 EDITORIAL — EXPERIMENT:** Capture screenshots of the Knight and Hell Knight in the original game. Verify their visual appearance, relative size and equipment against the original game assets. Establish which engine, game data and compiled QuakeC version are being used for the observations.
+![The Knight, represented by the model progs/knight.mdl in the original Quake.](/figures/knight/attackb_003_045.png)
+
+*Figure: The Knight, represented by the model `progs/knight.mdl` in the original Quake.*
 
 An encounter with a Knight can involve a variety of recognizable behaviors.
 
@@ -78,6 +79,10 @@ The organization of the file can be understood by dividing it into three kinds o
 
 The first part of `knight.qc` contains directives describing the Knight's model and its animation frames.
 
+![The skin texture of the Knight model, progs/knight.mdl.](/figures/knight/skin.png)
+
+*Figure: The skin texture of the Knight model, `progs/knight.mdl`.*
+
 The model-related directives are followed by groups of `$frame` declarations. Each group generally corresponds to an animation or a collection of related poses.
 
 For example, the nine frames associated with the Knight's standing animation are declared as follows:
@@ -92,9 +97,17 @@ Other groups of declarations describe running, walking, attacking, pain, kneelin
 
 The frame declarations do not, by themselves, implement any behavior. They provide names for poses that can be displayed using the Knight's model.
 
+![Additional standing animation frames contained in the Knight model](/figures/knight/standing_sheet.png)
+
+*Figure: Additional standing animation frames contained in the Knight model.*
+
+![Standing animation of the Knight model](/figures/knight/standing.gif)
+
+*Figure: Standing animation of the Knight model.*
+
 Displaying those poses in a particular order, scheduling the next action and performing game logic alongside the animation are responsibilities of the state functions that follow.
 
-> **🔴 EDITORIAL — SOURCE:** Examine the original `progs/knight.mdl` model and the corresponding QuakeC compiler and model-generation tools. Verify the correspondence between the declared frame names, numeric frame indices and actual model poses. Investigate the duplicate `attackb1` declaration and the apparently unused animation frames. Generate a complete model-frame contact sheet for use throughout the subsequent chapters.
+We will examine the individual animation sequences and their corresponding model poses in the chapters that follow.
 
 ### State Functions
 

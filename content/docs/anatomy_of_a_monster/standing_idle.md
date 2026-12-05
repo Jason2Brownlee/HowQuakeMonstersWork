@@ -100,7 +100,13 @@ Notice that the function bodies are identical. Although each state function sele
 
 The animation sequence is specific to the Knight, whereas the standing logic is implemented by the shared monster AI.
 
-> **🔴 EDITORIAL — SOURCE:** Inspect the original `progs/knight.mdl` model and verify the correspondence between its animation frames and the QuakeC frame declarations. Subject to permission to reproduce the game artwork, insert a 3 × 3 contact sheet showing the nine standing animation frames from a consistent viewpoint. An animated GIF may accompany the contact sheet in the web edition.
+![Stand animation frame sheet](/figures/knight/stand_sheet.png)
+
+*Figure: The nine animation frames of the Knight's standing animation sequence, `$stand1` through `$stand9`. Each associated state function invokes `ai_stand()`.*
+
+![Stand animation gif](/figures/knight/stand.gif)
+
+*Figure: The Knight's repeating standing animation sequence.*
 
 ## Executing a Standing State Function
 
