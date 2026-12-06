@@ -1,7 +1,6 @@
 ---
 title: "A Little QuakeC"
 weight: 30
-draft: true
 ---
 
 # A Little QuakeC

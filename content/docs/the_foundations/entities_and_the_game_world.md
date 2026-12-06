@@ -1,7 +1,6 @@
 ---
 title: "Entities and the Game World"
 weight: 50
-draft: true
 ---
 
 # Entities and the Game World

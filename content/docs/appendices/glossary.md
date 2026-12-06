@@ -951,3 +951,15 @@ ordinary monster AI or participating in combat.
 A corpse need not be a separate entity or have stopped
 scheduled thinking.
 
+
+## Virtual Machine (VM)
+
+The part of the Quake engine responsible for interpreting the
+compiled QuakeC instructions contained in `progs.dat`.
+
+The virtual machine executes game code and dispatches calls
+to built-in functions implemented by the engine.
+
+In the original GPL engine source, the principal QuakeC
+interpreter is implemented by `PR_ExecuteProgram()` in
+`pr_exec.c`.

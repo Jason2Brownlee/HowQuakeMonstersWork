@@ -1,7 +1,6 @@
 ---
 title: "Thinking, Time and Animation"
 weight: 70
-draft: true
 ---
 
 # Thinking, Time and Animation
