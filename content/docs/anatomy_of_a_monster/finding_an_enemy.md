@@ -5,13 +5,9 @@ weight: 90
 
 # Finding an Enemy
 
-A Knight stands at the end of a corridor. The player approaches from behind, passes through a doorway, or fires a weapon nearby. At some point, the Knight becomes aware of the player and abandons its standing behavior. What determines when this happens?
+A Knight may notice a player approaching from the front, passing behind it, or attacking nearby. It may also acquire a player that it cannot directly see. What determines whether an enemy is acquired?
 
-In the previous two chapters, we examined how the Knight stands and follows a patrol route. Both behaviors make use of the shared monster AI function `FindTarget()`. We left its implementation unexplored. We now follow that function to discover how a monster finds an enemy.
-
-The process involves more than determining whether the player is in front of the monster. Quake combines a shared player-selection mechanism, information about recently alerted monsters, distance, line-of-sight visibility and viewing direction. The rules also change depending on how far away the entity being considered is and whether it has recently exhibited hostility.
-
-By the end of the chapter, we will know how the Knight acquires an enemy, including how it can acquire a player that it cannot directly see.
+The shared monster AI function `FindTarget()` combines candidate selection, range, line-of-sight visibility, viewing direction, and recent hostility. We will examine these mechanisms to understand how Quake's monsters acquire enemies.
 
 ## Looking for an Enemy
 
@@ -554,4 +550,5 @@ flowchart TD
 
 `FindTarget()` selects a candidate through the shared sight signal or the engine's PVS-filtered player-selection mechanism. It tests eligibility, range and line-of-sight visibility, with additional direction and hostility rules that depend on the range category.
 
-The candidate may be a player or another monster. In either successful case, the function resolves the enemy to a player and calls `FoundTarget()`. In the next chapter, we will follow this call to discover how the Knight responds to acquisition and begins hunting.
+The candidate may be a player or another monster. In either successful case, the function resolves the enemy to a player and calls `FoundTarget()`. The immediate call to `FoundTarget()` connects successful enemy acquisition to the hunting machinery examined in *Waking Up and Hunting*.
+

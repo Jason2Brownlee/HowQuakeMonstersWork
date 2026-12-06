@@ -5,14 +5,13 @@ weight: 130
 
 # Running and Chasing
 
-A Knight has noticed the player and begun to hunt. It runs across the room, turns as the player retreats, and may continue pursuing after the player disappears around a corner. If it reaches the player, it can interrupt its running animation and begin swinging its sword.
+A Knight pursuing an enemy must decide whether to continue hunting, initiate an attack, or attempt movement through the physical game world. It may need to turn toward its enemy, negotiate changes in floor height, or find an alternative direction when obstructed.
 
-In the previous chapter, we examined how `HuntTarget()` prepares a monster to hunt. Here we follow the execution of the Knight's running behavior itself. We will see how the running state functions repeatedly invoke shared monster AI, how the AI decides whether to continue pursuing an enemy, and how the engine attempts to move the monster through the physical game world.
-
-The distinction between these responsibilities is important. The Knight's running animation is defined in `knight.qc`, the decision to continue pursuing is made primarily in `ai.qc`, and much of the actual movement is implemented in the engine.
+We will examine the Knight's running behavior sequence, the shared function `ai_run()`, and the engine operations underlying goal-directed movement through `movetogoal()`.
 
 ## From Hunting to Running
 
+<!-- shorten? -->
 In `ai.qc`, `HuntTarget()` prepares a monster to hunt by assigning its enemy as its movement goal, calculating a desired yaw toward the enemy and scheduling its registered running behavior callback. For the Knight, this callback is `knight_run1()`. When the scheduled function executes, the running behavior sequence begins, repeatedly invoking the shared monster AI function `ai_run()` to make pursuit and attack decisions. Hunting is the high-level behavior; the running behavior sequence is the principal means by which the Knight performs it.
 
 ## The Running Behavior Sequence
@@ -807,6 +806,6 @@ The Knight's running state functions repeatedly invoke `ai_run()`, which manages
 
 The engine checks proximity to the movement goal, turns toward a proposed direction, tests collision and floor support, and searches alternative directions when necessary. Requested movement distance is not necessarily actual displacement, and pursuit does not require a globally planned route.
 
-In the next chapter, *Deciding to Attack*, we examine the decision that can interrupt ordinary pursuit and initiate an attack.
+One decision takes precedence over ordinary pursuit: whether to initiate an attack. The shared attack-selection machinery is examined in *Deciding to Attack*.
 
 

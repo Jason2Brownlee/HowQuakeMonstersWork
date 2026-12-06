@@ -5,9 +5,9 @@ weight: 210
 
 # Dying
 
-In the preceding chapter, we examined how a Knight responds to damage it survives. Here we follow fatal damage through shared death processing, the Knight's death callback, and the resulting changes to the entities in the game world.
+A Knight that receives fatal damage can perform either of two normal death animation sequences or break apart into a head and three additional body parts.
 
-The Knight can play either of two normal death animation sequences or break apart into a head and three additional body parts. Both outcomes begin with the same shared game logic.
+Both outcomes begin with shared death processing in `Killed()`. We will examine how the game records the death, changes the monster's physical properties, invokes its death callback, and establishes the behavior of the resulting corpse or gibs.
 
 ## Receiving Fatal Damage
 
@@ -579,4 +579,5 @@ The following table compares the original Knight entity after normal death or gi
 
 The Knight's death callback either initiates a normal death behavior sequence that leaves a non-solid corpse or uses shared functions to transform the original entity into a head and create three additional gibs. The corpse continues scheduled thinking, the head stops thinking, and the additional gibs schedule their removal. The engine controls their subsequent physical movement.
 
-In the next chapter, we will combine the mechanisms studied so far into a complete account of a Knight encounter.
+These death behaviors complete our investigation of the individual mechanisms of the Knight. We bring them together into a model of the complete monster in *The Complete Knight*.
+

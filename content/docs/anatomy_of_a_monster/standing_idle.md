@@ -125,4 +125,5 @@ Other events, such as activation through the monster's use callback or receiving
 
 ## Summary
 
-The Knight's standing behavior consists of nine state functions that repeatedly invoke the shared function `ai_stand()`. This function attempts to acquire an enemy and checks the monster's pause deadline. It can initiate hunting or walking; otherwise, the default continuation remains in place and the standing sequence continues.
+The Knight's standing behavior consists of nine state functions that repeatedly invoke the shared function `ai_stand()`. This function attempts to acquire an enemy and checks the monster's pause deadline. It can initiate hunting or walking; otherwise, the default continuation remains in place and the standing sequence continues. The walking behavior initiated through `th_walk()` is examined in *Walking and Patrolling*.
+

@@ -5,7 +5,7 @@ weight: 150
 
 # Deciding to Attack
 
-In the previous chapter, we examined how the Knight pursues its enemy. In this chapter, we examine how the shared monster AI decides when to attack and how the Knight chooses between its two attacks.
+A Knight pursuing an enemy does not necessarily continue running until it encounters an obstruction. Its running logic can interrupt pursuit and initiate one of two sword attacks.
 
 Three operations are involved: selecting an attack, executing the selected behavior sequence, and attempting to inflict damage. In the Knight's implementation, selecting an attack immediately begins its execution, but neither selecting nor beginning an attack establishes that the enemy will receive damage. That depends on game logic executed during the attack sequence.
 
@@ -326,4 +326,5 @@ Recall that `HuntTarget()` calls `SUB_AttackFinished(1)` when a monster begins h
 
 `CheckAnyAttack()` checks visibility and dispatches to a monster-specific attack-selection function or to `CheckAttack()`. The generic selector tests the attack path and prioritizes eligible melee attacks over missile attacks. The missile branch checks the cooldown and uses range-dependent probabilities; the melee branch does neither.
 
-The Knight selects its standing or running attack according to distance. The selected behavior begins immediately, replacing the running sequence's default continuation. In the next chapter, *Swinging a Sword*, we examine attack execution and the separate game logic responsible for damage attempts.
+The Knight selects its standing or running attack according to distance. The selected behavior begins immediately, replacing the running sequence's default continuation. The execution of the selected attack, including its movement and damage attempts, is examined in *Swinging a Sword*.
+

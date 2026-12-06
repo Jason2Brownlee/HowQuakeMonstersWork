@@ -5,9 +5,9 @@ weight: 30
 
 # Creating and Starting a Monster
 
-In the previous chapter, we examined how the Knight's state functions select animation frames, execute game logic and schedule continuations. We have not yet examined how the first state function is invoked.
+A Knight begins as an entity defined in a map. Before it can stand, walk, or acquire an enemy, the game code must establish its physical properties, register its behavior callbacks, and initiate its first behavior.
 
-The initialization of a Knight illustrates how monster-specific code, shared game logic and the engine work together to establish a functioning monster. We will follow three functions:
+The initialization of a Knight illustrates how monster-specific code, shared game logic, and the engine cooperate to establish a functioning monster.
 
 | Function | Source File | Responsibility |
 |---|---|---|
@@ -466,4 +466,6 @@ When the engine executes `FoundTarget()` in `ai.qc`, that function invokes `Hunt
 
 A monster is initialized in two phases. Its spawn function configures an existing map entity with monster-specific resources, physical properties, health and behavior callbacks. The shared function `walkmonster_start()` schedules deferred initialization and increments the monster counter. The engine subsequently invokes `walkmonster_start_go()`, which performs floor placement, establishes common monster properties, resolves the movement target and initiates behavior through the registered callbacks.
 
-The invoked state functions establish the continuations that allow the monster to keep thinking. Its use callback provides a separate way to acquire an enemy and schedule a response. With initialization complete, we can examine how the state functions invoke shared monster AI, beginning with the standing behavior.
+The invoked state functions establish the continuations that allow the monster to keep thinking. Its use callback provides a separate way to acquire an enemy and schedule a response. The behavior callbacks established during initialization provide the entry points for the standing and walking behaviors examined in the following chapters.
+
+

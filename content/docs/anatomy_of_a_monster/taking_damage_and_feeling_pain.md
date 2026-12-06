@@ -455,4 +455,5 @@ Each applicable hit postpones eligibility for another pain response until five s
 
 `T_Damage()` applies health damage before considering enemy reassignment and invoking the pain callback. Damage-induced target acquisition can initiate hunting without `FindTarget()`, while `knight_pain()` independently decides whether to initiate a pain behavior sequence. Either operation can replace the Knight's scheduled continuation, even though the pain deadline restricts only pain behavior.
 
-In the next chapter, we examine the fatal-damage path through `Killed()` and the Knight's death callback.
+When the recipient's health becomes nonpositive, `T_Damage()` instead invokes `Killed()`, beginning the death-processing mechanism examined in *Dying*.
+

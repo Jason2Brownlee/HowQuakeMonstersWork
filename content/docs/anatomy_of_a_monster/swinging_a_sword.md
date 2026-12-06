@@ -5,8 +5,6 @@ weight: 170
 
 # Swinging a Sword
 
-In the previous chapter, we examined how the Knight selects an attack. Now we will follow its two sword attacks through to completion.
-
 Although the player sees a sword being swung, the game code does not simulate contact between the sword and the enemy. The state functions coordinate animation, sound, movement, and damage attempts. Shared monster AI functions perform the spatial tests that determine whether to request damage.
 
 We will examine the attack sequences in `knight.qc`, the shared helpers in `fight.qc`, and the obstruction test in `combat.qc`.
@@ -501,4 +499,5 @@ The maximum and expected total calculated damage values assume that every damage
 
 The sword animation does not itself inflict damage. The state functions determine when to select animation frames, request movement, and invoke shared melee helpers. Those helpers evaluate spatial conditions and calculate damage, passing each eligible request immediately to `T_Damage()`.
 
-In the next chapter, we will reverse the perspective and examine what happens when the Knight receives damage.
+Each successful damage attempt enters the shared damage-processing function `T_Damage()`, whose implementation is examined in *Taking Damage and Feeling Pain*.
+

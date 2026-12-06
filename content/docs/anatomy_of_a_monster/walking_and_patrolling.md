@@ -5,9 +5,9 @@ weight: 70
 
 # Walking and Patrolling
 
-In the previous chapter, we examined how the Knight stands in place, advancing through its standing animation sequence while looking for an enemy. Some Knights instead walk through the environment, visiting destinations specified by the map author.
+Some Knights stand in place, while others walk through the environment, visiting destinations specified by the map author.
 
-Patrolling emerges from the cooperation of the Knight's state functions, shared monster AI, engine movement operations, and entities placed in the map. In this chapter, we examine how these mechanisms coordinate walking and advance the monster along a patrol route.
+Patrolling emerges from the cooperation of the Knight's state functions, shared monster AI, engine movement operations, and patrol point entities. We will examine how `ai_walk()` requests movement and how the touch callback `t_movetarget()` advances the monster along its patrol route.
 
 ## The Walking Behavior Sequence
 
@@ -519,4 +519,5 @@ The Knight's walking behavior sequence coordinates animation with repeated calls
 
 A patrol is implemented through a chain of entities, goal-directed movement, and contact events, not through a separate pathfinding algorithm. The movement goal identifies the current destination, and the patrol point's touch callback selects the next destination or invokes the standing behavior callback when the route terminates. Scheduled thinking and event-driven execution cooperate to produce the patrol.
 
-Both standing and walking invoke `FindTarget()`. In the next chapter, we examine how a monster acquires an enemy.
+Both standing and walking depend on `FindTarget()` to acquire an enemy. Its implementation is examined in *Finding an Enemy*.
+

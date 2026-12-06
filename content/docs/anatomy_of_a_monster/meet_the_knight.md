@@ -5,9 +5,9 @@ weight: 10
 
 # Meet the Knight
 
-We will investigate the Knight as a case study of how monsters work in the original Quake, from initialization through to death.
+Before investigating the individual mechanisms that implement monster behavior, we need an overview of the Knight and the organization of its source code.
 
-The Knight is a grounded melee monster that uses much of the shared infrastructure for monster initialization, perception, movement, combat and damage processing. Its relatively simple implementation allows us to study these mechanisms without first having to understand projectile attacks, hitscan weapons, flying, swimming or specialized jumping behavior. When we investigate other monsters, we can concentrate on the mechanisms that distinguish them from the Knight.
+We will identify its observable behaviors, examine the structure of `knight.qc`, and establish how its state functions and registered behavior callbacks cooperate with shared monster AI.
 
 ## The Knight in the Game
 
@@ -209,24 +209,6 @@ flowchart TB
 
 *Figure: A conceptual map of the principal components involved in the Knight's implementation. The connections indicate interactions between components rather than individual function calls or a strict hierarchy of dependencies.*
 
-## Our Investigation of the Knight
+## Summary
 
-The following chapters examine the mechanisms of the Knight in roughly the order in which they arise during an encounter. This is the order of our investigation, not a fixed sequence of events in the game.
-
-| Chapter | Principal Question |
-|---|---|
-| Creating and Starting a Monster | How is a Knight created and activated? |
-| Standing Idle | What happens while the Knight appears to do nothing? |
-| Walking and Patrolling | How does the Knight follow a predetermined route? |
-| Finding an Enemy | How does the Knight become aware of an enemy? |
-| Waking Up and Hunting | How does awareness of an enemy become pursuit? |
-| Running and Chasing | How does the Knight move toward an enemy? |
-| Deciding to Attack | How does the Knight decide when and how to attack? |
-| Swinging a Sword | How does an attack animation result in damage? |
-| Taking Damage and Feeling Pain | How does the Knight respond to receiving damage? |
-| Dying | What happens when the Knight is killed? |
-| The Complete Knight | How do all of these mechanisms work together? |
-
-## Chapter Summary
-
-The Knight's implementation consists largely of behavior sequences that combine animation frames, scheduled continuations and game logic. Much of its intelligence is implemented in shared QuakeC functions, while registered behavior callbacks allow shared code to initiate monster-specific behaviors. Both the monster-specific and shared code rely on services provided by the engine. In the next chapter, we will begin tracing these mechanisms with `monster_knight()` and the initialization of a monster.
+The Knight's implementation consists largely of behavior sequences that combine animation frames, scheduled continuations and game logic. Much of its intelligence is implemented in shared QuakeC functions, while registered behavior callbacks allow shared code to initiate monster-specific behaviors. Both the monster-specific and shared code rely on services provided by the engine. Before these behavior sequences can execute, the monster must be initialized and its behavior callbacks registered, as examined in *Creating and Starting a Monster*.

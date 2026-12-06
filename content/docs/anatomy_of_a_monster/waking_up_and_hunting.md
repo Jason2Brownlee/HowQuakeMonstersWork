@@ -7,9 +7,7 @@ weight: 110
 
 A Knight stands at the end of a corridor. As the player approaches, the Knight notices the player, makes its distinctive sight sound, and begins to run toward them.
 
-We have already examined how the Knight stands, walks along a patrol route, and attempts to acquire an enemy. We now examine what happens after successful target acquisition.
-
-Three ordinary functions in `ai.qc` implement the transition:
+Acquiring an enemy and initiating hunting are separate operations. Three ordinary functions in `ai.qc` implement the transition from an established enemy relationship to the running behavior.
 
 | Function | Responsibility |
 |---|---|
@@ -237,4 +235,4 @@ The initial deferral of `FoundTarget()` during map activation adds a nominal 0.1
 
 Assigning an enemy and initiating hunting are separate responsibilities. Ordinary detection, map activation, and damage-induced enemy acquisition all converge on `FoundTarget()`, which processes the enemy relationship, may alert other monsters through the shared sight signal, and calls `HuntTarget()`.
 
-`HuntTarget()` establishes the movement goal and desired yaw and schedules the registered running behavior callback. The engine subsequently invokes this callback (`knight_run1()` for the Knight) when its scheduled think time is reached, unless an intervening event replaces or reschedules it. In the next chapter, we examine how the monster pursues its enemy.
+`HuntTarget()` establishes the movement goal and desired yaw and schedules the registered running behavior callback. The engine subsequently invokes this callback (`knight_run1()` for the Knight) when its scheduled think time is reached, unless an intervening event replaces or reschedules it. The running behavior scheduled by `HuntTarget()` is examined in *Running and Chasing*.

@@ -5,7 +5,9 @@ weight: 230
 
 # The Complete Knight
 
-In the preceding chapters, we investigated the Knight's implementation one mechanism at a time. We can now bring those mechanisms together into a conceptual model of its behavior and a reference to the shared game logic responsible for it. Both will serve as a starting point for studying other monsters.
+The Knight's implementation can now be understood as a collection of cooperating mechanisms rather than a collection of individual functions.
+
+We will bring these mechanisms together into a conceptual model of the monster's lifecycle, examine where its behavioral state resides, and establish a reference for investigating other monsters.
 
 ## The Complete Monster Lifecycle
 
@@ -271,3 +273,11 @@ There are also places where adding or customizing a monster may require changes 
 A new monster using the generic melee branch may simply register its own `th_melee` callback, whereas one requiring a distinct selection policy may need additional logic. Registering a new monster's callbacks does not automatically supply all monster-specific decisions.
 
 This completes our study of the Knight and establishes a reference for the rest of the book. We can now investigate other monsters by identifying which of these mechanisms they reuse, which they extend, and which require a different approach. In the next part, we will concentrate on those differences rather than repeat the ordinary monster lifecycle.
+
+## Summary
+
+The Knight's behavior emerges from the cooperation of monster-specific state functions, shared monster AI, scheduled thinking, entity fields, and event-driven execution. These mechanisms coordinate animation with decisions, movement, combat, and responses to changes in the game world without requiring a centralized behavioral controller.
+
+Much of this implementation is shared by other monsters. We can now investigate those monsters by identifying the mechanisms they reuse, the mechanisms they extend, and the additional code responsible for their distinctive behaviors.
+
+This is the starting point for our investigation beyond the Knight.
