@@ -64,23 +64,7 @@ An `entity` value identifies an entity in the game world. Assigning one entity r
 self.goalentity = self.enemy;
 ```
 
-Both fields now identify the same entity. Changes to that entity can be observed through either reference. The following figure illustrates the case in which the enemy is a player.
-
-```mermaid
-flowchart TB
-    accTitle: Two entity references to the same entity
-    accDescr: A monster has enemy and goalentity fields, both of which refer to a single player entity.
-    subgraph M[Monster entity]
-        direction TB
-        E["enemy"]
-        G["goalentity"]
-    end
-    P[Player entity]
-    E -->|references| P
-    G -->|references| P
-```
-
-*Figure: The `enemy` and `goalentity` fields contain references to the same player entity after the assignment. The arrows denote entity references, not function calls.*
+Both fields now identify the same entity. Changes to that entity can be observed through either reference.
 
 Function references are another important kind of value. We examine their use in detail below.
 
@@ -180,7 +164,7 @@ self.ideal_yaw = self.angles * '0 1 0';
 
 The multiplication produces the y component of `self.angles`, the same value available through `self.angles_y`.
 
-### Entity Flags
+### Bitwise Operators
 
 Another unusual use of numeric values is to represent individual bits. The `flags` field can represent several entity flags simultaneously. Selected flag definitions in `defs.qc` include:
 

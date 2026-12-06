@@ -140,16 +140,6 @@ These files are compiled into a single program rather than a collection of indep
 
 The `defs.qc` file contains declarations used throughout the game code, including global variables, entity fields, named constants and built-in functions. Some of these definitions establish the interface between the game code and the engine.
 
-For example, the following declarations identify global variables that we will encounter repeatedly when reading monster code:
-
-```c
-entity		self;
-entity		other;
-entity		world;
-float		time;
-float		frametime;
-```
-
 We examine the types and meaning of these variables in *A Little QuakeC*.
 
 ### Shared Monster Initialization: `monsters.qc`
@@ -221,192 +211,21 @@ flowchart TD
 
 Other game code, such as `weapons.qc`, becomes relevant when investigating particular behaviors. We introduce those files when necessary rather than attempting to examine the entire game.
 
-## Compiling the Game Code
+## Compiling and Executing the Game Code
 
-The original QuakeC compiler, QCC, is a separate development tool. It reads `progs.src`, processes the specified source files in order and writes the resulting program to `progs.dat`. John Carmack describes this procedure in the [original QCC documentation](https://github.com/id-Software/Quake-Tools/blob/master/qcc/readme.txt)[^qcc].
+The QuakeC source files are not executed directly by the engine. They are compiled into a file named `progs.dat` by the QuakeC compiler, QCC.
 
+The compiler reads `progs.src`, which identifies the source files to compile and the name of the output file. The resulting program contains instructions implementing the game logic, together with information describing its functions, global variables, and entity fields.
 
-### The Compiled Game Program
+Unlike the engine executable, `progs.dat` does not contain native machine instructions. It contains instructions intended for execution by an interpreter within the engine, commonly referred to as the QuakeC virtual machine (VM).
 
-Unlike the native engine executable, `progs.dat` contains instructions intended for interpretation by the engine. It also contains information describing the structure of the program and the data required during its execution.
+When the engine initializes a server for a map, it loads `progs.dat` into memory. This operation is performed by `PR_LoadProgs()` in the engine source file `pr_edict.c`. The engine checks that the compiled program is compatible with its implementation and makes the program available for execution. The original QuakeC source files are not required at runtime.
 
-The format is defined in `pr_comp.h`, which exists in both the compiler and engine source. The `WriteData()` function in the compiler's `qcc.c` writes the compiled program as a binary file containing a header followed by six sections.
+The engine executes individual QuakeC functions through `PR_ExecuteProgram()` in `pr_exec.c`. Rather than executing the game code as a standalone program, the engine invokes functions as needed. For example, it invokes functions to initialize entities loaded from a map, process scheduled game logic, and respond to events.
 
-```mermaid
-flowchart TD
-    accTitle: Organization of the compiled game program
-    accDescr: The progs.dat file contains a header followed by strings, statements, functions, global definitions, field definitions and global storage, in that order.
-    subgraph P["progs.dat"]
-        direction TB
-        H["Header"]
-        S["Strings"]
-        I["Statements"]
-        F["Functions"]
-        G["Global definitions"]
-        E["Field definitions"]
-        V["Global storage"]
-        H ~~~ S ~~~ I ~~~ F ~~~ G ~~~ E ~~~ V
-    end
-```
+The game code can, in turn, request services provided by the engine through built-in functions. The engine and game code also share access to information representing the game world, including global variables and entity fields.
 
-*Figure: The sections of `progs.dat` in the order written by the original QuakeC compiler. The relative sizes of the sections are not shown.*
-
-The purpose of each section is summarized below.
-
-| Section | Contents |
-|---|---|
-| Header | Format version, compatibility checksum, section offsets and counts, and the size of the entity field storage. |
-| Strings | String literals, variable names, function names and source filenames. |
-| Statements | Instructions executed by the virtual machine. |
-| Functions | Function entry points, parameter and local variable information, names and source filenames. |
-| Global definitions | Names, types and storage offsets of variables and other definitions. |
-| Field definitions | Names, types and offsets of entity fields. |
-| Global storage | Initial program values and storage used during execution. |
-
-*Table: The contents of the compiled QuakeC program.*
-
-Each compiled instruction is represented by a `dstatement_t` structure in `pr_comp.h`:
-
-```c
-typedef struct statement_s
-{
-	unsigned short	op;
-	short	a,b,c;
-} dstatement_t;
-```
-
-An instruction occupies eight bytes and consists of an opcode and three operand fields. Depending on the operation, these operands may identify locations in global storage or specify relative branch offsets. The compiler generates instructions for arithmetic, comparisons, assignments, function calls, entity field access and other operations.
-
-The function table identifies where the instructions for each ordinary QuakeC function begin. A function reference is represented by an index into this table rather than a native machine-code address. The table also retains the name of each function, allowing the engine to locate a function by name when necessary.
-
-The field definitions describe the structure of the game-code portion of an entity, rather than the contents of individual entities. They allow the engine to locate fields by name and determine how much storage is required for their values. The entities themselves are created during execution.
-
-The compiled program therefore provides both the instructions implementing the game logic and information that allows the engine to interact with that logic.
-
-### Compatibility With the Engine
-
-The compiler produces another file in addition to `progs.dat`: a C header named `progdefs.h`.
-
-The `PR_WriteProgdefs()` function in `qcc.c` generates C structures corresponding to the system globals and system fields declared in `defs.qc`. These declarations establish a shared layout through which the engine can access selected QuakeC global variables and entity fields directly.
-
-For example, the engine can access the current game time and an entity's position without looking up these variables by name each time they are required.
-
-The compiler calculates a checksum of the generated header and records it in both the header and `progs.dat`. When loading the compiled program, the engine checks this value against the expected checksum compiled into the engine. This provides a compatibility check for the definitions shared between the engine and the game code.
-
-The original compiler and the GPL engine source use compiled program format version 6 and contain generated headers with the same compatibility checksum.
-
-This arrangement makes it possible to change a monster's behavior by modifying the QuakeC source and compiling a compatible replacement `progs.dat`, without recompiling the engine or changing the monster's model. Practical instructions for compiling and running modified game code are provided in *Reading, Building and Tracing the Code*.
-
-## Executing the Game Code
-
-### Loading the Compiled Program
-
-Even in a single-player game, the server portion of the engine is responsible for simulating the game world. When the engine initializes a server for a map, `SV_SpawnServer()` in `WinQuake/sv_main.c` calls `PR_LoadProgs()`.
-
-The latter function, defined in `WinQuake/pr_edict.c`, contains the following statements:
-
-```c
-	progs = (dprograms_t *)COM_LoadHunkFile ("progs.dat");
-	if (!progs)
-		Sys_Error ("PR_LoadProgs: couldn't load progs.dat");
-```
-
-The engine loads the file into memory using its filesystem facilities and checks the program format version and compatibility checksum. It then uses the offsets recorded in the header to establish pointers to the statements, functions, strings, definitions and global storage within the loaded program.
-
-The engine also uses the entity field storage size recorded in the header to determine how much memory to allocate for each entity, together with its own engine-specific data.
-
-The compiled program remains available in memory during execution. The QuakeC source files themselves are not required.
-
-
-### The QuakeC Virtual Machine
-
-The engine contains an interpreter for the compiled QuakeC instructions, commonly referred to as the QuakeC virtual machine (VM). Its principal execution function is `PR_ExecuteProgram()` in `WinQuake/pr_exec.c`.
-
-When the engine invokes a QuakeC function, it supplies an index into the function table. The interpreter uses the corresponding function entry to locate its compiled instructions.
-
-The interpreter reads and executes instructions according to their opcodes, performing computations, accessing entity fields, branching and invoking other functions as required. When the invocation finishes, execution returns to the calling engine code.
-
-Although the original game code contains a `main()` function in `world.qc`, the engine does not execute the game code as a conventional standalone program with a single entry point. Instead, it invokes particular QuakeC functions as needed. The engine invokes game code as needed. For example, `ED_LoadFromFile()` in `WinQuake/pr_edict.c` looks up spawn functions using the classnames of entities in a map. This is how the engine invokes the game code responsible for initializing each type of monster. We examine this mechanism in *Entities and the Game World*. The engine also invokes scheduled functions and callbacks in response to game events, mechanisms we investigate in *Thinking, Time and Animation*.
-
-The engine and the game code operate on shared information, including global variables and entity fields. This allows the engine to make information such as game time available to the game code and allows the game code to modify properties such as a monster's selected animation frame.
-
-## Built-In Functions
-
-Not all functions invoked by the game code are implemented in QuakeC. A built-in function is declared in the game code but implemented by the engine. Such functions allow monsters to request movement, perform collision-related queries, play sounds and perform other operations.
-
-### Identifying a Built-In Function
-
-Built-in functions are identified by numeric declarations in `defs.qc`. For example:
-
-```c
-float(float yaw, float dist) walkmove	= #32;	// returns TRUE or FALSE
-```
-
-The declaration identifies `walkmove()` as built-in function 32. There is no ordinary QuakeC function body for this function. Its implementation resides in the engine.
-
-The `ai_forward()` function in `ai.qc` provides a short example of game code invoking this built-in:
-
-```c
-void(float dist) ai_forward =
-{
-	walkmove (self.angles_y, dist);
-};
-```
-
-The ordinary QuakeC function `ai_forward()` requests movement using the monster's current yaw and the supplied requested movement distance. The engine determines whether and how that movement can be performed.
-
-### Dispatching a Built-In Function
-
-The interpreter distinguishes calls to compiled QuakeC functions from calls to built-in functions. In `PR_ExecuteProgram()`, a negative `first_statement` value identifies a built-in; negating that value yields its index in the engine's built-in function table.
-
-For `walkmove()`, entry 32 identifies `PF_walkmove()` in `WinQuake/pr_cmds.c`. This function performs eligibility checks and, when appropriate, calls `SV_movestep()` in `WinQuake/sv_move.c` to attempt movement.
-
-```mermaid
-flowchart TD
-    accTitle: Calling the walkmove built-in function
-    accDescr: The QuakeC function ai_forward calls walkmove, which is dispatched by the interpreter to PF_walkmove in the engine. PF_walkmove conditionally calls SV_movestep.
-    subgraph QC["Game code"]
-        direction TB
-        A["ai_forward()<br/>ai.qc"]
-        B["walkmove()<br/>Built-in 32, declared in defs.qc"]
-        A -->|Immediate call| B
-    end
-    subgraph ENGINE["Engine"]
-        direction TB
-        C["PF_walkmove()<br/>pr_cmds.c"]
-        D["SV_movestep()<br/>sv_move.c"]
-        C -->|Conditional immediate call| D
-    end
-    B -->|VM dispatches built-in 32| C
-```
-
-*Figure: An immediate call from ordinary QuakeC code into the engine. The built-in declaration identifies the function to dispatch; it is not a separate executable function body. The diagram omits argument handling, return values and movement details.*
-
-When we encounter a built-in function during our investigation, we may need to follow its implementation into the engine. We examine the movement operations in detail in *Running and Chasing*.
-
-The following are some of the built-in functions used by monsters:
-
-| Built-In Function | Number | Purpose |
-|---|---:|---|
-| `makevectors()` | 1 | Calculate directional vectors |
-| `setmodel()` | 3 | Assign a model |
-| `setsize()` | 4 | Establish a bounding box |
-| `random()` | 7 | Generate a random number |
-| `sound()` | 8 | Request sound playback |
-| `traceline()` | 16 | Perform a line trace |
-| `checkclient()` | 17 | Obtain a potential player candidate |
-| `walkmove()` | 32 | Attempt movement |
-| `droptofloor()` | 34 | Attempt floor placement |
-| `ChangeYaw()` | 49 | Turn toward the desired yaw |
-| `movetogoal()` | 67 | Attempt goal-directed movement |
-
-*Table: Selected built-in functions declared in `defs.qc`.*
-
-Shared monster AI functions such as `ai_walk()` are not built-in functions. They are implemented in QuakeC and can invoke built-in functions such as `movetogoal()` when an operation requires services provided by the engine.
-
-## From Source Code to the Running Game
-
-The game code is compiled during development and executed by the engine at runtime. The engine invokes QuakeC functions, while the executing game code requests engine services through built-in functions. Both operate on information representing the game world.
+This separation makes it possible to modify a monster's behavior by changing its QuakeC implementation and compiling a compatible replacement `progs.dat`, without recompiling the engine or modifying the monster's model.
 
 ```mermaid
 flowchart TD
@@ -435,7 +254,17 @@ flowchart TD
 
 *Figure: The relationship between the QuakeC source files, compilation and runtime execution. The VM is part of the engine. Labeled arrows indicate compilation, data loading or function invocation; undirected lines indicate access to shared information. This is a conceptual architecture diagram, not an execution trace.*
 
-Most of our investigation concerns the QuakeC source files, but understanding their relationship with the engine allows us to follow the implementation of a monster's behavior wherever it resides.
+Most of our investigation concerns the QuakeC source files. When the implementation of a particular operation resides in the engine, we follow the code into the engine as necessary.
+
+## Built-In Functions
+
+Not all functions invoked by the game code are implemented in QuakeC. Some are declared in the game code but implemented by the engine. These are referred to as built-in functions.
+
+For example, the shared monster AI can use the `walkmove()` built-in function to attempt movement, `traceline()` to perform a collision-related query, and `sound()` to request sound playback.
+
+The distinction is important when investigating monster behavior. The functions `ai_stand()`, `ai_walk()`, and `ai_run()` are implemented in QuakeC, whereas some of the operations they perform rely on built-in functions provided by the engine.
+
+We examine how built-in functions are declared and how to locate their implementations in *A Little QuakeC*.
 
 ## Summary
 
