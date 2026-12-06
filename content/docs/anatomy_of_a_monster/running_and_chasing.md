@@ -40,17 +40,31 @@ The first state function additionally has an approximately 20 percent chance of 
 
 ```mermaid
 flowchart TD
-    R1["knight_run1()"] -.-> R2["knight_run2()"]
-    R2 -.-> R3["knight_run3()"]
-    R3 -.-> R4["knight_run4()"]
-    R4 -.-> R5["knight_run5()"]
-    R5 -.-> R6["knight_run6()"]
-    R6 -.-> R7["knight_run7()"]
-    R7 -.-> R8["knight_run8()"]
+    accTitle: Default continuations of the Knight's running sequence
+    accDescr: Eight running state functions select frames runb1 through runb8. Each schedules the next function by default, and the eighth schedules the first. Interruptions are omitted.
+    R1["knight_run1()<br/>$runb1"]
+    R2["knight_run2()<br/>$runb2"]
+    R3["knight_run3()<br/>$runb3"]
+    R4["knight_run4()<br/>$runb4"]
+    R5["knight_run5()<br/>$runb5"]
+    R6["knight_run6()<br/>$runb6"]
+    R7["knight_run7()<br/>$runb7"]
+    R8["knight_run8()<br/>$runb8"]
+
+    R1 -.-> R2
+    R2 -.-> R3
+    R3 -.-> R4
+    R4 -.-> R5
+    R5 -.-> R6
+    R6 -.-> R7
+    R7 -.-> R8
     R8 -.-> R1
+
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
 ```
 
-*Figure: The Knight's running behavior sequence. Dashed arrows represent default continuations. Each state function selects its corresponding running animation frame and immediately invokes the shared running function. Possible interruptions are omitted.*
+*Figure: The Knight's running behavior sequence. Each node identifies a state function and its associated animation frame. Dashed arrows represent default continuations. Each state function immediately invokes `ai_run()`. Possible interruptions are omitted.*
 
 Each running state function invokes `ai_run()`, giving the Knight approximately ten opportunities per second to reconsider its actions at the default 0.1-second scheduling interval.
 
@@ -151,50 +165,91 @@ The following three diagrams follow the successive stages of `ai_run()`. A retur
 
 ```mermaid
 flowchart TD
-    A["ai_run(dist): movedist = dist"] --> B{"Enemy health is zero or less?"}
-    B -->|Yes| C["enemy = world"]
-    C --> D{"Previous enemy has positive health?"}
-    D -->|Yes| E["Restore oldenemy; HuntTarget()"]
-    D -->|No| F{"movetarget exists?"}
-    F -->|Yes| G["th_walk(); return"]
-    F -->|No| H["th_stand(); return"]
-    B -->|No| I["Stage 2: Update enemy information"]
-    E --> I
+    accTitle: ai_run stage 1: checking the enemy
+    accDescr: A dead enemy is cleared. A living oldenemy is restored and HuntTarget is called before continuing. Otherwise walking or standing is invoked immediately and ai_run returns. A living current enemy proceeds directly to stage 2.
+    A["ai_run(dist)<br/>movedist = dist"] --> B{"self.enemy.health <= 0?"}
+    B -->|Yes| C["self.enemy = world"]
+    C --> D{"self.oldenemy.health > 0?"}
+    D -->|Yes| E["self.enemy = self.oldenemy"]
+    E --> T["HuntTarget()"]
+    D -->|No| F{"self.movetarget<br/>is nonzero?"}
+    F -->|Yes| G["self.th_walk()"]
+    F -->|No| H["self.th_stand()"]
+    G --> R["Return"]
+    H --> R
+    B -->|No| I["Continue to stage 2"]
+    T -->|After return| I
+
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    class B,D,F decision;
+    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    class R,I terminal;
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
 ```
 
-*Figure: Stage 1 of `ai_run()`: checking, restoring or abandoning the current enemy. Solid arrows represent control flow.*
+*Figure: Stage 1 of `ai_run()`: checking, restoring or abandoning the current enemy. Solid arrows represent control flow and immediate calls. Restoring a previous enemy through `HuntTarget()` does not end the current invocation.*
 
 ```mermaid
 flowchart TD
-    A["Stage 2: Refresh show_hostile; evaluate enemy_vis"] --> B{"Enemy visible?"}
-    B -->|Yes| C["search_time = time + 5"]
-    B -->|No| D{"coop and search deadline expired?"}
+    accTitle: ai_run stage 2: updating enemy information
+    accDescr: Refresh the hostility deadline and evaluate visibility. A visible enemy refreshes the search deadline. Only cooperative play with an expired deadline calls FindTarget. Successful acquisition returns; otherwise the remaining shared enemy globals are calculated and execution continues to stage 3.
+    A["Stage 2<br/>self.show_hostile = time + 1"] --> V["enemy_vis = visible(self.enemy)"]
+    V --> B{"enemy_vis?"}
+    B -->|Yes| C["self.search_time = time + 5"]
+    B -->|No| D{"coop and<br/>self.search_time &lt; time?"}
     C --> D
-    D -->|Yes| E{"FindTarget() succeeds?"}
-    E -->|Yes| F["Return"]
-    D -->|No| G["Calculate enemy_infront, enemy_range, enemy_yaw"]
-    E -->|No| G
-    G --> H["Stage 3: Select an attack or move"]
+    D -->|Yes| E["FindTarget()"]
+    E --> Q{"Target found?"}
+    Q -->|Yes| F["Return"]
+    D -->|No| G["Calculate enemy_infront,<br/>enemy_range and enemy_yaw"]
+    Q -->|No| G
+    G --> H["Continue to stage 3"]
+
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    class B,D,Q decision;
+    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    class F,H terminal;
+    classDef shared fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    class V,G shared;
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
 ```
 
-*Figure: Stage 2 of `ai_run()`: updating information about the enemy and, in cooperative play, possibly acquiring another enemy. Solid arrows represent control flow.*
+*Figure: Stage 2 of `ai_run()`: updating information about the enemy and, in cooperative play, possibly acquiring another enemy. Gray operation rectangles identify writes to shared enemy-information globals. Solid arrows represent control flow and immediate calls.*
 
 ```mermaid
 flowchart TD
-    A["Stage 3: Attack or movement decisions"] --> B{"AS_MISSILE?"}
-    B -->|Yes| C["ai_run_missile(); return"]
-    B -->|No| D{"AS_MELEE?"}
-    D -->|Yes| E["ai_run_melee(); return"]
-    D -->|No| F{"CheckAnyAttack() succeeds?"}
-    F -->|Yes| G["Return"]
-    F -->|No| H{"AS_SLIDING?"}
-    H -->|Yes| I["ai_run_slide(); return"]
-    H -->|No| J["movetogoal(dist); return"]
-    classDef other fill:#eeeeee,stroke:#888888,color:#333333
-    class C,E,I other
+    accTitle: ai_run stage 3: attack or movement decisions
+    accDescr: Pending missile and melee attacks take precedence over CheckAnyAttack. If no attack is selected, sliding is checked before the ordinary movement request. Gray helper nodes identify branches not ordinarily used by the Knight. The final movement call is an engine built-in.
+    A["Stage 3"] --> B{"attack_state<br/>is AS_MISSILE?"}
+    B -->|Yes| C["ai_run_missile()"]
+    B -->|No| D{"attack_state<br/>is AS_MELEE?"}
+    D -->|Yes| E["ai_run_melee()"]
+    D -->|No| F["CheckAnyAttack()"]
+    F --> Q{"Attack selected?"}
+    Q -->|No| H{"attack_state<br/>is AS_SLIDING?"}
+    H -->|Yes| I["ai_run_slide()"]
+    H -->|No| J["movetogoal(dist)"]
+    C --> R["Return"]
+    E --> R
+    Q -->|Yes| R
+    I --> R
+    J --> Z["End of function"]
+
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    class B,D,Q,H decision;
+    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    class A,R,Z terminal;
+    classDef other fill:#f3f5f6,stroke:#8799a5,color:#4c606e,stroke-width:1.3px;
+    class C,E,I other;
+    classDef engine fill:#eaf4f0,stroke:#28665e,color:#20313d,stroke-width:1.3px;
+    class J engine;
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
 ```
 
-*Figure: Stage 3 of `ai_run()`: selecting an attack or continuing movement. Solid arrows represent control flow. Shaded branches are not ordinarily used by the Knight; the pending attack branches are examined in the Ogre chapter and the sliding branch in the Scrag chapter.*
+*Figure: Stage 3 of `ai_run()`: selecting an attack or continuing movement. Solid arrows represent control flow and immediate calls. Muted gray helper nodes identify branches not ordinarily used by the Knight; the pending attack branches are examined in the Ogre chapter and the sliding branch in the Scrag chapter. The teal node identifies an engine built-in call.*
 
 ## Checking the Enemy
 
@@ -732,28 +787,37 @@ The complete selection order can be summarized as follows:
 
 ```mermaid
 flowchart TD
-    A["Calculate olddir, turnaround and goal-oriented candidates"] --> B{"Usable diagonal succeeds?"}
+    accTitle: Local directional search in SV_NewChaseDir
+    accDescr: Try an eligible diagonal, then eligible cardinal candidates, the previous quantized direction, the general angular search excluding turnaround, and finally turnaround. A successful step-direction result ends the search. If none succeeds, restore the previous quantized desired yaw and check floor support.
+    A["Calculate olddir, turnaround<br/>and goal-oriented candidates"] --> B{"Eligible diagonal<br/>succeeds?"}
     B -->|Yes| Z["Return"]
-    B -->|No| C["Possibly swap cardinal candidate order"]
-    C --> D{"First eligible cardinal succeeds?"}
+    B -->|No| C["Possibly swap cardinal<br/>candidate order"]
+    C --> D{"First eligible cardinal<br/>succeeds?"}
     D -->|Yes| Z
-    D -->|No| E{"Second eligible cardinal succeeds?"}
+    D -->|No| E{"Second eligible cardinal<br/>succeeds?"}
     E -->|Yes| Z
-    E -->|No| F{"Previous quantized direction succeeds?"}
+    E -->|No| F{"Valid olddir<br/>succeeds?"}
     F -->|Yes| Z
-    F -->|No| G["Choose ascending or descending angular order"]
-    G --> H{"Any 45-degree candidate except turnaround succeeds?"}
+    F -->|No| G["Choose ascending or<br/>descending angular order"]
+    G --> H{"Any 45-degree candidate<br/>except turnaround succeeds?"}
     H -->|Yes| Z
-    H -->|No| I{"Turnaround succeeds?"}
+    H -->|No| I{"Valid turnaround<br/>succeeds?"}
     I -->|Yes| Z
-    I -->|No| J["Restore olddir as desired yaw"]
-    J --> K{"Adequate floor support?"}
-    K -->|Yes| Z
-    K -->|No| L["Mark FL_PARTIALGROUND"]
-    L --> Z
+    I -->|No| J["actor->v.ideal_yaw = olddir"]
+    J --> K{"SV_CheckBottom(actor)<br/>succeeds?"}
+    K -->|No| L["SV_FixCheckBottom(actor)<br/>Mark FL_PARTIALGROUND"]
+    K -->|Yes| X["End of function"]
+    L --> X
+
+    classDef default fill:#eaf4f0,stroke:#28665e,color:#20313d,stroke-width:1.3px;
+    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    class B,D,E,F,H,I,K decision;
+    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    class Z,X terminal;
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
 ```
 
-*Figure: The local directional search performed by `SV_NewChaseDir()`. Solid arrows represent control flow. A successful direction means `SV_StepDirection()` returned true, not necessarily that actual displacement occurred.*
+*Figure: The local directional search performed by `SV_NewChaseDir()`. Teal operation nodes identify engine code; solid arrows represent control flow. Candidate eligibility checks and the individual iterations of the angular search are summarized. A successful direction means `SV_StepDirection()` returned true, not necessarily that actual displacement occurred.*
 
 Randomness and the relative horizontal differences influence the order in which the cardinal directions are tried. The C code uses `abs()` in that comparison, so in the supplied implementation the floating-point differences are converted to integer arguments; it is not a floating-point absolute-value comparison. The fallback search then attempts angles at 45-degree intervals, in either ascending or descending order according to another random choice. The turnaround direction is excluded from the direct diagonal, cardinal and general fallback searches, and is normally considered last.
 
@@ -785,20 +849,31 @@ The relationship between the running behavior sequence, shared monster AI and th
 
 ```mermaid
 flowchart TD
+    accTitle: Selected calls from QuakeC running behavior into the engine
+    accDescr: A running state function calls ai_run. Ordinary pursuit calls the movetogoal built-in, implemented by SV_MoveToGoal. The engine may call SV_StepDirection directly or through SV_NewChaseDir. SV_StepDirection calls SV_movestep. Other calls are omitted.
     subgraph QC["QuakeC game code"]
+        direction TB
         A["Running state function"] --> B["ai_run(dist)"]
-        B --> C["movetogoal(dist)"]
+        B --> C["movetogoal(dist)<br/>Built-in #67"]
     end
-    subgraph ENG["Engine"]
+    subgraph ENG["Quake engine"]
+        direction TB
         D["SV_MoveToGoal()"] --> E["SV_StepDirection()"]
         D --> F["SV_NewChaseDir()"]
         F --> E
         E --> G["SV_movestep()"]
     end
-    C --> D
+    C -->|Built-in dispatch| D
+
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    classDef engine fill:#eaf4f0,stroke:#28665e,color:#20313d,stroke-width:1.3px;
+    class D,E,F,G engine;
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    style QC fill:#ffffff,stroke:#b2c0c9,color:#20313d;
+    style ENG fill:#ffffff,stroke:#b2c0c9,color:#20313d;
 ```
 
-*Figure: Selected immediate function calls connecting a running state function to the engine's movement implementation. Solid arrows represent immediate calls, including the transition through the built-in function interface. Not all calls occur on every invocation; turning, collision, floor-support and relinking helpers are omitted.*
+*Figure: Selected immediate function calls connecting a running state function to the engine's movement implementation. Blue nodes represent QuakeC functions and the built-in interface; teal nodes represent engine functions. Solid arrows represent immediate calls, including built-in dispatch. Not all calls occur on every invocation; turning, collision, floor-support and relinking helpers are omitted.*
 
 ## Summary
 

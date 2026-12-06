@@ -30,16 +30,16 @@ The `FoundTarget()` function is responsible for responding to the acquisition of
 ```c
 void() FoundTarget =
 {
-	if (self.enemy.classname == "player")
-	{	// let other monsters see this monster for a while
-		sight_entity = self;
-		sight_entity_time = time;
-	}
+    if (self.enemy.classname == "player")
+    {   // let other monsters see this monster for a while
+        sight_entity = self;
+        sight_entity_time = time;
+    }
 
-	self.show_hostile = time + 1;		// wake up other monsters
+    self.show_hostile = time + 1;       // wake up other monsters
 
-	SightSound ();
-	HuntTarget ();
+    SightSound ();
+    HuntTarget ();
 };
 ```
 
@@ -47,15 +47,24 @@ The function performs four operations. First, if the enemy is a player, it makes
 
 ```mermaid
 flowchart TD
-    A["FoundTarget()"] --> B{"Enemy is a player?"}
-    B -->|Yes| C["Set sight_entity and sight_entity_time"]
-    B -->|No| D["Set show_hostile to time + 1"]
+    accTitle: Processing an established enemy in FoundTarget
+    accDescr: If the enemy is a player, publish the shared sight signal. In either case set the hostility deadline, call SightSound, then call HuntTarget after SightSound returns.
+    A["FoundTarget()"] --> B{"self.enemy.classname<br/>is player?"}
+    B -->|Yes| C["sight_entity = self<br/>sight_entity_time = time"]
+    B -->|No| D["self.show_hostile = time + 1"]
     C --> D
     D --> E["SightSound()"]
-    E -->|"After return"| F["HuntTarget()"]
+    E -->|After return| F["HuntTarget()"]
+
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef deferred fill:#eaf4f0,stroke:#28665e,color:#20313d,stroke-width:1.3px;
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    class B decision;
 ```
 
-*Figure: Execution order within `FoundTarget()`. The arrows represent progression through the function.*
+*Figure: Execution order within `FoundTarget()`. Solid arrows represent control flow and immediate calls. Only a player enemy causes publication of the shared sight signal.*
 
 These operations take place during the current invocation of `FoundTarget()`, with `self` representing the monster that acquired the enemy. Neither a new animation frame nor a movement request is produced by this function or the functions it calls.
 
@@ -76,8 +85,8 @@ The hostility deadline works in conjunction with a mechanism that makes a recent
 Near the beginning of `ai.qc`, two global variables are declared:
 
 ```c
-entity	sight_entity;
-float	sight_entity_time;
+entity  sight_entity;
+float   sight_entity_time;
 ```
 
 If the monster's enemy is a player, `FoundTarget()` assigns `self` to `sight_entity` and the current game time to `sight_entity_time`. Notice that the sight entity is the alerted monster, not its player enemy.
@@ -94,25 +103,9 @@ Consider two Knights, Knight A and Knight B, and a player. Knight A can see the 
 
 Knight B cannot see the player directly, but it can see Knight A. If Knight B executes `FindTarget()` while the shared sight signal is sufficiently recent, it may select Knight A as its candidate entity. If the applicable detection tests succeed, Knight B follows Knight A's `enemy` reference to the player and establishes the player as its own enemy.
 
-```mermaid
-flowchart TD
-    subgraph First["1. Direct enemy acquisition"]
-        A1["Knight A"] -->|enemy| P1["Player"]
-        B1["Knight B"]
-    end
-    subgraph Second["2. Sight entity examined"]
-        B2["Knight B"] -->|candidate| A2["Knight A"]
-        A2 -->|enemy| P2["Player"]
-    end
-    subgraph Third["3. Indirect enemy acquisition"]
-        A3["Knight A"] -->|enemy| P3["Player"]
-        B3["Knight B"] -->|enemy| P3
-    end
-    First -->|"sight_entity = A"| Second
-    Second -->|"Tests pass; B.enemy = A.enemy"| Third
-```
+![Three successive snapshots of the shared sight signal. Knight A acquires the player, Knight B tests A as its candidate, and Knight B acquires the player indirectly and publishes a replacement signal.](figures/knight-shared-sight-signal.svg)
 
-*Figure: Indirect enemy acquisition. Knight B acquires the player by following the enemy reference of Knight A. The labeled arrows within each panel represent entity relationships.*
+*Figure: Propagation of the shared sight signal through indirect enemy acquisition. Teal arrows represent entity references, and the dashed blue line represents Knight B's candidate test, not a scheduled continuation. Each panel shows a successive snapshot of the same entities and shared globals. The symbolic publication times `tA` and `tB` need not be different. Knight B replaces the signal when its call to `FoundTarget()` publishes it; the earlier enemy reference of Knight A remains unchanged. This is an illustrative successful sequence, not a measured execution trace.*
 
 The detection tests concern Knight A, not the player who ultimately becomes Knight B's enemy. This is how Knight B can acquire the player without establishing direct line-of-sight visibility to the player.
 
@@ -123,8 +116,6 @@ Knight B then invokes `FoundTarget()` and publishes a new shared sight signal id
 Each publication overwrites the previous values of `sight_entity` and `sight_entity_time`. There is no list of recently alerted monsters or queue of pending alerts. Once Knight B publishes its signal, Knight A is no longer available through the earlier signal.
 
 Execution order therefore matters: the success of indirect enemy acquisition may depend on which monster is identified by the shared sight signal when another monster executes `FindTarget()`.
-
-> **🔴 EDITORIAL — EXPERIMENT:** Construct a controlled map in which Knight A can see the player and Knight B can see Knight A, but Knight B cannot see the player. Instrument `FindTarget()` and `FoundTarget()` to verify indirect enemy acquisition. Add a third monster to investigate the effect of execution order on propagation.
 
 ## Do Monsters Hear Each Other?
 
@@ -140,7 +131,7 @@ After publishing the shared sight signal when applicable and establishing the ho
 
 ```c
 else if (self.classname == "monster_knight")
-	sound (self, CHAN_VOICE, "knight/ksight.wav", 1, ATTN_NORM);
+    sound (self, CHAN_VOICE, "knight/ksight.wav", 1, ATTN_NORM);
 ```
 
 The `sound()` built-in function requests playback of `knight/ksight.wav` on the Knight's voice channel at full volume with normal distance attenuation.
@@ -154,26 +145,36 @@ The final operation performed by `FoundTarget()` is an immediate call to `HuntTa
 ```c
 void() HuntTarget =
 {
-	self.goalentity = self.enemy;
-	self.think = self.th_run;
-	self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-	self.nextthink = time + 0.1;
-	SUB_AttackFinished (1);	// wait a while before first attack
+    self.goalentity = self.enemy;
+    self.think = self.th_run;
+    self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
+    self.nextthink = time + 0.1;
+    SUB_AttackFinished (1); // wait a while before first attack
 };
 ```
 
 ```mermaid
 flowchart TD
-    A["HuntTarget()"] --> B["Set goalentity = enemy"]
-    B --> C["Set think = th_run"]
-    C --> D["Calculate ideal_yaw toward enemy"]
-    D --> E["Set nextthink = time + 0.1"]
+    accTitle: Preparing to hunt and scheduling the running behavior
+    accDescr: HuntTarget assigns the movement goal, copies the running callback into think, calculates desired yaw, sets nextthink, and immediately calls SUB_AttackFinished. The engine may later invoke the scheduled running state function.
+    A["HuntTarget()"] --> B["self.goalentity = self.enemy"]
+    B --> C["self.think = self.th_run"]
+    C --> D["Calculate self.ideal_yaw<br/>with vectoyaw()"]
+    D --> E["self.nextthink = time + 0.1"]
     E --> F["SUB_AttackFinished(1)"]
-    F -->|"After return"| G["HuntTarget() returns"]
-    G -.->|"Scheduled for time + 0.1"| H["Registered running behavior entry point"]
+    F -->|After return| G["End of HuntTarget()"]
+    G -.->|Engine invokes at scheduled time| H["Running behavior entry point<br/>Knight: knight_run1()"]
+
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef deferred fill:#eaf4f0,stroke:#28665e,color:#20313d,stroke-width:1.3px;
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    class G terminal;
+    class H deferred;
 ```
 
-*Figure: Operations performed by `HuntTarget()`. Solid arrows represent execution order, including the immediate call to `SUB_AttackFinished()`. The dashed arrow represents deferred execution of the running behavior entry point, assuming no intervening interruption.*
+*Figure: Operations performed by `HuntTarget()`. Solid arrows represent execution order, including the immediate call to `SUB_AttackFinished()`. The dashed arrow represents subsequent engine execution using the schedule established earlier in the function, assuming no intervening interruption. Returning from `HuntTarget()` does not itself invoke the running behavior.*
 
 First, `HuntTarget()` assigns `enemy` to `goalentity`. The enemy identifies the opponent being hunted, whereas the movement goal identifies the entity toward which movement is attempted. For a patrolling monster, the enemy replaces the patrol point as the movement goal. The function does not modify `movetarget`, which retains the current movement target so that the monster can potentially resume its patrol later.
 
@@ -190,17 +191,15 @@ The function `SUB_AttackFinished()` is defined in `subs.qc`:
 ```c
 void(float normal) SUB_AttackFinished =
 {
-	self.cnt = 0;		// refire count for nightmare
-	if (skill != 3)
-		self.attack_finished = time + normal;
+    self.cnt = 0;       // refire count for nightmare
+    if (skill != 3)
+        self.attack_finished = time + normal;
 };
 ```
 
 The function resets `cnt`, the refire count used on Nightmare difficulty. On all other difficulties (`skill != 3`), it sets `attack_finished` to the current game time plus the supplied interval. The call from `HuntTarget()` therefore establishes an attack cooldown ending one second into the future. On Nightmare, the existing value of `attack_finished` is left unchanged.
 
 This deadline does not necessarily delay the monster's first attack. In particular, a Knight may begin an otherwise eligible melee attack during its first running state function. We will examine why in *Deciding to Attack*.
-
-> **🔴 EDITORIAL — EXPERIMENT:** Arrange for a Knight to acquire a player within melee range. Record `attack_finished` and the time of the first attack state function to verify that the initial cooldown does not delay an otherwise eligible melee attack.
 
 ## Leaving the Standing or Walking Sequence
 
@@ -217,15 +216,24 @@ Neither mechanism requires successful execution of `FindTarget()`. All three pat
 
 ```mermaid
 flowchart TD
-    A["FindTarget()"] -->|"Enemy assigned"| D["FoundTarget()"]
-    B["monster_use()"] -.->|"Enemy assigned; t + 0.1"| D
-    C["T_Damage()"] -->|"Eligible attacker assigned"| D
-    D -->|"First"| E["SightSound()"]
-    D -->|"After SightSound returns"| F["HuntTarget()"]
-    F -.->|"Scheduled for time + 0.1"| G["knight_run1()"]
+    accTitle: Three paths to the shared hunting machinery
+    accDescr: Successful detection and eligible damage immediately call FoundTarget. Map activation schedules it for time plus 0.1. FoundTarget calls SightSound first and HuntTarget second. HuntTarget schedules the running behavior, knight_run1 for a Knight.
+    A["FindTarget()"] -->|Enemy assigned| D["FoundTarget()"]
+    B["monster_use()"] -.->|Scheduled for time + 0.1| D
+    C["T_Damage()"] -->|Attacker assigned| D
+    D -->|First call| E["SightSound()"]
+    D -->|Second call| F["HuntTarget()"]
+    F -.->|Scheduled for time + 0.1| G["knight_run1()"]
+
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef deferred fill:#eaf4f0,stroke:#28665e,color:#20313d,stroke-width:1.3px;
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    class G deferred;
 ```
 
-*Figure: Three mechanisms for initiating hunting. Solid arrows represent immediate function calls. Dashed arrows represent scheduled continuations. Eligibility checks and possible interruptions are omitted.*
+*Figure: Three mechanisms for initiating hunting after an enemy has been assigned. Solid arrows represent immediate function calls, and dashed arrows represent scheduled continuations invoked by the engine. `FoundTarget()` calls `SightSound()` first and calls `HuntTarget()` only after it returns. The two scheduled delays are relative to the game time of their respective scheduling operations. Eligibility checks and possible interruptions are omitted.*
 
 The initial deferral of `FoundTarget()` during map activation adds a nominal 0.1-second interval before the usual 0.1-second scheduled delay for running. The delays are game-time intervals, not measurements of elapsed real-world time.
 
