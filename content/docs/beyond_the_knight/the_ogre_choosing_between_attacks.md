@@ -12,3 +12,4 @@ weight: 30
 - Study `ogre_melee()`, chainsaw attack variants and their timed damage checks.
 - Investigate apparent inconsistencies such as an assigned attack chance not subsequently tested; confirm against the pinned code.
 - Figure: pending attack versus executing attack, plus a chainsaw animation timeline.
+

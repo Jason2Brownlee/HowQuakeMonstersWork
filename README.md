@@ -12,7 +12,7 @@ You are free to copy, redistribute and modify this work under the terms of that 
 
 This book reproduces and discusses portions of the original Quake source code, copyright © 1996–1997 id Software, Inc., released under the GNU General Public License, version 2 or later.
 
-The primary source code reference is the [official GPL release of QuakeC version 1.01](https://github.com/id-Software/Quake-Tools/tree/master/qcc/v101qc).
+The primary source code reference is the official GPL release of QuakeC version 1.01 and the Quake engine.
 
 Original Quake game assets, including models, textures, sounds, artwork and other third-party materials, remain the property of their respective copyright holders and are not covered by this project's licence unless explicitly stated otherwise.
 
