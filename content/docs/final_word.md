@@ -1,7 +1,6 @@
 ---
 title: "Final Word"
 weight: 130
-draft: true
 ---
 
 # Final Word

@@ -1,7 +1,6 @@
 ---
 title: "Boss Monsters"
 weight: 30
-draft: true
 ---
 
 # Boss Monsters

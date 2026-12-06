@@ -1,7 +1,6 @@
 ---
 title: "Appendix C. Reading, Building and Tracing the Code"
 weight: 50
-draft: true
 ---
 
 # Appendix C. Reading, Building and Tracing the Code

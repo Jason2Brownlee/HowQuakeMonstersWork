@@ -1,7 +1,6 @@
 ---
 title: "Appendix B. Function and Field Reference"
 weight: 30
-draft: true
 ---
 
 # Appendix B. Function and Field Reference

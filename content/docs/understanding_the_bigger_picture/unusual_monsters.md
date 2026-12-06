@@ -1,7 +1,6 @@
 ---
 title: "Unusual Monsters"
 weight: 10
-draft: true
 ---
 
 # Unusual Monsters

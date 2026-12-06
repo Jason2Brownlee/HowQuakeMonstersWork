@@ -1,7 +1,6 @@
 ---
 title: "The Evolution of Quake's Monsters"
 weight: 70
-draft: true
 ---
 
 # The Evolution of Quake's Monsters

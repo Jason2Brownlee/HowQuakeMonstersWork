@@ -1,7 +1,6 @@
 ---
 title: "Difficulty, Infighting and Emergent Behaviour"
 weight: 50
-draft: true
 ---
 
 # Difficulty, Infighting and Emergent Behaviour

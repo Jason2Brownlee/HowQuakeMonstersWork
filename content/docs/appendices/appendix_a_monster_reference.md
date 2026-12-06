@@ -1,7 +1,6 @@
 ---
 title: "Appendix A. Monster Reference"
 weight: 10
-draft: true
 ---
 
 # Appendix A. Monster Reference

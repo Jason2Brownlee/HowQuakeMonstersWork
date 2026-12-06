@@ -1,7 +1,6 @@
 ---
 title: "Introduction"
 weight: 30
-draft: true
 ---
 
 # Introduction

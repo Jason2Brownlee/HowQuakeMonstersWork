@@ -1,7 +1,6 @@
 ---
 title: "How Quake Monsters Work"
 weight: 90
-draft: true
 ---
 
 # How Quake Monsters Work

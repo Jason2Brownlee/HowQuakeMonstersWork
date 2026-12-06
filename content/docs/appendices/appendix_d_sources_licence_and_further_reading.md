@@ -1,7 +1,6 @@
 ---
 title: "Appendix D. Sources, Licence and Further Reading"
 weight: 70
-draft: true
 ---
 
 # Appendix D. Sources, Licence and Further Reading
