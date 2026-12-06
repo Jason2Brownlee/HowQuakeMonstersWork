@@ -963,3 +963,34 @@ to built-in functions implemented by the engine.
 In the original GPL engine source, the principal QuakeC
 interpreter is implemented by `PR_ExecuteProgram()` in
 `pr_exec.c`.
+
+
+## Classname
+
+A string identifying a kind of entity, stored in its `classname` field.
+
+When loading a map entity, the engine uses its classname to locate the corresponding spawn function. Game code can also examine an entity's classname when selecting entity-specific operations.
+
+A classname is not a QuakeC type declaration. Assigning a classname does not itself configure an entity or invoke a spawn function.
+
+## Movement Type
+
+A value stored in an entity's `movetype` field that specifies its movement and physics treatment by the engine.
+
+Examples include `MOVETYPE_STEP` for ordinary walking monsters, `MOVETYPE_WALK` for players, and `MOVETYPE_FLYMISSILE` for flying projectiles.
+
+Movement type is distinct from a monster's high-level behavior and from the direction or velocity of its movement.
+
+## Solidity
+
+A property stored in an entity's `solid` field that describes how the entity participates in collision-related interactions.
+
+Examples include `SOLID_SLIDEBOX` for ordinary walking monsters, `SOLID_TRIGGER` for non-blocking contact detection, and `SOLID_NOT` for entities that do not act as ordinary solid obstructions or triggers.
+
+Solidity is distinct from the entity's bounding box, model, and movement type.
+
+## Edict
+
+The engine's server-side representation of an entity, implemented using `edict_t`.
+
+An edict contains the entity's QuakeC field storage and additional information maintained by the engine.
