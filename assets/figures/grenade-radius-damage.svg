@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="460" viewBox="0 0 760 460" role="img"><title>Radius damage falloff</title><desc>A graph of damage versus distance, with ordinary damage 40 minus half the distance, and attacker damage halved. At 80 units both reach zero.</desc><defs>
+<marker id="ink" viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="9" refY="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#22303b"/></marker>
+<marker id="teal" viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="9" refY="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#147d79"/></marker>
+<marker id="red" viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="9" refY="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b44b38"/></marker>
+<marker id="mute" viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="9" refY="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#526574"/></marker>
+</defs>
+<rect width="760" height="460" fill="white"/>
+<text x="30" y="38" fill="#22303b" font-family="DejaVu Sans, sans-serif" font-size="23" text-anchor="start" font-weight="700">Calculated radius damage</text>
+<text x="30" y="64" fill="#526574" font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="start" font-weight="400">Ogre grenade: damage = 40</text>
+<line x1="92" y1="370.0" x2="690" y2="370.0" stroke="#dbe2e6" stroke-width="1"/>
+<text x="78" y="375.0" fill="#526574" font-family="DejaVu Sans, sans-serif" font-size="17" text-anchor="end" font-weight="400">0</text>
+<line x1="92" y1="305.0" x2="690" y2="305.0" stroke="#dbe2e6" stroke-width="1"/>
+<text x="78" y="310.0" fill="#526574" font-family="DejaVu Sans, sans-serif" font-size="17" text-anchor="end" font-weight="400">10</text>
+<line x1="92" y1="240.0" x2="690" y2="240.0" stroke="#dbe2e6" stroke-width="1"/>
+<text x="78" y="245.0" fill="#526574" font-family="DejaVu Sans, sans-serif" font-size="17" text-anchor="end" font-weight="400">20</text>
+<line x1="92" y1="175.0" x2="690" y2="175.0" stroke="#dbe2e6" stroke-width="1"/>
+<text x="78" y="180.0" fill="#526574" font-family="DejaVu Sans, sans-serif" font-size="17" text-anchor="end" font-weight="400">30</text>
+<line x1="92" y1="110.0" x2="690" y2="110.0" stroke="#dbe2e6" stroke-width="1"/>
+<text x="78" y="115.0" fill="#526574" font-family="DejaVu Sans, sans-serif" font-size="17" text-anchor="end" font-weight="400">40</text>
+<line x1="92.0" y1="370" x2="92.0" y2="377" stroke="#526574" stroke-width="1.5"/>
+<text x="92.0" y="399" fill="#526574" font-family="DejaVu Sans, sans-serif" font-size="17" text-anchor="middle" font-weight="400">0</text>
+<line x1="241.5" y1="370" x2="241.5" y2="377" stroke="#526574" stroke-width="1.5"/>
+<text x="241.5" y="399" fill="#526574" font-family="DejaVu Sans, sans-serif" font-size="17" text-anchor="middle" font-weight="400">20</text>
+<line x1="391.0" y1="370" x2="391.0" y2="377" stroke="#526574" stroke-width="1.5"/>
+<text x="391.0" y="399" fill="#526574" font-family="DejaVu Sans, sans-serif" font-size="17" text-anchor="middle" font-weight="400">40</text>
+<line x1="540.5" y1="370" x2="540.5" y2="377" stroke="#526574" stroke-width="1.5"/>
+<text x="540.5" y="399" fill="#526574" font-family="DejaVu Sans, sans-serif" font-size="17" text-anchor="middle" font-weight="400">60</text>
+<line x1="690.0" y1="370" x2="690.0" y2="377" stroke="#526574" stroke-width="1.5"/>
+<text x="690.0" y="399" fill="#526574" font-family="DejaVu Sans, sans-serif" font-size="17" text-anchor="middle" font-weight="400">80</text>
+<line x1="92" y1="370" x2="690" y2="370" stroke="#526574" stroke-width="1.8"/>
+<line x1="92" y1="370" x2="92" y2="110" stroke="#526574" stroke-width="1.8"/>
+<line x1="690" y1="99" x2="690" y2="370" stroke="#526574" stroke-width="1.5" stroke-dasharray="5 5"/>
+<text x="690" y="91" fill="#526574" font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="end" font-weight="400">query limit</text>
+<line x1="92" y1="110" x2="690" y2="370" stroke="#147d79" stroke-width="3"/>
+<line x1="92" y1="240.0" x2="690" y2="370" stroke="#b44b38" stroke-width="3" stroke-dasharray="8 5"/>
+<text x="310" y="156" fill="#147d79" font-family="DejaVu Sans, sans-serif" font-size="18" text-anchor="start" font-weight="400">Ordinary: 40 − d/2</text>
+<text x="200" y="316" fill="#b44b38" font-family="DejaVu Sans, sans-serif" font-size="18" text-anchor="start" font-weight="400">Attacker: 20 − d/4</text>
+<circle cx="690" cy="370" r="4.5" fill="#22303b" stroke="none" stroke-width="1.5"/>
+<text x="92" y="94" fill="#526574" font-family="DejaVu Sans, sans-serif" font-size="17" text-anchor="start" font-weight="400">Damage points</text>
+<text x="391.0" y="436" fill="#526574" font-family="DejaVu Sans, sans-serif" font-size="18" text-anchor="middle" font-weight="400">Distance to bounding-box center (game-world units)</text>
+</svg>

@@ -1019,3 +1019,27 @@ The repetition of an attack behavior sequence without returning to the ordinary 
 
 The shared function `SUB_CheckRefire()` can replace a monster's scheduled continuation with a supplied attack behavior entry point when its conditions are satisfied. It does not change the scheduled think time or invoke the entry point immediately.
 
+## Projectile
+
+An entity that moves through the game world as part of an attack, independently of the entity that launched it.
+
+For example, `OgreFireGrenade()` creates a grenade entity with an initial velocity, movement type, touch callback, and scheduled think function.
+
+A projectile is distinct from a hitscan attack, in which collision detection is performed without simulating the movement of a projectile entity.
+
+## Owner
+
+An entity associated with another entity through its `owner` field.
+
+For example, the Ogre's grenade retains a reference to the Ogre that created it. The engine uses this relationship in movement collision filtering, and the grenade's explosion function uses it to identify the attacker responsible for damage.
+
+The interpretation of the owner relationship depends on the applicable engine and game code.
+
+## Radius Damage
+
+Damage determined by the spatial relationship between an inflictor and nearby entities.
+
+The shared game logic function `T_RadiusDamage()` identifies nearby entities, calculates damage based on distance, tests whether damage can reach each entity, and invokes `T_Damage()` for eligible recipients.
+
+A single invocation of `T_RadiusDamage()` may cause damage to multiple entities.
+

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="620" viewBox="0 0 760 620" role="img"><title>CanDamage sample traces</title><desc>Two overhead views: partial wall blocks the center and lower sample rays while upper sample rays are clear; a full wall blocks all five possible traces.</desc><defs>
+<marker id="ink" viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="9" refY="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#22303b"/></marker>
+<marker id="teal" viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="9" refY="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#147d79"/></marker>
+<marker id="red" viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="9" refY="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b44b38"/></marker>
+<marker id="mute" viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="9" refY="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#526574"/></marker>
+</defs>
+<rect width="760" height="620" fill="white"/>
+<text x="28" y="30" fill="#22303b" font-family="DejaVu Sans, sans-serif" font-size="23" text-anchor="start" font-weight="700">Partial obstruction</text>
+<text x="28" y="55" fill="#147d79" font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="start" font-weight="400">At least one clear trace → eligible</text>
+<rect x="452" y="83" width="176" height="176" rx="0" fill="#f4f6f7" stroke="#526574" stroke-width="1.4" stroke-dasharray="5 4"/>
+<line x1="170" y1="171" x2="340" y2="171.0" stroke="#b44b38" stroke-width="2.1" stroke-dasharray="6 5"/>
+<circle cx="340" cy="171.0" r="3.1" fill="#b44b38" stroke="none" stroke-width="1.5"/>
+<line x1="170" y1="171" x2="618" y2="93" stroke="#147d79" stroke-width="2.1"/>
+<line x1="170" y1="171" x2="340" y2="216.41095890410958" stroke="#b44b38" stroke-width="2.1" stroke-dasharray="6 5"/>
+<circle cx="340" cy="216.41095890410958" r="3.1" fill="#b44b38" stroke="none" stroke-width="1.5"/>
+<line x1="170" y1="171" x2="462" y2="93" stroke="#147d79" stroke-width="2.1"/>
+<line x1="170" y1="171" x2="340" y2="200.59821428571428" stroke="#b44b38" stroke-width="2.1" stroke-dasharray="6 5"/>
+<circle cx="340" cy="200.59821428571428" r="3.1" fill="#b44b38" stroke="none" stroke-width="1.5"/>
+<rect x="340" y="158" width="22" height="107" rx="0" fill="#8999a4" stroke="#526574" stroke-width="1.2"/>
+<circle cx="170" cy="171" r="7" fill="#22303b" stroke="none" stroke-width="1.5"/>
+<text x="170" y="196" fill="#22303b" font-family="DejaVu Sans, sans-serif" font-size="17" text-anchor="middle" font-weight="400">Grenade</text>
+<circle cx="540" cy="171" r="4.5" fill="#22303b" stroke="none" stroke-width="1.5"/>
+<circle cx="618" cy="93" r="4.5" fill="#22303b" stroke="none" stroke-width="1.5"/>
+<circle cx="462" cy="249" r="4.5" fill="#22303b" stroke="none" stroke-width="1.5"/>
+<circle cx="462" cy="93" r="4.5" fill="#22303b" stroke="none" stroke-width="1.5"/>
+<circle cx="618" cy="249" r="4.5" fill="#22303b" stroke="none" stroke-width="1.5"/>
+<text x="540" y="73" fill="#22303b" font-family="DejaVu Sans, sans-serif" font-size="18" text-anchor="middle" font-weight="400">Recipient</text>
+<text x="540" y="276" fill="#526574" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="400">origin and four offsets</text>
+<text x="351" y="285" fill="#526574" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="400">Wall</text>
+<line x1="540" y1="171" x2="618" y2="171" stroke="#526574" stroke-width="1.1" stroke-dasharray="3 3"/>
+<text x="579.0" y="164" fill="#526574" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="400">15</text>
+<line x1="618" y1="171" x2="618" y2="93" stroke="#526574" stroke-width="1.1" stroke-dasharray="3 3"/>
+<text x="626" y="137.0" fill="#526574" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="start" font-weight="400">15</text>
+<line x1="28" y1="304" x2="732" y2="304" stroke="#dbe2e6" stroke-width="1.5"/>
+<text x="28" y="340" fill="#22303b" font-family="DejaVu Sans, sans-serif" font-size="23" text-anchor="start" font-weight="700">Complete obstruction</text>
+<text x="28" y="365" fill="#b44b38" font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="start" font-weight="400">All five traces blocked → no damage</text>
+<rect x="452" y="393" width="176" height="176" rx="0" fill="#f4f6f7" stroke="#526574" stroke-width="1.4" stroke-dasharray="5 4"/>
+<line x1="170" y1="481" x2="340" y2="481.0" stroke="#b44b38" stroke-width="2.1" stroke-dasharray="6 5"/>
+<circle cx="340" cy="481.0" r="3.1" fill="#b44b38" stroke="none" stroke-width="1.5"/>
+<line x1="170" y1="481" x2="340" y2="451.4017857142857" stroke="#b44b38" stroke-width="2.1" stroke-dasharray="6 5"/>
+<circle cx="340" cy="451.4017857142857" r="3.1" fill="#b44b38" stroke="none" stroke-width="1.5"/>
+<line x1="170" y1="481" x2="340" y2="526.4109589041096" stroke="#b44b38" stroke-width="2.1" stroke-dasharray="6 5"/>
+<circle cx="340" cy="526.4109589041096" r="3.1" fill="#b44b38" stroke="none" stroke-width="1.5"/>
+<line x1="170" y1="481" x2="340" y2="435.5890410958904" stroke="#b44b38" stroke-width="2.1" stroke-dasharray="6 5"/>
+<circle cx="340" cy="435.5890410958904" r="3.1" fill="#b44b38" stroke="none" stroke-width="1.5"/>
+<line x1="170" y1="481" x2="340" y2="510.5982142857143" stroke="#b44b38" stroke-width="2.1" stroke-dasharray="6 5"/>
+<circle cx="340" cy="510.5982142857143" r="3.1" fill="#b44b38" stroke="none" stroke-width="1.5"/>
+<rect x="340" y="393" width="22" height="182" rx="0" fill="#8999a4" stroke="#526574" stroke-width="1.2"/>
+<circle cx="170" cy="481" r="7" fill="#22303b" stroke="none" stroke-width="1.5"/>
+<text x="170" y="506" fill="#22303b" font-family="DejaVu Sans, sans-serif" font-size="17" text-anchor="middle" font-weight="400">Grenade</text>
+<circle cx="540" cy="481" r="4.5" fill="#22303b" stroke="none" stroke-width="1.5"/>
+<circle cx="618" cy="403" r="4.5" fill="#22303b" stroke="none" stroke-width="1.5"/>
+<circle cx="462" cy="559" r="4.5" fill="#22303b" stroke="none" stroke-width="1.5"/>
+<circle cx="462" cy="403" r="4.5" fill="#22303b" stroke="none" stroke-width="1.5"/>
+<circle cx="618" cy="559" r="4.5" fill="#22303b" stroke="none" stroke-width="1.5"/>
+<text x="540" y="383" fill="#22303b" font-family="DejaVu Sans, sans-serif" font-size="18" text-anchor="middle" font-weight="400">Recipient</text>
+<text x="540" y="586" fill="#526574" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="400">origin and four offsets</text>
+<text x="351" y="595" fill="#526574" font-family="DejaVu Sans, sans-serif" font-size="15" text-anchor="middle" font-weight="400">Wall</text>
+</svg>
