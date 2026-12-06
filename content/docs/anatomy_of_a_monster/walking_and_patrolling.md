@@ -5,17 +5,9 @@ weight: 70
 
 # Walking and Patrolling
 
-In the previous chapter, we examined how the Knight stands in place, repeatedly advancing through its standing animation sequence while looking for an enemy.
+In the previous chapter, we examined how the Knight stands in place, advancing through its standing animation sequence while looking for an enemy. Some Knights instead walk through the environment, visiting destinations specified by the map author.
 
-Not all Knights begin by standing still. Some walk through the environment, following corridors, turning corners, and visiting a series of locations specified by the map author.
-
-Walking introduces several new responsibilities. The monster must coordinate its animation with movement through the game world, determine where to go, recognize when it has reached its destination, and select its next destination.
-
-Interestingly, there is no single function responsible for implementing this entire behavior.
-
-Instead, patrolling emerges from the cooperation of the Knight's state functions, shared monster AI, engine movement operations, and additional entities placed in the map.
-
-In this chapter, we will follow these mechanisms from the Knight's walking animation to the completion of a patrol route.
+Patrolling emerges from the cooperation of the Knight's state functions, shared monster AI, engine movement operations, and entities placed in the map. In this chapter, we examine how these mechanisms coordinate walking and advance the monster along a patrol route.
 
 ## The Walking Behavior Sequence
 
@@ -26,65 +18,49 @@ $frame walk1 walk2 walk3 walk4 walk5 walk6 walk7 walk8 walk9
 $frame walk10 walk11 walk12 walk13 walk14
 ```
 
-These animation frames represent successive poses of the Knight as it walks.
-
-Each animation frame has a corresponding state function. Together, these functions form the Knight's walking behavior sequence.
-
-The complete sequence is defined in `knight.qc`:
+Each animation frame has a corresponding state function. Together, these functions form the Knight's walking behavior sequence, defined in `knight.qc`:
 
 ```c
-void()	knight_walk1	=[	$walk1,		knight_walk2	] {
+void()  knight_walk1    =[  $walk1,     knight_walk2    ] {
 if (random() < 0.2)
-	sound (self, CHAN_VOICE, "knight/idle.wav", 1,  ATTN_IDLE);
+    sound (self, CHAN_VOICE, "knight/idle.wav", 1,  ATTN_IDLE);
 ai_walk(3);};
-void()	knight_walk2	=[	$walk2,		knight_walk3	] {ai_walk(2);};
-void()	knight_walk3	=[	$walk3,		knight_walk4	] {ai_walk(3);};
-void()	knight_walk4	=[	$walk4,		knight_walk5	] {ai_walk(4);};
-void()	knight_walk5	=[	$walk5,		knight_walk6	] {ai_walk(3);};
-void()	knight_walk6	=[	$walk6,		knight_walk7	] {ai_walk(3);};
-void()	knight_walk7	=[	$walk7,		knight_walk8	] {ai_walk(3);};
-void()	knight_walk8	=[	$walk8,		knight_walk9	] {ai_walk(4);};
-void()	knight_walk9	=[	$walk9,		knight_walk10	] {ai_walk(3);};
-void()	knight_walk10	=[	$walk10,	knight_walk11	] {ai_walk(3);};
-void()	knight_walk11	=[	$walk11,	knight_walk12	] {ai_walk(2);};
-void()	knight_walk12	=[	$walk12,	knight_walk13	] {ai_walk(3);};
-void()	knight_walk13	=[	$walk13,	knight_walk14	] {ai_walk(4);};
-void()	knight_walk14	=[	$walk14,	knight_walk1	] {ai_walk(3);};
+void()  knight_walk2    =[  $walk2,     knight_walk3    ] {ai_walk(2);};
+void()  knight_walk3    =[  $walk3,     knight_walk4    ] {ai_walk(3);};
+void()  knight_walk4    =[  $walk4,     knight_walk5    ] {ai_walk(4);};
+void()  knight_walk5    =[  $walk5,     knight_walk6    ] {ai_walk(3);};
+void()  knight_walk6    =[  $walk6,     knight_walk7    ] {ai_walk(3);};
+void()  knight_walk7    =[  $walk7,     knight_walk8    ] {ai_walk(3);};
+void()  knight_walk8    =[  $walk8,     knight_walk9    ] {ai_walk(4);};
+void()  knight_walk9    =[  $walk9,     knight_walk10   ] {ai_walk(3);};
+void()  knight_walk10   =[  $walk10,    knight_walk11   ] {ai_walk(3);};
+void()  knight_walk11   =[  $walk11,    knight_walk12   ] {ai_walk(2);};
+void()  knight_walk12   =[  $walk12,    knight_walk13   ] {ai_walk(3);};
+void()  knight_walk13   =[  $walk13,    knight_walk14   ] {ai_walk(4);};
+void()  knight_walk14   =[  $walk14,    knight_walk1    ] {ai_walk(3);};
 ```
 
-The organization of the walking behavior sequence is similar to that of the standing behavior sequence.
+Each state function selects an animation frame, establishes a default continuation, and invokes `ai_walk()` with a requested movement distance. The final state function establishes the first as its default continuation, allowing the sequence to repeat.
 
-Each state function selects an animation frame, establishes a default continuation, and executes a small amount of game logic. The final state function establishes the first state function as its default continuation, allowing the sequence to repeat.
-
-The behavior entry point is `knight_walk1()`, which is registered as the walking behavior callback during initialization in `monster_knight()`:
+The behavior entry point is `knight_walk1()`, registered as the walking behavior callback during initialization in `monster_knight()`:
 
 ```c
 self.th_walk = knight_walk1;
 ```
 
-Other parts of the game code can therefore initiate the Knight's walking behavior by invoking `self.th_walk()` without knowing the names or organization of its walking state functions.
+Shared game logic can initiate the Knight's walking behavior by invoking `self.th_walk()`.
 
-The principal difference between the standing and walking sequences is the shared monster AI function invoked by each state function.
+![Walk animation frame sheet](/figures/knight/walk_sheet.png)
 
-Whereas the standing state functions invoke `ai_stand()`, the walking state functions invoke `ai_walk()`.
+*Figure: The fourteen animation frames of the Knight's walking animation sequence.*
 
-Furthermore, each invocation of `ai_walk()` supplies an argument.
+![Walk animation frame gif](/figures/knight/walk.gif)
+
+*Figure: Animation of the Knight's walking animation sequence.*
 
 ## Coordinating Animation and Movement
 
-Consider the second state function in the walking behavior sequence:
-
-```c
-void()	knight_walk2	=[	$walk2,		knight_walk3	] {ai_walk(2);};
-```
-
-When invoked, this state function selects the animation frame `$walk2`, establishes `knight_walk3()` as its default continuation, and immediately invokes `ai_walk(2)`.
-
-The argument supplied to `ai_walk()` represents a requested movement distance.
-
-In this case, the Knight requests movement of two game-world units as part of executing this state function.
-
-The requested movement distance varies throughout the walking behavior sequence.
+Unlike `ai_stand()`, `ai_walk()` receives a requested movement distance in game-world units. The distance varies across the walking behavior sequence:
 
 | State Function | Animation Frame | Requested Movement Distance |
 |---|---|---:|
@@ -104,308 +80,112 @@ The requested movement distance varies throughout the walking behavior sequence.
 | `knight_walk14()` | `$walk14` | 3 |
 | **Total** | | **43** |
 
-Most state functions request three units of movement. Some request two units, while others request four.
+An uninterrupted cycle supplies a total of 43 units of requested movement distance to `ai_walk()`. With the nominal 0.1-second interval between state functions, this amounts to approximately 30.7 units per second if all requests produce the requested horizontal movement.
 
-An uninterrupted execution of the entire walking behavior sequence therefore supplies a total of 43 units of requested movement distance to `ai_walk()`.
-
-Recall that state functions normally establish their continuations for execution 0.1 seconds later. The fourteen state functions consequently form a nominal walking cycle of 1.4 seconds.
-
-If every movement request results in the requested horizontal displacement, the nominal movement rate is approximately:
-
-{{< katex displayMode=true >}}
-\frac{43}{1.4} \approx 30.7
-{{< /katex >}}
-
-That is, approximately 30.7 game-world units per second.
-
-This value describes an idealized movement rate rather than a guaranteed walking speed. The timing of execution may vary, and movement requests do not necessarily produce the requested displacement.
-
-For example, the Knight may encounter an obstacle, need to turn toward its destination, or acquire an enemy before requesting movement from the engine.
+The requested movement distance does not necessarily correspond to the actual displacement. An obstacle or a turning operation may limit movement, and acquiring an enemy may cause the movement request to be skipped altogether.
 
 ### Why Does the Movement Distance Vary?
 
-The variation in movement distance is interesting.
-
-The walking animation is composed of individual poses. The apparent movement of the Knight's body and feet between consecutive poses need not be uniform.
-
-One possible reason for varying the requested movement distance is to coordinate movement through the environment with the apparent movement represented by the animation frames.
-
-If the monster moves too far or not far enough relative to its animation, its feet may appear to slide across the ground rather than remain planted during appropriate portions of the walking animation.
-
-The state functions provide a convenient mechanism for coordinating these operations. Each state function selects a particular pose and supplies a movement distance appropriate to that point in the animation sequence.
-
-The movement distances are explicit values in the game code. They are not calculated automatically from the animation frames by `ai_walk()`.
-
-![Walk animation frame sheet](/figures/knight/walk_sheet.png)
-
-*Figure: The fourteen animation frames of the Knight's walking animation sequence.*
-
-![Walk animation frame gif](/figures/knight/walk.gif)
-
-*Figure: Animation of the Knight's walking animation sequence.*
+Frame-specific movement distances provide a way to coordinate physical movement with an animated gait. The apparent movement of the body and feet between poses need not be uniform, and varying the distance can help reduce the appearance of feet sliding across the ground. These distances are explicit values in the state functions, not values calculated from the animation frames by `ai_walk()`.
 
 ## Making Sounds While Walking
 
-The first state function in the walking behavior sequence performs an additional operation:
-
-```c
-void()	knight_walk1	=[	$walk1,		knight_walk2	] {
-if (random() < 0.2)
-	sound (self, CHAN_VOICE, "knight/idle.wav", 1,  ATTN_IDLE);
-ai_walk(3);};
-```
-
-Before invoking `ai_walk()`, the function may play the sound resource `knight/idle.wav`.
-
-The sound resource was precached during initialization in `monster_knight()`.
-
-The expression:
-
-```c
-random() < 0.2
-```
-
-provides an approximately 20 percent chance of playing the sound each time `knight_walk1()` is invoked.
-
-The sound is played using the monster's voice channel and idle attenuation setting.
-
-Notice that this operation is performed only by the first state function in the walking behavior sequence. The remaining thirteen state functions do not perform the same sound operation.
-
-Consequently, during uninterrupted walking, an opportunity to play the sound occurs nominally once every 1.4 seconds.
-
-This is not a timer that operates independently of the walking behavior. Instead, the repeated execution of the behavior sequence provides the opportunity to play the sound.
-
-Nor is this an explicit implementation of footsteps synchronized with the Knight's feet. It is an occasional sound associated with its walking behavior.
-
-The walking behavior sequence therefore coordinates several activities:
-
-- Selecting animation frames.
-- Requesting movement.
-- Occasionally playing a sound.
-- Executing shared monster AI.
-
-The state functions themselves remain small because most of the work is delegated to other functions.
+Before invoking `ai_walk(3)`, `knight_walk1()` tests `random() < 0.2` and may request playback of the precached sound `knight/idle.wav` using the monster's voice channel (`CHAN_VOICE`) and idle attenuation (`ATTN_IDLE`). This is an occasional idle sound associated with the walking behavior, not a separate timer or a footstep mechanism.
 
 ## Shared Walking Logic
 
-All fourteen walking state functions invoke the same shared monster AI function, `ai_walk()`.
-
-The function is defined in `ai.qc`:
+All fourteen walking state functions invoke the shared monster AI function `ai_walk()`, defined in `ai.qc`:
 
 ```c
 void(float dist) ai_walk =
 {
-	local vector		mtemp;
+    local vector        mtemp;
 
-	movedist = dist;
+    movedist = dist;
 
-	if (self.classname == "monster_dragon")
-	{
-		movetogoal (dist);
-		return;
-	}
-	// check for noticing a player
-	if (FindTarget ())
-		return;
+    if (self.classname == "monster_dragon")
+    {
+        movetogoal (dist);
+        return;
+    }
+    // check for noticing a player
+    if (FindTarget ())
+        return;
 
-	movetogoal (dist);
+    movetogoal (dist);
 };
 ```
 
-Unlike the Knight's walking state functions, `ai_walk()` is an ordinary function.
-
-It does not select an animation frame or automatically establish a default continuation. These responsibilities belong to the state function that invokes it.
-
-The parameter `dist` receives the requested movement distance supplied by the calling state function.
-
-The first operation copies this value into `movedist`:
+The function is an ordinary function that receives the requested movement distance as `dist`. Its first operation copies this value into `movedist`, declared in `defs.qc`:
 
 ```c
-movedist = dist;
+float   movedist;
 ```
 
-The variable `movedist` is declared in `defs.qc`:
+This is a shared global variable, not an entity field. We will encounter other uses of `movedist` in subsequent investigations of shared monster AI.
 
-```c
-float	movedist;
-```
+For an entity with classname `monster_dragon`, the function calls `movetogoal(dist)` and returns without attempting to acquire an enemy; we will examine the consequences of this special case in a later monster investigation.
 
-Notice that this declaration is not preceded by a dot. It defines a shared global variable rather than an entity field.
-
-The variable is used elsewhere in shared monster AI. It does not represent a separate movement distance retained independently by every monster.
-
-We will encounter additional uses of this variable when examining other movement operations.
-
-The function then checks whether the monster has the classname `monster_dragon`. This is a special case that bypasses the following enemy-acquisition operation.
-
-Since we are examining the Knight, this branch does not concern us here.
-
-The next operation is particularly important:
-
-```c
-if (FindTarget ())
-	return;
-```
-
-As in the standing behavior, the monster attempts to acquire an enemy.
-
-If `FindTarget()` succeeds, `ai_walk()` returns immediately.
-
-Otherwise, the function invokes:
-
-```c
-movetogoal (dist);
-```
-
-This is the operation responsible for requesting movement toward the monster's current movement goal.
-
-The following figure summarizes the control flow through `ai_walk()` for the Knight.
+For other monsters, including the Knight, `ai_walk()` first invokes `FindTarget()`. If the function succeeds, `ai_walk()` returns without requesting movement. Otherwise, it calls `movetogoal(dist)` to request movement toward the monster's current movement goal.
 
 ```mermaid
 flowchart TD
     A["ai_walk(dist)"]
     B["movedist = dist"]
-    C{"FindTarget() succeeds?"}
+    C{"self.classname == monster_dragon?"}
     D["movetogoal(dist)"]
-    E["Return"]
+    E{"FindTarget() succeeds?"}
+    F["movetogoal(dist)"]
+    G["Return"]
 
     A --> B
     B --> C
-    C -->|Yes| E
-    C -->|No| D
-    D --> E
+    C -->|Yes| D
+    D --> G
+    C -->|No| E
+    E -->|Yes| G
+    E -->|No| F
+    F --> G
 ```
 
-*Figure: Control flow through ai_walk() for the Knight. The dragon-specific branch is omitted. Arrows represent control flow.*
+*Figure: Complete control flow through ai_walk(), including the dragon-specific branch. Arrows represent control flow.*
 
-The order of these operations is significant.
-
-The Knight attempts to acquire an enemy before requesting movement. If an enemy is acquired, the walking movement operation is skipped during that invocation of `ai_walk()`.
-
-Walking is therefore not an activity that prevents the monster from looking for enemies.
-
-Instead, every walking state function provides another opportunity to acquire an enemy.
-
-We will examine the implementation of `FindTarget()` in the next chapter. For now, it is sufficient to understand that its successful execution can interrupt the walking behavior.
+The order of operations is significant: every walking state function of the Knight provides an opportunity to acquire an enemy before attempting movement. We will examine `FindTarget()` in *Finding an Enemy*.
 
 ## Requesting Movement
 
-The `movetogoal()` function is declared in `defs.qc`:
+The `movetogoal()` and `walkmove()` built-in functions are declared in `defs.qc`:
 
 ```c
-void(float step) movetogoal				= #67;
+void(float step) movetogoal             = #67;
 ```
-
-This is a built-in function.
-
-Unlike `ai_walk()`, its implementation is provided by the engine rather than by ordinary QuakeC source code.
-
-From the perspective of the calling QuakeC function, `movetogoal()` requests movement of the entity represented by `self` toward its current movement goal.
-
-The argument specifies the requested movement distance.
-
-The following figure shows the relationship between the Knight's state function, shared monster AI, and the engine.
-
-```mermaid
-flowchart TD
-    subgraph QC["QuakeC Game Code"]
-        A["knight_walk2()"]
-        B["ai_walk(2)"]
-        C["movetogoal(2)"]
-        D["knight_walk3()"]
-
-        A --> B
-        B -->|"No enemy acquired"| C
-        A -.->|"Default continuation"| D
-    end
-
-    subgraph ENGINE["Engine"]
-        E["Movement operations"]
-    end
-
-    C --> E
-```
-
-*Figure: The immediate function calls responsible for requesting movement and the default continuation established by the Knight's walking state function.*
-
-The state function supplies the requested movement distance but does not determine the detailed movement direction or perform collision detection.
-
-Those responsibilities belong to the engine.
-
-### Goal-Directed and Directional Movement
-
-There is another movement built-in that we encountered during monster initialization: `walkmove()`.
-
-Its declaration in `defs.qc` is:
 
 ```c
-float(float yaw, float dist) walkmove	= #32;	// returns TRUE or FALSE
+float(float yaw, float dist) walkmove   = #32;  // returns TRUE or FALSE
 ```
 
-Although both built-in functions request movement, their interfaces differ.
+Both request movement of the entity represented by `self`, but their interfaces differ. With `movetogoal()`, the engine determines how to move with respect to the entity's current movement goal (`goalentity`). With `walkmove()`, the caller supplies a yaw angle as well as a requested movement distance.
 
-| Property | `movetogoal()` | `walkmove()` |
-|---|---|---|
-| Arguments | Requested movement distance | Yaw and requested movement distance |
-| Movement direction | Goal-directed | Explicitly supplied |
-| QuakeC return type | `void` | `float` |
-| Reports movement success to its QuakeC caller | No | Yes |
+The `walkmove()` built-in reports movement success to its QuakeC caller, whereas `movetogoal()` has no return value. The `ai_walk()` function does not check whether movement succeeded, so a monster may continue its walking behavior sequence even when obstructed.
 
-The `walkmove()` built-in requests movement in a specified horizontal direction.
-
-For example, the shared function `ai_forward()` in `ai.qc` uses `walkmove()` to request movement in the direction the monster is currently facing:
-
-```c
-void(float dist) ai_forward =
-{
-	walkmove (self.angles_y, dist);
-};
-```
-
-By contrast, the caller of `movetogoal()` does not supply a direction. The engine uses the monster's movement goal and other movement-related runtime state when determining how to proceed.
-
-This distinction will become useful when we examine the Knight's running and attacking behavior sequences.
-
-For now, we will treat these built-in functions as movement interfaces. The engine algorithms responsible for turning, handling obstacles, and selecting movement directions will be examined in the chapter on running and chasing.
-
-There is, however, an important question that we can investigate now.
-
-How does the Knight obtain its movement goal?
+We will examine the engine implementation of goal-directed movement, including turning and obstacle handling, in *Running and Chasing*. For now, we need to understand how the monster obtains its movement goal.
 
 ## Patrol Routes
 
-A Knight following a patrol route may visit several locations in succession.
+The destinations along a patrol route are represented by entities placed in the map, not by coordinates stored in `knight.qc`. An ordinary patrol point is an entity with classname `path_corner`.
 
-For example, a map author may want a Knight to walk along a corridor, turn a corner, and continue toward another room.
-
-These destinations are not encoded in `knight.qc`.
-
-Instead, they are represented by entities placed in the map.
-
-The classname used to identify an ordinary patrol point is `path_corner`.
-
-A patrol point represents a destination along a patrol route. A route can be constructed by arranging relationships between multiple patrol points.
-
-The relationships are specified using two string-valued entity fields declared in `defs.qc`:
+The relationships between patrol points are specified using two string-valued entity fields declared in `defs.qc`:
 
 ```c
-.string		target;
-.string		targetname;
+.string     target;
+.string     targetname;
 ```
 
-The `targetname` field provides a name by which an entity can be found.
-
-The `target` field specifies a name that can be used to look up another entity, or to identify multiple entities in other uses of the targeting mechanism.
-
-Together, these fields provide a simple mechanism through which entities can refer to one another using names supplied by the map author.
+The `targetname` field provides a name by which an entity can be found. The `target` field specifies a name used to identify another entity (or multiple entities in other uses of the targeting mechanism).
 
 ### Specifying a Patrol Route
 
-Consider a Knight and three patrol points.
-
-The Knight's `target` field identifies the first patrol point. The first patrol point's `target` field identifies the second, and the second patrol point's `target` field identifies the third.
-
-The following map entity definitions illustrate such a configuration.
+Consider a Knight and three patrol points. The Knight's `target` identifies the first patrol point, which in turn identifies the second, and so on. The following illustrative map entity definitions specify such a route:
 
 ```text
 {
@@ -432,8 +212,6 @@ The following map entity definitions illustrate such a configuration.
 }
 ```
 
-This is an illustrative collection of map entity definitions rather than a complete playable map.
-
 The relationships between the entities are shown in the following figure.
 
 ```mermaid
@@ -450,9 +228,7 @@ flowchart TD
 
 *Figure: Name-based relationships between a Knight and three patrol points. Arrows represent relationships established by the target and targetname fields, not function calls.*
 
-The map author can construct a route that is intended to terminate at a particular destination.
-
-Alternatively, the route can repeat. For example, if the third patrol point has its `target` field set to `patrol_a`, the relationships form a cycle.
+The route is intended to end at patrol point C. Alternatively, setting C's `target` to `patrol_a` forms a repeating route:
 
 ```mermaid
 flowchart TD
@@ -469,429 +245,162 @@ flowchart TD
 
 *Figure: A repeating patrol route. Arrows identify the next destination in the route.*
 
-No special instruction is required to repeat the route. The relationships between the entities describe the repetition.
-
-Programmers may recognize a similarity to a linked list or a directed graph.
-
-Each patrol point identifies a subsequent destination. However, the relationships are initially represented by strings rather than direct entity references, and there is no separate route object constructed for the monster.
-
-Also, the locations of the patrol points specify destinations rather than an exact trajectory that the monster must follow.
-
-The monster still relies on the engine to move through the environment between these destinations.
+The relationships resemble a linked list or directed graph, with links initially represented by strings rather than entity references. No separate route object or list of coordinates is constructed for the monster. The patrol points specify successive destinations, not the exact trajectory the monster must follow between them.
 
 <!--
 FIGURE: A patrol route viewed from above.
 
-Show a Knight walking through an L-shaped corridor containing three
-patrol points. Label the patrol points A, B, and C.
-
-Use arrows to illustrate the intended order of destinations, rather
-than claiming to show the exact trajectory produced by the engine.
+Show a Knight walking through an L-shaped corridor containing three patrol points. Label the patrol points A, B, and C. Use arrows to illustrate the intended order of destinations rather than the exact trajectory produced by the engine.
 -->
 
-*Figure: A conceptual top-down view of a patrol route defined using three patrol points.*
-
-> **🔴 EDITORIAL — EXPERIMENT:** Construct a small test map containing a Knight and three patrol points. Capture a top-down view or trace the Knight's actual positions to illustrate how the geometric movement trajectory relates to the destinations specified by the map.
+> **🔴 EDITORIAL — EXPERIMENT:** Construct a small test map containing a Knight and three patrol points. Capture a top-down view or trace the Knight's actual positions to illustrate the relationship between its movement trajectory and the specified destinations.
 
 ## Movement Targets and Movement Goals
 
-The entity fields `target` and `targetname` describe relationships using strings.
-
-Once the map has been loaded and its entities have been created, these names can be resolved into entity references.
-
-Two additional entity fields are important to the walking behavior.
-
-The first is `movetarget`, declared in `defs.qc`:
+The `target` and `targetname` fields describe relationships using strings. Two additional fields, declared in `defs.qc`, retain entity references:
 
 ```c
-.entity 	movetarget;
+.entity     movetarget;
 ```
-
-The second is `goalentity`, also declared in `defs.qc`:
 
 ```c
-.entity 	goalentity;		// a movetarget or an enemy
+.entity     goalentity;     // a movetarget or an enemy
 ```
 
-We refer to the entity identified by `movetarget` as the monster's movement target.
-
-The movement target represents a destination along the monster's movement route.
-
-We refer to the entity identified by `goalentity` as the monster's movement goal.
-
-The movement goal represents the entity toward which the monster is currently attempting to move.
-
-Although these two entity fields may refer to the same entity, they serve different purposes.
-
-The four similarly named fields can be summarized as follows:
+The four fields serve distinct purposes:
 
 | Entity Field | Type | Purpose |
 |---|---|---|
-| `targetname` | `string` | Provides a name by which an entity can be found. |
-| `target` | `string` | Provides a name used to identify another entity or entities. |
-| `movetarget` | `entity` | Identifies the monster's current movement target. |
-| `goalentity` | `entity` | Identifies the monster's current movement goal. |
+| `targetname` | `string` | Name by which an entity can be found. |
+| `target` | `string` | Name used to identify another entity or entities. |
+| `movetarget` | `entity` | Current movement target: a destination along the monster's movement route. |
+| `goalentity` | `entity` | Current movement goal: the entity toward which the monster is attempting to move. |
 
-The first two fields describe named relationships. The latter two fields retain references to entities in the game world.
+As described in *Creating and Starting a Monster*, `walkmonster_start_go()` can resolve the initial destination and assign it to both `movetarget` and `goalentity`. In our example, both references initially identify patrol point A.
 
-### Establishing the Initial Movement Target
-
-Recall from the chapter on monster initialization that the following operation occurs in `walkmonster_start_go()` when the monster has a `target`:
-
-```c
-self.goalentity = self.movetarget = find(world, targetname, self.target);
-```
-
-The `find()` built-in function is declared in `defs.qc`:
-
-```c
-entity(entity start, .string fld, string match) find = #18;
-```
-
-The function searches for an entity whose specified string-valued field matches a supplied string.
-
-In this example, the search begins at `world` and examines the `targetname` fields of subsequent entities, looking for a match with `self.target`.
-
-For the ordinary Quake engine implementation, a successful lookup returns the first matching entity. If no match is found, it returns `world`.
-
-The result is assigned to both `movetarget` and `goalentity`.
-
-For the example patrol route, both entity fields initially refer to patrol point A.
-
-```mermaid
-flowchart TD
-    subgraph KNIGHT["Knight Entity"]
-        T["target = patrol_a"]
-        M["movetarget"]
-        G["goalentity"]
-    end
-
-    subgraph POINT["Patrol Point A"]
-        N["targetname = patrol_a"]
-        P["target = patrol_b"]
-    end
-
-    T -->|"Name match"| N
-    M -->|"Entity reference"| POINT
-    G -->|"Entity reference"| POINT
-```
-
-*Figure: The initial name-based relationship is resolved into two entity references. The movement target and movement goal refer to the same patrol point.*
-
-Subsequent movement operations can use these references without repeatedly searching for the entity named by the Knight's `target` field.
-
-As discussed during initialization, `walkmonster_start_go()` can invoke the registered walking behavior callback when the initial movement target is a `path_corner`.
-
-There is a subtle detail in the implementation: the final `else` in the target-handling branch has no enclosing braces. Consequently, the call to `self.th_stand()` that follows it is executed even when the preceding call to `self.th_walk()` has been made.
-
-The actual scheduled continuation therefore depends on the execution of these state functions and their calls to shared monster AI. For example, `ai_stand()` may immediately invoke the walking behavior callback again if the pause deadline has passed.
-
-For the remainder of this chapter, we will consider a Knight that has successfully entered its walking behavior and has a valid patrol point as its movement target.
-
-### Why Are There Two Entity References?
-
-During ordinary patrolling, the movement target and movement goal refer to the same entity.
-
-When the monster acquires an enemy, however, its immediate objective changes.
-
-Rather than moving toward a patrol point, the monster may need to move toward its enemy.
-
-The movement goal can therefore be changed without discarding the movement target.
-
-This separation allows the monster's runtime state to retain information about its patrol route while it pursues an enemy.
-
-We will examine how the movement goal changes when an enemy is acquired in the chapter on waking up and hunting.
-
-For now, the important distinction is that the movement target represents a destination along the route, while the movement goal represents the monster's current movement objective.
+The separation matters when the monster acquires an enemy. The movement goal can change to the enemy while the movement target retains a destination along the patrol route. The two fields allow the monster's current movement objective to change without discarding its place in the route.
 
 ## Patrol Point Entities
-
-A patrol point is an entity in its own right.
-
-It has its own classname, origin, bounding box, entity fields, and callbacks.
 
 The spawn function for a `path_corner` entity is defined in `ai.qc`:
 
 ```c
 void() path_corner =
 {
-	movetarget_f ();
+    movetarget_f ();
 };
 ```
 
-The function delegates initialization to another ordinary function, `movetarget_f()`, also defined in `ai.qc`:
+It delegates initialization to `movetarget_f()`, also defined in `ai.qc`:
 
 ```c
 void() movetarget_f =
 {
-	if (!self.targetname)
-		objerror ("monster_movetarget: no targetname");
+    if (!self.targetname)
+        objerror ("monster_movetarget: no targetname");
 
-	self.solid = SOLID_TRIGGER;
-	self.touch = t_movetarget;
-	setsize (self, '-8 -8 -8', '8 8 8');
+    self.solid = SOLID_TRIGGER;
+    self.touch = t_movetarget;
+    setsize (self, '-8 -8 -8', '8 8 8');
 
 };
 ```
 
-At this point, `self` represents the patrol point rather than the Knight.
+Here, `self` represents the patrol point. The function checks that the entity has a `targetname` and calls `objerror()` if it does not. It then configures three properties:
 
-The initialization function performs four operations.
+- `solid = SOLID_TRIGGER`: the patrol point responds to contact without acting as an ordinary solid obstruction.
+- `touch = t_movetarget`: the registered touch callback handles contact with another entity.
+- `setsize()`: the minimum and maximum extents are eight units on either side of the origin, defining a nominal 16-by-16-by-16-unit bounding box.
 
-First, it checks that the entity has a `targetname`:
-
-```c
-if (!self.targetname)
-	objerror ("monster_movetarget: no targetname");
-```
-
-A patrol point is expected to have a name so that other entities can identify it.
-
-If the name is absent, the function reports an error using the `objerror()` built-in.
-
-Second, the function establishes the entity's solidity:
-
-```c
-self.solid = SOLID_TRIGGER;
-```
-
-A trigger can respond to contact with another entity without physically obstructing its movement.
-
-Unlike a wall or another solid obstacle, the patrol point is intended to be encountered as the monster moves through the environment.
-
-Third, the function registers a touch callback:
-
-```c
-self.touch = t_movetarget;
-```
-
-The registered function is responsible for responding to contact with the patrol point.
-
-Finally, the function establishes the entity's bounding box:
-
-```c
-setsize (self, '-8 -8 -8', '8 8 8');
-```
-
-The minimum and maximum extents establish a nominal bounding box that extends eight units in each direction from the patrol point's origin.
-
-The resulting volume is 16 units wide, 16 units deep, and 16 units high.
-
-No visible model is assigned by these functions. An ordinary patrol point is therefore an invisible entity that defines a location and an associated trigger volume.
+No visible model is assigned. Nor does the function assign a think function or schedule a think time. The patrol point is an invisible entity that relies on contact events rather than periodic thinking to detect a monster's arrival.
 
 ### Detecting Arrival
 
-The use of a trigger is an important design detail.
+The Knight does not need to reach the exact coordinates of a patrol point. The engine function `SV_TouchLinks()` in `world.c` examines the absolute bounding box extents of an entity and nearby triggers. When the relevant bounds overlap, it can invoke the trigger's touch callback.
 
-The Knight does not need to move until its origin exactly matches the origin of the patrol point.
+Consider the Knight's nominal 32-by-32-unit horizontal bounding box approaching the patrol point's nominal 16-by-16-unit horizontal bounding box. The bounds can overlap while the origins are still separated. Contact also requires overlap in the vertical dimension.
 
-Instead, arrival is detected through contact between entities.
-
-The engine function `SV_TouchLinks()` in `world.c` examines the absolute bounding box extents of an entity and nearby triggers. When the relevant bounds overlap, it can invoke the trigger's registered touch callback.
-
-Consider the Knight's bounding box approaching a patrol point's trigger volume.
-
-Contact can occur before the Knight's origin reaches the patrol point's origin because both entities occupy a volume of space.
+The engine slightly expands the absolute bounds of ordinary non-item entities when linking them into the world, so the nominal bounding boxes do not establish the exact boundary at which contact is detected.
 
 <!--
 FIGURE: Contact between a Knight and a patrol point.
 
-Create a top-down geometric illustration showing:
-
-- The Knight's nominal 32-by-32-unit horizontal bounding box.
-- The patrol point's nominal 16-by-16-unit horizontal bounding box.
-- The origin of each entity.
-- An arrow indicating the Knight's movement direction.
-- A shaded region showing overlap between the bounding boxes.
-
-The origins should be visibly separated when the bounding boxes overlap.
+Show a top-down view of the nominal bounding boxes, their origins, the Knight's movement direction, and the overlapping region. The origins should remain visibly separated.
 -->
 
-> **🔴 EDITORIAL — ADD FIGURE** Contact between a Knight and a patrol point.
+> **🔴 EDITORIAL — EXPERIMENT:** Illustrate and verify trigger contact in a controlled test map, showing the Knight's and patrol point's nominal bounds and the positions at which the touch callback executes.
 
-
-*Figure: A Knight overlapping a patrol point's trigger volume before reaching the patrol point's origin. The figure illustrates nominal bounding boxes.*
-
-The engine expands the absolute bounds of ordinary non-item entities slightly when linking them into the world. Consequently, the nominal bounding boxes do not describe the exact boundary at which a touch callback will be invoked.
-
-The important point for this chapter is that reaching a patrol point is recognized through an engine-generated contact event rather than an explicit comparison of the two entity origins inside `ai_walk()`.
-
-This also means that the patrol route can advance as a consequence of an engine movement operation.
-
-We can now examine what happens when the engine reports contact with a patrol point.
+Arrival is recognized through an engine-generated contact event, not through an explicit distance or coordinate test in `ai_walk()`. As a result, an engine movement operation can advance the patrol route.
 
 ## Arriving at a Patrol Point
 
-The touch callback registered by `movetarget_f()` is `t_movetarget()`.
-
-The complete function is defined in `ai.qc`:
+The complete touch callback registered by `movetarget_f()` is defined in `ai.qc`:
 
 ```c
 void() t_movetarget =
 {
-local entity	temp;
+local entity    temp;
 
-	if (other.movetarget != self)
-		return;
+    if (other.movetarget != self)
+        return;
 
-	if (other.enemy)
-		return;		// fighting, not following a path
+    if (other.enemy)
+        return;     // fighting, not following a path
 
-	temp = self;
-	self = other;
-	other = temp;
+    temp = self;
+    self = other;
+    other = temp;
 
-	if (self.classname == "monster_ogre")
-		sound (self, CHAN_VOICE, "ogre/ogdrag.wav", 1, ATTN_IDLE);// play chainsaw drag sound
+    if (self.classname == "monster_ogre")
+        sound (self, CHAN_VOICE, "ogre/ogdrag.wav", 1, ATTN_IDLE);// play chainsaw drag sound
 
 //dprint ("t_movetarget\n");
-	self.goalentity = self.movetarget = find (world, targetname, other.target);
-	self.ideal_yaw = vectoyaw(self.goalentity.origin - self.origin);
-	if (!self.movetarget)
-	{
-		self.pausetime = time + 999999;
-		self.th_stand ();
-		return;
-	}
+    self.goalentity = self.movetarget = find (world, targetname, other.target);
+    self.ideal_yaw = vectoyaw(self.goalentity.origin - self.origin);
+    if (!self.movetarget)
+    {
+        self.pausetime = time + 999999;
+        self.th_stand ();
+        return;
+    }
 };
 ```
 
-This function is responsible for advancing the monster along its patrol route.
-
-Unlike `ai_walk()`, which is invoked by the monster's state functions, `t_movetarget()` is invoked by the engine in response to contact with another entity.
-
-The distinction is important because the entity represented by `self` is initially the patrol point.
-
-Let us examine the function in several parts.
+The function advances the monster along its patrol route and handles the case where no subsequent destination is found.
 
 ### Checking the Contact
 
-The first two conditions determine whether the contact should advance the route.
+The first two conditions determine whether the contact should advance the route. When the engine invokes the callback, `self` represents the patrol point and `other` represents the contacting entity.
 
-```c
-if (other.movetarget != self)
-	return;
+The test `other.movetarget != self` causes the function to return unless the patrol point is the contacting entity's current movement target. A Knight can therefore pass through unrelated patrol points without changing its route.
 
-if (other.enemy)
-	return;		// fighting, not following a path
-```
+The test `other.enemy` causes the function to return if the contacting entity has an assigned enemy. A monster pursuing or fighting an enemy does not advance its retained patrol route merely by contacting its current movement target.
 
-When the engine invokes the patrol point's touch callback:
-
-- `self` represents the patrol point.
-- `other` represents the entity that has contacted the patrol point.
-
-The first condition compares the contacting entity's movement target with the patrol point itself.
-
-If the patrol point is not the contacting entity's current movement target, the function returns immediately.
-
-This prevents unrelated contact from advancing a monster's route.
-
-For example, a Knight may happen to pass through the trigger volume of a patrol point belonging to another route. Such contact does not change its movement target.
-
-The function also returns if the contacting entity has an assigned enemy.
-
-This prevents a monster pursuing or fighting an enemy from advancing its patrol route merely because it happens to encounter its retained movement target.
-
-Notice that neither condition explicitly checks whether the contacting entity is a monster.
-
-There is no check of `FL_MONSTER` or a particular monster classname. Instead, the function checks the entity relationship represented by `movetarget` and the presence of an enemy.
-
-For the remainder of the function, we will assume that a Knight without an assigned enemy has contacted its current movement target.
+Neither condition explicitly tests the contacting entity's classname or monster flag. The guards depend on the entity's runtime state rather than its type.
 
 ### Changing Entity Context
 
-The function next exchanges the values of `self` and `other`:
+Once the guards pass, the function exchanges the values of `self` and `other` using `temp`. For a Knight following a patrol route, `self` now represents the Knight and `other` represents the patrol point just reached. This allows the remaining operations to modify the monster's fields and invoke its behavior callbacks using the usual entity context.
 
-```c
-temp = self;
-self = other;
-other = temp;
-```
+The engine function `SV_TouchLinks()` saves the previous values of `self` and `other` before invoking the touch callback and restores them afterward. The exchange in `t_movetarget()` therefore does not need to be reversed explicitly before returning.
 
-Initially, `self` represents the patrol point and `other` represents the Knight.
+### Selecting the Next Movement Target and Desired Direction
 
-After these assignments, `self` represents the Knight and `other` represents the patrol point.
-
-```mermaid
-flowchart TD
-    subgraph BEFORE["Before the Exchange"]
-        A["self = Patrol Point"]
-        B["other = Knight"]
-    end
-
-    subgraph AFTER["After the Exchange"]
-        C["self = Knight"]
-        D["other = Patrol Point"]
-    end
-
-    A -->|"Becomes other"| D
-    B -->|"Becomes self"| C
-```
-
-*Figure: Exchanging the entity references represented by self and other. Arrows represent the transfer of entity references, not function calls.*
-
-No entities are moved through the environment by these assignments.
-
-The function merely changes which entities are represented by the two context-dependent global variables.
-
-Why is this necessary?
-
-The remainder of the function needs to modify the monster's runtime state. Furthermore, it may need to invoke one of the monster's behavior callbacks.
-
-Monster state functions and shared monster AI generally operate on the entity represented by `self`.
-
-By making the Knight the current `self`, the function can use the same conventions followed by the rest of the monster implementation.
-
-The exchange also allows the function to refer to the patrol point using `other`.
-
-Notice that `t_movetarget()` does not exchange the variables again before returning.
-
-This is not necessarily an omission.
-
-The engine function `SV_TouchLinks()` saves the previous values of `self` and `other` before establishing the context for the touch callback. It restores those values after the callback returns.
-
-Consequently, the modified entity context is available to the operations performed within `t_movetarget()`, but the engine restores the previous context when execution returns to the calling movement operation.
-
-### Selecting the Next Movement Target
-
-Following the exchange of entity references, the function contains a special case that plays a sound when the contacting monster is an Ogre.
-
-The operation does not concern the Knight, so we will move on to the next assignment:
+The function first handles an Ogre-specific sound request, then looks up the next destination using the current patrol point's `target` field:
 
 ```c
 self.goalentity = self.movetarget = find (world, targetname, other.target);
 ```
 
-This operation is similar to the initial lookup performed in `walkmonster_start_go()`.
-
-There is, however, an important difference.
-
-During initialization, the lookup uses the monster's `target` field:
+The `find()` built-in is declared in `defs.qc`:
 
 ```c
-self.target
+entity(entity start, .string fld, string match) find = #18;
 ```
 
-Here, the lookup uses the current patrol point's `target` field:
+Starting at `world`, the lookup searches subsequent entities for a `targetname` matching `other.target`. It returns the first matching entity, or `world` if no match is found. The result is assigned to both `movetarget` and `goalentity`.
 
-```c
-other.target
-```
-
-Recall that `other` now represents the patrol point that the Knight has just reached.
-
-Its `target` field identifies the next destination along the route.
-
-For example, patrol point A in our example has its `target` field set to `patrol_b`.
-
-When the Knight contacts patrol point A, the `find()` built-in searches for an entity whose `targetname` matches `patrol_b`.
-
-The resulting entity reference is assigned to both the movement target and the movement goal.
-
-The Knight is now directed toward patrol point B.
-
-The following figure illustrates this change in runtime state.
+For example, contact with patrol point A in our example resolves its `target` value of `patrol_b` to patrol point B.
 
 ```mermaid
 flowchart TD
@@ -919,228 +428,56 @@ flowchart TD
     T -->|"Updated entity references"| AFTER
 ```
 
-*Figure: Contact with a patrol point changes the monster's movement target and movement goal to the next destination. Arrows within each group represent entity references.*
+*Figure: Contact with patrol point A changes the monster's movement target and movement goal to B. Arrows within each group represent entity references.*
 
-An interesting detail is that the Knight's own `target` field has not changed.
+The Knight's own `target` string remains unchanged. Routes are traversed incrementally: the next destination is resolved when the monster contacts its current movement target, without maintaining a list of remaining destinations or a route index. The callback does not validate the classname of the newly selected entity or check for duplicate target names.
 
-It still contains the name supplied by the map author.
-
-The monster progresses through its route by changing its `movetarget` and `goalentity` references, rather than repeatedly replacing the string stored in its `target` field.
-
-This distinction also matters because the `target` field participates in other game mechanisms, including the activation of map targets when a monster dies.
-
-We will revisit that use of the field in the chapter on dying.
-
-### Establishing the Desired Direction
-
-After selecting the next movement target, the function executes:
+Next, the function calculates the desired yaw:
 
 ```c
 self.ideal_yaw = vectoyaw(self.goalentity.origin - self.origin);
 ```
 
-The subtraction:
+For a successful lookup, subtracting the Knight's origin from the new movement goal's origin produces a vector pointing from the Knight toward its next destination. The `vectoyaw()` built-in converts the horizontal direction of this vector to a yaw angle, which is stored in `ideal_yaw`.
 
-```c
-self.goalentity.origin - self.origin
-```
-
-produces a vector from the Knight's origin to the origin of its new movement goal.
-
-The `vectoyaw()` built-in converts the horizontal direction represented by this vector into a yaw angle.
-
-The result is assigned to `ideal_yaw`.
-
-This entity field represents the monster's desired yaw.
-
-The desired yaw is distinct from the monster's current yaw, represented by `angles_y`.
-
-Assigning a value to `ideal_yaw` does not itself turn the monster. Instead, it establishes information that subsequent movement operations can use.
+The desired yaw is distinct from the current yaw (`angles_y`). Assigning `ideal_yaw` does not itself turn the monster; subsequent movement operations can use it to change the monster's orientation.
 
 <!--
 FIGURE: Changing direction at a patrol point.
 
-Show a top-down view of a Knight that has just contacted patrol point A.
-
-Show patrol point B in a different direction.
-
-Draw:
-- The Knight's current facing direction.
-- A vector from the Knight's origin to B.
-- The desired yaw associated with this vector.
-
-Label the current yaw and desired yaw separately.
+Show a top-down view of a Knight that has just contacted patrol point A, with patrol point B in a different direction. Show the Knight's current facing direction, a vector from its origin to B, and the desired yaw. Label the current yaw and desired yaw separately.
 -->
-> **🔴 EDITORIAL — ADD FIGURE** Contact between a Knight and a patrol point.
 
-*Figure: Selecting a new movement goal establishes a desired yaw toward the next patrol point. The monster need not already be facing that direction.*
+> **🔴 EDITORIAL — EXPERIMENT:** Illustrate the current and desired yaw at a patrol point using an instrumented test map.
 
-The engine operations responsible for changing the monster's orientation will be examined in the chapter on running and chasing.
-
-### Continuing the Walking Behavior
-
-Suppose the lookup successfully identifies the next patrol point.
-
-The movement target and movement goal have been updated, and the desired yaw has been calculated.
-
-What happens to the Knight's walking behavior sequence?
-
-The function does not invoke `self.th_walk()`.
-
-Nor does it explicitly modify `self.think` or `self.nextthink`.
-
-Instead, execution returns to the engine operation responsible for the contact event.
-
-Under ordinary conditions, the previously scheduled walking continuation remains in place.
-
-For example, if contact occurred during the execution of `knight_walk4()`, the default continuation may still be `knight_walk5()`.
-
-When the next walking state function executes, its movement operation uses the newly selected movement goal.
-
-The Knight therefore does not need to restart its walking animation each time it reaches a patrol point.
-
-This illustrates a useful distinction between changing runtime state and changing behavior.
-
-The monster's destination has changed, but the walking behavior sequence can continue.
-
-In effect, two sequences are progressing independently:
-
-- The sequence of walking state functions.
-- The sequence of destinations along the patrol route.
-
-The first progresses primarily through scheduled continuations. The second progresses through engine-generated contact events.
-
-Neither sequence needs to remain synchronized with the other.
+If a subsequent destination is found, the callback returns without invoking the walking behavior callback. The walking behavior sequence can continue using the newly selected movement goal without restarting the walking animation at each patrol point.
 
 ## Reaching the End of a Patrol Route
 
-A patrol route need not repeat indefinitely.
-
-The map may specify a final destination after which the Knight is intended to remain standing.
-
-The comments preceding `movetarget_f()` describe an absent `target` field as indicating the end of a route.
-
-The implemented termination condition occurs at the end of `t_movetarget()`:
+The final branch of `t_movetarget()` handles the absence of a subsequent destination:
 
 ```c
 if (!self.movetarget)
 {
-	self.pausetime = time + 999999;
-	self.th_stand ();
-	return;
+    self.pausetime = time + 999999;
+    self.th_stand ();
+    return;
 }
 ```
 
-This condition follows the lookup of the next destination.
+Route termination occurs when the next-target lookup returns `world`, rather than through an explicit test for an absent `target` string.
 
-Strictly speaking, the function tests the result of that lookup rather than directly testing whether the patrol point has a `target` string.
+In this case, both the movement target and movement goal refer to `world`. The function establishes a pause deadline 999,999 seconds beyond the current game time, effectively preventing `ai_stand()` from resuming walking through its ordinary pause-deadline check during gameplay.
 
-If the lookup returns `world`, the values assigned to both `movetarget` and `goalentity` represent the absence of a subsequent destination.
+It then immediately invokes the standing behavior callback. For the Knight, this executes `knight_stand1()`.
 
-The function then establishes a distant pause deadline:
-
-```c
-self.pausetime = time + 999999;
-```
-
-The value is expressed relative to the current game time.
-
-It places the pause deadline 999,999 seconds, or approximately 11.6 days of game time, into the future.
-
-Recall the implementation of `ai_stand()`:
-
-```c
-void() ai_stand =
-{
-	if (FindTarget ())
-		return;
-
-	if (time > self.pausetime)
-	{
-		self.th_walk ();
-		return;
-	}
-
-// change angle slightly
-
-};
-```
-
-The ordinary mechanism through which a standing monster resumes walking depends on the current time exceeding its pause deadline.
-
-By establishing such a distant deadline, `t_movetarget()` effectively prevents this mechanism from resuming walking under ordinary gameplay conditions.
-
-The function then immediately invokes the standing behavior callback:
-
-```c
-self.th_stand ();
-```
-
-For the Knight, this invokes `knight_stand1()`.
-
-The monster has transitioned from its walking behavior to its standing behavior.
-
-### A Subtlety in Route Termination
-
-The intended behavior is straightforward, but there is a detail worth distinguishing from the comments in the source.
-
-The function does not explicitly check whether `other.target` is absent before passing it to `find()`:
-
-```c
-self.goalentity = self.movetarget = find (world, targetname, other.target);
-```
-
-For a nonempty name that matches no entity, the ordinary engine implementation returns `world`, and the route-termination branch is executed.
-
-An absent target string warrants closer examination.
-
-In the supplied engine source, `PF_Find()` obtains C string pointers from the QuakeC string values. Its checks for null pointers are not equivalent to checks for empty strings.
-
-The comparison is then performed using `strcmp()`.
-
-If an absent QuakeC string is represented by a pointer to an empty string, it may compare equal to the `targetname` of an unnamed entity.
-
-Consequently, we should not assume that an absent `target` necessarily produces a failed lookup in every engine implementation.
-
-The behavior implemented by the final branch of `t_movetarget()` is clear. Whether that branch is reliably reached for an ordinary final patrol point with no `target` requires additional verification.
-
-> **🔴 EDITORIAL — EXPERIMENT:** Test two otherwise identical terminating patrol routes. In the first, omit the final patrol point's `target` field. In the second, supply a nonempty target name that matches no entity. Record the entity returned by `find()` in each case. Verify whether the route-termination branch executes in the original engine and in any modern engine used for testing.
-
-> **🔴 EDITORIAL — SOURCE:** Examine the QuakeC compiler's representation of absent strings and the compiled program's string table. Compare the original engine's `PF_Find()` implementation with historical and modern implementations to establish the exact treatment of absent and empty strings.
-
-For the following discussion, we will assume that the lookup has returned `world` and that the route-termination branch is executed.
+The desired yaw has already been calculated before the termination test. If the lookup returned `world`, that calculation uses the world entity's origin rather than a subsequent patrol point's origin. The assignment does not itself turn the Knight.
 
 ### Replacing the Default Continuation
 
-The transition from walking to standing provides an interesting example of how a behavior sequence can be interrupted.
+Suppose `knight_walk4()` calls `ai_walk(4)`, which in turn calls `movetogoal(4)`. During the engine movement operation, contact with the final patrol point may invoke `t_movetarget()`.
 
-Suppose the Knight is executing `knight_walk4()`:
-
-```c
-void()	knight_walk4	=[	$walk4,		knight_walk5	] {ai_walk(4);};
-```
-
-The state declaration selects `$walk4` and establishes `knight_walk5()` as its default continuation.
-
-The function then invokes `ai_walk(4)`.
-
-Assuming that no enemy is acquired, `ai_walk()` invokes `movetogoal(4)`.
-
-During this movement operation, the engine may detect contact with the final patrol point and invoke its touch callback, `t_movetarget()`.
-
-If no subsequent movement target is found, the touch callback establishes the distant pause deadline and invokes the Knight's standing behavior callback.
-
-This immediately executes `knight_stand1()`:
-
-```c
-void()	knight_stand1	=[	$stand1,	knight_stand2	] {ai_stand();};
-```
-
-The state declaration selects the standing animation frame `$stand1` and establishes `knight_stand2()` as its default continuation.
-
-The previously scheduled continuation, `knight_walk5()`, has now been replaced.
-
-Assuming that the subsequent call to `ai_stand()` does not acquire an enemy, the next scheduled state function is `knight_stand2()`.
+If the next-target lookup returns `world`, the touch callback immediately invokes the standing behavior callback while the original walking state function is still executing. The state function `knight_stand1()` replaces the walking animation frame and the previously scheduled continuation, `knight_walk5()`, with the standing frame and `knight_stand2()` respectively, assuming no further interruption.
 
 ```mermaid
 flowchart TD
@@ -1166,288 +503,20 @@ flowchart TD
 
 *Figure: Contact with the final patrol point can interrupt the walking behavior sequence. Solid arrows represent immediate calls or entry into engine operations. Dashed arrows represent scheduled continuations. The example assumes that no enemy is acquired during the transition.*
 
-Notice that the Knight does not need to complete its walking behavior sequence before it can begin standing.
+When execution returns through the engine movement operation and `ai_walk()` to `knight_walk4()`, the old walking continuation is not automatically restored. A contact event during a movement request can therefore change the monster's behavior before the calling state function returns.
 
-Nor does the transition necessarily wait until the next scheduled think time.
-
-The standing state function is invoked immediately through the touch callback, while the original walking state function is still in the process of executing.
-
-Eventually, control returns through the engine movement operation, `ai_walk()`, and the original invocation of `knight_walk4()`.
-
-The previously established walking continuation is not automatically restored.
-
-This follows from the organization of state functions. Their state declarations establish default continuations before executing their function bodies. They do not establish those continuations again when their function bodies finish.
-
-The result is that a nested function call can replace the animation frame and scheduled continuation of the monster before the original state function returns.
-
-This is an important example of the interaction between scheduled execution and event-driven execution in the monster implementation.
-
-> **🔴 EDITORIAL — EXPERIMENT:** Instrument a Knight approaching a terminating patrol point. Record `frame`, `think`, `nextthink`, `movetarget`, `goalentity`, and `pausetime` before entering `movetogoal()`, during `t_movetarget()`, and after `movetogoal()` returns. Verify the replacement of the scheduled walking continuation. Determine whether the engine performs any additional movement operations after the touch callback changes the monster's behavior.
-
-### The Desired Yaw at the End of a Route
-
-There is another small detail in `t_movetarget()`.
-
-The desired yaw is calculated before the function checks whether the next movement target was successfully found:
-
-```c
-self.goalentity = self.movetarget = find (world, targetname, other.target);
-self.ideal_yaw = vectoyaw(self.goalentity.origin - self.origin);
-if (!self.movetarget)
-{
-	self.pausetime = time + 999999;
-	self.th_stand ();
-	return;
-}
-```
-
-When the lookup returns `world`, the desired yaw is calculated using the origin of the world entity rather than the origin of a subsequent patrol point.
-
-This does not necessarily mean that the Knight will visibly turn toward the world origin.
-
-As we saw in the previous chapter, the ordinary standing logic does not perform a turning operation.
-
-The assignment therefore illustrates another distinction between modifying an entity field and producing an observable change in behavior.
-
-The desired yaw has changed, but the monster's current orientation need not change as a consequence.
+> **🔴 EDITORIAL — EXPERIMENT:** Instrument a Knight approaching a terminating patrol point. Record `frame`, `think`, `nextthink`, `movetarget`, `goalentity`, and `pausetime` before the movement operation, during `t_movetarget()`, and after `movetogoal()` returns. Verify the replacement of the scheduled continuation.
 
 ## Interrupting a Patrol
 
-Reaching the end of a patrol route is only one way in which the walking behavior can be interrupted.
+Reaching the end of a route is not the only way to interrupt walking. Successful target acquisition causes `ai_walk()` to return before requesting movement. As we will see in *Waking Up and Hunting*, the shared function `HuntTarget()` assigns the enemy to `goalentity` without clearing `movetarget`. The monster can pursue its enemy while retaining its current patrol destination.
 
-Recall the implementation of `ai_walk()`:
-
-```c
-if (FindTarget ())
-	return;
-
-movetogoal (dist);
-```
-
-Every ordinary walking state function provides an opportunity to acquire an enemy.
-
-When `FindTarget()` successfully acquires an enemy, it invokes the shared enemy-acquisition logic before returning. The movement operation at the end of `ai_walk()` is skipped.
-
-The monster can also be activated through its registered use callback, as described in the chapter on monster initialization.
-
-Similarly, receiving damage may cause the monster to acquire an enemy or execute a pain behavior sequence.
-
-Fatal damage initiates death behavior.
-
-These events can occur without the monster completing its walking behavior sequence or reaching its current patrol point.
-
-The following figure summarizes several possible outcomes during walking.
-
-```mermaid
-flowchart TD
-    W["Walking"]
-    S["Standing"]
-    H["Hunting and Running"]
-    P["Pain Response"]
-    D["Death"]
-
-    W -->|"Next patrol point selected"| W
-    W -->|"No subsequent destination"| S
-    W -->|"Enemy acquired"| H
-    W -->|"Pain response selected"| P
-    W -->|"Fatal damage"| D
-```
-
-*Figure: A conceptual model of selected high-level behavior transitions that may occur while the Knight is walking. Arrows represent behavior transitions rather than literal function calls. This is not a complete state-transition model.*
-
-An important distinction is that not every interruption of movement is an interruption of the walking behavior.
-
-For example, the Knight may encounter an obstacle that prevents it from progressing toward its movement goal.
-
-The `movetogoal()` built-in has no return value exposed to its QuakeC caller, and `ai_walk()` contains no subsequent operation that checks whether the monster successfully moved.
-
-Consequently, the state functions may continue executing and selecting walking animation frames even when little or no physical movement occurs.
-
-This is another reason to distinguish the walking animation sequence, the walking behavior sequence, and the actual movement of the monster through the environment.
-
-### Retaining the Patrol Route
-
-When a monster acquires an enemy, the shared function `HuntTarget()` assigns the enemy to `goalentity`.
-
-It does not clear `movetarget`.
-
-The monster can therefore retain a reference to a destination along its patrol route while moving toward a different entity.
-
-This is the reason for distinguishing the movement target from the movement goal.
-
-The two fields need not refer to the same entity throughout the lifetime of the monster.
-
-However, retaining the movement target does not by itself guarantee that the monster will successfully resume its patrol after an enemy has been defeated.
-
-That depends on how subsequent behavior changes are implemented and how the movement goal is updated.
-
-We will investigate this question in the chapter on running and chasing.
-
-## A Complete Patrol
-
-We have now examined the individual mechanisms responsible for walking and patrolling.
-
-Let us bring them together using the example of a Knight following three patrol points, A, B, and C.
-
-Assume that the Knight has completed initialization, entered its walking behavior, and successfully established patrol point A as its initial movement target and movement goal.
-
-Also assume that the Knight does not acquire an enemy, receive damage, or experience another event that interrupts its patrol.
-
-The walking state functions repeatedly invoke `ai_walk()` with their associated movement distances.
-
-Each invocation of `ai_walk()` attempts to acquire an enemy and, if unsuccessful, requests movement toward the current movement goal.
-
-Eventually, an engine movement operation results in contact with patrol point A.
-
-The engine invokes the patrol point's touch callback.
-
-The callback confirms that the patrol point is the Knight's current movement target and that the Knight has no enemy.
-
-It exchanges the entity context and looks up the next destination using patrol point A's `target` field.
-
-Both the movement target and movement goal now refer to patrol point B.
-
-The walking behavior sequence continues.
-
-The same mechanism is repeated when the Knight contacts patrol point B, causing patrol point C to become its movement target and movement goal.
-
-Finally, when the Knight contacts patrol point C, assume that the lookup fails to find a subsequent destination.
-
-The touch callback establishes a distant pause deadline and invokes the standing behavior callback.
-
-The Knight stops its walking behavior and begins standing.
-
-The following table summarizes this illustrative execution trace.
-
-| Event | Movement Target | Movement Goal | High-Level Behavior |
-|---|---|---|---|
-| Walking begins | A | A | Walking |
-| Walking sequence repeats | A | A | Walking |
-| Contact with A | B | B | Walking |
-| Walking sequence repeats | B | B | Walking |
-| Contact with B | C | C | Walking |
-| Walking sequence repeats | C | C | Walking |
-| Contact with C and unsuccessful next lookup | `world` | `world` | Standing |
-| Standing sequence repeats | `world` | `world` | Standing |
-
-Notice how little information the Knight's state functions need to know about the patrol route.
-
-They do not need to know how many destinations exist, which destination was previously visited, or whether the route repeats.
-
-They repeatedly execute a small amount of shared monster AI and request movement.
-
-The movement goal supplies the current destination.
-
-The patrol point supplies the name of the next destination.
-
-The engine supplies movement operations and contact events.
-
-Together, these mechanisms implement the patrol.
-
-> **🔴 EDITORIAL — EXPERIMENT:** Replace or supplement this illustrative execution trace with an actual trace obtained from an instrumented test map. Repeat the experiment with a circular arrangement of patrol points and verify that the walking behavior sequence continues without being explicitly restarted at each destination.
-
-## Implementation Observations
-
-Before leaving the patrol mechanism, there are several interesting details worth noting.
-
-### Patrol Routes Are Traversed Incrementally
-
-There is no operation that constructs the entire route in advance.
-
-During initialization, the monster resolves the name of its initial destination into an entity reference.
-
-Subsequent destinations are resolved only when the monster contacts its current movement target.
-
-The monster does not retain an explicit list of remaining destinations or a numerical index into a route.
-
-Instead, the current movement target and the named relationships between entities provide sufficient information to advance the route.
-
-### Patrol Points Do Not Perform Periodic Thinking
-
-The `movetarget_f()` initialization function does not assign a think function or schedule a think time.
-
-An ordinary patrol point does not need to repeatedly inspect the world to determine whether a monster has reached it.
-
-Instead, it relies on the engine to invoke its touch callback when appropriate.
-
-The monster performs scheduled thinking, while the patrol point responds to contact events.
-
-The two entities therefore participate in the same high-level behavior using different execution mechanisms.
-
-### The Implementation Assumes Well-Formed Routes
-
-During walking monster initialization, `walkmonster_start_go()` checks whether the initially selected movement target has the classname `path_corner`.
-
-The subsequent lookups performed by `t_movetarget()` do not perform an equivalent check.
-
-The function accepts the entity returned by `find()` as the monster's next movement target and movement goal.
-
-It also does not verify that only one entity has the requested `targetname`.
-
-In the ordinary engine implementation, the first matching entity is returned.
-
-These details reveal assumptions about how patrol routes are constructed.
-
-The map author is expected to provide relationships that identify suitable destinations. The patrol mechanism does not independently validate the entire route.
-
-### References to Standing and Bowing Patrol Points
-
-The comments preceding `movetarget_f()` mention other possible kinds of movement targets.
-
-For example:
-
-```text
-pausetime
-The number of seconds to spend standing or bowing for path_stand or path_bow
-```
-
-The supplied game code does not contain corresponding `path_stand()` or `path_bow()` spawn functions.
-
-Interestingly, `knight.qc` does contain a collection of state functions named `knight_bow1()` through `knight_bow10()`.
-
-These state functions select animation frames representing kneeling and standing up. They invoke the shared function `ai_turn()` rather than `ai_walk()` or `ai_stand()`.
-
-However, the ordinary patrol mechanism we examined does not select these functions.
-
-The surviving comments and state functions suggest that other kinds of patrol-related behavior may have been considered during development.
-
-Their existence does not establish when such behavior was implemented, whether it ever worked, or whether it appeared in a playable release.
-
-> **🔴 EDITORIAL — HISTORY:** Investigate the development history of `path_stand`, `path_bow`, and the Knight's bowing state functions. Examine surviving development versions, historical QuakeC releases, model assets, and map-authoring documentation. Determine whether these references describe abandoned features, partially implemented behavior, or functionality present in an earlier version.
+An invocation of the monster's use callback, a response to damage, or fatal damage can also interrupt the walking behavior. Retaining a movement target does not guarantee that walking will resume after an enemy dies; we will examine that mechanism in *Running and Chasing*.
 
 ## Summary
 
-In this chapter, we examined how the Knight walks and follows a patrol route.
+The Knight's walking behavior sequence coordinates animation with repeated calls to `ai_walk()`, which ordinarily attempts target acquisition before requesting goal-directed movement.
 
-The walking behavior sequence consists of fourteen state functions. Each state function selects an animation frame, establishes a default continuation, and invokes shared monster AI with a requested movement distance.
+A patrol is implemented through a chain of entities, goal-directed movement, and contact events, not through a separate pathfinding algorithm. The movement goal identifies the current destination, and the patrol point's touch callback selects the next destination or invokes the standing behavior callback when the route terminates. Scheduled thinking and event-driven execution cooperate to produce the patrol.
 
-The shared function `ai_walk()` attempts to acquire an enemy before invoking the `movetogoal()` built-in to request movement.
-
-Patrol routes are specified through relationships between entities placed in the map. The `target` and `targetname` fields describe these relationships using strings.
-
-The monster's `movetarget` and `goalentity` fields retain references to its current movement target and movement goal.
-
-Patrol points are implemented as `path_corner` entities. They are configured as triggers and register a touch callback that responds to contact with other entities.
-
-When a monster contacts its current movement target, the callback can resolve the next destination and update the monster's runtime state without restarting its walking behavior sequence.
-
-When no subsequent destination is found, the callback can invoke the standing behavior callback, replacing the scheduled walking continuation.
-
-The important observation is that patrolling is not implemented by a single function or a dedicated patrol data structure.
-
-Instead, the behavior emerges from the cooperation of several mechanisms:
-
-- Monster-specific state functions.
-- Shared monster AI.
-- Engine movement operations.
-- Map-defined entity relationships.
-- Engine-generated contact events.
-- Changes to the monster's runtime state.
-
-The walking behavior sequence progresses through scheduled continuations, while the patrol route progresses through contact events.
-
-These two mechanisms cooperate to produce the recognizable behavior of a Knight patrolling the environment.
-
-Throughout both the standing and walking behavior sequences, we have encountered the same call to `FindTarget()`.
-
-In the next chapter, we will examine this function and investigate how a monster becomes aware of an enemy.
+Both standing and walking invoke `FindTarget()`. In the next chapter, we examine how a monster acquires an enemy.

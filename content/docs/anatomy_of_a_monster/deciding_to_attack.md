@@ -5,41 +5,24 @@ weight: 150
 
 # Deciding to Attack
 
-In the previous chapter, we examined how the Knight pursues its enemy. Each state function in its running sequence calls `ai_run()`, which examines the monster's circumstances and, if appropriate, requests movement toward its movement goal. But the purpose of pursuing an enemy is eventually to attack it.
+In the previous chapter, we examined how the Knight pursues its enemy. In this chapter, we examine how the shared monster AI decides when to attack and how the Knight chooses between its two attacks.
 
-For the Knight, deciding to attack involves two related decisions. The first is whether it should begin an attack at all. The second is whether it should begin its standing attack or its running attack. Neither decision establishes whether the sword will actually strike the enemy. That depends on the game logic executed later in the selected behavior sequence.
-
-In this chapter, we follow the shared monster AI from the running sequence into the Knight's attack-selection logic. We will see how the game uses line traces, range categories, behavior callbacks, and a monster-specific decision to begin an attack sequence.
+Three operations are involved: selecting an attack, executing the selected behavior sequence, and attempting to inflict damage. In the Knight's implementation, selecting an attack immediately begins its execution, but neither selecting nor beginning an attack establishes that the enemy will receive damage. That depends on game logic executed during the attack sequence.
 
 ## From Pursuing to Attacking
 
-Recall the following excerpt from `ai_run()` in `ai.qc`:
+After calculating the shared enemy globals (`enemy_vis`, `enemy_infront`, `enemy_range`, and `enemy_yaw`), `ai_run()` in `ai.qc` reaches the following call on the ordinary pursuit path:
 
 ```c
 	if (CheckAnyAttack ())
 		return;					// beginning an attack
 ```
 
-The call to `CheckAnyAttack()` occurs after `ai_run()` has examined its enemy and calculated several properties describing the relationship between the monster and its enemy.
-
-| Global variable | Calculation | Meaning |
-| --- | --- | --- |
-| `enemy_vis` | `visible(self.enemy)` | Whether the enemy is visible. |
-| `enemy_infront` | `infront(self.enemy)` | Whether the enemy is in front of the monster. |
-| `enemy_range` | `range(self.enemy)` | The enemy's range category. |
-| `enemy_yaw` | `vectoyaw(self.enemy.origin - self.origin)` | The horizontal direction toward the enemy. |
-
-These are shared global variables rather than fields belonging to individual monsters. They provide information to the shared attack-selection functions during the current execution of the game code.
-
-If `CheckAnyAttack()` returns true, `ai_run()` returns without reaching the ordinary pursuit movement request at the end of the function. As we will see, the Knight's attack sequence has already begun by this point. Returning from `ai_run()` does not necessarily mean the monster has performed no movement: the first state function of the attack sequence may have requested movement itself.
-
-If no attack is begun, the ordinary Knight continues through the running logic. Its default continuation remains available to execute later, when another attack decision can be made, provided that no intervening operation changes it.
-
-The question we will investigate is what must happen inside `CheckAnyAttack()` for the Knight to begin an attack.
+A successful attack decision causes `ai_run()` to return rather than request its ordinary pursuit movement.
 
 ## Selecting an Attack-Selection Function
 
-The shared monster AI does not use exactly the same attack-selection logic for every monster. The `CheckAnyAttack()` function in `ai.qc` determines which function to call:
+Different monsters use different attack-selection algorithms. The shared `CheckAnyAttack()` function in `ai.qc` first checks visibility and then selects the appropriate function:
 
 ```c
 float() CheckAnyAttack =
@@ -62,32 +45,27 @@ float() CheckAnyAttack =
 };
 ```
 
-The first condition examines `enemy_vis`, which was calculated earlier by `ai_run()`. Its purpose is to prevent an attack from being selected when the enemy is not visible. Notice that the source uses a bare `return;` rather than an explicit `return FALSE;` in this branch.
+The visibility guard examines `enemy_vis`, which was calculated by `ai_run()`. If the enemy is not visible, execution returns before any attack-selection function is called. The source uses a bare `return;` rather than `return FALSE;`.
 
 > **🔴 EDITORIAL — SOURCE:** Verify the compiled behavior of the bare `return;` in this float-valued function using the original QuakeC compiler or a disassembly of the compiled function. The decision diagrams in this chapter represent the intended no-attack path for this condition.
 
-If the enemy is visible, the function examines the monster's classname. For certain monsters it calls a monster-specific attack-selection function, such as `SoldierCheckAttack()` or `OgreCheckAttack()`. Otherwise, it calls the generic `CheckAttack()` function.
-
-The Knight's classname is `monster_knight`. It does not match any of the explicit cases, so it uses `CheckAttack()`.
+If the enemy is visible, the monster's classname determines which attack-selection function is invoked. The six explicit cases provide alternative attack-selection algorithms that we will investigate when studying those monsters. The Knight's classname, `monster_knight`, does not match any of them, so it uses the generic `CheckAttack()` function in `fight.qc`.
 
 ```mermaid
 flowchart TD
     A["ai_run()"] --> B["CheckAnyAttack()"]
-    B -->|"Visible enemy; Knight or other default case"| C["CheckAttack()"]
-    B -->|"Visible enemy; monster_army"| D["SoldierCheckAttack()"]
-    B -->|"Visible enemy; monster_ogre"| E["OgreCheckAttack()"]
-    B -->|"Visible enemy; other explicit cases"| F["Other monster-specific functions"]
+    B --> C{"enemy_vis?"}
+    C -->|No| N["Return; intended no-attack path"]
+    C -->|Yes| D{"Monster classname matches<br/>an explicit case?"}
+    D -->|Yes| E["Call the corresponding selector:<br/>SoldierCheckAttack()<br/>OgreCheckAttack()<br/>ShamCheckAttack()<br/>DemonCheckAttack()<br/>DogCheckAttack()<br/>WizardCheckAttack()"]
+    D -->|No| F["CheckAttack()"]
 ```
 
-*Figure: Immediate function calls through `CheckAnyAttack()` when the enemy is visible. The Knight follows the generic `CheckAttack()` path. Four other explicit cases are grouped together for clarity.*
+*Figure: Control flow through the visibility guard and classname dispatch in `CheckAnyAttack()`. The Knight follows the default path. Arrows represent control flow, not scheduled continuations.*
 
-We will investigate the specialized attack-selection functions when we study other monsters. For now, the important point is that the Knight uses shared attack-selection logic rather than having its own top-level attack-selection function.
+## The Generic Attack-Selection Function
 
-## Checking the Attack Path
-
-The generic `CheckAttack()` function is implemented in `fight.qc`. Its first operation is to establish whether the monster has an unobstructed attack path to its enemy.
-
-The following excerpt contains the local variable declarations and the initial tests. The rest of the function is omitted, as indicated by the added comment:
+`CheckAttack()` in `fight.qc` tests the attack path and gives melee attacks precedence over missile attacks. To examine the function in the order in which its decisions are made, we will present it in two consecutive listings. The first contains the attack path tests and melee branch; the second, under *The Generic Missile-Attack Branch*, continues from the `// missile attack` comment to the end of the function.
 
 ```c
 float() CheckAttack =
@@ -110,17 +88,50 @@ float() CheckAttack =
 	if (trace_inopen && trace_inwater)
 		return FALSE;			// sight line crossed contents
 
-	// ... (remainder of function omitted)
-};
+	if (enemy_range == RANGE_MELEE)
+	{	// melee attack
+		if (self.th_melee)
+		{
+			if (self.classname == "monster_knight")
+				knight_attack ();
+			else
+				self.th_melee ();
+			return TRUE;
+		}
+	}
 ```
 
-The local entity reference `targ` identifies the current enemy. The vectors `spot1` and `spot2` represent the viewing positions of the monster and the enemy respectively. As established in *Finding an Enemy*, a viewing position is calculated by adding an entity's view offset to its origin. The local variable `chance` is used later in the missile-attack branch.
+The following diagram summarizes the first part of the function. The missile branch is expanded later in this chapter.
 
-The call to `traceline()` performs a line trace between the two viewing positions. The fourth argument identifies the monster itself, which is excluded from the trace. The results are made available through the shared trace variables.
+```mermaid
+flowchart TD
+    A["CheckAttack()"] --> B["traceline() with FALSE"]
+    B --> C{"trace_ent == targ?"}
+    C -->|No| N["Return FALSE"]
+    C -->|Yes| D{"Both trace_inopen<br/>and trace_inwater?"}
+    D -->|Yes| N
+    D -->|No| E{"enemy_range == RANGE_MELEE?"}
+    E -->|No| M["Proceed to missile branch"]
+    E -->|Yes| F{"th_melee registered?"}
+    F -->|No| M
+    F -->|Yes| G{"monster_knight?"}
+    G -->|No| H["Invoke self.th_melee()"]
+    G -->|Yes| I["Invoke knight_attack()"]
+    H --> Y["Return TRUE"]
+    I --> Y
+```
 
-The first condition requires `trace_ent` to identify the enemy. If the trace instead hits a wall or another solid entity, the function returns false. The next condition rejects a trace that passes through both open space and water, just as `visible()` does.
+*Figure: Control flow through the attack path tests and melee branch of `CheckAttack()`. A successful melee decision invokes the appropriate function immediately and returns without entering the missile branch. Arrows represent decision control flow.*
 
-Why is another line trace necessary? The enemy has already passed the visibility test in `ai_run()`.
+## Checking the Attack Path
+
+The local entity reference `targ` identifies the current enemy. The vectors `spot1` and `spot2` are the viewing positions of the monster and its enemy, calculated by adding each entity's view offset to its origin, as described in *Finding an Enemy*.
+
+The `traceline()` built-in performs a line trace between these positions. Its third argument, `FALSE`, selects a collision mode in which other solid entities can obstruct the trace. The fourth argument, `self`, excludes the monster performing the trace. The results are made available through the shared trace variables.
+
+The condition `trace_ent != targ` requires the entity hit by the trace to be the enemy. A trace that hits a wall or an intervening solid entity, or that reaches its endpoint without hitting the enemy, fails this test. The next condition rejects a trace that passes through both open space and water.
+
+Why perform another line trace when the enemy has already passed the visibility test in `ai_run()`?
 
 ### Visibility Versus an Unobstructed Attack Path
 
@@ -136,9 +147,9 @@ Compare it with the call in `CheckAttack()`:
 	traceline (spot1, spot2, FALSE, self);
 ```
 
-The two calls use the same kinds of endpoints but differ in their third argument, named `nomonsters` in the declaration of the built-in function in `defs.qc`.
+The two calls use viewing positions as endpoints but differ in their third argument, named `nomonsters` in the declaration of the built-in function in `defs.qc`.
 
-The meaning of this argument can be verified in the engine. In `WinQuake/pr_cmds.c`, `PF_traceline()` passes its value to `SV_Move()`. The movement query types defined in `WinQuake/world.h` identify zero as `MOVE_NORMAL` and one as `MOVE_NOMONSTERS`.
+The engine implements the distinction. In `WinQuake/pr_cmds.c`, `PF_traceline()` passes its value to `SV_Move()`. The movement query types defined in `WinQuake/world.h` identify zero as `MOVE_NORMAL` and one as `MOVE_NOMONSTERS`.
 
 In `WinQuake/world.c`, `SV_ClipToLinks()` contains the following condition when examining potentially obstructing solid entities:
 
@@ -163,7 +174,7 @@ Consider a Knight with another monster standing between it and its enemy. The vi
 
 *Figure: A conceptual top-down view of the visibility test and the attack path test. The intervening monster is ignored by the first trace but obstructs the second. The boxes represent solid entities schematically, and the dotted line represents the untraversed part of the requested trace.*
 
-In this situation, the Knight may remain aware of the enemy and continue its pursuit without beginning an attack. An unobstructed attack path is therefore a stronger requirement than line-of-sight visibility for this attack-selection function.
+In this situation, the Knight may remain aware of the enemy and continue its pursuit without beginning an attack. For the generic attack selector, passing the visibility test is therefore not sufficient; the attack path test must also succeed.
 
 Notice that the attack path test does not trace the sword itself. It tests a line between viewing positions at the time of the attack decision. It is not a test of whether the sword will reach the enemy later.
 
@@ -171,96 +182,21 @@ Notice that the attack path test does not trace the sword itself. It tests a lin
 
 ## Checking Melee Range
 
-If the attack path tests succeed, `CheckAttack()` examines the enemy's range category and the monster's registered behavior callbacks:
+Once the attack path tests succeed, the melee branch requires `enemy_range == RANGE_MELEE` and a registered melee behavior callback in `self.th_melee`. As described in *Finding an Enemy*, this range category corresponds to a distance of less than 120 units between viewing positions.
 
-```c
-	if (enemy_range == RANGE_MELEE)
-	{	// melee attack
-		if (self.th_melee)
-		{
-			if (self.classname == "monster_knight")
-				knight_attack ();
-			else
-				self.th_melee ();
-			return TRUE;
-		}
-	}
-```
+This is an attack-selection range, not the monster's melee reach. The later damage attempts in `ai_melee()` and `ai_melee_side()` require a distance of no more than 60 units between entity origins. The entities may have moved between selection and the damage attempt, and satisfying the latter distance condition alone does not guarantee damage. We will examine those functions in *Swinging a Sword*.
 
-The range category is already available in the shared global variable `enemy_range`. Recall that `range()` in `ai.qc` calculates the distance between the two viewing positions and classifies that distance as follows:
+The generic melee branch does not test `enemy_infront`, so an ordinary Knight need not already be facing its enemy to begin an attack.
 
-| Range category | Distance in game units |
-| --- | --- |
-| `RANGE_MELEE` | 0 ≤ d < 120 |
-| `RANGE_NEAR` | 120 ≤ d < 500 |
-| `RANGE_MID` | 500 ≤ d < 1000 |
-| `RANGE_FAR` | d ≥ 1000 |
+> **🔴 EDITORIAL — EXPERIMENT:** Verify the rear-facing example with an already alerted Knight. Record its current yaw, `enemy_infront`, `enemy_range`, and the selected attack state function. Observe whether turning occurs during the entry function rather than as a prerequisite to selection.
 
-The melee branch requires the enemy to be in `RANGE_MELEE`. It also requires the monster to have a registered melee behavior callback in its `th_melee` field.
+### A Special Case for the Knight
 
-Recall the following assignment from `monster_knight()` in `knight.qc`:
-
-```c
-	self.th_melee = knight_atk1;
-```
-
-The Knight satisfies the second condition because it has registered `knight_atk1()` as its melee behavior callback.
-
-For this attack-selection path, an enemy less than 120 units away, measured between viewing positions, is considered close enough for a melee attack to begin if the other conditions have been satisfied. This is not the distance at which damage is necessarily possible. The Knight can begin an attack while it still needs to move closer to its enemy.
-
-## A Special Case for the Knight
-
-The melee branch in `CheckAttack()` normally invokes the registered melee behavior callback using `self.th_melee()`. This is the familiar arrangement in which shared monster AI initiates a behavior without needing to know the particular state function that implements it.
-
-For the Knight, however, the function makes an explicit exception. When `self.classname` is `monster_knight`, it calls `knight_attack()` instead of invoking `self.th_melee()`.
-
-Recall that the Knight has two melee attack sequences:
-
-| Behavior sequence | First state function |
-| --- | --- |
-| Standing attack | `knight_atk1()` |
-| Running attack | `knight_runatk1()` |
-
-Invoking the registered melee behavior callback directly would always begin the standing attack. Calling `knight_attack()` allows the game to choose between the two behavior sequences.
-
-```mermaid
-flowchart TD
-    subgraph G["Ordinary generic melee branch"]
-        direction TB
-        A["CheckAttack()"] --> B["Invoke self.th_melee()"]
-        B --> C["Registered behavior entry point"]
-    end
-    subgraph K["Knight-specific melee branch"]
-        direction TB
-        D["CheckAttack()"] --> E["knight_attack()"]
-        E --> F["knight_atk1()"]
-        E --> H["knight_runatk1()"]
-    end
-    G ~~~ K
-```
-
-*Figure: Two ways the generic attack selector begins a melee attack. The solid arrows represent immediate function invocation, with the callback invocation shown explicitly. The Knight bypasses the ordinary callback invocation and selects one of two behavior entry points.*
-
-An interesting detail is that `th_melee` still serves as a condition for entering the branch. The field must contain a function reference even though that reference is not used to invoke the Knight's attack on this path.
-
-Another interesting detail is that `knight_attack()` is defined in the shared `fight.qc` file rather than in `knight.qc`. Monster-specific code is not necessarily confined to a monster's own source file.
-
-Why does the generic attack selector need to know about the Knight at all? The functional purpose of the exception is clear, but the callback mechanism could accommodate the decision as well. For example, one possible alternative would be to register `knight_attack()` itself as the melee behavior callback:
-
-```c
-// Hypothetical alternative, not original source code.
-self.th_melee = knight_attack;
-```
-
-The shared selector could then invoke the callback normally, and the callback would choose which attack sequence to begin. This illustrates an alternative arrangement for the same decision on the path under study, not a verified equivalent replacement for every possible use of the callback elsewhere in the game.
-
-The original implementation combines reusable behavior callbacks with explicit monster-specific conditions. It does not require all monsters to conform to a single uniform mechanism for initiating a behavior.
-
-> **🔴 EDITORIAL — HISTORY:** The functional purpose of the Knight-specific branch is evident in the code, but the developers' reason for arranging it this way is not established. Investigate historical sources if discussing the origin of the exception.
+Although `monster_knight()` registers `knight_atk1()` in `th_melee`, `CheckAttack()` explicitly invokes `knight_attack()` for the Knight instead of calling `self.th_melee()` as it does for other monsters using this branch. The callback must still be registered for the Knight to enter the melee branch, but the explicit call allows it to choose between its standing and running attacks.
 
 ## Choosing Between the Standing and Running Attacks
 
-The entire implementation of `knight_attack()` in `fight.qc` is quite short:
+The complete `knight_attack()` function is also defined in `fight.qc`:
 
 ```c
 void() knight_attack =
@@ -277,96 +213,29 @@ void() knight_attack =
 };
 ```
 
-The function calculates the distance between the viewing positions of the Knight and its enemy. The vector expression can be understood as three operations: calculate the enemy's viewing position, subtract the Knight's viewing position, and calculate the length of the resulting displacement vector using `vlen()`.
-
-![Side view showing the origins, view offsets and displacement between viewing positions](figures/viewing-position-distance.png)
-
-*Figure: The distance calculated in `knight_attack()` is the length of the displacement between the two viewing positions, not necessarily the distance between the entity origins. The side-view schematic shows a height difference and different view offsets; the actual calculation uses all three spatial components.*
-
-This is the same distance measurement used by `range()`, although the subtraction is performed in the opposite direction. Reversing a displacement vector changes its direction but not its length.
-
-Why calculate the distance again? The earlier call to `range()` returns a range category rather than the distance itself. `RANGE_MELEE` cannot distinguish between an enemy 50 units away and one 100 units away. The Knight needs to distinguish these cases to select its attack sequence.
-
-If the newly calculated distance is less than 80 units, `knight_attack()` immediately invokes `knight_atk1()`. Otherwise, it invokes `knight_runatk1()`.
+The function calculates the same viewing-position distance used by `range()` in *Finding an Enemy*. It must calculate the distance again because `enemy_range` contains only a range category, not the precise distance needed to distinguish between the two attacks.
 
 ![Range categories and an expanded view of the melee interval showing the standing and running attack thresholds](figures/range-and-attack-selection.png)
 
 *Figure: `range()` first classifies the distance between viewing positions. If the melee branch is reached, `knight_attack()` calculates that distance again and divides the melee interval into two parts. The far range category extends indefinitely to the right.*
 
-For an ordinary Knight reaching this decision, assuming the other attack-selection conditions are satisfied, the two distance tests produce the following results:
+For an ordinary Knight reaching `CheckAttack()` through `CheckAnyAttack()`, assuming the other attack-selection conditions are satisfied:
 
-| Distance between viewing positions | Result |
+| Viewing-position distance | Ordinary Knight attack decision |
 | --- | --- |
-| 0 ≤ d < 80 | Begin the standing attack. |
-| 80 ≤ d < 120 | Begin the running attack. |
-| d ≥ 120 | Do not begin a melee attack. |
+| Less than 80 units | Standing attack (`knight_atk1()`) |
+| 80 to less than 120 units | Running attack (`knight_runatk1()`) |
+| 120 units or more | No melee attack selected |
 
-The inequalities matter. At exactly 80 units the running attack is selected. At exactly 120 units the enemy is no longer in `RANGE_MELEE` and the ordinary attack-selection path does not call `knight_attack()` at all.
+At exactly 80 units the running attack is selected. The upper bound of 120 units is imposed by the caller, `CheckAttack()`, through its `RANGE_MELEE` test, not by `knight_attack()` itself. If called independently at a greater distance, `knight_attack()` would still choose the running attack. There is no random choice between the two attacks.
 
-The latter restriction is imposed by the caller, not by `knight_attack()` itself. If invoked independently with a distance of 120 units or greater, the function would still choose the running attack.
-
-There is no random choice between the two attack sequences. Neither the Knight's velocity nor the enemy's velocity is considered. The function does not predict where the enemy will be when the sword is swung. It uses the distance at the moment of the decision.
-
-The running attack can be understood as a way to begin an attack while there is still some distance to close. We will examine how this is accomplished when we study the attack sequences in the next chapter.
-
-## Beginning the Attack Sequence
-
-Selecting an attack and beginning it are closely coupled in the Knight's implementation. `knight_attack()` does not return a function reference for its caller to invoke later. It invokes the selected state function itself.
-
-Consider the second state function in the Knight's running sequence, from `knight.qc`:
-
-```c
-void()	knight_run2	=[	$runb2,		knight_run3	] {ai_run(20);};
-```
-
-Suppose the Knight's enemy is visible, the attack path is unobstructed, and the distance between their viewing positions is 100 units. Assume the Knight is following the ordinary pursuit path in `ai_run()`.
-
-The execution of `knight_run2()` selects the `$runb2` animation frame and establishes `knight_run3()` as the default continuation. Its function body then calls `ai_run(20)`, which calls `CheckAnyAttack()` and ultimately `knight_attack()`. Because the distance is 100 units, `knight_attack()` invokes `knight_runatk1()` immediately.
-
-The declaration of that state function is shown below. Its body is omitted here because it belongs to our investigation of the running attack in the next chapter.
-
-```c
-void()	knight_runatk1	=[	$runattack1,		knight_runatk2	]
-{
-    // ... (function body omitted)
-};
-```
-
-Executing this state function selects `$runattack1`, establishes `knight_runatk2()` as the new scheduled continuation, and executes the function body.
-
-```mermaid
-flowchart TD
-    A["knight_run2()"] --> B["ai_run(20)"]
-    B --> C["CheckAnyAttack()"]
-    C --> D["CheckAttack()"]
-    D --> E["knight_attack()"]
-    E --> F["knight_runatk1()"]
-    A -.->|"Replaced"| G["knight_run3()"]
-    F -.->|"New continuation"| H["knight_runatk2()"]
-```
-
-*Figure: Immediate function calls (solid arrows) and default scheduled continuations (dashed arrows) for an illustrative transition from running to the running attack. Executing `knight_runatk1()` replaces the continuation previously established by `knight_run2()`.*
-
-At the beginning and end of this execution, the relevant entity fields are as follows. This is an illustrative source-derived trace, assuming no intervening game event changes the entity's state. The frame names below denote the numeric values assigned through the corresponding `$frame` declarations.
-
-| Point in execution | `self.frame` | `self.think` |
-| --- | --- | --- |
-| After the state declaration in `knight_run2()` executes | `$runb2` | `knight_run3` |
-| During attack selection | `$runb2` | `knight_run3` |
-| After the state declaration in `knight_runatk1()` executes | `$runattack1` | `knight_runatk2` |
-| After returning from `ai_run()` | `$runattack1` | `knight_runatk2` |
-
-Both state functions also establish a `nextthink` value using the state-function scheduling mechanism. The attack state function's declaration executes during the same sequence of immediate function calls, not at a later scheduled think time.
-
-When the first attack state function returns, `knight_attack()` returns to `CheckAttack()`. The latter returns `TRUE`, and `CheckAnyAttack()` passes this result back to `ai_run()`. As we saw at the start of the chapter, a true result causes `ai_run()` to return without requesting its ordinary pursuit movement.
-
-The Knight has now changed from the running behavior to the running attack behavior. The registered `th_run` and `th_melee` callbacks have not changed; it is the currently scheduled function and associated runtime state that have changed.
+`knight_attack()` immediately invokes the selected behavior entry point. Its first state function selects an animation frame, replaces the running sequence's default continuation, and executes its body. `CheckAttack()` returns `TRUE`, which `CheckAnyAttack()` passes back to `ai_run()`, causing it to return without its ordinary pursuit movement request. Any movement requested by the attack state function is part of executing the attack, not ordinary pursuit. The attack has begun, but damage is not assured.
 
 ## The Generic Missile-Attack Branch
 
-If `CheckAttack()` does not begin a melee attack, it proceeds to its missile-attack branch. The term *missile attack* here refers to an attack associated with the `th_missile` behavior callback, not necessarily an attack that creates a projectile entity.
+If the attack path tests succeed but the melee branch does not begin an attack, execution proceeds to the missile branch. The term *missile attack* refers here to an attack associated with the `th_missile` behavior callback, not necessarily one that creates a projectile entity.
 
-The initial conditions in this branch are as follows:
+The following listing is the remainder of `CheckAttack()`:
 
 ```c
 // missile attack
@@ -378,22 +247,29 @@ The initial conditions in this branch are as follows:
 
 	if (enemy_range == RANGE_FAR)
 		return FALSE;
-```
 
-The generic selector requires a registered missile behavior callback, checks whether the attack cooldown has expired, and rejects enemies in the far range category. It then uses the range category and the presence of a melee behavior callback to establish a probability threshold.
+	if (enemy_range == RANGE_MELEE)
+	{
+		chance = 0.9;
+		self.attack_finished = 0;
+	}
+	else if (enemy_range == RANGE_NEAR)
+	{
+		if (self.th_melee)
+			chance = 0.2;
+		else
+			chance = 0.4;
+	}
+	else if (enemy_range == RANGE_MID)
+	{
+		if (self.th_melee)
+			chance = 0.05;
+		else
+			chance = 0.1;
+	}
+	else
+		chance = 0;
 
-| Range category | Melee callback registered | No melee callback registered |
-| --- | --- | --- |
-| `RANGE_MELEE` | Melee branch takes precedence | 0.9 |
-| `RANGE_NEAR` | 0.2 | 0.4 |
-| `RANGE_MID` | 0.05 | 0.1 |
-| `RANGE_FAR` | Rejected | Rejected |
-
-These thresholds describe the generic `CheckAttack()` function only, conditional on passing the earlier checks. Specialized attack-selection functions may use different rules. The melee-range missile case additionally resets `attack_finished` to zero after the initial cooldown check succeeds.
-
-The branch concludes with the following code:
-
-```c
 	if (random () < chance)
 	{
 		self.th_missile ();
@@ -402,98 +278,52 @@ The branch concludes with the following code:
 	}
 
 	return FALSE;
+};
 ```
 
-If the random test succeeds, the function invokes the registered missile behavior callback, calls `SUB_AttackFinished()` to process the next attack cooldown, and returns true. The details of missile attacks and their timing will be investigated in later chapters.
+Three guards require a registered missile behavior callback, an expired attack cooldown (`time >= self.attack_finished`), and a range category other than `RANGE_FAR`. After these guards pass, the function assigns a probability threshold to `chance` based on `enemy_range` and, for the near and mid categories, the presence of a melee behavior callback.
 
-The Knight does not register a `th_missile` behavior callback in `monster_knight()`. If its ordinary melee attack cannot begin and execution reaches the missile branch, the first condition returns false. It never reaches the missile probability test.
+| Range category | Melee callback registered | No melee callback registered |
+| --- | --- | --- |
+| `RANGE_MELEE` | Melee branch takes precedence | 0.9 |
+| `RANGE_NEAR` | 0.2 | 0.4 |
+| `RANGE_MID` | 0.05 | 0.1 |
+| `RANGE_FAR` | Rejected | Rejected |
 
-### The Absence of a Melee Attack Cooldown
-
-There is another important consequence of the ordering of the two branches. The melee branch can return true before the check of `attack_finished` is reached.
-
-Recall the following call in `HuntTarget()` in `ai.qc`:
-
-```c
-	SUB_AttackFinished (1);	// wait a while before first attack
-```
-
-The implementation of `SUB_AttackFinished()` in `subs.qc` resets a refire counter and, when `skill != 3`, assigns `time + normal` to `attack_finished`. At Nightmare difficulty (`skill == 3`), it does not make that assignment.
-
-Despite the comment in `HuntTarget()`, the generic melee branch does not consult this timestamp. Consequently, the call does not impose a one-second attack cooldown on the Knight's ordinary melee attack decision. The Knight can begin a melee attack before that timestamp is reached.
-
-This does not mean that the Knight starts a new attack on every running frame throughout its attack. Once an attack sequence has begun, the default continuation no longer belongs to the running sequence. Under ordinary execution, the monster returns to its running behavior after progressing through the attack sequence, at which point `ai_run()` can make another attack decision.
-
-The timing of the attack sequence itself therefore plays an important role in determining how often the Knight attacks.
-
-> **🔴 EDITORIAL — EXPERIMENT:** At a difficulty other than Nightmare, arrange for an initially idle Knight to acquire an enemy within melee range. Record the time of `HuntTarget()`, the assigned `attack_finished` value, and the time the first attack state function executes. Verify that attack selection can succeed before the cooldown expires.
-
-## The Complete Attack Decision
-
-We can now bring the individual decisions together. The following decision tree represents an ordinary Knight reaching `CheckAnyAttack()` from `ai_run()`, with its normal registered callbacks. It omits the paths taken by other monsters and the pending attack handling that precedes the call in `ai_run()`.
+The thresholds apply to each eligible evaluation of the generic selector, not to a fixed interval of game time. In the melee-range missile case, the code also resets `attack_finished` to zero after the initial cooldown check succeeds, whether or not the subsequent random test succeeds.
 
 ```mermaid
 flowchart TD
-    A["CheckAnyAttack()"] --> B{"enemy_vis?"}
-    B -->|No| N["No attack selected"]
-    B -->|Yes| C["CheckAttack()"]
-    C --> D["traceline() with FALSE"]
-    D --> E{"trace_ent == targ?"}
-    E -->|No| N
-    E -->|Yes| F{"Both trace_inopen<br/>and trace_inwater?"}
-    F -->|Yes| N
-    F -->|No| G{"enemy_range == RANGE_MELEE?"}
-    G -->|No| M["No missile callback"]
-    G -->|Yes| H{"th_melee registered?"}
-    H -->|No| M
-    M --> N
-    H -->|Yes| I["knight_attack()"]
-    I --> J["Calculate distance between<br/>viewing positions again"]
-    J --> K{"Distance less than 80 units?"}
-    K -->|Yes| L["knight_atk1()"]
-    K -->|No| O["knight_runatk1()"]
-    L --> P["Attack sequence begun"]
-    O --> P
-    N --> Q["Continue ordinary pursuit"]
+    A["Enter missile branch"] --> B{"th_missile registered?"}
+    B -->|No| N["Return FALSE"]
+    B -->|Yes| C{"time < attack_finished?"}
+    C -->|Yes| N
+    C -->|No| D{"enemy_range == RANGE_FAR?"}
+    D -->|Yes| N
+    D -->|No| E["Set chance from range category<br/>and melee callback as applicable<br/>Reset attack_finished in melee range"]
+    E --> F{"random() < chance?"}
+    F -->|No| N
+    F -->|Yes| G["Invoke self.th_missile()"]
+    G --> H["SUB_AttackFinished(2 * random())"]
+    H --> Y["Return TRUE"]
 ```
 
-*Figure: Decision tree for the ordinary Knight's attack-selection path. Arrows represent decision control flow rather than scheduled continuations or exclusively immediate function calls. The range category is tested in `CheckAttack()`, while a separate distance calculation in `knight_attack()` determines which attack sequence begins.*
+*Figure: Control flow through the missile branch of `CheckAttack()`. This continues the earlier diagram at the missile branch. The missile callback is invoked before `SUB_AttackFinished()` is called.*
 
-The decisions can also be understood through a few illustrative examples. Assume that the Knight has an established living enemy, has reached `CheckAnyAttack()` through the ordinary pursuit path, and that all unmentioned attack-selection conditions are satisfied. Distances are measured between viewing positions.
+If the random test succeeds, the missile behavior callback is invoked immediately, `SUB_AttackFinished()` is called with a randomly selected duration of up to two seconds, and the function returns `TRUE`. The helper's effects depend on difficulty, as discussed in *Waking Up and Hunting*. Specialized attack-selection functions need not use these guards or probabilities.
 
-| Situation | Attack decision |
-| --- | --- |
-| Enemy 150 units away | Continue pursuit. |
-| Enemy 100 units away | Begin running attack. |
-| Enemy exactly 80 units away | Begin running attack. |
-| Enemy 79 units away | Begin standing attack. |
-| Enemy 50 units away, visible but with an intervening solid monster blocking the attack path | Continue pursuit. |
-| Enemy 50 units away, hidden by a wall | Intended no-attack path; continue pursuit. |
-| Enemy 50 units away, behind the Knight but visible with an unobstructed attack path | Begin standing attack. |
-| Enemy 50 units away, before `attack_finished` | Begin standing attack. |
+The Knight does not register a missile behavior callback. If it reaches this branch, the first guard returns `FALSE`, so the Knight never reaches the probability test.
 
-The last two examples are particularly revealing. Although `ai_run()` calculates `enemy_infront`, the Knight's ordinary melee attack-selection path does not examine it. The monster need not already be facing its enemy to begin an attack. Similarly, an unexpired attack cooldown does not prevent the melee branch from succeeding.
+### The Absence of a Melee Attack Cooldown
 
-Beginning an attack is distinct from facing the enemy during the attack and from reaching it with the sword.
+The generic melee branch returns `TRUE` before execution can reach the test of `attack_finished` in the missile branch. Consequently, the attack cooldown does not restrict the ordinary melee decision in `CheckAttack()`.
 
-> **🔴 EDITORIAL — EXPERIMENT:** Verify the rear-facing example with an already alerted Knight. Record its current yaw, `enemy_infront`, `enemy_range`, and the selected attack state function. Observe whether turning occurs during the entry function rather than as a prerequisite to selection.
+Recall that `HuntTarget()` calls `SUB_AttackFinished(1)` when a monster begins hunting. Despite the comment about waiting before the first attack, a Knight can begin its ordinary melee attack before the resulting cooldown expires (at difficulties where the helper assigns a cooldown). Subsequent attacks are paced in part by the execution of the attack sequence: under ordinary execution the Knight must return to its running behavior before `ai_run()` makes another such decision.
 
-The distinction between deciding to attack and attempting damage is also reflected in the distances used by the code. The first two thresholds examined in this chapter use viewing positions. The later damage checks in `ai_melee()` and `ai_melee_side()` use the distance between entity origins.
-
-| Distance condition | Purpose | Measurement |
-| --- | --- | --- |
-| d < 120 | Melee range category used for attack selection | Viewing positions |
-| d < 80 | Choose the standing rather than running attack | Viewing positions |
-| d ≤ 60 | Distance condition in the melee damage logic | Entity origins |
-
-The 60-unit condition is evaluated during the attack sequence, potentially after the entities have moved. It is not a third subdivision of the earlier range category, and satisfying it alone does not guarantee damage. We will investigate these damage checks in the next chapter.
+> **🔴 EDITORIAL — EXPERIMENT:** At a difficulty other than Nightmare, arrange for an initially idle Knight to acquire an enemy within melee range. Record the time of `HuntTarget()`, the assigned `attack_finished` value, and the time the first attack state function executes. Verify that attack selection can succeed before the cooldown expires.
 
 ## Summary
 
-The Knight's ordinary attack decision is made during the execution of `ai_run()`. The shared `CheckAnyAttack()` function checks visibility and delegates to the generic `CheckAttack()` function, which tests the attack path, the enemy's range category, and the presence of a registered melee behavior callback.
+`CheckAnyAttack()` checks visibility and dispatches to a monster-specific attack-selection function or to `CheckAttack()`. The generic selector tests the attack path and prioritizes eligible melee attacks over missile attacks. The missile branch checks the cooldown and uses range-dependent probabilities; the melee branch does neither.
 
-A monster-specific exception in `CheckAttack()` invokes `knight_attack()` instead of invoking the registered melee behavior callback. This function calculates the distance between viewing positions again, choosing the standing attack below 80 units and the running attack otherwise. Neither the missile probability test nor the attack cooldown governs this melee decision.
-
-The selected state function executes immediately, replacing the default continuation of the running sequence. The Knight has now begun an attack, but it has not necessarily reached its enemy or inflicted damage.
-
-In the next chapter, we will examine how the two attack sequences move the Knight, swing its sword, attempt to inflict damage, and return to running.
+The Knight selects its standing or running attack according to distance. The selected behavior begins immediately, replacing the running sequence's default continuation. In the next chapter, *Swinging a Sword*, we examine attack execution and the separate game logic responsible for damage attempts.

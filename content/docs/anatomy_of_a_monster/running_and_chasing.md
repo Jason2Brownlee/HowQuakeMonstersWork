@@ -13,30 +13,7 @@ The distinction between these responsibilities is important. The Knight's runnin
 
 ## From Hunting to Running
 
-Recall the shared `HuntTarget()` function in `ai.qc`:
-
-```c
-void() HuntTarget =
-{
-	self.goalentity = self.enemy;
-	self.think = self.th_run;
-	self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-	self.nextthink = time + 0.1;
-	SUB_AttackFinished (1);	// wait a while before first attack
-};
-```
-
-The monster already has an enemy when this function is invoked. It assigns that enemy as its movement goal, calculates a desired yaw toward the enemy's current origin, and schedules its registered running behavior callback for execution. It does not call that callback immediately.
-
-For the Knight, the callback was registered in `monster_knight()` in `knight.qc`:
-
-```c
-self.th_run = knight_run1;
-```
-
-When the scheduled function executes, the Knight begins its running behavior sequence. Its `enemy` and `goalentity` fields identify the same entity, whereas its `movetarget` may still identify a patrol point from earlier in the encounter.
-
-Hunting is the high-level behavior of pursuing an established enemy. Running is the principal behavior sequence through which the Knight performs that activity. A running animation frame alone tells us very little about what the monster will actually do when the associated state function executes.
+In `ai.qc`, `HuntTarget()` prepares a monster to hunt by assigning its enemy as its movement goal, calculating a desired yaw toward the enemy and scheduling its registered running behavior callback. For the Knight, this callback is `knight_run1()`. When the scheduled function executes, the running behavior sequence begins, repeatedly invoking the shared monster AI function `ai_run()` to make pursuit and attack decisions. Hunting is the high-level behavior; the running behavior sequence is the principal means by which the Knight performs it.
 
 ## The Running Behavior Sequence
 
@@ -64,43 +41,23 @@ The first state function additionally has an approximately 20 percent chance of 
 
 ```mermaid
 flowchart TD
-    R1["knight_run1(): ai_run(16)"] -.-> R2["knight_run2(): ai_run(20)"]
-    R2 -.-> R3["knight_run3(): ai_run(13)"]
-    R3 -.-> R4["knight_run4(): ai_run(7)"]
-    R4 -.-> R5["knight_run5(): ai_run(16)"]
-    R5 -.-> R6["knight_run6(): ai_run(20)"]
-    R6 -.-> R7["knight_run7(): ai_run(14)"]
-    R7 -.-> R8["knight_run8(): ai_run(6)"]
+    R1["knight_run1()"] -.-> R2["knight_run2()"]
+    R2 -.-> R3["knight_run3()"]
+    R3 -.-> R4["knight_run4()"]
+    R4 -.-> R5["knight_run5()"]
+    R5 -.-> R6["knight_run6()"]
+    R6 -.-> R7["knight_run7()"]
+    R7 -.-> R8["knight_run8()"]
     R8 -.-> R1
 ```
 
-*Figure 1: The Knight's running behavior sequence. Dashed arrows represent default continuations. Each state function selects its corresponding running animation frame and immediately invokes the shared running function. Possible interruptions are omitted.*
+*Figure: The Knight's running behavior sequence. Dashed arrows represent default continuations. Each state function selects its corresponding running animation frame and immediately invokes the shared running function. Possible interruptions are omitted.*
 
-Notice that the Knight does not make a pursuit decision once per complete running animation sequence. It invokes the shared running function every time a running state function executes. Under the ordinary 0.1-second scheduling interval, this gives it approximately ten opportunities per second to reconsider its actions while running.
+Each running state function invokes `ai_run()`, giving the Knight approximately ten opportunities per second to reconsider its actions at the default 0.1-second scheduling interval.
 
 ### Requested Movement Distances
 
-The arguments supplied to `ai_run()` vary throughout the running behavior sequence.
-
-![Bar chart of the eight requested running movement distances, with a mean of 14 units.](figures/running-distances.png)
-
-*Figure 2: Requested movement distances associated with the eight running state functions. The dashed line indicates the mean distance of 14 game-world units.*
-
-The requested movement distances sum to 112 game-world units. At the default scheduling interval, eight state functions occupy a nominal cycle of 0.8 seconds, giving a nominal movement rate of 140 units per second.
-
-We can compare these values with those calculated for the walking behavior sequence.
-
-| Property | Walking | Running |
-|---|---:|---:|
-| State functions | 14 | 8 |
-| Nominal cycle duration (seconds) | 1.4 | 0.8 |
-| Total requested distance (units) | 43 | 112 |
-| Mean requested distance (units) | 3.07 | 14 |
-| Nominal movement rate (units/second) | 30.71 | 140 |
-
-On this basis, running is approximately 4.56 times faster than walking. These are nominal rates derived from the state functions, not measured movement speeds. They assume uninterrupted execution at the default interval, that each state function reaches its ordinary movement request, and that the requested movement is retained. Turning, obstacles and changes in behavior can reduce actual progress; changes in elevation can alter the magnitude of displacement.
-
-The variation in movement distance within the sequence is also interesting. The values may have been chosen to coordinate movement through the game world with the apparent movement of the Knight's legs. We cannot establish that relationship from the state functions alone.
+The eight requested movement distances sum to 112 game-world units over a nominal 0.8-second cycle, giving a nominal movement rate of 140 units per second (approximately 4.6 times the walking rate). This is not a measured movement speed: turning, obstacles and behavior changes can reduce actual displacement, and changes in elevation can alter its magnitude.
 
 ![The eight animation frames of the Knight's running animation sequence, $runb1 through $runb8](/figures/knight/runb_sheet.png)
 
@@ -109,9 +66,6 @@ The variation in movement distance within the sequence is also interesting. The 
 ![Animation of the Knight's running animation sequence](/figures/knight/runb.gif)
 
 *Figure: Animation of the Knight's running animation sequence.*
-
-
-> **🔴 EDITORIAL — EXPERIMENT:** Measure the Knight's actual displacement over uninterrupted walking and running cycles on flat, unobstructed ground. Compare the movement requests with the positions of the feet in the original model frames to investigate whether the variation in distance corresponds to the running poses.
 
 ## The Shared Running Function
 
@@ -194,119 +148,66 @@ The function begins by copying its argument `dist` into the shared global variab
 
 Most of the function is concerned with deciding whether that movement request should be made at all. It checks the enemy, updates information about the enemy, and processes attack-related decisions before reaching the final call.
 
+The following three diagrams follow the successive stages of `ai_run()`. A return ends the current invocation; proceeding to the next stage does not schedule another function.
+
 ```mermaid
 flowchart TD
     A["ai_run(dist): movedist = dist"] --> B{"Enemy health is zero or less?"}
     B -->|Yes| C["enemy = world"]
-    C --> D{"oldenemy.health > 0?"}
+    C --> D{"Previous enemy has positive health?"}
     D -->|Yes| E["Restore oldenemy; HuntTarget()"]
     D -->|No| F{"movetarget exists?"}
     F -->|Yes| G["th_walk(); return"]
     F -->|No| H["th_stand(); return"]
-    B -->|No| I["Refresh show_hostile; evaluate enemy_vis"]
+    B -->|No| I["Stage 2: Update enemy information"]
     E --> I
-    I --> J{"Enemy visible?"}
-    J -->|Yes| K["search_time = time + 5"]
-    J -->|No| L{"coop and search deadline expired?"}
-    K --> L
-    L -->|Yes| M{"FindTarget() succeeds?"}
-    M -->|Yes| N["Return"]
-    L -->|No| O["Calculate enemy_infront, enemy_range, enemy_yaw"]
-    M -->|No| O
-    O --> P{"AS_MISSILE?"}
-    P -->|Yes| Q["ai_run_missile(); return"]
-    P -->|No| R{"AS_MELEE?"}
-    R -->|Yes| S["ai_run_melee(); return"]
-    R -->|No| T{"CheckAnyAttack() succeeds?"}
-    T -->|Yes| N
-    T -->|No| U{"AS_SLIDING?"}
-    U -->|Yes| V["ai_run_slide(); return"]
-    U -->|No| W["movetogoal(dist); return"]
-    classDef other fill:#eeeeee,stroke:#888888,color:#333333
-    class P,Q,R,S,U,V other
 ```
 
-*Figure 4: Control flow through `ai_run()`. Solid arrows in this flowchart represent control flow, not scheduled continuations. Shaded branches are not ordinarily used by the Knight.*
-
-We will examine the function in the order its statements execute, beginning with the condition of the current enemy.
-
-## Checking the Enemy
-
-The first decision in `ai_run()` examines the health of the monster's current enemy.
-
-```c
-if (self.enemy.health <= 0)
-{
-	self.enemy = world;
-// FIXME: look all around for other targets
-	if (self.oldenemy.health > 0)
-	{
-		self.enemy = self.oldenemy;
-		HuntTarget ();
-	}
-	else
-	{
-		if (self.movetarget)
-			self.th_walk ();
-		else
-			self.th_stand ();
-		return;
-	}
-}
-```
-
-If the enemy has no remaining health, the monster clears its enemy reference by assigning `world` to `self.enemy`. This does not remove the former enemy entity from the game world. It changes which entity the monster identifies as its opponent.
-
-The subsequent action depends on the previous enemy and movement target retained by the monster.
-
-### Recovering a Previous Enemy
-
-The monster's `oldenemy` entity field can retain a reference to a previous enemy. In `T_Damage()` in `combat.qc`, the damage-processing logic can save a current player enemy in this field before assigning a different enemy.
-
-Imagine that a Knight is pursuing a player when another monster damages it. Under appropriate conditions, the Knight redirects its hostility toward the attacking monster. If that opponent subsequently dies, the Knight can resume hunting the player, provided the player still has positive health.
-
-This is the purpose of the first branch of the enemy-death handling code. The monster copies `oldenemy` into `enemy` and immediately invokes `HuntTarget()`. It does not clear the `oldenemy` field after restoring the reference.
-
-Notice that there is no return statement following the call to `HuntTarget()`. The function establishes a new movement goal and desired yaw, schedules the running behavior callback, and invokes `SUB_AttackFinished(1)`. The latter resets the refire counter and, outside nightmare difficulty, establishes an attack cooldown. This does not necessarily prevent an immediate melee attack, as we will see in the next chapter.
-
-Control then returns to the current invocation of `ai_run()`, which continues examining the restored enemy. The monster does not have to wait for the newly scheduled running state function to execute before making another decision. That scheduled continuation may itself be replaced by subsequent operations.
-
-We will examine the circumstances under which `oldenemy` is established when we study damage and pain.
-
-### Returning to Walking or Standing
-
-If there is no living previous enemy, `ai_run()` checks whether the monster has a movement target. It invokes either `self.th_walk()` or `self.th_stand()` and then returns.
-
-For the Knight, these behavior callbacks identify `knight_walk1()` and `knight_stand1()` respectively. They are immediate function calls. The invoked state function selects a new animation frame, establishes a new default continuation and executes its associated shared monster AI before control returns to the running function.
-
-The Knight does not need to complete its running animation sequence before changing to another high-level behavior. Furthermore, `ai_walk()` and `ai_stand()` both invoke `FindTarget()`, so the transition can itself lead to another enemy acquisition. Even a return to standing is not necessarily permanent, since `ai_stand()` also examines the pause deadline.
-
-### Returning to a Patrol
-
-The enemy-death branch appears to allow a previously patrolling Knight to resume its patrol. Indeed, a comment near the beginning of `ai.qc` describes this intended behavior. However, there is a distinction between initiating the walking behavior and restoring the movement goal required to follow a patrol route.
-
-Recall that the `movetarget` field identifies the current movement target along a patrol route, while `goalentity` identifies the entity toward which movement is attempted. `HuntTarget()` assigns the enemy to `goalentity` without changing `movetarget`.
+*Figure: Stage 1 of `ai_run()`: checking, restoring or abandoning the current enemy. Solid arrows represent control flow.*
 
 ```mermaid
 flowchart TD
-    A["Before hunting: enemy = world; goalentity = patrol point; movetarget = patrol point"]
-    B["During hunting: enemy = player; goalentity = player; movetarget = patrol point"]
-    C["After enemy-death branch: enemy = world; goalentity = former enemy; movetarget = patrol point"]
-    A -->|"HuntTarget()"| B
-    B -->|"Clear enemy and select walking callback"| C
+    A["Stage 2: Refresh show_hostile; evaluate enemy_vis"] --> B{"Enemy visible?"}
+    B -->|Yes| C["search_time = time + 5"]
+    B -->|No| D{"coop and search deadline expired?"}
+    C --> D
+    D -->|Yes| E{"FindTarget() succeeds?"}
+    E -->|Yes| F["Return"]
+    D -->|No| G["Calculate enemy_infront, enemy_range, enemy_yaw"]
+    E -->|No| G
+    G --> H["Stage 3: Select an attack or move"]
 ```
 
-*Figure 5: The enemy, movement goal and movement target before hunting, during hunting and at entry to the walking behavior callback after enemy death. This illustrative sequence assumes no intervening operation changes these references. Solid arrows represent changes in runtime state.*
+*Figure: Stage 2 of `ai_run()`: updating information about the enemy and, in cooperative play, possibly acquiring another enemy. Solid arrows represent control flow.*
 
-The enemy-death branch does not copy `movetarget` back into `goalentity`. Neither does the ordinary walking function `ai_walk()`, which attempts target acquisition and otherwise invokes `movetogoal()`. As we will see, the engine uses `goalentity`, not `movetarget`, when choosing a movement direction.
+```mermaid
+flowchart TD
+    A["Stage 3: Attack or movement decisions"] --> B{"AS_MISSILE?"}
+    B -->|Yes| C["ai_run_missile(); return"]
+    B -->|No| D{"AS_MELEE?"}
+    D -->|Yes| E["ai_run_melee(); return"]
+    D -->|No| F{"CheckAnyAttack() succeeds?"}
+    F -->|Yes| G["Return"]
+    F -->|No| H{"AS_SLIDING?"}
+    H -->|Yes| I["ai_run_slide(); return"]
+    H -->|No| J["movetogoal(dist); return"]
+    classDef other fill:#eeeeee,stroke:#888888,color:#333333
+    class C,E,I other
+```
 
-Consequently, the Knight can enter its walking behavior with a movement goal that still identifies its former enemy. Other events may subsequently change these references. For example, a contact with the appropriate patrol point can establish a new movement goal, now that the Knight no longer has an enemy.
+*Figure: Stage 3 of `ai_run()`: selecting an attack or continuing movement. Solid arrows represent control flow. Shaded branches are not ordinarily used by the Knight; the pending attack branches are examined in the Ogre chapter and the sliding branch in the Scrag chapter.*
 
-The absence of an explicit restoration is a verified property of the source. Whether it prevents a monster from resuming a particular patrol route is a separate question about runtime behavior.
+## Checking the Enemy
 
-> **🔴 EDITORIAL — EXPERIMENT:** Have a patrolling Knight acquire and kill a player away from its patrol route. Trace `enemy`, `oldenemy`, `goalentity`, `movetarget`, `ideal_yaw`, `origin` and `think` across the enemy-death branch and subsequent walking state functions. Observe whether the Knight returns to its patrol, approaches the former enemy's position, or exhibits another behavior.
+If `self.enemy.health <= 0`, `ai_run()` clears the monster's enemy reference by assigning `world` to `self.enemy`. It then checks `oldenemy`, an entity field in which `T_Damage()` in `combat.qc` can retain a previous player enemy before assigning another enemy. If the previous enemy has positive health, the monster restores it to `enemy` and immediately calls `HuntTarget()`. The `oldenemy` field is not cleared. The call reestablishes the movement goal and desired yaw, schedules the running behavior callback and invokes `SUB_AttackFinished(1)`.
 
-> **🔴 EDITORIAL — HISTORY:** Compare the enemy-death branch and walking logic across later releases to investigate whether the movement-goal restoration was subsequently changed.
+Importantly, there is no return statement after `HuntTarget()`. The current invocation of `ai_run()` continues with the restored enemy, and subsequent operations can replace the newly scheduled continuation. We will examine how `oldenemy` is established in *Taking Damage and Feeling Pain*.
+
+If the current enemy has died and there is no living previous enemy, the function immediately invokes `self.th_walk()` when a movement target exists, or `self.th_stand()` otherwise, and then returns. For the Knight, these behavior callbacks invoke `knight_walk1()` or `knight_stand1()`, selecting a new animation frame and default continuation without waiting for the running sequence to finish. Both `ai_walk()` and `ai_stand()` also invoke `FindTarget()`, allowing another enemy to be acquired during the transition.
+
+### Returning to a Patrol
+
+When the current enemy dies, the presence of a retained `movetarget` causes `ai_run()` to invoke the walking callback if no living previous enemy is available. However, neither this branch nor `ai_walk()` restores `goalentity` from `movetarget`. The monster therefore resumes its walking behavior without necessarily restoring its previous patrol destination.
 
 ## Keeping Track of an Enemy
 
@@ -318,19 +219,7 @@ self.show_hostile = time + 1;		// wake up other monsters
 
 This makes the hunting monster continue to exhibit recent hostility for the purposes of the target-acquisition logic examined earlier. It does not establish a new shared sight signal or play another sight sound.
 
-### Enemy Visibility
-
-The function then updates information about the current enemy:
-
-```c
-enemy_vis = visible(self.enemy);
-if (enemy_vis)
-	self.search_time = time + 5;
-```
-
-The `visible()` function performs the same line-of-sight visibility test we examined in the target-acquisition chapter. Here, however, the monster is not evaluating a candidate entity to decide whether to acquire it. It already has an enemy and is determining whether that enemy is currently visible.
-
-The result is stored in the shared global variable `enemy_vis`. If the test succeeds, the monster establishes a search deadline five seconds in the future using its `search_time` entity field. Each successful visibility test moves the deadline forward. An unsuccessful test leaves the deadline unchanged.
+The function then evaluates `visible(self.enemy)` and stores the result in the shared global `enemy_vis`. Unlike the visibility test during target acquisition, this test concerns an established enemy. A successful test sets the entity's search deadline, `self.search_time`, to `time + 5`; an unsuccessful test leaves the deadline unchanged.
 
 ### Losing Sight of an Enemy
 
@@ -344,50 +233,15 @@ This is an important difference between target acquisition and pursuit. Establis
 
 ### Looking for Other Cooperative Players
 
-The search deadline is examined immediately after the visibility test:
-
-```c
-if (coop && self.search_time < time)
-{
-	if (FindTarget ())
-		return;
-}
-```
-
-The condition requires cooperative play and a search deadline strictly earlier than the current game time. If both conditions are satisfied, the monster can attempt target acquisition again. This may allow it to acquire another player while its existing enemy remains alive.
-
-If `FindTarget()` succeeds, the target-acquisition logic establishes the new hunting conditions and `ai_run()` returns without making its ordinary movement request. If it does not succeed, execution proceeds. In the usual failed-acquisition case the current enemy is retained, but there is a subtle exception: the indirect-enemy resolution branch of `FindTarget()` can assign `world` to `enemy` and return false. Thus a failed call is not a universal guarantee that the enemy reference was unchanged. Nor does `ai_run()` repeat its visibility test after that call.
-
-```mermaid
-flowchart TD
-    A["Last successful visibility test: t = 10"] --> B["search_time = 15"]
-    B --> C["Enemy becomes obscured; deadline unchanged"]
-    C --> D{"Cooperative game?"}
-    D -->|No| E["Deadline is not used to stop hunting"]
-    D -->|Yes| F{"time > 15?"}
-    F -->|No| G["Continue ordinary pursuit logic"]
-    F -->|Yes| H["Attempt FindTarget()"]
-    H -->|Success| I["Return from ai_run()"]
-    H -->|Failure| G
-```
-
-*Figure 6: An illustrative search deadline following a successful visibility check at game time 10 seconds. Its expiration enables additional target-acquisition attempts in cooperative games, but does not itself terminate hunting. Solid arrows represent control flow.*
+Immediately after the visibility test, if cooperative play is active and `self.search_time < time`, the monster calls `FindTarget()` again. This may allow it to acquire another player while its existing enemy is alive. If acquisition succeeds, `ai_run()` returns without making its ordinary movement request. Otherwise, execution proceeds. A failed call does not universally guarantee that the enemy reference is unchanged: the indirect-enemy resolution branch of `FindTarget()` can assign `world` to `enemy` and return false. `ai_run()` does not repeat the visibility test after that call.
 
 The five-second interval is therefore not a general pursuit timeout or a measure of how long the monster remembers the player. If the deadline expires in a single-player game, this branch does nothing.
 
-> **🔴 EDITORIAL — EXPERIMENT:** Compare single-player and cooperative pursuit with an enemy obscured for longer than five seconds. Trace `enemy_vis`, `search_time`, `enemy` and calls to `FindTarget()`. In cooperative play, also investigate the indirect-enemy failure case and whether the visibility result can be stale for the remainder of that invocation.
+> **🔴 EDITORIAL — EXPERIMENT:** Compare single-player and cooperative pursuit with an enemy obscured for longer than five seconds. Trace `enemy_vis`, `search_time`, `enemy` and calls to `FindTarget()`.
 
 ### Describing the Current Enemy
 
-The next three statements calculate further information about the enemy:
-
-```c
-enemy_infront = infront(self.enemy);
-enemy_range = range(self.enemy);
-enemy_yaw = vectoyaw(self.enemy.origin - self.origin);
-```
-
-Together with `enemy_vis`, these values are declared as shared globals in `fight.qc`:
+The next three statements update `enemy_infront`, `enemy_range` and `enemy_yaw` using `infront()`, `range()` and `vectoyaw()` respectively. Together with `enemy_vis`, these values are declared as shared globals in `fight.qc`:
 
 ```c
 float	enemy_vis, enemy_infront, enemy_range;
@@ -413,7 +267,7 @@ For horizontal orientation, only the first two components matter. The `vectoyaw(
 
 ![Top-down vector subtraction and turning geometry, showing current yaw, desired yaw and limited rotation.](figures/yaw-geometry.png)
 
-*Figure 7: Horizontal direction and turning. (A) Subtracting the monster's origin from the enemy's origin gives a displacement vector whose horizontal components determine enemy yaw. (B) Given a current yaw of 0 degrees and a desired yaw of 60 degrees, a 20-degree turning limit allows only part of the rotation in a single operation. The two panels are independent examples.*
+*Figure: Horizontal direction and turning. (A) Subtracting the monster's origin from the enemy's origin gives a displacement vector whose horizontal components determine enemy yaw. (B) Given a current yaw of 0 degrees and a desired yaw of 60 degrees, a 20-degree turning limit allows only part of the rotation in a single operation. The two panels are independent examples.*
 
 In `PF_vectoyaw()` in the engine's `pr_cmds.c`, the angle is calculated with `atan2(y, x)`, converted from radians to degrees, truncated to an integer and adjusted into the nonnegative angular range. If both horizontal components are zero, the function returns zero. In our example, the mathematical angle is approximately 36.87 degrees, so the built-in returns 36 degrees.
 
@@ -421,61 +275,11 @@ Calculating `enemy_yaw` does not rotate the monster. Nor does it automatically e
 
 ## Interrupting Pursuit to Attack
 
-The remaining decisions in `ai_run()` determine whether the monster should continue pursuing its enemy or perform attack-related behavior.
+Before requesting ordinary pursuit movement, `ai_run()` checks the monster's `attack_state` for a pending missile attack (`AS_MISSILE`) or melee attack (`AS_MELEE`). The respective helpers, `ai_run_missile()` and `ai_run_melee()`, turn the monster toward its enemy and invoke the appropriate behavior callback when its orientation permits. Both branches return without requesting ordinary goal-directed movement. The Knight does not ordinarily use these pending attack states; we will examine them in the Ogre chapter.
 
-The first two branches examine the entity's `attack_state` field:
+Next, `CheckAnyAttack()` in `ai.qc` checks visibility and dispatches attack-selection logic according to the monster's classname. For the Knight, the generic `CheckAttack()` function in `fight.qc` can immediately invoke `knight_attack()`. The resulting attack state function can replace the running animation frame and default continuation before `ai_run()` returns. When `CheckAnyAttack()` reports success, no ordinary pursuit movement is requested. We will examine this decision in *Deciding to Attack*.
 
-```c
-if (self.attack_state == AS_MISSILE)
-{
-//dprint ("ai_run_missile\n");
-	ai_run_missile ();
-	return;
-}
-if (self.attack_state == AS_MELEE)
-{
-//dprint ("ai_run_melee\n");
-	ai_run_melee ();
-	return;
-}
-```
-
-These branches support monsters that have selected an attack but have not yet initiated the associated attack behavior sequence. The shared helper functions turn the monster toward its enemy and invoke the appropriate behavior callback if the orientation test succeeds. Neither branch performs ordinary goal-directed movement.
-
-The Knight's normal attack-selection logic does not establish these pending attack states. We will examine the mechanism in detail when we study the Ogre.
-
-The next decision is directly relevant to the Knight:
-
-```c
-if (CheckAnyAttack ())
-	return;					// beginning an attack
-```
-
-The `CheckAnyAttack()` function in `ai.qc` first examines `enemy_vis` and then dispatches attack-selection logic according to the monster's classname. For the Knight it reaches the generic `CheckAttack()` function in `fight.qc`, which can in turn immediately invoke `knight_attack()`.
-
-```mermaid
-flowchart TD
-    A["Running state function"] --> B["ai_run(dist)"]
-    B --> C["CheckAnyAttack()"]
-    C --> D["CheckAttack()"]
-    D --> E["knight_attack()"]
-    E --> F["knight_atk1()"]
-    E --> G["knight_runatk1()"]
-```
-
-*Figure 8: The immediate function calls through which a Knight's running state function can initiate an attack. Solid arrows represent immediate function calls; the conditional tests are omitted.*
-
-We will study the conditions governing these calls in the next chapter. For now, the important detail is that the attack-selection logic can invoke an attack state function before returning to `ai_run()`. This can replace the running animation frame and its default continuation, and can perform attack-specific operations during the current invocation.
-
-When `CheckAnyAttack()` reports success, `ai_run()` returns, preventing an additional ordinary pursuit movement request from being made. The Knight does not have to finish a running cycle before beginning an attack.
-
-One more branch checks for the `AS_SLIDING` attack state and invokes `ai_run_slide()` if appropriate. This branch supports strafing behavior, which we will examine when studying the Scrag. The Knight ordinarily proceeds to the final statement:
-
-```c
-movetogoal (dist);		// done in C code...
-```
-
-If none of the preceding decisions takes control away from pursuit, the shared running function requests goal-directed movement. The details of turning and attempting that movement are implemented in the engine.
+If no attack is selected, `ai_run()` checks for `AS_SLIDING`, which invokes `ai_run_slide()` and returns. This supports strafing behavior, examined in the Scrag chapter. The Knight ordinarily reaches the final call to `movetogoal(dist)`, handing the movement request to the engine.
 
 ## Turning Toward a Direction
 
@@ -505,9 +309,7 @@ Assigning a desired yaw does not itself turn the monster. The turning operation 
 
 ### The ChangeYaw Built-In Function
 
-The file `ai.qc` contains a QuakeC implementation of a function called `ChangeYaw()`. On closer examination, we find that the implementation is enclosed within a block comment. It is not the code that executes.
-
-The active declaration is in `defs.qc`:
+The active `ChangeYaw()` is an engine built-in declared in `defs.qc` (not the commented-out QuakeC implementation in `ai.qc`):
 
 ```c
 void() ChangeYaw = #49;
@@ -554,10 +356,6 @@ void PF_changeyaw (void)
 }
 ```
 
-The comment preceding the engine function describes the earlier implementation as a significant performance cost in the game code and says it was converted to C. This is the rationale recorded in the source; we have not independently measured the performance difference.
-
-The active implementation differs slightly from the commented-out QuakeC implementation. It uses inclusive comparisons at the 180-degree boundary and does not update the QuakeC global `current_yaw`. The latter variable should not be confused with the entity's current yaw, `angles_y`.
-
 ### Limited Rotation
 
 The function obtains the current yaw, desired yaw and yaw speed from the entity. It normalizes the current angle using the engine's `anglemod()` function, calculates the angular difference, and adjusts that difference so the monster can take a shortest direction of rotation for ordinary normalized angles.
@@ -566,7 +364,7 @@ For example, consider a current yaw of 350 degrees and a desired yaw of 10 degre
 
 ![Current yaw of 350 degrees and desired yaw of 10 degrees, with the short positive rotation crossing zero degrees.](figures/yaw-wraparound.png)
 
-*Figure 9: Angular wraparound. Turning from 350 degrees toward 10 degrees requires a nominal positive rotation of 20 degrees rather than a negative rotation of 340 degrees.*
+*Figure: Angular wraparound. Turning from 350 degrees toward 10 degrees requires a nominal positive rotation of 20 degrees rather than a negative rotation of 340 degrees.*
 
 The function then limits the magnitude of the rotation to `yaw_speed` and applies the result to the entity's current yaw.
 
@@ -587,29 +385,6 @@ void(float step) movetogoal				= #67;
 ```
 
 Built-in function number 67 maps to `SV_MoveToGoal()` in the engine's `WinQuake/sv_move.c`. We will follow the ordinary Quake compilation branch of the supplied GPL engine source, rather than the conditional Quake II code or the QuakeWorld implementation.
-
-```mermaid
-flowchart TD
-    subgraph QC["QuakeC game code"]
-        A["knight_runN()"] --> B["ai_run(dist)"]
-        B --> C["movetogoal(dist), built-in 67"]
-    end
-    subgraph ENG["Engine"]
-        D["SV_MoveToGoal()"] --> E["SV_CloseEnough()"]
-        D --> F["SV_StepDirection()"]
-        D --> G["SV_NewChaseDir()"]
-        G --> F
-        F --> H["PF_changeyaw()"]
-        F --> I["SV_movestep()"]
-        I --> J["SV_Move()"]
-        I --> K["SV_CheckBottom()"]
-        K --> J
-        F --> L["SV_LinkEdict()"]
-    end
-    C --> D
-```
-
-*Figure 10: Selected immediate function calls involved in goal-directed movement. Solid arrows represent immediate function calls, including the transition through the built-in function interface. Calls are not necessarily made in every invocation; some secondary calls are omitted.*
 
 The game code decides whether to request movement, which entity is the movement goal and how far movement is requested. The engine decides how to attempt that movement. We will examine only the parts of the engine needed to understand the behavior of the ordinary grounded Knight.
 
@@ -682,7 +457,7 @@ The function examines the absolute bounding box extents along each of the three 
 
 ![A top-down projection of the Knight's absolute bounds expanded by the requested distance and overlapping the goal's bounds.](figures/goal-proximity.png)
 
-*Figure 11: Bounding-box proximity as evaluated by `SV_CloseEnough()`. The dashed rectangle represents the Knight's absolute bounds expanded by the requested movement distance. The engine performs the corresponding interval tests on all three axes, including the vertical axis.*
+*Figure: Bounding-box proximity as evaluated by `SV_CloseEnough()`. The dashed rectangle represents the Knight's absolute bounds expanded by the requested movement distance. The engine performs the corresponding interval tests on all three axes, including the vertical axis.*
 
 The test uses `absmin` and `absmax`, which are the engine's absolute bounds, including the small expansion applied during ordinary entity relinking. This is not a Euclidean distance test between entity origins, nor is it an attack range or line-of-sight test.
 
@@ -690,17 +465,7 @@ If the monster has an enemy and the goal passes this proximity test, the engine 
 
 ### Reusing the Desired Yaw
 
-The final conditional in `SV_MoveToGoal()` reveals the basic approach used for pursuing a movement goal:
-
-```c
-if ( (rand()&3)==1 ||
-!SV_StepDirection (ent, ent->v.ideal_yaw, dist))
-{
-	SV_NewChaseDir (ent, goal, dist);
-}
-```
-
-Ordinarily, the engine attempts to move using the entity's existing desired yaw. It selects a new direction if the random condition succeeds or if the attempt in the existing direction fails.
+Ordinarily, the engine attempts to move using the entity's existing desired yaw. The final conditional in `SV_MoveToGoal()` selects a new direction if `(rand()&3)==1` or if the attempt in the existing direction fails.
 
 The random condition tests the lowest two bits of the value returned by `rand()`. It has a nominal one-in-four probability, assuming those bit patterns are uniformly distributed. Because of short-circuit evaluation, a successful random condition skips the attempt in the existing direction altogether and immediately invokes `SV_NewChaseDir()`.
 
@@ -757,7 +522,7 @@ The C implementation converts the angle from degrees to radians before invoking 
 
 ![A horizontal movement vector at 45 degrees with x and y components of approximately 14.14 units and length 20 units.](figures/movement-vector.png)
 
-*Figure 12: Constructing a movement vector from a proposed yaw and requested movement distance. The horizontal components are projections of the 20-unit vector onto the coordinate axes.*
+*Figure: Constructing a movement vector from a proposed yaw and requested movement distance. The horizontal components are projections of the 20-unit vector onto the coordinate axes.*
 
 Importantly, the movement vector is based on the proposed yaw, not on the monster's current yaw after turning. These directions can differ when the turning operation is limited by `yaw_speed`.
 
@@ -765,25 +530,9 @@ The engine copies the monster's original position and passes the movement vector
 
 ### Waiting Until the Monster Has Turned Far Enough
 
-If `SV_movestep()` succeeds, the engine performs another check:
+After `SV_movestep()` succeeds, the function subtracts the desired yaw from the current yaw. If the difference is strictly greater than 45 and strictly less than 315 degrees, it restores the original position but retains the change in current yaw. The difference is not normalized, so +90 degrees satisfies the test while -90 degrees does not.
 
-```c
-delta = ent->v.angles[YAW] - ent->v.ideal_yaw;
-if (delta > 45 && delta < 315)
-{		// not turned far enough, so don't take the step
-	VectorCopy (oldorigin, ent->v.origin);
-}
-```
-
-The apparent purpose is to prevent the monster from moving along a proposed direction before it has turned sufficiently toward that direction. If the condition succeeds, the original position is restored. The change to the monster's yaw is retained.
-
-Curiously, the function returns true even when the positional change is undone. This means a successful result from `SV_StepDirection()` does not necessarily imply actual displacement. It can indicate that a direction has been accepted even though the monster has only turned toward it. Also note that this rollback restores the origin, not a snapshot of every entity field modified by `SV_movestep()`.
-
-There is another subtle detail: the difference between the current and desired yaw is not normalized before the comparison. A raw difference of +90 degrees satisfies the condition, whereas a raw difference of -90 degrees does not, despite the same magnitude of angular separation. In contrast, QuakeC's `FacingIdeal()` normalizes its angular difference before making the corresponding comparison.
-
-This is a source-level asymmetry in the condition. Its effect on the visible movement of monsters depends on the angles and movement attempts that actually occur.
-
-> **🔴 EDITORIAL — EXPERIMENT:** Instrument `SV_StepDirection()` to record current yaw, desired yaw, the raw difference, the result from `SV_movestep()` and the final origin. Test positive and negative angular differences, including wraparound, to investigate asymmetric movement while turning.
+`SV_StepDirection()` still returns true when it restores the origin. A successful result therefore need not imply actual displacement: the monster may have only turned toward the proposed direction. The rollback restores the origin, not every entity field modified by `SV_movestep()`.
 
 ## Moving Through the Physical Game World
 
@@ -814,7 +563,7 @@ The constant `STEPSIZE` is defined as 18. The start of the query is therefore 18
 
 ![Side view of a grounded monster movement request, a destination raised by 18 units, a 36-unit downward query, and an accepted position on a step.](figures/grounded-step.png)
 
-*Figure 13: Conceptual side view of a walking monster negotiating a step. The horizontal request establishes a destination, which is raised by 18 units before a 36-unit downward collision query is attempted. The query encounters the step and produces an adjusted position. The illustrated bounding boxes are schematic, not the exact dimensions of the Knight.*
+*Figure: Conceptual side view of a walking monster negotiating a step. The horizontal request establishes a destination, which is raised by 18 units before a 36-unit downward collision query is attempted. The query encounters the step and produces an adjusted position. The illustrated bounding boxes are schematic, not the exact dimensions of the Knight.*
 
 This is not an ordinary continuous horizontal sweep of the monster's bounding box from its old position to the new position. The principal collision query in this grounded branch runs vertically at the proposed horizontal destination. As a result, the implementation should not be described as testing every point along the requested horizontal movement segment.
 
@@ -826,19 +575,7 @@ When a suitable collision endpoint is found, the engine tentatively assigns it t
 
 ### Collision Checking
 
-The engine's `SV_Move()` function in `world.c` performs the collision-related query. It clips the requested movement against the world, constructs bounds covering the query, and checks potentially intersecting solid entities. It returns a `trace_t` structure describing the result.
-
-For our purposes, the relevant members are:
-
-| Member | Meaning in the movement query |
-|---|---|
-| `allsolid` | The trace remains within solid geometry. |
-| `startsolid` | The trace begins within solid geometry. |
-| `fraction` | The fraction of the requested trace completed. |
-| `endpos` | The resulting trace endpoint. |
-| `ent` | The entity associated with the collision result, when applicable. |
-
-These are members of an engine-local trace result, not necessarily the shared QuakeC trace globals used by the `traceline()` built-in. The movement code consumes this information directly. We do not need to study the internal representation of collision hulls or the recursive collision algorithms to understand how the Knight uses it.
+`SV_Move()` in `world.c` tests movement of a point or bounding box between two positions against the world and relevant solid entities. It returns a `trace_t` structure. In the grounded movement query, `allsolid` and `startsolid` identify solid geometry conditions, `fraction` indicates how much of the trace was completed, `endpos` provides the resulting endpoint and `ent` identifies the entity associated with the collision, when applicable. These engine-local results are distinct from the shared QuakeC trace globals exposed by `traceline()`.
 
 ### Checking Floor Support
 
@@ -867,7 +604,7 @@ Otherwise, the function performs downward point traces at the midpoint and the f
 
 ![A top-down diagram of the five support sample locations under a bounding box, and a side view comparing the midpoint support height and a lower corner.](figures/floor-support.png)
 
-*Figure 14: Floor support checks. The inexpensive test uses the four bottom corners. If necessary, the more detailed test performs downward point traces at those corners and the midpoint, checking the relative support heights.*
+*Figure: Floor support checks. The inexpensive test uses the four bottom corners. If necessary, the more detailed test performs downward point traces at those corners and the midpoint, checking the relative support heights.*
 
 For an ordinarily grounded monster, a failed support test restores its original position and causes the movement attempt to fail. This is why the Knight generally refuses steps that would take it onto insufficiently supported positions.
 
@@ -877,11 +614,9 @@ The `FL_PARTIALGROUND` entity flag provides special handling for an entity whose
 
 ### Updating the Entity's Position
 
-`SV_StepDirection()` invokes `SV_movestep()` with its `relink` argument set to false. It performs its orientation check before calling `SV_LinkEdict()` itself. The relinking call is made both when the movement attempt succeeds and when it fails.
+`SV_StepDirection()` calls `SV_movestep()` with `relink` set to false, then calls `SV_LinkEdict(ent, true)` itself after the orientation check (or after a failed movement attempt). Relinking updates absolute bounds and spatial links, and the true argument enables trigger contact checks. These can invoke QuakeC touch callbacks before the movement operation returns.
 
-The `SV_LinkEdict()` function updates the entity's absolute bounds and spatial links. With its second argument set to true, as here, it also checks for contacts with trigger volumes. These checks can invoke QuakeC touch callbacks during the original movement operation.
-
-This connects the movement implementation with the event-driven execution examined in the patrol chapter. A movement request may cause additional game code to execute before the original running state function returns. The default continuation established by that state function is not insulated from such events.
+Recall the patrol-point example in *Walking and Patrolling*: contact with a trigger can change a monster's movement goal or scheduled continuation during the original movement request.
 
 ## Choosing an Alternative Direction
 
@@ -939,9 +674,9 @@ If both cardinal candidates exist, the function attempts a diagonal direction fi
 
 ![Eight standard compass directions at 45-degree intervals, with the special 215-degree southwest candidate distinguished.](figures/chase-directions.png)
 
-*Figure 15: The standard cardinal and diagonal movement directions used by the engine's local directional search. The dashed arrow indicates the literal 215-degree southwest candidate in the direct-route branch.*
+*Figure: The standard cardinal and diagonal movement directions used by the engine's local directional search. The dashed arrow indicates the literal 215-degree southwest candidate in the direct-route branch.*
 
-There is an unusual value in this code. When the goal is in the negative x and negative y directions, the initial diagonal candidate is 215 degrees, rather than the expected 225 degrees. The general fallback search does include 225 degrees. We will retain the actual value in our explanation rather than silently correcting it.
+The initial diagonal candidate for negative x and negative y is 215 degrees rather than 225 degrees; the general fallback search includes 225 degrees.
 
 ### Direction Selection
 
@@ -1019,7 +754,7 @@ flowchart TD
     L --> Z
 ```
 
-*Figure 16: The local directional search performed by `SV_NewChaseDir()`. Solid arrows represent control flow. A successful direction means `SV_StepDirection()` returned true, not necessarily that actual displacement occurred.*
+*Figure: The local directional search performed by `SV_NewChaseDir()`. Solid arrows represent control flow. A successful direction means `SV_StepDirection()` returned true, not necessarily that actual displacement occurred.*
 
 Randomness and the relative horizontal differences influence the order in which the cardinal directions are tried. The C code uses `abs()` in that comparison, so in the supplied implementation the floating-point differences are converted to integer arguments; it is not a floating-point absolute-value comparison. The fallback search then attempts angles at 45-degree intervals, in either ascending or descending order according to another random choice. The turnaround direction is excluded from the direct diagonal, cardinal and general fallback searches, and is normally considered last.
 
@@ -1035,91 +770,43 @@ The engine can then select another direction. The goal-oriented candidates may s
 
 ![Three top-down panels showing an obstructed eastward movement, an alternative southward movement, and subsequent movement around the obstacle.](figures/blocked-pursuit.png)
 
-*Figure 17: An illustrative example of blocked pursuit followed by successful local obstacle avoidance. The dashed trajectory represents the cumulative result of several hypothetical movement requests, not a route planned in advance by the engine.*
+*Figure: An illustrative example of blocked pursuit followed by successful local obstacle avoidance. The dashed trajectory represents the cumulative result of several hypothetical movement requests, not a route planned in advance by the engine.*
 
 Nothing in `SV_NewChaseDir()` constructs the trajectory shown in the final panel before the Knight starts moving. It examines the current position of the goal and candidate movement directions, looking for a direction in which it can attempt the current requested movement distance. The next invocation begins with the entity's resulting runtime state and may make a different decision.
 
-> **🔴 EDITORIAL — EXPERIMENT:** Figure 17 is conceptual, not an observed execution trace. Create a test map with a stationary player and a rectangular obstacle. Record every candidate yaw, movement result, orientation change and final origin. Use the resulting coordinates to prepare a measured version of the trajectory.
-
-> **🔴 EDITORIAL — EXPERIMENT:** Figure 18 is intentionally missing. Capture a sequence of screenshots of the Knight negotiating the obstacle in the controlled map, with a consistent camera position. Correlate the screenshots with the recorded movement attempts.
-
-*Figure 18: In-game example of a Knight pursuing a player around an obstruction, showing successive local movement decisions.*
-
 ## Pursuit Without Global Pathfinding
 
-We can now understand how the Knight moves through the game world without a navigation mesh or a global route-planning algorithm in its ordinary pursuit implementation.
+Ordinary pursuit in Quake does not use a navigation mesh or a global route-planning algorithm. Instead, it uses *local directional search*, a descriptive term for examining candidate movement directions near the monster. The engine uses the current positions of the monster and its movement goal, the previous desired yaw, random choices and the results of individual movement attempts. It does not construct a route or search graph. Patrol points are predefined destinations, not a navigation structure searched during pursuit.
 
-The game code retains the enemy and movement goal as entity references. The engine retains the desired yaw as part of the entity's runtime state, and it can access the current positions of the moving entity and its goal. It tries to move in the existing desired direction, sometimes reconsidering that direction and sometimes reconsidering it because movement was unsuccessful.
-
-When selecting a direction, it uses the relative position of the goal, a small set of candidate directions, random choices and immediate collision and floor-support checks. We can describe this as local directional search. The term is descriptive: there is no explicit route or search graph constructed by the code.
-
-The patrol points examined earlier are predefined movement destinations. They are not a navigation mesh and are not searched to calculate a route toward an enemy during hunting.
-
-The local nature of the pursuit mechanism suggests some limitations. A concave obstacle may require a monster to move away from its enemy before finding a route around it. A narrow passage may be unobstructed for a line-of-sight test while still being too narrow for the monster's bounding box. A vertically separated enemy may be inaccessible through ordinary grounded movement. In each case, the engine can repeatedly attempt directions without establishing a complete route or determining that the goal is globally unreachable.
-
-The running function does not count such failures and use them as a reason to forget a living enemy. Nevertheless, the random choice of movement directions can allow a monster to escape some configurations that would defeat a completely deterministic local algorithm. We should not infer a particular trajectory or a guarantee of eventual success from the source alone.
-
-> **🔴 EDITORIAL — EXPERIMENT:** Test pursuit against a concave barrier, a narrow passage and an inaccessible enemy on a raised platform. Distinguish persistent local movement failures from eventual successful movement around an obstruction, and determine whether the enemy relationship is retained throughout the experiment.
-
-The mechanism is small, but it operates repeatedly in conjunction with animation, collision checking, attack decisions and other game events. Together these operations can produce purposeful-looking movement without an explicit plan for the entire encounter.
+This approach allows monsters to negotiate terrain and sometimes move around obstacles, but it does not establish whether a movement goal is globally reachable. A concave barrier, a passage too narrow for the bounding box or an inaccessible enemy on another floor can cause repeated unsuccessful movement attempts. Random choices may help the monster escape some configurations, but there is no guarantee of finding a route. Ordinary `ai_run()` does not count movement failures as a reason to abandon a living enemy.
 
 ## Putting It All Together
 
-Consider an invocation of `knight_run2()` during an ordinary pursuit. Assume that the current enemy is alive and visible, that no attack is selected, that the goal is not already sufficiently close, and that the movement operation succeeds without an interrupting event.
+The relationship between the running behavior sequence, shared monster AI and the engine's movement functions can be summarized in a single function-call diagram:
 
 ```mermaid
 flowchart TD
-    A["knight_run2(): select runb2"] -.-> B["knight_run3()"]
-    A --> C["ai_run(20)"]
-    C --> D["Check enemy; update enemy-related globals"]
-    D --> E["CheckAnyAttack(): no attack"]
-    E --> F["movetogoal(20)"]
-    F --> G["SV_MoveToGoal(): attempt movement"]
+    subgraph QC["QuakeC game code"]
+        A["Running state function"] --> B["ai_run(dist)"]
+        B --> C["movetogoal(dist)"]
+    end
+    subgraph ENG["Engine"]
+        D["SV_MoveToGoal()"] --> E["SV_StepDirection()"]
+        D --> F["SV_NewChaseDir()"]
+        F --> E
+        E --> G["SV_movestep()"]
+    end
+    C --> D
 ```
 
-*Figure 19: An illustrative invocation of a running state function without a behavior change. Dashed arrows represent scheduled continuations; solid arrows represent immediate function calls or, for the intermediate checks, control flow within `ai_run()`. The default continuation remains scheduled under the stated assumptions.*
-
-The state function selects the running animation frame and schedules `knight_run3()`. Its body immediately invokes `ai_run(20)`, which checks the enemy, updates the enemy-related information, evaluates attack selection and requests a movement of 20 units. The engine attempts the movement. When the call chain completes, the running continuation remains scheduled.
-
-Now consider the same state function when the Knight is close enough to initiate an attack. This time `CheckAnyAttack()` succeeds and the selected attack state function establishes a different animation frame and continuation.
-
-```mermaid
-flowchart TD
-    A["knight_run2()"] -.-> B["knight_run3(): replaced"]
-    A --> C["ai_run(20)"]
-    C --> D["CheckAnyAttack()"]
-    D --> E["CheckAttack()"]
-    E --> F["knight_attack()"]
-    F --> G["Selected attack state function"]
-    G -.-> H["Next attack state function"]
-    classDef replaced fill:#eeeeee,stroke:#888888,stroke-dasharray:4 4,color:#555555
-    class B replaced
-```
-
-*Figure 20: An attack state function replacing the default running continuation. Solid arrows represent immediate function calls and dashed arrows represent scheduled continuations. The shaded running continuation is replaced before it executes.*
-
-The attack begins within the current sequence of function calls. The shared running function returns without invoking `movetogoal(20)`. The attack can perform its own movement, which we will study separately.
-
-Both Knight attack behavior sequences eventually establish `knight_run1()` as their final default continuation:
-
-```c
-void()	knight_runatk11	=[	$runattack11,	knight_run1	] {ai_charge(10);};
-void()	knight_atk10=[	$attackb10,		knight_run1	] {ai_charge(5);};
-```
-
-If these continuations are not interrupted, the running behavior sequence resumes and the shared running logic once again examines the monster's enemy. The attack and running behavior sequences can therefore alternate as the Knight pursues and attacks its opponent.
+*Figure: Selected immediate function calls connecting a running state function to the engine's movement implementation. Solid arrows represent immediate calls, including the transition through the built-in function interface. Not all calls occur on every invocation; turning, collision, floor-support and relinking helpers are omitted.*
 
 ## Summary
 
-The Knight's eight running state functions select animation frames, establish default continuations and repeatedly invoke the shared running function with different requested movement distances.
+The Knight's running state functions repeatedly invoke `ai_run()`, which manages the enemy, updates information used for attack selection and requests goal-directed movement when no other decision takes precedence. Loss of visibility does not ordinarily end single-player pursuit.
 
-The shared function `ai_run()` manages the current enemy, can recover a previous enemy or leave the running behavior, and updates information used in attack selection. Loss of visibility does not ordinarily terminate hunting. When no attack-related decision takes precedence, it requests goal-directed movement.
+The engine checks proximity to the movement goal, turns toward a proposed direction, tests collision and floor support, and searches alternative directions when necessary. Requested movement distance is not necessarily actual displacement, and pursuit does not require a globally planned route.
 
-The engine attempts that movement using the monster's current and desired yaw, the requested movement distance, collision and floor-support checks, and local directional search. These mechanisms distinguish requested movement distance from actual displacement and allow the monster to turn, negotiate terrain and sometimes bypass obstacles without calculating a complete route toward its enemy.
+In the next chapter, *Deciding to Attack*, we examine the decision that can interrupt ordinary pursuit and initiate an attack.
 
-The running function is thus a central point at which animation, enemy management, attack decisions and physical movement come together.
-
-In the next chapter, we will examine the decision that can interrupt ordinary pursuit: how the Knight determines whether to continue approaching its enemy or begin swinging its sword.
-
-<!-- Source note for editorial reproducibility: QuakeC excerpts are from the supplied game-code archive. Engine excerpts are from the supplied GPL q1source.zip, WinQuake directory, ordinary Quake compilation branches. Archive SHA-256: eb2f09f2432bcd4f5d64e7a29ae211c069c1110c7c5598fec135f6c3514ae39c. The repository commit has not been independently matched. Original code excerpts are reproduced verbatim apart from trimming common leading indentation for isolated excerpts and omitted surrounding lines. QuakeC snippets and engine C snippets are distinguished in the prose. Original source copyright (C) 1996-1997 Id Software, Inc., GPL version 2 or later; retain applicable notices and license text with the book. Figures and execution examples are conceptual unless otherwise identified. No gameplay execution or asset inspection was performed. -->
 
