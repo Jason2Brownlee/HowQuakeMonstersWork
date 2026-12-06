@@ -176,38 +176,9 @@ Understanding the Knight requires following calls between its monster-specific c
 
 The shared AI functions are ordinary QuakeC functions, not engine built-ins. They implement game logic and use built-in functions such as `movetogoal()`, `walkmove()` and `traceline()` to interact with the game world. The engine also executes the monster's scheduled functions and handles physics and collision-related operations. The distinction between monster-specific code, shared game logic and engine services gives us a conceptual map of the implementation.
 
-```mermaid
-flowchart TB
-    subgraph QC["QuakeC Game Code"]
-        Knight["knight.qc<br/>Monster-specific behavior"]
+![The QuakeC game code contains knight.qc and shared game logic in monsters.qc, ai.qc, fight.qc and combat.qc. The game code interacts with the Quake engine, which executes game code and provides engine services.](figures/knight-implementation-map.svg)
 
-        subgraph Shared["Shared Game Logic"]
-            Monsters["monsters.qc<br/>Initialization and activation"]
-            AI["ai.qc<br/>Perception and pursuit"]
-            Fight["fight.qc<br/>Attack selection and execution"]
-            Combat["combat.qc<br/>Damage processing"]
-        end
-
-        Knight --- Monsters
-        Knight --- AI
-        Knight --- Fight
-        Knight --- Combat
-    end
-
-    Engine["Quake Engine<br/>Scheduling, movement, collision,<br/>traces, sounds and physics"]
-
-    QC --- Engine
-
-    classDef monster fill:#e8f0fb,stroke:#5379a9,color:#17212b
-    classDef shared fill:#e7f2e9,stroke:#62866c,color:#17212b
-    classDef engine fill:#e9edf2,stroke:#64748b,color:#17212b
-
-    class Knight monster
-    class Monsters,AI,Fight,Combat shared
-    class Engine engine
-```
-
-*Figure: A conceptual map of the principal components involved in the Knight's implementation. The connections indicate interactions between components rather than individual function calls or a strict hierarchy of dependencies.*
+*Figure: A conceptual map of the principal components involved in the Knight's implementation. Undirected lines indicate interactions between components rather than individual function calls, scheduled continuations or a strict hierarchy of dependencies.*
 
 ## Summary
 
