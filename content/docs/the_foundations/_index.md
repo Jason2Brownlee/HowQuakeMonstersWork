@@ -7,17 +7,15 @@ params:
 
 # The Foundations
 
-*Purpose: teach only the language and architecture needed to follow a monster. Draft these chapters after exploring the Knight so the scope remains focused.*
+Before we can understand how a monster in Quake behaves, we need to understand the environment in which its code executes. We need to know where the monster implementation resides, how to read the code, how the game represents a monster, and how its functions execute over time.
 
+In this part, we establish these foundations in four chapters:
 
+- **The Source Code of Quake.** We explore the organization of the original source code, identify the files responsible for monster behavior, and examine the relationship between the game code and the engine.
+- **A Little QuakeC.** We introduce the features of the QuakeC programming language commonly encountered in monster implementations, including entity fields, function references, and the use of shared global variables.
+- **Entities and the Game World.** We examine how Quake represents monsters and other objects as entities, how entities are initialized, and how their fields describe their properties, relationships, and associated functions.
+- **Thinking, Time and Animation.** We examine how monsters schedule their own execution, coordinate animation with game logic, and change from one behavior to another.
 
-These must be covered:
+Our aim is not to learn the entire QuakeC programming language or the internal workings of the Quake engine. Instead, we concentrate on the concepts and mechanisms needed to understand the implementation of monsters.
 
-
-- What `self` represents.
-- How a state function selects an animation frame.
-- How `think` and `nextthink` work.
-- The distinction between an immediate function call and scheduled execution.
-- What a function-valued entity field is.
-- How a default continuation can be replaced.
-- The distinction between QuakeC functions and engine built-ins.
+These foundations will allow us to investigate a complete monster in the next part of the book, following its implementation from creation through movement, perception, combat, and ultimately death.
