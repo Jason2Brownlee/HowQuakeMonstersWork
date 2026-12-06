@@ -92,26 +92,9 @@ The call to `setmodel()` assigns the precached Knight model to the entity, makin
 
 The vectors `'-16 -16 -24'` and `'16 16 40'` specify the minimum and maximum extents of an axis-aligned bounding box relative to the entity's origin. Subtracting the minimum from the maximum along each axis gives a bounding box measuring 32 × 32 × 64 Quake units. The origin is not at its geometric center: the box extends 24 units below it and 40 units above it.
 
-```text
-                 Z
-                 ^
-                 |
-       +-------------------+  +40
-       |                   |
-       |                   |
-       |                   |
-       |                   |
-       |         *---------+    0 (origin)
-       |                   |
-       |                   |
-       +-------------------+  -24
-       |                   |
-      -16                 +16
+![Vertical and horizontal cross-sections of the Knight bounding box, showing minimum and maximum extents relative to origin and dimensions 32 by 32 by 64 units.](figures/knight-bounding-box.svg)
 
-       <------ 32 -------->
-```
-
-*Figure: A vertical cross-section of the Knight's bounding box relative to its origin. The height is 64 units, and both horizontal dimensions are 32 units.*
+*Figure: Orthogonal cross-sections of the Knight's axis-aligned bounding box relative to its origin. Both horizontal dimensions are 32 units and the height is 64 units. Dashed lines indicate coordinate axes; dimension lines have arrowheads at both ends.*
 
 The bounding box is used in movement and collision-related operations and is distinct from the visible model. Selecting a different animation frame does not, by itself, change the bounding box. We will examine monster movement in more detail in *Running and Chasing*.
 
@@ -203,18 +186,26 @@ local entity	etemp;
 
 ```mermaid
 flowchart TD
-    A["walkmonster_start_go()"] --> B["Raise origin by one unit"]
+    accTitle: Common initialization of a walking monster
+    accDescr: Raise origin, drop to floor, test placement, print a diagnostic on failure, establish common properties, then select initial behavior. A failed placement check does not stop initialization.
+    A["walkmonster_start_go()"] --> B["Raise origin_z by 1"]
     B --> C["droptofloor()"]
-    C --> D{"walkmove(0,0) succeeds?"}
-    D -->|No| E["Print placement diagnostic"]
-    D -->|Yes| F["Enable damage and set desired yaw"]
+    C --> D{"walkmove(0,0)<br/>succeeds?"}
+    D -->|No| E["Print placement<br/>diagnostic"]
+    D -->|Yes| F["Set takedamage and<br/>ideal_yaw"]
     E --> F
-    F --> G{"yaw_speed is zero?"}
-    G -->|Yes| H["Set yaw_speed to 20"]
-    G -->|No| I["Set view_ofs and use callback"]
+    F --> G{"yaw_speed<br/>is zero?"}
+    G -->|Yes| H["Set yaw_speed = 20"]
+    G -->|No| I["Set view_ofs<br/>Register use callback"]
     H --> I
     I --> J["Set FL_MONSTER"]
-    J --> K["Continue to initial behavior selection"]
+    J --> K["Initial behavior selection"]
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef deferred fill:#eaf4f0,stroke:#28665e,color:#20313d,stroke-width:1.3px;
+    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    class D,G decision;
 ```
 
 *Figure: The first portion of `walkmonster_start_go()`. Solid arrows show control flow, including immediate calls to built-in functions. Initialization continues even if the placement check fails.*
@@ -223,22 +214,9 @@ flowchart TD
 
 The function raises the monster's current origin by one unit and calls `droptofloor()`. This built-in attempts to move the monster's bounding box downward by tracing toward a position 256 units below its origin (`PF_droptofloor()` in `pr_cmds.c`). If successful, it places the monster on a supporting surface, sets `FL_ONGROUND` and assigns the supporting entity to `groundentity`. The operation uses the bounding box established by `setsize()`, not the geometry of the visible model.
 
-```text
-       Initial position            Final position
+![Before and after a successful droptofloor call. The box and origin move downward together until the lower face rests on the supporting surface.](figures/knight-floor-placement.svg)
 
-          +---------+
-          |         |
-          |    *    |
-          |         |                 +---------+
-          +---------+                 |         |
-               |                      |    *    |
-               |                      |         |
-               v                      +---------+
-    =================================================
-                    Supporting surface
-```
-
-*Figure: Floor placement moves the monster's bounding box downward until it encounters a supporting surface. The entity's origin moves with the bounding box.*
+*Figure: Illustrative successful floor placement by `droptofloor()`, after the one-unit rise. The solid blue arrow shows downward displacement, and the dashed outline marks the earlier position. The bounding box and its origin move together; the starting clearance is illustrative, not a measured drop distance.*
 
 The initialization code does not check the return value of `droptofloor()`. Instead, it calls `walkmove(0,0)`, requesting a movement attempt with zero horizontal displacement. If this fails, it prints a diagnostic containing the monster's origin and continues initialization.
 
@@ -261,19 +239,9 @@ The `angles` field is a vector containing pitch, yaw and roll. Multiplying two v
 
 The view offset establishes a viewing position 25 units above the monster's origin. Shared monster AI uses `self.origin + self.view_ofs` when calculating the starting position of a visibility trace in `visible()` in `ai.qc`.
 
-```text
-       +-------------------+  +40  Top
-       |                   |
-       |         o---------+  +25  Viewing position
-       |                   |
-       |                   |
-       |         *---------+    0  Origin
-       |                   |
-       |                   |
-       +-------------------+  -24  Bottom
-```
+![Vertical cross-section showing origin, viewing position 25 units above it, top 15 units above the viewing position, and bottom 49 units below it.](figures/knight-viewing-position.svg)
 
-*Figure: The Knight's viewing position is 49 units above the bottom of its bounding box and 15 units below the top. It need not correspond exactly to the eyes represented in the model.*
+*Figure: The Knight's viewing position is 25 units above its origin, 49 units above the bottom of its bounding box and 15 units below the top. The blue arrow represents `view_ofs`, not movement; the dashed line marks the vertical axis. It need not correspond exactly to the eyes represented in the model.*
 
 The `FL_MONSTER` flag allows shared game logic to recognize the entity as a monster independently of its classname. With these common properties established, the function proceeds to select the initial behavior.
 
@@ -312,19 +280,28 @@ The remainder of `walkmonster_start_go()` resolves the monster's movement target
 
 ```mermaid
 flowchart TD
-    A["After common monster properties"] --> B{"Has target?"}
-    B -->|Yes| C["Find matching targetname<br/>Set goalentity and movetarget<br/>Calculate desired yaw"]
-    C --> D{"Movement target found?"}
-    D -->|No| E["Print missing-target diagnostic"]
-    D -->|Yes| F{"Target is path_corner?"}
+    accTitle: Initial behavior selection in walkmonster_start_go
+    accDescr: If target is present, resolve the movement target and desired yaw, report missing targets, and call th_walk for a path_corner. All paths directly call th_stand; non-path-corner paths also set pausetime. After the callback returns, add the random think-time offset before subsequent thinking.
+    A["After common monster properties"] --> B{"self.target<br/>is set?"}
+    B -->|Yes| C["Find matching targetname<br/>Set goalentity, movetarget<br/>Calculate ideal_yaw"]
+    C --> D{"movetarget<br/>is nonzero?"}
+    D -->|No| E["Print missing-target<br/>diagnostic"]
+    D -->|Yes| F{"movetarget.classname<br/>is path_corner?"}
     E --> F
-    F -->|Yes| G["Call th_walk()"]
-    F -->|No| H["Set pausetime to 99999999"]
+    F -->|Yes| G["Call self.th_walk()"]
+    F -->|No| H["Set pausetime = 99999999"]
     B -->|No| H
-    G -->|After callback returns| I["Call th_stand()"]
+    G -->|Callback returns| I["Call self.th_stand()"]
     H --> I
-    I -->|After callback returns| J["Add random offset to nextthink"]
-    J -.->|Deferred execution| K["Function scheduled by behavior logic"]
+    I -->|Callback returns| J["Add random offset to nextthink"]
+    J -.->|Deferred execution| K["Function scheduled<br/>by behavior logic"]
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef deferred fill:#eaf4f0,stroke:#28665e,color:#20313d,stroke-width:1.3px;
+    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    class B,D,F decision;
+    class K deferred;
 ```
 
 *Figure: The second portion of `walkmonster_start_go()`. The solid arrows show control flow and immediate callback invocations, while the dashed arrow indicates subsequent thinking. The diagram shows the direct calls made by initialization, not every call made within the behavior callbacks.*
@@ -376,29 +353,42 @@ The following diagram brings together the monster-specific and shared initializa
 
 ```mermaid
 flowchart TD
-    subgraph P1["Phase 1: Map Loading"]
+    accTitle: Two-phase startup of a Knight
+    accDescr: During map loading the engine invokes monster_knight, removes the entity in deathmatch or configures it and calls walkmonster_start to schedule initialization. Later the engine invokes walkmonster_start_go, which establishes common properties and selects initial behavior. Path-corner targets call th_walk then th_stand. After the random offset, thinking continues through the function scheduled by behavior logic.
+    subgraph P1["Phase 1: Map loading"]
         direction TB
         A["Engine creates map entity<br/>Assigns self"] -->|Invoke spawn function| B["monster_knight()"]
         B --> C{"Deathmatch?"}
-        C -->|Yes| D["Remove entity and return"]
+        C -->|Yes| D["Remove entity<br/>and return"]
         C -->|No| E["Precache resources<br/>Set model, dimensions, health<br/>Configure solidity and movement<br/>Register behavior callbacks"]
         E -->|Immediate call| F["walkmonster_start()<br/>Set think and nextthink<br/>Increment total_monsters"]
     end
-    subgraph P2["Phase 2: Deferred Initialization"]
+    subgraph P2["Phase 2: Deferred initialization"]
         direction TB
-        G["walkmonster_start_go()<br/>Floor placement and placement check<br/>Common monster properties"]
-        G --> H{"Has target?"}
-        H -->|Yes| I["Resolve target and desired yaw<br/>Print diagnostic if missing"]
-        I --> J{"Target is path_corner?"}
+        G["walkmonster_start_go()<br/>Floor placement and check<br/>Common monster properties"]
+        G --> H{"self.target<br/>is set?"}
+        H -->|Yes| I["Resolve target and ideal_yaw<br/>Print diagnostic if missing"]
+        I --> J{"movetarget.classname<br/>is path_corner?"}
         H -->|No| K["Set distant pause deadline"]
         J -->|No| K
-        J -->|Yes| L["Call th_walk()"]
-        L -->|After callback returns| M["Call th_stand()<br/>Standing logic may call th_walk() again"]
+        J -->|Yes| L["Call self.th_walk()"]
+        L -->|Callback returns| M["Call self.th_stand()<br/>May invoke th_walk() again"]
         K --> M
-        M -->|After callback returns| N["Add random think-time offset"]
+        M -->|Callback returns| N["Add random offset to nextthink"]
     end
     F -.->|Engine invokes scheduled function| G
-    N -.->|Subsequent thinking| O["Function scheduled by behavior logic"]
+    N -.->|Subsequent thinking| O["Function scheduled<br/>by behavior logic"]
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef deferred fill:#eaf4f0,stroke:#28665e,color:#20313d,stroke-width:1.3px;
+    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    class C,H,J decision;
+    class D terminal;
+    class G,O deferred;
+    style P1 fill:#ffffff,stroke:#b2c0c9,color:#20313d;
+    style P2 fill:#ffffff,stroke:#b2c0c9,color:#20313d;
+    linkStyle 0,4 stroke:#285b77,stroke-width:1.7px;
 ```
 
 *Figure: The complete startup process of a Knight. Solid arrows represent control flow and immediate calls; dashed arrows represent deferred execution. Monster-specific code registers behavior callbacks, shared game logic invokes them, and the engine executes scheduled functions. A path-corner target causes the direct calls to walking and then standing; the eventual scheduled function depends on the logic within those callbacks.*
@@ -445,20 +435,32 @@ If activation is accepted, the function immediately assigns the activator to `en
 
 ```mermaid
 flowchart TD
-    A["monster_use()"] --> B{"Already has an enemy<br/>or health is nonpositive?"}
-    B -->|Yes| R["Return without changes"]
-    B -->|No| C{"Activator has IT_INVISIBILITY?"}
+    accTitle: Activation through monster_use
+    accDescr: Five guard conditions reject activation. Otherwise assign the activator to enemy, set nextthink to time plus 0.1 and think to FoundTarget. The engine invokes FoundTarget later if the schedule is not replaced.
+    A["monster_use()"] --> B{"self.enemy<br/>is nonzero?"}
+    B -->|Yes| R["Return without<br/>changes"]
+    B -->|No| C{"self.health &lt;= 0?"}
     C -->|Yes| R
-    C -->|No| D{"Activator has FL_NOTARGET?"}
+    C -->|No| D{"Activator has<br/>IT_INVISIBILITY?"}
     D -->|Yes| R
-    D -->|No| E{"Activator is a player?"}
-    E -->|No| R
-    E -->|Yes| F["Assign enemy = activator"]
-    F --> G["Set nextthink = time + 0.1<br/>Set think = FoundTarget"]
-    G -.->|Deferred execution| H["FoundTarget()"]
+    D -->|No| E{"Activator has<br/>FL_NOTARGET?"}
+    E -->|Yes| R
+    E -->|No| F{"activator.classname<br/>is player?"}
+    F -->|No| R
+    F -->|Yes| G["Assign enemy = activator"]
+    G --> H["Set nextthink = time + 0.1<br/>Set think = FoundTarget"]
+    H -.->|Deferred execution| I["FoundTarget()"]
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef deferred fill:#eaf4f0,stroke:#28665e,color:#20313d,stroke-width:1.3px;
+    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    class B,C,D,E,F decision;
+    class R terminal;
+    class I deferred;
 ```
 
-*Figure: Activation through the use callback. The enemy is assigned immediately, but the response is scheduled for subsequent execution. Rejected activations leave the existing schedule unchanged.*
+*Figure: Activation through the use callback. Solid arrows show control flow through the guard clauses and assignments; the dashed arrow indicates deferred execution. The enemy is assigned immediately, but the response is scheduled for subsequent execution. Rejected activations leave the existing schedule unchanged.*
 
 When the engine executes `FoundTarget()` in `ai.qc`, that function invokes `HuntTarget()`, which prepares the monster to pursue its enemy and schedules its running behavior entry point. Both functions are examined in *Waking Up and Hunting*.
 

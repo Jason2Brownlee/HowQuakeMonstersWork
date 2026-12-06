@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="434" viewBox="0 0 660 434" role="img" aria-labelledby="title desc">
+<title id="title">Successful floor placement</title>
+<desc id="desc">Two equally scaled side views show the Knight bounding box after the one-unit rise and after a successful droptofloor call. Initial clearance is illustrative. The entire box and origin move down to a supporting surface; no geometry change.</desc>
+<defs><marker id="dim" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9Z" fill="#4c606e"/></marker><marker id="axis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#4c606e"/></marker><marker id="movement" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#285b77"/></marker><pattern id="ground" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M-2 2 L2 -2 M0 10 L10 0 M8 12 L12 8" stroke="#b2c0c9" stroke-width="1"/></pattern></defs>
+<rect width="100%" height="100%" fill="white"/>
+<text x="12" y="25" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="18" font-weight="700" fill="#285b77" text-anchor="start">Before droptofloor()</text>
+<text x="350" y="25" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="18" font-weight="700" fill="#285b77" text-anchor="start">After droptofloor()</text>
+<text x="12" y="47" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" fill="#4c606e" text-anchor="start">After raising origin_z by 1</text>
+<text x="350" y="47" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" fill="#4c606e" text-anchor="start">Successful placement</text>
+<rect x="12" y="360" width="298" height="24" rx="0" fill="url(#ground)" stroke="none" stroke-width="1.5"/>
+<path d="M12 360 H310" fill="none" stroke="#4c606e" stroke-width="2" stroke-linecap="round"/>
+<text x="161" y="405" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" fill="#4c606e" text-anchor="middle">Supporting surface</text>
+<rect x="350" y="360" width="298" height="24" rx="0" fill="url(#ground)" stroke="none" stroke-width="1.5"/>
+<path d="M350 360 H648" fill="none" stroke="#4c606e" stroke-width="2" stroke-linecap="round"/>
+<text x="499" y="405" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" fill="#4c606e" text-anchor="middle">Supporting surface</text>
+<rect x="91" y="72" width="96" height="192" rx="0" fill="#eaf4f0" stroke="#28665e" stroke-width="1.5"/>
+<circle cx="139" cy="192" r="4" fill="#20313d" stroke="#20313d" stroke-width="1.6"/>
+<path d="M139 192 H199" fill="none" stroke="#4c606e" stroke-width="1.4" stroke-linecap="round"/>
+<text x="207" y="197" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="15" font-weight="400" fill="#20313d" text-anchor="start">origin</text>
+<rect x="429" y="72" width="96" height="192" rx="0" fill="none" stroke="#b2c0c9" stroke-width="1.5" stroke-dasharray="5 5"/>
+<circle cx="477" cy="192" r="4" fill="white" stroke="#b2c0c9" stroke-width="1.6"/>
+<rect x="429" y="168" width="96" height="192" rx="0" fill="#eaf4f0" stroke="#28665e" stroke-width="1.5"/>
+<circle cx="477" cy="288" r="4" fill="#20313d" stroke="#20313d" stroke-width="1.6"/>
+<path d="M477 288 H533 V305" fill="none" stroke="#4c606e" stroke-width="1.4" stroke-linecap="round"/>
+<text x="540" y="310" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="15" font-weight="400" fill="#20313d" text-anchor="start">origin</text>
+<path d="M525 192 H620 M525 288 H620" fill="none" stroke="#b2c0c9" stroke-width="1" stroke-linecap="round" stroke-dasharray="4 4"/>
+<path d="M614 197 V283" fill="none" stroke="#285b77" stroke-width="2.6" stroke-linecap="round" marker-end="url(#movement)"/>
+<text x="602" y="234" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#285b77" text-anchor="end">Drop</text>
+<path d="M91 264 H61 M91 360 H61" fill="none" stroke="#b2c0c9" stroke-width="1" stroke-linecap="round"/>
+<path d="M61 264 L61 360" fill="none" stroke="#4c606e" stroke-width="1.4" stroke-linecap="round" marker-end="url(#dim)" marker-start="url(#dim)"/>
+<text x="49" y="313" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" fill="#4c606e" text-anchor="end">Gap</text>
+<text x="350" y="424" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" fill="#4c606e" text-anchor="start">Dashed outline: earlier position</text>
+<text x="12" y="424" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" fill="#4c606e" text-anchor="start">Initial clearance is illustrative.</text>
+</svg>

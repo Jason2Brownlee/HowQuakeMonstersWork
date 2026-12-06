@@ -35,6 +35,8 @@ Each state function selects an animation frame and establishes a default continu
 
 ```mermaid
 flowchart TD
+    accTitle: Default continuations of the Knight's standing sequence
+    accDescr: Nine state functions select frames stand1 through stand9. Each schedules the next function by default, and the ninth schedules the first. Interruptions are omitted.
     S1["knight_stand1()<br/>$stand1"]
     S2["knight_stand2()<br/>$stand2"]
     S3["knight_stand3()<br/>$stand3"]
@@ -54,6 +56,9 @@ flowchart TD
     S7 -.-> S8
     S8 -.-> S9
     S9 -.-> S1
+
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
 ```
 
 *Figure: The Knight's standing behavior sequence. Each node identifies a state function and its associated animation frame. Dashed arrows represent default continuations. Possible interruptions are omitted.*
@@ -93,6 +98,8 @@ The function attempts to acquire an enemy before checking whether the monster sh
 
 ```mermaid
 flowchart TD
+    accTitle: Control flow of ai_stand
+    accDescr: Call FindTarget first and return if it succeeds. Otherwise test the pause deadline. If it has passed, invoke the walking callback and return; if not, reach the end of the function.
     A["ai_stand()"]
     F["FindTarget()"]
     D{"Target found?"}
@@ -100,7 +107,7 @@ flowchart TD
     W["self.th_walk()"]
     R1["Return"]
     R2["Return"]
-    R3["Return"]
+    R3["End of function"]
 
     A --> F
     F --> D
@@ -109,6 +116,13 @@ flowchart TD
     P -->|Yes| W
     W --> R2
     P -->|No| R3
+
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    class D,P decision;
+    class R1,R2,R3 terminal;
 ```
 
 *Figure: Control flow within `ai_stand()`. Solid arrows represent immediate execution and control flow. A successful call to `FindTarget()` has already initiated hunting before returning.*

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="376" viewBox="0 0 660 376" role="img" aria-labelledby="title desc">
+<title id="title">Knight viewing position</title>
+<desc id="desc">A vertical cross-section shows the view offset of (0,0,25). The viewing position is 25 units above origin, 49 units above the bottom and 15 below the top of the bounding box.</desc>
+<defs><marker id="dim" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9Z" fill="#4c606e"/></marker><marker id="axis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#4c606e"/></marker><marker id="movement" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#285b77"/></marker><pattern id="ground" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M-2 2 L2 -2 M0 10 L10 0 M8 12 L12 8" stroke="#b2c0c9" stroke-width="1"/></pattern></defs>
+<rect width="100%" height="100%" fill="white"/>
+<text x="12" y="25" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#28665e" text-anchor="start">Vertical cross-section (x–z)</text>
+<text x="648" y="25" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" fill="#4c606e" text-anchor="end">Dimensions in Quake units</text>
+<rect x="126" y="60" width="128" height="256" rx="0" fill="#eaf4f0" stroke="#28665e" stroke-width="1.5"/>
+<path d="M190 316 V44" fill="none" stroke="#4c606e" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#axis)"/>
+<text x="201" y="49" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="15" font-weight="400" fill="#4c606e" text-anchor="start">+z</text>
+<path d="M106 60 H126" fill="none" stroke="#b2c0c9" stroke-width="1" stroke-linecap="round"/>
+<text x="99" y="65" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="15" font-weight="400" fill="#4c606e" text-anchor="end">+40</text>
+<path d="M106 120 H126" fill="none" stroke="#b2c0c9" stroke-width="1" stroke-linecap="round"/>
+<text x="99" y="125" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="15" font-weight="400" fill="#4c606e" text-anchor="end">+25</text>
+<path d="M106 220 H126" fill="none" stroke="#b2c0c9" stroke-width="1" stroke-linecap="round"/>
+<text x="99" y="225" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="15" font-weight="400" fill="#4c606e" text-anchor="end">0</text>
+<path d="M106 316 H126" fill="none" stroke="#b2c0c9" stroke-width="1" stroke-linecap="round"/>
+<text x="99" y="321" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="15" font-weight="400" fill="#4c606e" text-anchor="end">−24</text>
+<circle cx="190" cy="220" r="4" fill="#20313d" stroke="#20313d" stroke-width="1.6"/>
+<circle cx="190" cy="120" r="5" fill="white" stroke="#285b77" stroke-width="1.6"/>
+<path d="M190 220 H286" fill="none" stroke="#4c606e" stroke-width="1.4" stroke-linecap="round"/>
+<text x="300" y="225" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="700" fill="#20313d" text-anchor="start">Origin</text>
+<text x="300" y="247" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="15" font-weight="400" fill="#4c606e" text-anchor="start">self.origin</text>
+<path d="M190 120 H286" fill="none" stroke="#285b77" stroke-width="1.4" stroke-linecap="round"/>
+<text x="300" y="125" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="700" fill="#285b77" text-anchor="start">Viewing position</text>
+<text x="300" y="148" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="15" font-weight="400" fill="#285b77" text-anchor="start">origin + view_ofs</text>
+<path d="M169 215 V127" fill="none" stroke="#285b77" stroke-width="2.2" stroke-linecap="round" marker-end="url(#movement)"/>
+<text x="157" y="173" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="#285b77" text-anchor="end">25</text>
+<path d="M254 60 H560 M254 316 H560" fill="none" stroke="#b2c0c9" stroke-width="1" stroke-linecap="round"/>
+<path d="M477 120 H560" fill="none" stroke="#b2c0c9" stroke-width="1" stroke-linecap="round" stroke-dasharray="4 4"/>
+<path d="M550 60 L550 120" fill="none" stroke="#4c606e" stroke-width="1.4" stroke-linecap="round" marker-end="url(#dim)" marker-start="url(#dim)"/>
+<text x="563" y="94" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="700" fill="#4c606e" text-anchor="start">15</text>
+<path d="M550 120 L550 316" fill="none" stroke="#4c606e" stroke-width="1.4" stroke-linecap="round" marker-end="url(#dim)" marker-start="url(#dim)"/>
+<text x="563" y="223" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="700" fill="#4c606e" text-anchor="start">49</text>
+<text x="126" y="345" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="17" font-weight="700" fill="#285b77" text-anchor="start">view_ofs = '0 0 25'</text>
+<text x="126" y="367" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" fill="#4c606e" text-anchor="start">Viewing position is not necessarily the model’s eye position.</text>
+</svg>

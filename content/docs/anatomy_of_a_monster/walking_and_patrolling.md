@@ -481,8 +481,6 @@ flowchart TD
 
 When execution returns through the engine movement operation and `ai_walk()` to `knight_walk4()`, the old walking continuation is not automatically restored. A contact event during a movement request can therefore change the monster's behavior before the calling state function returns.
 
-> **🔴 EDITORIAL — EXPERIMENT:** Instrument a Knight approaching a terminating patrol point. Record `frame`, `think`, `nextthink`, `movetarget`, `goalentity`, and `pausetime` before the movement operation, during `t_movetarget()`, and after `movetogoal()` returns. Verify the replacement of the scheduled continuation.
-
 ## Interrupting a Patrol
 
 Reaching the end of a route is not the only way to interrupt walking. Successful target acquisition causes `ai_walk()` to return before requesting movement. As we will see in *Waking Up and Hunting*, the shared function `HuntTarget()` assigns the enemy to `goalentity` without clearing `movetarget`. The monster can pursue its enemy while retaining its current patrol destination.
