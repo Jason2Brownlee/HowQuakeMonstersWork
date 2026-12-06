@@ -1,236 +1,48 @@
-<?xml version="1.0" encoding="utf-8" standalone="no"?>
-<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
-  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="587.99808pt" height="310.79952pt" viewBox="0 0 587.99808 310.79952" xmlns="http://www.w3.org/2000/svg" version="1.1">
- <metadata>
-  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
-   <cc:Work>
-    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-03T00:31:54.118933</dc:date>
-    <dc:format>image/svg+xml</dc:format>
-    <dc:creator>
-     <cc:Agent>
-      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
-     </cc:Agent>
-    </dc:creator>
-   </cc:Work>
-  </rdf:RDF>
- </metadata>
- <defs>
-  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
- </defs>
- <g id="figure_1">
-  <g id="patch_1">
-   <path d="M 0 310.79952 
-L 587.99808 310.79952 
-L 587.99808 0 
-L 0 0 
-z
-" style="fill: #ffffff"/>
-  </g>
-  <g id="axes_1">
-   <g id="patch_2">
-    <path d="M 49.315069 96.32611 
-L 85.564547 96.32611 
-L 85.564547 66.87341 
-L 49.315069 66.87341 
-z
-" clip-path="url(#pc1669cd0ec)" style="fill: #e8eef0; stroke: #687c89; stroke-width: 1.1; stroke-linejoin: miter"/>
-   </g>
-   <g id="patch_3">
-    <path d="M 496.769553 96.32611 
-L 533.01903 96.32611 
-L 533.01903 66.87341 
-L 496.769553 66.87341 
-z
-" clip-path="url(#pc1669cd0ec)" style="fill: #e8eef0; stroke: #687c89; stroke-width: 1.1; stroke-linejoin: miter"/>
-   </g>
-   <g id="patch_4">
-    <path d="M 89.264318 81.59976 
-Q 291.168861 81.59976 491.508156 81.59976 
-" clip-path="url(#pc1669cd0ec)" style="fill: none; stroke-dasharray: 5.18,2.24; stroke-dashoffset: 0; stroke: #236a54; stroke-width: 1.4; stroke-linecap: round"/>
-    <path d="M 486.308156 78.99976 
-L 491.508156 81.59976 
-L 486.308156 84.19976 
-z
-" clip-path="url(#pc1669cd0ec)" style="fill: #236a54; stroke-dasharray: 5.18,2.24; stroke-dashoffset: 0; stroke: #236a54; stroke-width: 1.4; stroke-linecap: round"/>
-   </g>
-   <g id="patch_5">
-    <path d="M 69.348126 103.164546 
-Q 291.16772 173.541361 511.495357 103.637478 
-" clip-path="url(#pc1669cd0ec)" style="fill: none; stroke: #172b3a; stroke-width: 1.4; stroke-linecap: round"/>
-    <path d="M 505.75256 102.731786 
-L 511.495357 103.637478 
-L 507.325125 107.688301 
-z
-" clip-path="url(#pc1669cd0ec)" style="fill: #172b3a; stroke: #172b3a; stroke-width: 1.4; stroke-linecap: round"/>
-   </g>
-   <g id="line2d_1">
-    <defs>
-     <path id="md1b2bef9cf" d="M 0 1.5 
-C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066 
-C 1.341951 0.77937 1.5 0.397805 1.5 0 
-C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066 
-C 0.77937 -1.341951 0.397805 -1.5 0 -1.5 
-C -0.397805 -1.5 -0.77937 -1.341951 -1.06066 -1.06066 
-C -1.341951 -0.77937 -1.5 -0.397805 -1.5 0 
-C -1.5 0.397805 -1.341951 0.77937 -1.06066 1.06066 
-C -0.77937 1.341951 -0.397805 1.5 0 1.5 
-z
-" style="stroke: #172b3a"/>
-    </defs>
-    <g clip-path="url(#pc1669cd0ec)">
-     <use xlink:href="#md1b2bef9cf" x="67.439808" y="81.59976" style="fill: #172b3a; stroke: #172b3a"/>
-    </g>
-   </g>
-   <g id="line2d_2">
-    <g clip-path="url(#pc1669cd0ec)">
-     <use xlink:href="#md1b2bef9cf" x="514.894291" y="81.59976" style="fill: #172b3a; stroke: #172b3a"/>
-    </g>
-   </g>
-   <g id="text_1">
-    <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #172b3a" x="19.295971" y="22.127962" transform="rotate(-0 19.295971 22.127962)">A. Direct acquisition</text>
-   </g>
-   <g id="text_2">
-    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #172b3a" x="67.439808" y="112.986917" transform="rotate(-0 67.439808 112.986917)">Knight A</text>
-   </g>
-   <g id="text_3">
-    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #172b3a" x="514.894291" y="112.986917" transform="rotate(-0 514.894291 112.986917)">Player</text>
-   </g>
-   <g id="text_4">
-    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #236a54" x="293.99904" y="67.439808" transform="rotate(-0 293.99904 67.439808)">Candidate tests</text>
-   </g>
-   <g id="text_5">
-    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #172b3a" x="293.99904" y="146.735539" transform="rotate(-0 293.99904 146.735539)">Result: self.enemy = player</text>
-   </g>
-  </g>
-  <g id="axes_2">
-   <g id="patch_6">
-    <path d="M 49.315069 243.92611 
-L 85.564547 243.92611 
-L 85.564547 214.47341 
-L 49.315069 214.47341 
-z
-" clip-path="url(#p9c7dd81cb2)" style="fill: #e8eef0; stroke: #687c89; stroke-width: 1.1; stroke-linejoin: miter"/>
-   </g>
-   <g id="patch_7">
-    <path d="M 496.769553 243.92611 
-L 533.01903 243.92611 
-L 533.01903 214.47341 
-L 496.769553 214.47341 
-z
-" clip-path="url(#p9c7dd81cb2)" style="fill: #e8eef0; stroke: #687c89; stroke-width: 1.1; stroke-linejoin: miter"/>
-   </g>
-   <g id="patch_8">
-    <path d="M 253.218378 215.606206 
-L 289.467855 215.606206 
-L 289.467855 186.153506 
-L 253.218378 186.153506 
-z
-" clip-path="url(#p9c7dd81cb2)" style="fill: #e8eef0; stroke: #687c89; stroke-width: 1.1; stroke-linejoin: miter"/>
-   </g>
-   <g id="patch_9">
-    <path d="M 89.251268 223.295905 
-Q 169.392345 213.623706 247.979452 204.139055 
-" clip-path="url(#p9c7dd81cb2)" style="fill: none; stroke-dasharray: 5.18,2.24; stroke-dashoffset: 0; stroke: #236a54; stroke-width: 1.4; stroke-linecap: round"/>
-    <path d="M 242.505382 202.180852 
-L 247.979452 204.139055 
-L 243.128447 207.343389 
-z
-" clip-path="url(#p9c7dd81cb2)" style="fill: #236a54; stroke-dasharray: 5.18,2.24; stroke-dashoffset: 0; stroke: #236a54; stroke-width: 1.4; stroke-linecap: round"/>
-   </g>
-   <g id="patch_10">
-    <path d="M 292.588066 201.644445 
-Q 392.832805 211.64115 491.520022 221.482535 
-" clip-path="url(#p9c7dd81cb2)" style="fill: none; stroke: #172b3a; stroke-width: 1.4; stroke-linecap: round"/>
-    <path d="M 486.603687 218.379367 
-L 491.520022 221.482535 
-L 486.087687 223.553702 
-z
-" clip-path="url(#p9c7dd81cb2)" style="fill: #172b3a; stroke: #172b3a; stroke-width: 1.4; stroke-linecap: round"/>
-   </g>
-   <g id="patch_11">
-    <path d="M 364.7988 256.386868 
-L 376.126762 256.386868 
-L 376.126762 216.739002 
-L 364.7988 216.739002 
-z
-" clip-path="url(#p9c7dd81cb2)" style="fill: #687c89; stroke: #172b3a; stroke-linejoin: miter"/>
-   </g>
-   <g id="patch_12">
-    <path d="M 69.348126 250.764546 
-Q 291.16772 321.141361 511.495357 251.237478 
-" clip-path="url(#p9c7dd81cb2)" style="fill: none; stroke: #172b3a; stroke-width: 1.4; stroke-linecap: round"/>
-    <path d="M 505.75256 250.331786 
-L 511.495357 251.237478 
-L 507.325125 255.288301 
-z
-" clip-path="url(#p9c7dd81cb2)" style="fill: #172b3a; stroke: #172b3a; stroke-width: 1.4; stroke-linecap: round"/>
-   </g>
-   <g id="line2d_3">
-    <g clip-path="url(#p9c7dd81cb2)">
-     <use xlink:href="#md1b2bef9cf" x="67.439808" y="229.19976" style="fill: #172b3a; stroke: #172b3a"/>
-    </g>
-   </g>
-   <g id="line2d_4">
-    <g clip-path="url(#p9c7dd81cb2)">
-     <use xlink:href="#md1b2bef9cf" x="514.894291" y="229.19976" style="fill: #172b3a; stroke: #172b3a"/>
-    </g>
-   </g>
-   <g id="line2d_5">
-    <g clip-path="url(#p9c7dd81cb2)">
-     <use xlink:href="#md1b2bef9cf" x="271.343117" y="200.879856" style="fill: #172b3a; stroke: #172b3a"/>
-    </g>
-   </g>
-   <g id="line2d_6">
-    <path d="M 87.263741 229.19976 
-L 364.7988 229.19976 
-" clip-path="url(#p9c7dd81cb2)" style="fill: none; stroke-dasharray: 1.5,2.475; stroke-dashoffset: 0; stroke: #a03732; stroke-width: 1.5"/>
-   </g>
-   <g id="line2d_7">
-    <defs>
-     <path id="m6b47ae7331" d="M -4 4 
-L 4 -4 
-M -4 -4 
-L 4 4 
-" style="stroke: #a03732; stroke-width: 1.8"/>
-    </defs>
-    <g clip-path="url(#p9c7dd81cb2)">
-     <use xlink:href="#m6b47ae7331" x="364.7988" y="229.19976" style="fill: #a03732; stroke: #a03732; stroke-width: 1.8"/>
-    </g>
-   </g>
-   <g id="text_6">
-    <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #172b3a" x="19.295971" y="169.727962" transform="rotate(-0 19.295971 169.727962)">B. Indirect acquisition</text>
-   </g>
-   <g id="text_7">
-    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #172b3a" x="67.439808" y="260.586917" transform="rotate(-0 67.439808 260.586917)">Knight A</text>
-   </g>
-   <g id="text_8">
-    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #172b3a" x="514.894291" y="260.586917" transform="rotate(-0 514.894291 260.586917)">Player</text>
-   </g>
-   <g id="text_9">
-    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #172b3a" x="271.343117" y="179.356729" transform="rotate(-0 271.343117 179.356729)">Monster B</text>
-   </g>
-   <g id="text_10">
-    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #236a54" x="152.39952" y="196.915069" transform="rotate(-0 152.39952 196.915069)">Candidate tests</text>
-   </g>
-   <g id="text_11">
-    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #172b3a" x="390.286714" y="190.684691" transform="rotate(-0 390.286714 190.684691)">B.enemy</text>
-   </g>
-   <g id="text_12">
-    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #172b3a" x="370.462781" y="268.847626" transform="rotate(-0 370.462781 268.847626)">Wall</text>
-   </g>
-   <g id="text_13">
-    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #172b3a" x="293.99904" y="294.335539" transform="rotate(-0 293.99904 294.335539)">Result: self.enemy = B.enemy</text>
-   </g>
-  </g>
- </g>
- <defs>
-  <clipPath id="pc1669cd0ec">
-   <rect x="10.8" y="10.8" width="566.39808" height="141.59952"/>
-  </clipPath>
-  <clipPath id="p9c7dd81cb2">
-   <rect x="10.8" y="158.4" width="566.39808" height="141.59952"/>
-  </clipPath>
- </defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="442" viewBox="0 0 660 442" role="img" aria-labelledby="title desc"><title id="title">Direct and indirect enemy acquisition</title><desc id="desc">Direct acquisition: Knight A tests player and assigns player enemy. Indirect: tests Monster B and follows B.enemy to player; wall obstructs direct line, not retested.</desc><defs>
+<marker id="blue" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#285b77"/></marker>
+<marker id="teal" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#28665e"/></marker>
+<marker id="gray" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#4c606e"/></marker>
+<marker id="red" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#a0443b"/></marker>
+<pattern id="wall" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#f3f5f6"/><path d="M-2 2L2 -2 M0 8L8 0 M6 10L10 6" stroke="#b2c0c9" stroke-width="1"/></pattern></defs>
+<rect x="0" y="0" width="660" height="442" rx="0" fill="white" stroke="none" stroke-width="1.4"/>
+<rect x="12" y="12" width="636" height="198" rx="5" fill="white" stroke="#b2c0c9" stroke-width="1.4"/>
+<text x="26" y="38" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#20313d" text-anchor="start">A. Direct acquisition</text>
+<rect x="61" y="79" width="48" height="36" rx="5" fill="#eaf4f0" stroke="#28665e" stroke-width="1.4"/>
+<circle cx="85" cy="97" r="4" fill="#20313d" stroke="#20313d" stroke-width="1.8"/>
+<text x="85" y="134" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#28665e" text-anchor="middle">Knight A</text>
+<rect x="536" y="79" width="48" height="36" rx="5" fill="#edf4f8" stroke="#285b77" stroke-width="1.4"/>
+<circle cx="560" cy="97" r="4" fill="#20313d" stroke="#20313d" stroke-width="1.8"/>
+<text x="560" y="134" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#285b77" text-anchor="middle">Player</text>
+<path d="M109 97 L536 97" fill="none" stroke="#285b77" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<text x="322" y="84" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#285b77" text-anchor="middle">Candidate tested: player</text>
+<path d="M109 116 C180 176 465 176 536 116" fill="none" stroke="#28665e" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#teal)"/>
+<text x="322" y="192" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="15" font-weight="700" fill="#28665e" text-anchor="middle">A.enemy = player</text>
+<rect x="12" y="222" width="636" height="198" rx="5" fill="white" stroke="#b2c0c9" stroke-width="1.4"/>
+<text x="26" y="248" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#20313d" text-anchor="start">B. Indirect acquisition</text>
+<rect x="61" y="307" width="48" height="36" rx="5" fill="#eaf4f0" stroke="#28665e" stroke-width="1.4"/>
+<circle cx="85" cy="325" r="4" fill="#20313d" stroke="#20313d" stroke-width="1.8"/>
+<text x="85" y="362" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#28665e" text-anchor="middle">Knight A</text>
+<rect x="291" y="268" width="48" height="36" rx="5" fill="#eaf4f0" stroke="#28665e" stroke-width="1.4"/>
+<circle cx="315" cy="286" r="4" fill="#20313d" stroke="#20313d" stroke-width="1.8"/>
+<text x="315" y="262" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#28665e" text-anchor="middle">Monster B</text>
+<rect x="536" y="307" width="48" height="36" rx="5" fill="#edf4f8" stroke="#285b77" stroke-width="1.4"/>
+<circle cx="560" cy="325" r="4" fill="#20313d" stroke="#20313d" stroke-width="1.8"/>
+<text x="560" y="362" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#285b77" text-anchor="middle">Player</text>
+<path d="M109 320 L291 291" fill="none" stroke="#285b77" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<text x="180" y="289" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="700" fill="#285b77" text-anchor="middle">Candidate tested</text>
+<path d="M339 286 L536 319" fill="none" stroke="#28665e" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#teal)"/>
+<text x="447" y="286" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="15" font-weight="700" fill="#28665e" text-anchor="middle">B.enemy</text>
+<rect x="393" y="310" width="15" height="53" rx="0" fill="url(#wall)" stroke="#4c606e" stroke-width="1.4"/>
+<path d="M109 325 L393 325" fill="none" stroke="#a0443b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 5"/>
+<path d="M408 325 L536 325" fill="none" stroke="#a0443b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 5"/>
+<path d="M388 320 L398 330 M398 320 L388 330" fill="none" stroke="#a0443b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="400" y="375" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="400" fill="#4c606e" text-anchor="middle">Wall</text>
+<path d="M109 341 C190 408 460 408 536 341" fill="none" stroke="#28665e" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#teal)"/>
+<text x="322" y="408" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="15" font-weight="700" fill="#28665e" text-anchor="middle">A.enemy = B.enemy</text>
+<path d="M12 433 L42 433" fill="none" stroke="#285b77" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<text x="49" y="437" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="400" fill="#4c606e" text-anchor="start">Candidate test</text>
+<path d="M210 433 L240 433" fill="none" stroke="#28665e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#teal)"/>
+<text x="247" y="437" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="400" fill="#4c606e" text-anchor="start">Entity reference</text>
+<path d="M414 433 L444 433" fill="none" stroke="#a0443b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 5"/>
+<text x="451" y="437" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="400" fill="#4c606e" text-anchor="start">Obstructed sight line</text>
 </svg>

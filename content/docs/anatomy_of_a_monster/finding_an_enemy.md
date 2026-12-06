@@ -166,11 +166,18 @@ In a single-player game there is only one player to consider. In multiplayer, su
 
 ```mermaid
 flowchart TD
-    A[Client entity slots] --> B[PF_newcheckclient selects a slot]
-    B --> C[Shared candidate index and cached PVS]
-    C --> D[Knight A: own PVS test]
-    C --> E[Knight B: own PVS test]
-    C --> F[Knight C: own PVS test]
+    accTitle: Shared player candidate selection
+    accDescr: Client slots supply a shared candidate and cached player PVS, reused for individual monster leaf tests. Arrows represent candidate data flow, not calls.
+    A["Client entity slots"] --> B["PF_newcheckclient()<br/>Select player slot and cache PVS"]
+    B --> C["Shared candidate index<br/>Cached player PVS"]
+    C --> D["Knight A<br/>Test own leaf"]
+    C --> E["Knight B<br/>Test own leaf"]
+    C --> F["Knight C<br/>Test own leaf"]
+
+    classDef default fill:#eaf4f0,stroke:#28665e,color:#20313d,stroke-width:1.3px;
+    classDef shared fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    class A,C shared;
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
 ```
 
 *Figure: Conceptual data flow in shared player candidate selection. Arrows indicate the flow of candidate information, not immediate function calls or scheduled continuations.*
@@ -187,7 +194,7 @@ Notice the direction of the test: the engine looks up the monster's current leaf
 
 ![A player and two Knights in conceptual BSP leaves, one inside the cached PVS and one outside it.](figures/pvs.svg)
 
-*Figure: Potential visibility is a coarse rejection test. Knight A is in a potentially visible region, but a closed door may obstruct its actual line of sight. Knight B is outside the cached PVS. The regions are illustrative, not a literal BSP decomposition of a map.*
+*Figure: Potential visibility is a coarse rejection test. Teal shading identifies the cached PVS of the selected player's leaf. Knight A passes the PVS test, but a closed door can obstruct its actual line of sight (red line). Knight B is outside the cached PVS. The regions are illustrative, not a literal BSP decomposition of a map.*
 
 A successful PVS test does not establish actual line-of-sight visibility or account for a closed door between the entities. Nor does it test either entity's orientation. Those questions are left to later tests in the game code.
 
@@ -248,7 +255,7 @@ We will call the sum of an origin and a view offset the *viewing position*. It i
 
 ![Side view of origins, view offsets, viewing positions and the two different displacement vectors.](figures/viewing-positions.svg)
 
-*Figure: Range and visibility use viewing positions. The direction test introduced later instead uses the entity origins. Entity dimensions are schematic.*
+*Figure: Range and visibility use viewing positions (hollow circles), while the direction test uses entity origins (filled circles). Teal arrows represent view offsets; the blue and gray arrows show the respective displacements from the Knight to the player. Range uses the length of the viewing-position displacement, irrespective of its sign. Entity dimensions and relative positions are schematic.*
 
 ### Calculating Distance
 
@@ -273,7 +280,7 @@ The comparisons use strictly less-than operators. At exactly 120 units, the resu
 
 ![Four range bands around a Knight, with boundaries at 120, 500 and 1,000 units.](figures/range-bands.svg)
 
-*Figure: A horizontal cross-section through the range bands, with threshold radii drawn proportionally. In three dimensions the boundaries are spherical. The far category extends beyond the drawing.*
+*Figure: A horizontal cross-section through the range bands centered on the Knight's viewing position. Threshold radii are drawn proportionally. In three dimensions the boundaries are spherical. The inequalities identify the category at each boundary; the far category extends beyond the drawing.*
 
 These categories are used by shared monster AI to express rules that differ according to distance. The name `RANGE_MELEE` should not be taken as a guarantee that an attack can reach an enemy. We will examine actual attack reach in a later chapter.
 
@@ -331,9 +338,7 @@ A trace reporting both flags is rejected even if its fraction is 1. For example,
 
 ![Four visibility cases: clear line, solid obstruction, intervening monster, and a line crossing from open space into liquid.](figures/visibility-tests.svg)
 
-*Figure: Illustrative results of the line-of-sight visibility test under ordinary map and entity conditions. An intervening ordinary monster is ignored by the visibility trace mode. A trace with both contents flags set is rejected even when no solid obstruction stops it.*
-
-> **🔴 EDITORIAL — EXPERIMENT:** Test visibility with a water volume, using viewing positions on either side of the surface, two submerged positions, and two open positions with liquid in between. Record the trace fraction and both contents flags rather than inferring the result from rendered images alone.
+*Figure: Illustrative results of the line-of-sight visibility test under ordinary map and entity conditions. Hollow circles represent viewing positions, blue arrows completed traces, and the red line a trace stopped by solid geometry; the dotted remainder is the uncompleted segment. An intervening ordinary monster is ignored by the visibility trace mode. A trace with both contents flags set is rejected even when no solid obstruction stops it.*
 
 `visible()` does not examine the monster's orientation, so a candidate behind the Knight can be visible in this technical sense. Line-of-sight visibility also does not necessarily imply an unobstructed attack path, a distinction we will examine in *Deciding to Attack*.
 
@@ -435,7 +440,7 @@ The table shows the remaining direction and hostility rules, assuming the candid
 
 ![Forward cone and two effective detection regions, with and without recent hostility.](figures/forward-and-detection.svg)
 
-*Figure: The forward cone used by `infront()` (A) and the effective range and direction rules for candidates with an expired hostility deadline (B) and a current deadline (C). Shading indicates directions or positions permitted by these particular rules. The detection regions assume level geometry with negligible differences between origin-based and viewing-position-based displacement, and successful candidate eligibility and visibility checks. The circle in A is illustrative, not a distance limit imposed by `infront()`.*
+*Figure: The forward cone used by `infront()` (A) and the effective range and direction rules for candidates with an expired hostility deadline (B) and a current deadline (C). Teal shading indicates directions or positions permitted by these particular rules; blue arrows indicate forward orientation and dashed lines indicate angular or range boundaries. The detection regions assume level geometry with negligible differences between origin-based and viewing-position-based displacement, and successful candidate eligibility and visibility checks. The circle in A is illustrative, not a distance limit imposed by `infront()`; the radii in B and C are proportional.*
 
 At melee range there is no explicit direction or hostility test. At near range, a current hostility deadline allows an otherwise eligible and visible candidate to be detected outside the forward cone. For example, a player 300 units behind a Knight can become detectable after attacking, provided the line-of-sight visibility test passes. This can resemble hearing an attack, but the hostility deadline does not allow the candidate to bypass visibility through an obstructing wall.
 
@@ -479,7 +484,7 @@ If the candidate is another monster, its classname is not `"player"`. The assign
 
 ![Direct and indirect enemy acquisition with a second monster and an obstructing wall.](figures/enemy-acquisition.svg)
 
-*Figure: Direct acquisition tests the player itself. Indirect acquisition tests another monster and resolves its enemy reference to a player. Dashed green arrows indicate the candidate detection relationship; solid arrows indicate entity references or their resulting assignment. A dotted red line indicates the obstructed direct sight line.*
+*Figure: Direct acquisition tests the player itself. Indirect acquisition tests another monster and resolves its enemy reference to a player. Dashed blue lines indicate the candidate detection relationship; solid teal arrows indicate entity references or their resulting assignment, not function calls. A dotted red line indicates the obstructed direct sight line. Entity positions are illustrative.*
 
 We call this *indirect enemy acquisition*. A Knight that can detect an alerted monster may acquire a player it cannot directly see. The eligibility, range and visibility tests, along with any applicable direction and hostility tests, concern the candidate, not its enemy. They are not repeated against the player during resolution. Nor is the player's health checked at this point. Consequently, the resolved player need not be visible, within the ordinary detection range, or have passed notarget and invisibility checks itself. These are consequences of the control flow, not claims that every such combination occurs readily in ordinary gameplay.
 
@@ -493,55 +498,88 @@ The following three diagrams show the control flow of `FindTarget()`, divided in
 
 ```mermaid
 flowchart TD
-    A([FindTarget]) --> B{Recent sight entity and<br/>both spawnflag bits clear?}
-    B -->|Yes| C[client = sight_entity]
-    C --> D{client.enemy equals self.enemy?}
-    D -->|Yes| E([Bare return])
-    B -->|No| F[client = checkclient]
-    F --> G{Candidate exists?}
-    G -->|No| R([Return FALSE])
-    D -->|No| H([Continue to candidate evaluation])
+    accTitle: FindTarget candidate selection
+    accDescr: Select either the recent sight entity when both low spawn flag bits are clear, or a player via checkclient. A rejected selection does not fall back to the other branch. The sight-entity equality test uses a bare return.
+    A["FindTarget()"] --> B{"Recent sight entity and<br/>both low spawnflag bits clear?"}
+    B -->|Yes| C["client = sight_entity"]
+    C --> D{"client.enemy ==<br/>self.enemy?"}
+    D -->|Yes| E(["Bare return"])
+    B -->|No| F["client = checkclient()"]
+    F --> G{"client is nonzero?"}
+    G -->|No| R(["Return FALSE"])
+    D -->|No| H(["Continue to<br/>candidate evaluation"])
     G -->|Yes| H
+
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef engine fill:#eaf4f0,stroke:#28665e,color:#20313d,stroke-width:1.3px;
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    class B,D,G decision;
+    class E,R,H terminal;
+    class F engine;
 ```
 
 *Figure: Candidate selection. Neither branch falls back to the other if its candidate is rejected.*
 
 ```mermaid
 flowchart TD
-    A([From candidate selection]) --> B{client equals self.enemy?}
-    B -->|Yes| R([Return FALSE])
-    B -->|No| C{FL_NOTARGET set?}
+    accTitle: FindTarget candidate evaluation
+    accDescr: The candidate must pass the enemy, notarget, invisibility, range, and visibility checks. Melee needs no directional test. Near needs a current hostility deadline or a successful infront test. Mid requires infront. Far has already been rejected.
+    A(["From candidate selection"]) --> B{"client == self.enemy?"}
+    B -->|Yes| R(["Return FALSE"])
+    B -->|No| C{"client.flags & FL_NOTARGET?"}
     C -->|Yes| R
-    C -->|No| D{IT_INVISIBILITY set?}
+    C -->|No| D{"client.items & IT_INVISIBILITY?"}
     D -->|Yes| R
-    D -->|No| E[Calculate range category]
-    E --> F{Far range?}
+    D -->|No| E["r = range(client)"]
+    E --> F{"r == RANGE_FAR?"}
     F -->|Yes| R
-    F -->|No| G{visible client?}
+    F -->|No| G{"visible(client)?"}
     G -->|No| R
-    G -->|Yes| H{Range category?}
-    H -->|Melee| N([Continue to enemy resolution])
-    H -->|Near| I{Deadline current or infront?}
+    G -->|Yes| H{"Range category?"}
+    H -->|Melee| N(["Continue to<br/>enemy resolution"])
+    H -->|Near| I{"client.show_hostile<br/>&gt;= time?"}
     I -->|Yes| N
-    I -->|No| R
-    H -->|Mid| J{infront client?}
+    I -->|No| L{"infront(client)?"}
+    L -->|Yes| N
+    L -->|No| R
+    H -->|Mid| J{"infront(client)?"}
     J -->|No| R
     J -->|Yes| N
+
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef engine fill:#eaf4f0,stroke:#28665e,color:#20313d,stroke-width:1.3px;
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    class B,C,D,F,G,H,I,L,J decision;
+    class A,R,N terminal;
 ```
 
-*Figure: Candidate evaluation. The near-range decision is expressed using its equivalent acceptance condition.*
+*Figure: Candidate evaluation. The near-range condition is split into the hostility deadline and, only if expired, the direction test, reflecting short-circuit evaluation. The far range is rejected before visibility is tested.*
 
 ```mermaid
 flowchart TD
-    A([From candidate evaluation]) --> B[self.enemy = client]
-    B --> C{Enemy is a player?}
-    C -->|No| D[self.enemy = self.enemy.enemy]
-    D --> E{Enemy is a player?}
-    E -->|No| F[self.enemy = world]
-    F --> R([Return FALSE])
-    C -->|Yes| G[Call FoundTarget]
+    accTitle: FindTarget enemy resolution
+    accDescr: Assign client to enemy. If it is not a player, follow exactly one enemy reference. Clear enemy and return false if that entity is not a player. On success call FoundTarget immediately and return true.
+    A(["From candidate evaluation"]) --> B["self.enemy = client"]
+    B --> C{"Enemy is a player?"}
+    C -->|No| D["self.enemy = self.enemy.enemy"]
+    D --> E{"Enemy is a player?"}
+    E -->|No| F["self.enemy = world"]
+    F --> R(["Return FALSE"])
+    C -->|Yes| G["FoundTarget()"]
     E -->|Yes| G
-    G --> H([Return TRUE])
+    G --> H(["Return TRUE"])
+
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef engine fill:#eaf4f0,stroke:#28665e,color:#20313d,stroke-width:1.3px;
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    class C,E decision;
+    class A,R,H terminal;
 ```
 
 *Figure: Enemy resolution and the immediate call to `FoundTarget()`.*

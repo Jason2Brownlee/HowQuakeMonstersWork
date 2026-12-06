@@ -52,7 +52,7 @@ Shared game logic can initiate the Knight's walking behavior by invoking `self.t
 
 ![The fourteen animation frames of the Knight's walking animation sequence, $walk1 through $walk14.](/figures/knight/walk_sheet.png)
 
-*The fourteen animation frames of the Knight's walking animation sequence, `$walk1` through `$walk14`.*
+*Figure: The fourteen animation frames of the Knight's walking animation sequence, `$walk1` through `$walk14`.*
 
 ![Figure: Animated preview of the Knight's repeating walking animation sequence.](/figures/knight/walk.gif)
 
@@ -130,25 +130,29 @@ For other monsters, including the Knight, `ai_walk()` first invokes `FindTarget(
 
 ```mermaid
 flowchart TD
-    A["ai_walk(dist)"]
-    B["movedist = dist"]
-    C{"self.classname == monster_dragon?"}
-    D["movetogoal(dist)"]
-    E{"FindTarget() succeeds?"}
-    F["movetogoal(dist)"]
-    G["Return"]
+    accTitle: Control flow through ai_walk
+    accDescr: The function copies dist to movedist. Dragons request movement and return. Other monsters attempt target acquisition, returning if successful or requesting movement otherwise.
+    A["ai_walk(dist)"] --> B["movedist = dist"]
+    B --> C{"self.classname<br/>is monster_dragon?"}
+    C -->|Yes| D["movetogoal(dist)"]
+    D --> R1["Return"]
+    C -->|No| E["FindTarget()"]
+    E --> T{"Target found?"}
+    T -->|Yes| R2["Return"]
+    T -->|No| F["movetogoal(dist)"]
+    F --> R3["End of function"]
 
-    A --> B
-    B --> C
-    C -->|Yes| D
-    D --> G
-    C -->|No| E
-    E -->|Yes| G
-    E -->|No| F
-    F --> G
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef engine fill:#eaf4f0,stroke:#28665e,color:#20313d,stroke-width:1.3px;
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    class C,T decision;
+    class R1,R2,R3 terminal;
+    class D,F engine;
 ```
 
-*Figure: Complete control flow through ai_walk(), including the dragon-specific branch. Arrows represent control flow.*
+*Figure: Complete control flow through `ai_walk()`, including the dragon-specific branch. Solid arrows represent control flow and immediate calls. Teal nodes identify calls to engine built-in functions.*
 
 The order of operations is significant: every walking state function of the Knight provides an opportunity to acquire an enemy before attempting movement. We will examine `FindTarget()` in *Finding an Enemy*.
 
@@ -216,34 +220,27 @@ The relationships between the entities are shown in the following figure.
 
 ```mermaid
 flowchart TD
+    accTitle: Name-based patrol route relationships
+    accDescr: The Knight target string matches patrol point A targetname. A targets B, B targets C, and C specifies no target.
     K["monster_knight<br/>target = patrol_a"]
     A["path_corner A<br/>targetname = patrol_a<br/>target = patrol_b"]
     B["path_corner B<br/>targetname = patrol_b<br/>target = patrol_c"]
     C["path_corner C<br/>targetname = patrol_c<br/>No target specified"]
+    K -->|Name match| A
+    A -->|Name match| B
+    B -->|Name match| C
 
-    K -->|"Name match"| A
-    A -->|"Name match"| B
-    B -->|"Name match"| C
+    classDef default fill:#eaf4f0,stroke:#28665e,color:#20313d,stroke-width:1.3px;
+    linkStyle default stroke:#28665e,stroke-width:1.5px;
 ```
 
-*Figure: Name-based relationships between a Knight and three patrol points. Arrows represent relationships established by the target and targetname fields, not function calls.*
+*Figure: Name-based relationships between a Knight and three patrol points. Teal arrows represent matches between the `target` and `targetname` strings, not entity references or function calls.*
 
 The route is intended to end at patrol point C. Alternatively, setting C's `target` to `patrol_a` forms a repeating route:
 
-```mermaid
-flowchart TD
-    K["Knight"]
-    A["Patrol point A"]
-    B["Patrol point B"]
-    C["Patrol point C"]
+![Overhead view of the Knight and patrol points A, B and C at the illustrative map coordinates, with C linking back to A.](figures/knight-repeating-patrol-route.svg)
 
-    K -->|"Initial destination"| A
-    A --> B
-    B --> C
-    C --> A
-```
-
-*Figure: A repeating patrol route. Arrows identify the next destination in the route.*
+*Figure: A repeating patrol route using the illustrative map coordinates. Setting C’s `target` to `patrol_a` closes the route. Teal arrows identify successive destinations, not exact movement trajectories. All positions are shown in the horizontal plane; the example entities share z = 24.*
 
 The relationships resemble a linked list or directed graph, with links initially represented by strings rather than entity references. No separate route object or list of coordinates is constructed for the monster. The patrol points specify successive destinations, not the exact trajectory the monster must follow between them.
 
@@ -313,6 +310,10 @@ The Knight does not need to reach the exact coordinates of a patrol point. The e
 Consider the Knight's nominal 32-by-32-unit horizontal bounding box approaching the patrol point's nominal 16-by-16-unit horizontal bounding box. The bounds can overlap while the origins are still separated. Contact also requires overlap in the vertical dimension.
 
 The engine slightly expands the absolute bounds of ordinary non-item entities when linking them into the world, so the nominal bounding boxes do not establish the exact boundary at which contact is detected.
+
+![Two equally scaled overhead views showing separated and overlapping nominal Knight and patrol point bounding boxes. The origins remain apart in both examples.](figures/knight-patrol-point-contact.svg)
+
+*Figure: Nominal horizontal bounding boxes at two illustrative origin separations. The Knight measures 32 by 32 units and the patrol point 16 by 16 units. The shaded overlap shows that the origins need not coincide. Dashed blue outlines mark the nominal trigger bounds; double-ended arrows measure origin separation. Actual contact also requires vertical overlap and uses the engine’s expanded absolute bounds.*
 
 Arrival is recognized through an engine-generated contact event, not through an explicit distance or coordinate test in `ai_walk()`. As a result, an engine movement operation can advance the patrol route.
 
@@ -386,33 +387,9 @@ Starting at `world`, the lookup searches subsequent entities for a `targetname` 
 
 For example, contact with patrol point A in our example resolves its `target` value of `patrol_b` to patrol point B.
 
-```mermaid
-flowchart TD
-    subgraph BEFORE["Before Contact With A"]
-        M1["Knight.movetarget"]
-        G1["Knight.goalentity"]
-        A1["Patrol Point A"]
+![Before and after contact with patrol point A, showing movetarget and goalentity changing from A to B while the Knight target string remains unchanged.](figures/knight-patrol-reference-update.svg)
 
-        M1 --> A1
-        G1 --> A1
-    end
-
-    T["t_movetarget()<br/>Resolve A.target"]
-
-    subgraph AFTER["After Contact With A"]
-        M2["Knight.movetarget"]
-        G2["Knight.goalentity"]
-        B2["Patrol Point B"]
-
-        M2 --> B2
-        G2 --> B2
-    end
-
-    BEFORE -->|"Contact event"| T
-    T -->|"Updated entity references"| AFTER
-```
-
-*Figure: Contact with patrol point A changes the monster's movement target and movement goal to B. Arrows within each group represent entity references.*
+*Figure: Contact with patrol point A changes the Knight’s movement target and movement goal to B. Teal arrows represent entity references; the panels show successive field values of the same Knight. The `target` string remains unchanged.*
 
 The Knight's own `target` string remains unchanged. Routes are traversed incrementally: the next destination is resolved when the monster contacts its current movement target, without maintaining a list of remaining destinations or a route index. The callback does not validate the classname of the newly selected entity or check for duplicate target names.
 
@@ -457,27 +434,36 @@ If the next-target lookup returns `world`, the touch callback immediately invoke
 
 ```mermaid
 flowchart TD
+    accTitle: Patrol contact replaces a scheduled walking continuation
+    accDescr: knight_walk4 establishes knight_walk5 as its default continuation and calls ai_walk. During movetogoal, the engine detects contact and invokes t_movetarget. When no next destination is found, the standing callback invokes knight_stand1, replacing the old continuation with knight_stand2 in this example.
     W4["knight_walk4()"]
-    W5["knight_walk5()"]
+    W5["knight_walk5()<br/>Superseded continuation"]
     AW["ai_walk(4)"]
     MG["movetogoal(4)"]
-    E["Engine detects trigger contact"]
-    TM["t_movetarget()"]
-    ST["self.th_stand()"]
+    E["Engine detects<br/>trigger contact"]
+    TM["t_movetarget()<br/>No next destination found"]
     S1["knight_stand1()"]
     S2["knight_stand2()"]
 
-    W4 -.->|"Default continuation, replaced"| W5
+    W4 -.->|Default continuation| W5
     W4 --> AW
     AW --> MG
     MG --> E
-    E -->|"Touch callback"| TM
-    TM -->|"No next destination"| ST
-    ST --> S1
-    S1 -.->|"New scheduled continuation"| S2
+    E -->|Touch callback| TM
+    TM -->|"self.th_stand()"| S1
+    S1 -.->|New continuation| S2
+
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef engine fill:#eaf4f0,stroke:#28665e,color:#20313d,stroke-width:1.3px;
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    classDef superseded fill:#f3f5f6,stroke:#8799a5,color:#4c606e,stroke-width:1.3px,stroke-dasharray:4 3;
+    class W5 superseded;
+    class MG,E engine;
 ```
 
-*Figure: Contact with the final patrol point can interrupt the walking behavior sequence. Solid arrows represent immediate calls or entry into engine operations. Dashed arrows represent scheduled continuations. The example assumes that no enemy is acquired during the transition.*
+*Figure: Contact with the final patrol point can interrupt the walking behavior sequence. Solid arrows represent immediate calls or entry into engine operations; dashed arrows represent scheduled continuations. The gray node identifies the superseded default continuation, which does not execute as the next scheduled function in this example. No enemy is acquired during the transition.*
 
 When execution returns through the engine movement operation and `ai_walk()` to `knight_walk4()`, the old walking continuation is not automatically restored. A contact event during a movement request can therefore change the monster's behavior before the calling state function returns.
 
