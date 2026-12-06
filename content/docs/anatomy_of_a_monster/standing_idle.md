@@ -58,13 +58,13 @@ flowchart TD
 
 *Figure: The Knight's standing behavior sequence. Each node identifies a state function and its associated animation frame. Dashed arrows represent default continuations. Possible interruptions are omitted.*
 
-![Stand animation frame sheet](/figures/knight/stand_sheet.png)
+![Figure: The nine animation frames of the Knight's standing animation sequence, $stand1 through $stand9.](/figures/knight/stand_sheet.png)
 
-*Figure: The nine animation frames of the Knight's standing animation sequence, `$stand1` through `$stand9`. Each associated state function invokes `ai_stand()`.*
+*Figure: The nine animation frames of the Knight's standing animation sequence, `$stand1` through `$stand9`.*
 
-![Stand animation gif](/figures/knight/stand.gif)
+![Figure: Animated preview of the Knight's repeating standing animation sequence.](/figures/knight/stand.gif)
 
-*Figure: The Knight's repeating standing animation sequence.*
+*Figure: Animated preview of the Knight's repeating standing animation sequence.*
 
 Under the usual 0.1-second state-function scheduling interval, an uninterrupted animation cycle has a nominal duration of 0.9 seconds. Each state function invokes `ai_stand()`, giving the Knight approximately ten opportunities per second to acquire an enemy.
 

@@ -36,13 +36,13 @@ void()	knight_atk9	=[	$attackb9,		knight_atk10] {ai_charge(1);};
 void()	knight_atk10=[	$attackb10,		knight_run1	] {ai_charge(5);};
 ```
 
-![The Knight's standing attack animation sequence.](/figures/knight/attackb_sheet.png)
+![The ten animation frames of the Knight's standing attack animation sequence, $attackb1 through $attackb10.](/figures/knight/attackb_sheet.png)
 
-*Figure: The Knight's standing attack animation sequence.*
+*The ten animation frames of the Knight's standing attack animation sequence, `$attackb1` through `$attackb10`.*
 
-![Animation of the Knight's standing sequence.](/figures/knight/attackb.gif)
+![Figure: Animated preview of the Knight's standing attack animation sequence.](/figures/knight/attackb.gif)
 
-*Figure: Animation of the Knight's standing sequence.*
+*Figure: Animated preview of the Knight's standing attack animation sequence.*
 
 The first state function requests playback of `knight/sword1.wav` on `CHAN_WEAPON`, before any damage attempt. All ten state functions invoke `ai_charge()` with a requested movement distance, including zero in the first and fourth. Three consecutive state functions, `knight_atk6()` through `knight_atk8()`, additionally invoke `ai_melee()`.
 
@@ -203,13 +203,13 @@ void()	knight_runatk10	=[	$runattack10,	knight_runatk11	] {ai_charge_side();};
 void()	knight_runatk11	=[	$runattack11,	knight_run1	] {ai_charge(10);};
 ```
 
-![The Knight's running attack animation sequence.](/figures/knight/runattack_sheet.png)
+![Figure: The eleven animation frames of the Knight's running attack animation sequence, $runattack1 through $runattack11.](/figures/knight/runattack_sheet.png)
 
-*Figure: The Knight's running attack animation sequence.*
+*Figure: The eleven animation frames of the Knight's running attack animation sequence, `$runattack1` through `$runattack11`.*
 
-![Animation of the Knight's running attack sequence.](/figures/knight/runattack.gif)
+![Figure: Animated preview of the Knight's running attack animation sequence.](/figures/knight/runattack.gif)
 
-*Figure: Animation of the Knight's running attack sequence.*
+*Figure: Animated preview of the Knight's running attack animation sequence.*
 
 The first state function randomly selects one of two sword sounds and invokes `ai_charge(20)`. State functions `knight_runatk2()` through `knight_runatk4()` and `knight_runatk10()` invoke `ai_charge_side()` directly. The five state functions `knight_runatk5()` through `knight_runatk9()` invoke `ai_melee_side()`, which also calls `ai_charge_side()` if its initial enemy-reference check succeeds. The final state function invokes `ai_charge(10)`.
 

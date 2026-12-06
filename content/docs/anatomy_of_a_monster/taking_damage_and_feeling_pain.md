@@ -323,11 +323,13 @@ void()  knight_pain3    =[  $pain3,     knight_run1 ] {};
 
 All three function bodies are empty. The state functions select animation frames and establish default continuations without making explicit movement requests. The sequence schedules `knight_run1()` to execute approximately 0.3 seconds after entry.
 
-![](/figures/knight/pain_sheet.png)
+![Figure: The three animation frames of the Knight's short pain animation sequence, $pain1 through $pain3](/figures/knight/pain_sheet.png)
 
 *Figure: The three animation frames of the Knight's short pain animation sequence, `$pain1` through `$pain3`.*
 
-![](/figures/knight/pain.gif)
+![Figure: Animated preview of the Knight's short pain animation sequence.](/figures/knight/pain.gif)
+
+*Figure: Animated preview of the Knight's short pain animation sequence.*
 
 ### The Long Pain Sequence
 
@@ -349,11 +351,13 @@ void()  knight_painb11  =[  $painb11,   knight_run1 ] {};
 
 Eight state functions call `ai_painforward()`, including two calls with a distance of zero. The nonzero requested movement distances sum to 21 game-world units. This is not a guarantee of actual displacement: movement requests may fail, and the behavior sequence can be interrupted.
 
-![](/figures/knight/painb_sheet.png)
+![Figure: The eleven animation frames of the Knight's long pain animation sequence, $painb1 through $painb11.](/figures/knight/painb_sheet.png)
 
 *Figure: The eleven animation frames of the Knight's long pain animation sequence, `$painb1` through `$painb11`.*
 
-![](/figures/knight/painb.gif)
+![Figure: Animated preview of the Knight's long pain animation sequence.](/figures/knight/painb.gif)
+
+*Figure: Animated preview of the Knight's long pain animation sequence.*
 
 | Property | Short pain | Long pain |
 | --- | --- | --- |

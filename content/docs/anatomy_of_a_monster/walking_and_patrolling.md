@@ -50,13 +50,13 @@ self.th_walk = knight_walk1;
 
 Shared game logic can initiate the Knight's walking behavior by invoking `self.th_walk()`.
 
-![Walk animation frame sheet](/figures/knight/walk_sheet.png)
+![The fourteen animation frames of the Knight's walking animation sequence, $walk1 through $walk14.](/figures/knight/walk_sheet.png)
 
-*Figure: The fourteen animation frames of the Knight's walking animation sequence.*
+*The fourteen animation frames of the Knight's walking animation sequence, `$walk1` through `$walk14`.*
 
-![Walk animation frame gif](/figures/knight/walk.gif)
+![Figure: Animated preview of the Knight's repeating walking animation sequence.](/figures/knight/walk.gif)
 
-*Figure: Animation of the Knight's walking animation sequence.*
+*Figure: Animated preview of the Knight's repeating walking animation sequence.*
 
 ## Coordinating Animation and Movement
 
@@ -247,14 +247,6 @@ flowchart TD
 
 The relationships resemble a linked list or directed graph, with links initially represented by strings rather than entity references. No separate route object or list of coordinates is constructed for the monster. The patrol points specify successive destinations, not the exact trajectory the monster must follow between them.
 
-<!--
-FIGURE: A patrol route viewed from above.
-
-Show a Knight walking through an L-shaped corridor containing three patrol points. Label the patrol points A, B, and C. Use arrows to illustrate the intended order of destinations rather than the exact trajectory produced by the engine.
--->
-
-> **🔴 EDITORIAL — EXPERIMENT:** Construct a small test map containing a Knight and three patrol points. Capture a top-down view or trace the Knight's actual positions to illustrate the relationship between its movement trajectory and the specified destinations.
-
 ## Movement Targets and Movement Goals
 
 The `target` and `targetname` fields describe relationships using strings. Two additional fields, declared in `defs.qc`, retain entity references:
@@ -321,14 +313,6 @@ The Knight does not need to reach the exact coordinates of a patrol point. The e
 Consider the Knight's nominal 32-by-32-unit horizontal bounding box approaching the patrol point's nominal 16-by-16-unit horizontal bounding box. The bounds can overlap while the origins are still separated. Contact also requires overlap in the vertical dimension.
 
 The engine slightly expands the absolute bounds of ordinary non-item entities when linking them into the world, so the nominal bounding boxes do not establish the exact boundary at which contact is detected.
-
-<!--
-FIGURE: Contact between a Knight and a patrol point.
-
-Show a top-down view of the nominal bounding boxes, their origins, the Knight's movement direction, and the overlapping region. The origins should remain visibly separated.
--->
-
-> **🔴 EDITORIAL — EXPERIMENT:** Illustrate and verify trigger contact in a controlled test map, showing the Knight's and patrol point's nominal bounds and the positions at which the touch callback executes.
 
 Arrival is recognized through an engine-generated contact event, not through an explicit distance or coordinate test in `ai_walk()`. As a result, an engine movement operation can advance the patrol route.
 
@@ -441,14 +425,6 @@ self.ideal_yaw = vectoyaw(self.goalentity.origin - self.origin);
 For a successful lookup, subtracting the Knight's origin from the new movement goal's origin produces a vector pointing from the Knight toward its next destination. The `vectoyaw()` built-in converts the horizontal direction of this vector to a yaw angle, which is stored in `ideal_yaw`.
 
 The desired yaw is distinct from the current yaw (`angles_y`). Assigning `ideal_yaw` does not itself turn the monster; subsequent movement operations can use it to change the monster's orientation.
-
-<!--
-FIGURE: Changing direction at a patrol point.
-
-Show a top-down view of a Knight that has just contacted patrol point A, with patrol point B in a different direction. Show the Knight's current facing direction, a vector from its origin to B, and the desired yaw. Label the current yaw and desired yaw separately.
--->
-
-> **🔴 EDITORIAL — EXPERIMENT:** Illustrate the current and desired yaw at a patrol point using an instrumented test map.
 
 If a subsequent destination is found, the callback returns without invoking the walking behavior callback. The walking behavior sequence can continue using the newly selected movement goal without restarting the walking animation at each patrol point.
 

@@ -60,11 +60,11 @@ The eight requested movement distances sum to 112 game-world units over a nomina
 
 ![The eight animation frames of the Knight's running animation sequence, $runb1 through $runb8](/figures/knight/runb_sheet.png)
 
-*Figure: The eight animation frames of the Knight's running animation sequence, `$runb1` through `$runb8`.*
+*The eight animation frames of the Knight's running animation sequence, `$runb1` through `$runb8`.*
 
 ![Animation of the Knight's running animation sequence](/figures/knight/runb.gif)
 
-*Figure: Animation of the Knight's running animation sequence.*
+*Figure: Animated preview of the Knight's repeating running animation sequence.*
 
 ## The Shared Running Function
 

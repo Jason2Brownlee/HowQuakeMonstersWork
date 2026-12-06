@@ -297,11 +297,13 @@ void()	knight_die9	=[	$death9,	knight_die10] {};
 void()	knight_die10=[	$death10,	knight_die10] {};
 ```
 
-![](/figures/knight/death_sheet.png)
-
-![](/figures/knight/death.gif)
+![Figure: The ten animation frames of the Knight's first normal death animation sequence, $death1 through $death10.](/figures/knight/death_sheet.png)
 
 *Figure: The ten animation frames of the Knight's first normal death animation sequence, `$death1` through `$death10`.*
+
+![Figure: Animated preview of the Knight's first normal death animation sequence.](/figures/knight/death.gif)
+
+*Figure: Animated preview of the Knight's first normal death animation sequence.*
 
 The second sequence selects a different set of model poses and contains one additional state function.
 
@@ -320,11 +322,13 @@ void()	knight_dieb10 = [	$deathb10,	knight_dieb11] {};
 void()	knight_dieb11 = [	$deathb11,	knight_dieb11] {};
 ```
 
-![](/figures/knight/deathb_sheet.png)
-
-![](/figures/knight/deathb.gif)
+![Figure: The eleven animation frames of the Knight's second normal death animation sequence, $deathb1 through $deathb11.](/figures/knight/deathb_sheet.png)
 
 *Figure: The eleven animation frames of the Knight's second normal death animation sequence, `$deathb1` through `$deathb11`.*
+
+![Figure: Animated preview of the Knight's second normal death animation sequence.](/figures/knight/deathb.gif)
+
+*Figure: Animated preview of the Knight's second normal death animation sequence.*
 
 Both sequences have the same structure: their state functions select animation frames and schedule default continuations, without invoking the shared monster AI functions used by living behaviors. In both sequences, the third state function sets `self.solid` to `SOLID_NOT`, and the final state function schedules itself.
 
@@ -553,10 +557,6 @@ The combination of `MOVETYPE_BOUNCE` and `SOLID_NOT` may seem contradictory. The
 For the head and gibs, the engine uses `MOVE_NOMONSTERS` to test their own movement. `SV_ClipToLinks()` in `WinQuake/world.c` excludes linked entities whose solidity is not `SOLID_BSP` from this type of trace, while the trace still considers world geometry.
 
 Thus, a non-solid body part can collide with the floor and suitable solid brush geometry during its own movement without obstructing the movement of players or monsters. Solidity and collision during an entity's own movement are distinct concerns.
-
-> **🔴 EDITORIAL — EXPERIMENT:** Missing figure. Capture a gibbing death on a flat floor, showing the head and additional gibs in flight, at rest, and after the additional gibs have been removed. Verify their persistence and removal times.
-
-*Figure: A gibbed Knight's head and three additional body-part entities during flight, after landing, and after the additional gibs have been removed.*
 
 ## Comparing the Outcomes
 

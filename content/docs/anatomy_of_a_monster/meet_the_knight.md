@@ -15,7 +15,7 @@ The Knight is an armored humanoid armed with a sword. Unlike the larger Hell Kni
 
 ![The Knight, represented by the model progs/knight.mdl in the original Quake.](/figures/knight/attackb_003_045.png)
 
-*Figure: The Knight, represented by the model `progs/knight.mdl` in the original Quake.*
+*Figure: The ordinary Knight in Quake, represented by the model `progs/knight.mdl` and implemented in `knight.qc`.*
 
 We can identify seven broad categories of observable behavior.
 
