@@ -41,17 +41,17 @@ QuakeC uses a small set of types. The following are particularly common in monst
 The original language has no separate general-purpose integer or Boolean type. Numbers representing health, time, counters, flags, and truth values are all represented using `float`. The values of `FALSE` and `TRUE` are defined in `defs.qc`.
 
 ```c
-float	FALSE					= 0;
-float 	TRUE					= 1;
+float   FALSE                   = 0;
+float   TRUE                    = 1;
 ```
 
 Named numeric values also represent categories, much as enumerations do in other languages. For example, `defs.qc` declares the following range categories:
 
 ```c
-float	RANGE_MELEE				= 0;
-float	RANGE_NEAR				= 1;
-float	RANGE_MID				= 2;
-float	RANGE_FAR				= 3;
+float   RANGE_MELEE             = 0;
+float   RANGE_NEAR              = 1;
+float   RANGE_MID               = 2;
+float   RANGE_FAR               = 3;
 ```
 
 A `vector` contains three floating-point components, conventionally x, y, and z. Vector literals use single quotes and space-separated components, as in `'16 16 40'`. Vectors represent positions, directions, velocities, orientations, and other spatial quantities.
@@ -75,8 +75,8 @@ An important question when reading monster code is whether a value is shared by 
 Global variables are declared outside functions. For example, `defs.qc` contains these declarations (selected lines):
 
 ```c
-float		time;
-float		total_monsters;
+float       time;
+float       total_monsters;
 ```
 
 There is one shared instance of each of these variables. All monsters read the same `time` variable, which is maintained by the engine. Monster initialization code updates the shared `total_monsters` counter.
@@ -84,8 +84,8 @@ There is one shared instance of each of these variables. All monsters read the s
 Local variables are declared with the `local` keyword. For example, `infront()` in `ai.qc` declares two local variables:
 
 ```c
-local vector	vec;
-local float		dot;
+local vector    vec;
+local float     dot;
 ```
 
 These variables are used for calculations within the function. Function parameters are also local to the invocation. Neither kind of variable belongs to the monster itself.
@@ -93,36 +93,26 @@ These variables are used for calculations within the function. Function paramete
 Entity fields are declared using a leading dot before the type. The following are selected field declarations from `defs.qc`:
 
 ```c
-.float		health;
-.vector		origin;			// ***
-.string		classname;		// spawn function
-.entity 	enemy;
-.void()		th_run;
+.float      health;
+.vector     origin;         // ***
+.string     classname;      // spawn function
+.entity     enemy;
+.void()     th_run;
 ```
 
 Each entity has its own values for these fields. A field declaration is not specific to a particular kind of entity: players, monsters, projectiles, and triggers use the same set of declared fields, although they make use of different subsets of them.
 
-```mermaid
-flowchart TB
-    accTitle: Global variables, local variables, and entity fields
-    accDescr: One group of global variables is shared by the game, a second group contains the local variables of a function invocation, and two monster entities each hold separate field values.
-    A["Global variables<br/>time = 12.5<br/>total_monsters = 2"]
-    B["Local variables in infront()<br/>vec = '1 0 0'<br/>dot = 0.8"]
-    subgraph C[Entity fields]
-        direction TB
-        D["Grunt A<br/>health = 30<br/>origin = '100 0 0'"]
-        E["Grunt B<br/>health = 10<br/>origin = '200 0 0'"]
-        D ~~~ E
-    end
-    A ~~~ B
-    B ~~~ C
-```
+![Three groups of storage: shared globals, local values for one invocation of infront(), and separate field values for two Grunts.](figures/quakec-variable-storage.svg)
 
-*Figure: Three places in which QuakeC code stores information. Globals are shared, locals belong to a function invocation, and entity fields hold separate values for individual entities. Values are illustrative.*
+*Figure: Three places in which QuakeC code stores information. Globals are shared, locals belong to a function invocation, and entity fields hold separate values for individual entities. Values are illustrative; the groups do not represent a physical memory layout.*
 
 The dot operator accesses a field through an entity reference. In the Grunt example, `self.health = 30` assigns a value to the health field of the entity identified by `self`.
 
 Field accesses can be chained. For example, `ai_run()` in `ai.qc` tests `self.enemy.health <= 0`. The expression reads the `enemy` field of `self`, then the `health` field of the entity identified by that reference. It does not change `self` or the entity context.
+
+![The global self refers to a monster whose enemy field refers to another entity. Reading the enemy’s health of zero makes the example comparison true.](figures/quakec-chained-entity-fields.svg)
+
+*Figure: Evaluating `self.enemy.health <= 0`. Teal arrows identify entity references; the gray arrow shows the value read for the comparison. The health value is illustrative, and evaluating the expression does not change `self`.*
 
 We examine the role of the individual fields in *Entities and the Game World*.
 
@@ -133,7 +123,7 @@ Vectors are a built-in type rather than a structure or array defined by the game
 For example, `walkmonster_start_go()` in `monsters.qc` modifies the z component of the monster's origin:
 
 ```c
-self.origin_z = self.origin_z + 1;	// raise off floor a bit
+self.origin_z = self.origin_z + 1;  // raise off floor a bit
 ```
 
 The other components are unchanged. Similarly, `self.angles_y` accesses the y component of the `angles` field, which represents the monster's current yaw.
@@ -156,6 +146,10 @@ dot = vec * v_forward;
 
 Subtracting two positions gives the displacement from one to the other. The `normalize()` built-in function converts a nonzero displacement into a unit vector. The dot product of two unit vectors describes how closely their directions align: 1 for the same direction, 0 for perpendicular directions, and -1 for opposite directions. Here, `v_forward` is a unit vector produced by `makevectors()`, discussed under Shared Scratch Variables. We examine the use of this calculation in *Finding an Enemy*.
 
+![Four planar examples of unit vectors show dot products of 1 for aligned directions, 0 for perpendicular directions, -1 for opposite directions, and 0.5 for directions separated by 60 degrees.](figures/quakec-vector-dot-product.svg)
+
+*Figure: The dot product of `vec` and `v_forward` for four illustrative directions. Arrows represent unit vectors, not function calls or movement. The examples lie in a plane; the operation also applies to three-dimensional vectors.*
+
 The dot product can also be used to extract a component. For example, `walkmonster_start_go()` in `monsters.qc` contains this assignment:
 
 ```c
@@ -169,10 +163,10 @@ The multiplication produces the y component of `self.angles`, the same value ava
 Another unusual use of numeric values is to represent individual bits. The `flags` field can represent several entity flags simultaneously. Selected flag definitions in `defs.qc` include:
 
 ```c
-float	FL_FLY					= 1;
-float	FL_SWIM					= 2;
-float	FL_MONSTER				= 32;
-float	FL_ONGROUND				= 512;	// standing on something
+float   FL_FLY                  = 1;
+float   FL_SWIM                 = 2;
+float   FL_MONSTER              = 32;
+float   FL_ONGROUND             = 512;  // standing on something
 ```
 
 Each of these powers of two represents a different bit. Although the operands are of type `float`, the engine converts them to integers to perform the bitwise `&` and `|` operations and represents the result as a `float`.
@@ -187,7 +181,7 @@ Bitwise AND tests whether a flag is set. In `monster_death_use()` in the same fi
 
 ```c
 if (self.flags & FL_FLY)
-	self.flags = self.flags - FL_FLY;
+    self.flags = self.flags - FL_FLY;
 ```
 
 The condition is true if the bit is set. Subtraction clears that bit because the code has first established that it is present. Subtracting the flag without that check would not necessarily preserve the other bits.
@@ -219,11 +213,11 @@ An ordinary function is defined by assigning a body to its name. For example, `a
 ```c
 float(float v) anglemod =
 {
-	while (v >= 360)
-		v = v - 360;
-	while (v < 0)
-		v = v + 360;
-	return v;
+    while (v >= 360)
+        v = v - 360;
+    while (v < 0)
+        v = v + 360;
+    return v;
 };
 ```
 
@@ -259,22 +253,9 @@ self.th_walk ();
 
 The function reference is read from the entity field and invoked immediately. Which function executes depends on the entity currently identified by `self` and the value of its `th_walk` field.
 
-```mermaid
-flowchart TB
-    accTitle: Invoking a registered walking behavior callback
-    accDescr: The same call in ai_stand invokes army_walk1 for a Grunt or ogre_walk1 for an Ogre, according to the function reference stored in the current entity.
-    subgraph A["When self identifies a Grunt"]
-        direction TB
-        A1["ai_stand()<br/>self.th_walk()"] -->|immediate call| A2["army_walk1()"]
-    end
-    subgraph B["When self identifies an Ogre"]
-        direction TB
-        B1["ai_stand()<br/>self.th_walk()"] -->|immediate call| B2["ogre_walk1()"]
-    end
-    A ~~~ B
-```
+![Two separate ai_stand invocations use the Grunt’s army_walk1 or the Ogre’s ogre_walk1 function reference stored in th_walk.](figures/quakec-walking-behavior-callbacks.svg)
 
-*Figure: Two separate invocations of shared monster AI. Each invokes the walking behavior callback registered for the current monster. Solid arrows denote immediate function calls.*
+*Figure: Two separate invocations of shared monster AI. Each invokes the walking behavior callback registered for the current monster. The `th_walk` values are already registered; solid blue arrows denote immediate function calls.*
 
 Function references can also be copied between fields. For example, `HuntTarget()` in `ai.qc` contains this assignment:
 
@@ -302,9 +283,9 @@ Monster code also uses a special syntax for state functions. We introduce that s
 Many functions in the monster implementation operate on an entity without accepting that entity as an argument. They make use of the following global variables declared in `defs.qc`:
 
 ```c
-entity		self;
-entity		other;
-entity		world;
+entity      self;
+entity      other;
+entity      world;
 ```
 
 `self` identifies the entity on which a function generally operates. For example, `ai_stand()` has no parameters but reads `self.pausetime` and may invoke `self.th_walk()`. The same function can operate on different monsters because `self` can identify a different entity on each invocation.
@@ -321,7 +302,7 @@ A condition can test whether an entity reference is nonzero. The touch callback 
 
 ```c
 if (other.enemy)
-	return;		// fighting, not following a path
+    return;     // fighting, not following a path
 ```
 
 This tests whether the contacting entity has an enemy other than `world`. The world entity is an actual entity, not an invalid memory address.
@@ -340,17 +321,9 @@ other = temp;
 
 On entry to the touch callback, `self` identifies the patrol point and `other` identifies the contacting monster in the case we are considering. Exchanging the references allows subsequent code to operate on the monster through `self`.
 
-```mermaid
-flowchart TB
-    accTitle: Exchanging self and other
-    accDescr: Before the swap self refers to the patrol point and other refers to the monster. After the three assignments self refers to the monster and other to the patrol point.
-    A["Before<br/>self: patrol point<br/>other: monster"]
-    B["temp = self;<br/>self = other;<br/>other = temp;"]
-    C["After<br/>self: monster<br/>other: patrol point"]
-    A --> B --> C
-```
+![A four-row trace shows the references in self, other and temp before and after each of the three assignments, using P for the patrol point and M for the monster.](figures/quakec-entity-context-swap.svg)
 
-*Figure: The statements in `t_movetarget()` exchange the entity references held in `self` and `other`. The arrows show the order of execution. Neither entity is modified by the exchange.*
+*Figure: The statements in `t_movetarget()` exchange the entity references held in `self` and `other`. Each row shows the values after the indicated assignment, or before the exchange. Neither entity is modified by the exchange.*
 
 Game code may also save and restore the entity context. For example, `Killed()` in `combat.qc` begins by saving `self` before assigning the entity being killed to it:
 
@@ -386,8 +359,8 @@ The `traceline()` built-in function operates similarly, exposing results through
 Shared monster AI also uses globals for temporary information. For example, the following declarations appear in `fight.qc`:
 
 ```c
-float	enemy_vis, enemy_infront, enemy_range;
-float	enemy_yaw;
+float   enemy_vis, enemy_infront, enemy_range;
+float   enemy_yaw;
 ```
 
 The function `ai_run()` in `ai.qc` populates several of these variables:
@@ -400,20 +373,9 @@ enemy_yaw = vectoyaw(self.enemy.origin - self.origin);
 
 The values describe the relationship between the monster currently being processed and its enemy. They are available to other functions involved in attack selection, but can be replaced when the shared monster AI processes another monster.
 
-```mermaid
-flowchart TB
-    accTitle: Shared results overwritten by successive calls
-    accDescr: A call to makevectors for monster A establishes three global direction vectors. A later call for monster B overwrites those same three global values.
-    A["makevectors(monster A's angles)"]
-    B["v_forward, v_right, v_up<br/>contain results for A"]
-    C["makevectors(monster B's angles)"]
-    D["v_forward, v_right, v_up<br/>now contain results for B"]
-    A -->|writes globals| B
-    B -->|later call| C
-    C -->|overwrites globals| D
-```
+![Two snapshots of the same global variables show forward, right and up vectors for monster A and then monster B after successive calls to makevectors.](figures/quakec-shared-scratch-variables.svg)
 
-*Figure: Illustrative successive calls to `makevectors()`. Both calls write to the same global variables. The arrows show execution order and updates to shared results, not function calls between the boxes.*
+*Figure: Illustrative successive calls to `makevectors()`, shown from top to bottom. Both calls write to the same global variables; the second replaces the first set of results. Gray arrows denote writes to shared storage, not function calls.*
 
 Not all globals are scratch variables. Some retain information used across monster invocations, such as the monster counters and the shared sight signal discussed in *Waking Up and Hunting*. When reading code that uses a global result, identify where that value was established and whether another function could have replaced it.
 
@@ -422,11 +384,11 @@ Not all globals are scratch variables. Some retain information used across monst
 Some functions declared in `defs.qc` have a number preceded by `#` in place of a function body. Examples include the following selected declarations:
 
 ```c
-void(vector ang)	makevectors		= #1;		// sets v_forward, etc globals
-float() random						= #7;		// returns 0 - 1
-vector(vector v) normalize			= #9;
-float(vector v) vlen				= #12;
-float(vector v) vectoyaw			= #13;
+void(vector ang)    makevectors     = #1;       // sets v_forward, etc globals
+float() random                      = #7;       // returns 0 - 1
+vector(vector v) normalize          = #9;
+float(vector v) vlen                = #12;
+float(vector v) vectoyaw            = #13;
 ```
 
 These are built-in functions. The declarations specify their interfaces and the numbers used to identify their implementations in the engine. They are invoked using the same syntax as ordinary functions, but their implementations are written in C rather than QuakeC.
@@ -436,7 +398,7 @@ The distinction matters when following a call through the source. For example, `
 ```c
 // check for noticing a player
 if (FindTarget ())
-	return;
+    return;
 
 movetogoal (dist);
 ```

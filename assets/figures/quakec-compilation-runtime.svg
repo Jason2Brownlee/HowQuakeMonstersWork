@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="616" viewBox="0 0 660 616" role="img" aria-labelledby="title desc">
+<title id="title">Compilation and execution of QuakeC</title><desc id="desc">At development time, progs.src and QuakeC source files are inputs to QCC, which produces progs.dat. At runtime, the engine loads the compiled program; its VM executes game code and calls engine built-ins. Other engine code invokes QuakeC functions, uses maps and assets, and shares access to globals and entity fields with the VM.</desc>
+<defs><marker id="arrow-data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4c606e"/></marker><marker id="arrow-call" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#285b77"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="12" y="12" width="316" height="207" rx="9" fill="#f3f5f6" stroke="#b2c0c9" stroke-width="1.4"/>
+<text x="28" y="38" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#4c606e" text-anchor="start">Development time</text>
+<rect x="28" y="52" width="284" height="70" rx="6" fill="#edf4f8" stroke="#285b77" stroke-width="1.4"/>
+<text x="170" y="75" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#285b77" text-anchor="middle">QuakeC source files</text>
+<text x="170" y="95" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="15" font-weight="400" fill="#20313d" text-anchor="middle">defs.qc, ai.qc, ...</text>
+<text x="170" y="113" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="15" font-weight="400" fill="#20313d" text-anchor="middle">and progs.src</text>
+<path d="M170 122 V133" fill="none" stroke="#4c606e" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="170" y="147" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="400" fill="#4c606e" text-anchor="middle">Compiler inputs</text>
+<path d="M170 152 V165" fill="none" stroke="#4c606e" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-data)"/>
+<rect x="28" y="167" width="284" height="39" rx="6" fill="#ffffff" stroke="#8799a5" stroke-width="1.4"/>
+<text x="170" y="192" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#20313d" text-anchor="middle">QuakeC compiler (QCC)</text>
+<path d="M170 206 V229" fill="none" stroke="#4c606e" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="170" y="243" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="400" fill="#4c606e" text-anchor="middle">Produces</text>
+<path d="M170 248 V259" fill="none" stroke="#4c606e" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-data)"/>
+<rect x="50" y="261" width="240" height="60" rx="7" fill="#edf4f8" stroke="#285b77" stroke-width="1.4"/>
+<text x="170" y="285" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="19" font-weight="700" fill="#285b77" text-anchor="middle">progs.dat</text>
+<text x="170" y="306" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" fill="#20313d" text-anchor="middle">Compiled game program</text>
+<rect x="370" y="261" width="240" height="60" rx="7" fill="#f3f5f6" stroke="#b2c0c9" stroke-width="1.4"/>
+<text x="490" y="285" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#20313d" text-anchor="middle">Maps and assets</text>
+<text x="490" y="306" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" fill="#4c606e" text-anchor="middle">Game data</text>
+<rect x="12" y="370" width="636" height="234" rx="9" fill="#eaf4f0" stroke="#28665e" stroke-width="1.4"/>
+<text x="330" y="396" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#28665e" text-anchor="middle">Runtime: Quake engine</text>
+<path d="M170 321 V332" fill="none" stroke="#4c606e" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="170" y="347" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" fill="#4c606e" text-anchor="middle">Load program</text>
+<path d="M170 352 V408" fill="none" stroke="#4c606e" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-data)"/>
+<path d="M490 321 V332" fill="none" stroke="#4c606e" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="490" y="347" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" fill="#4c606e" text-anchor="middle">Load and use</text>
+<path d="M490 352 V408" fill="none" stroke="#4c606e" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-data)"/>
+<rect x="28" y="410" width="232" height="87" rx="7" fill="#ffffff" stroke="#28665e" stroke-width="1.4"/>
+<text x="144" y="433" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#28665e" text-anchor="middle">QuakeC virtual</text>
+<text x="144" y="454" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#28665e" text-anchor="middle">machine (VM)</text>
+<text x="144" y="477" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" font-weight="400" fill="#20313d" text-anchor="middle">PR_ExecuteProgram()</text>
+<rect x="400" y="410" width="232" height="87" rx="7" fill="#ffffff" stroke="#28665e" stroke-width="1.4"/>
+<text x="516" y="438" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#28665e" text-anchor="middle">Other engine code</text>
+<text x="516" y="461" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" fill="#20313d" text-anchor="middle">Simulation, physics,</text>
+<text x="516" y="480" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" fill="#20313d" text-anchor="middle">movement, ...</text>
+<text x="330" y="425" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="400" fill="#285b77" text-anchor="middle">Built-in calls</text>
+<path d="M260 435 H398" fill="none" stroke="#285b77" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-call)"/>
+<text x="330" y="466" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="400" fill="#285b77" text-anchor="middle">Invoke QuakeC</text>
+<path d="M400 476 H262" fill="none" stroke="#285b77" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-call)"/>
+<path d="M144 497 V518 H235 V537" fill="none" stroke="#4c606e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M516 497 V518 H425 V537" fill="none" stroke="#4c606e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="160" y="537" width="340" height="54" rx="7" fill="#ffffff" stroke="#28665e" stroke-width="1.4"/>
+<text x="330" y="559" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#28665e" text-anchor="middle">Shared game information</text>
+<text x="330" y="579" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" fill="#20313d" text-anchor="middle">Globals and entity fields</text>
+</svg>

@@ -107,8 +107,6 @@ $frame death9 death10
 
 The `$frame` directive establishes names for model frame indices. The game code subsequently refers to these names using expressions such as `$stand1` and `$stand2`. The names must correspond to the frames expected in the model. The declarations do not themselves animate the model or cause functions to execute.
 
-> **🔴 EDITORIAL — SOURCE:** Verify the compiler’s handling of `$frame` declarations and the correspondence with the original model before adding numeric frame indices or a model contact sheet. Neither the compiler source nor the model assets are included in the supplied archives.
-
 A function can select a frame by assigning a value to `self.frame`. To animate a monster, the game code must arrange for these selections to change over time. QuakeC provides special syntax for doing this alongside scheduled execution.
 
 ## State Functions

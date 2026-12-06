@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="347" viewBox="0 0 660 347" role="img" aria-labelledby="title desc">
+<title id="title">Components of Quake</title><desc id="desc">Compiled game code, maps and assets feed into the engine, which produces the running game. Arrows are usage relationships, not function calls.</desc>
+<defs><marker id="arrow-data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4c606e"/></marker><marker id="arrow-call" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#285b77"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="12" y="12" width="188" height="91" rx="7" fill="#edf4f8" stroke="#285b77" stroke-width="1.4"/>
+<text x="106" y="41" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="700" fill="#285b77" text-anchor="middle">Game code</text>
+<text x="106" y="65" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="16" font-weight="400" fill="#20313d" text-anchor="middle">progs.dat</text>
+<rect x="236" y="12" width="188" height="91" rx="7" fill="#f3f5f6" stroke="#4c606e" stroke-width="1.4"/>
+<text x="330" y="41" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="700" fill="#4c606e" text-anchor="middle">Maps</text>
+<text x="330" y="65" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" fill="#20313d" text-anchor="middle">Compiled levels</text>
+<text x="330" y="85" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="15" font-weight="400" fill="#4c606e" text-anchor="middle">.bsp</text>
+<rect x="460" y="12" width="188" height="91" rx="7" fill="#f3f5f6" stroke="#4c606e" stroke-width="1.4"/>
+<text x="554" y="41" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="700" fill="#4c606e" text-anchor="middle">Assets</text>
+<text x="554" y="65" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" fill="#20313d" text-anchor="middle">Models, sounds,</text>
+<text x="554" y="85" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" fill="#4c606e" text-anchor="middle">textures and sprites</text>
+<path d="M106 103 V132" fill="none" stroke="#4c606e" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M106 151 V172" fill="none" stroke="#4c606e" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-data)"/>
+<text x="106" y="146" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" fill="#4c606e" text-anchor="middle">Executed by</text>
+<path d="M330 103 V132" fill="none" stroke="#4c606e" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M330 151 V172" fill="none" stroke="#4c606e" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-data)"/>
+<text x="330" y="146" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" fill="#4c606e" text-anchor="middle">Loaded by</text>
+<path d="M554 103 V132" fill="none" stroke="#4c606e" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M554 151 V172" fill="none" stroke="#4c606e" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-data)"/>
+<text x="554" y="146" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" fill="#4c606e" text-anchor="middle">Used by</text>
+<rect x="12" y="174" width="636" height="77" rx="8" fill="#eaf4f0" stroke="#28665e" stroke-width="1.4"/>
+<text x="330" y="204" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#28665e" text-anchor="middle">Quake engine</text>
+<text x="330" y="229" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="400" fill="#20313d" text-anchor="middle">Executes game code and uses game data</text>
+<path d="M330 251 V265" fill="none" stroke="#4c606e" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="330" y="280" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" fill="#4c606e" text-anchor="middle">Produces</text>
+<path d="M330 285 V298" fill="none" stroke="#4c606e" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-data)"/>
+<rect x="210" y="300" width="240" height="35" rx="6" fill="#ffffff" stroke="#8799a5" stroke-width="1.4"/>
+<text x="330" y="323" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#20313d" text-anchor="middle">Running game</text>
+</svg>

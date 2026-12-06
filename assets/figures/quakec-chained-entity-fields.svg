@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="310" viewBox="0 0 660 310" role="img" aria-labelledby="title desc"><title id="title">Reading a chained entity field</title><desc id="desc">The global self refers to a monster. Its enemy field refers to another entity. Reading that entity’s health yields an illustrative value of zero. No reference changes.</desc><defs><marker id="call" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#285b77"/></marker><marker id="ref" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#28665e"/></marker><marker id="data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#4c606e"/></marker></defs><rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="12" y="12" width="636" height="50" rx="6" fill="#edf4f8" stroke="#285b77" stroke-width="1.4"/>
+<text x="28" y="43" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="20" font-weight="700" fill="#285b77" text-anchor="start">self.enemy.health &lt;= 0</text>
+<text x="12" y="93" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="#4c606e" text-anchor="start">Global variable</text>
+<text x="224" y="93" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="#28665e" text-anchor="start">Monster entity</text>
+<text x="446" y="93" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="#28665e" text-anchor="start">Enemy entity</text>
+<rect x="12" y="107" width="132" height="74" rx="6" fill="#f3f5f6" stroke="#b2c0c9" stroke-width="1.4"/>
+<text x="78" y="149" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="19" font-weight="700" fill="#20313d" text-anchor="middle">self</text>
+<rect x="224" y="107" width="142" height="74" rx="6" fill="#eaf4f0" stroke="#28665e" stroke-width="1.4"/>
+<text x="295" y="149" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="18" font-weight="700" fill="#28665e" text-anchor="middle">enemy</text>
+<rect x="446" y="107" width="202" height="74" rx="6" fill="#eaf4f0" stroke="#28665e" stroke-width="1.4"/>
+<text x="547" y="136" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="18" font-weight="700" fill="#28665e" text-anchor="middle">health</text>
+<text x="547" y="160" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="19" font-weight="400" fill="#20313d" text-anchor="middle">0</text>
+<path d="M144 144 H221" fill="none" stroke="#28665e" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ref)"/>
+<text x="184.0" y="132" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="400" fill="#28665e" text-anchor="middle">refers to</text>
+<path d="M366 144 H443" fill="none" stroke="#28665e" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ref)"/>
+<text x="406.0" y="132" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="400" fill="#28665e" text-anchor="middle">refers to</text>
+<path d="M547 181 V218 H330 V232" fill="none" stroke="#4c606e" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#data)"/>
+<text x="560" y="207" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" fill="#4c606e" text-anchor="start">Read</text>
+<rect x="179" y="234" width="302" height="51" rx="6" fill="#edf4f8" stroke="#285b77" stroke-width="1.4"/>
+<text x="330" y="266" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="19" font-weight="700" fill="#285b77" text-anchor="middle">0 &lt;= 0  →  true</text>
+<text x="12" y="303" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" fill="#4c606e" text-anchor="start">Illustrative value; self is unchanged.</text>
+</svg>

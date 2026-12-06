@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="424" viewBox="0 0 660 424" role="img" aria-labelledby="title desc"><title id="title">Successive calls overwrite shared scratch variables</title><desc id="desc">Two snapshots of the same global storage show values from monster A after one makevectors call and values from monster B after a later call. No per-monster copy is implied.</desc><defs><marker id="call" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#285b77"/></marker><marker id="ref" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#28665e"/></marker><marker id="data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#4c606e"/></marker></defs><rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="12" y="12" width="636" height="42" rx="6" fill="#edf4f8" stroke="#285b77" stroke-width="1.4"/>
+<text x="28" y="39" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="18" font-weight="700" fill="#285b77" text-anchor="start">makevectors()</text>
+<text x="632" y="39" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" fill="#4c606e" text-anchor="end">Input: monster A’s angles</text>
+<path d="M330 54 V70" fill="none" stroke="#4c606e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="343" y="72" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" fill="#4c606e" text-anchor="start">Writes</text>
+<path d="M330 70 V84" fill="none" stroke="#4c606e" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#data)"/>
+<rect x="12" y="86" width="636" height="120" rx="6" fill="#f3f5f6" stroke="#4c606e" stroke-width="1.4"/>
+<text x="28" y="110" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#4c606e" text-anchor="start">Shared globals</text>
+<text x="632" y="110" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" fill="#4c606e" text-anchor="end">After call A</text>
+<text x="28" y="136" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="16" font-weight="400" fill="#20313d" text-anchor="start">v_forward</text>
+<text x="260" y="136" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" fill="#285b77" text-anchor="start">Forward vector for monster A</text>
+<path d="M28 142 H632" fill="none" stroke="#b2c0c9" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="28" y="160" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="16" font-weight="400" fill="#20313d" text-anchor="start">v_right</text>
+<text x="260" y="160" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" fill="#285b77" text-anchor="start">Right vector for monster A</text>
+<path d="M28 166 H632" fill="none" stroke="#b2c0c9" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="28" y="184" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="16" font-weight="400" fill="#20313d" text-anchor="start">v_up</text>
+<text x="260" y="184" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" fill="#285b77" text-anchor="start">Up vector for monster A</text>
+<rect x="12" y="218" width="636" height="42" rx="6" fill="#edf4f8" stroke="#285b77" stroke-width="1.4"/>
+<text x="28" y="245" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="18" font-weight="700" fill="#285b77" text-anchor="start">makevectors()</text>
+<text x="632" y="245" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" fill="#4c606e" text-anchor="end">Input: monster B’s angles</text>
+<path d="M330 260 V276" fill="none" stroke="#4c606e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="343" y="278" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" fill="#4c606e" text-anchor="start">Overwrites</text>
+<path d="M330 276 V290" fill="none" stroke="#4c606e" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#data)"/>
+<rect x="12" y="292" width="636" height="120" rx="6" fill="#f3f5f6" stroke="#4c606e" stroke-width="1.4"/>
+<text x="28" y="316" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#4c606e" text-anchor="start">Same shared globals</text>
+<text x="632" y="316" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" fill="#4c606e" text-anchor="end">After call B</text>
+<text x="28" y="342" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="16" font-weight="400" fill="#20313d" text-anchor="start">v_forward</text>
+<text x="260" y="342" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" fill="#28665e" text-anchor="start">Forward vector for monster B</text>
+<path d="M28 348 H632" fill="none" stroke="#b2c0c9" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="28" y="366" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="16" font-weight="400" fill="#20313d" text-anchor="start">v_right</text>
+<text x="260" y="366" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" fill="#28665e" text-anchor="start">Right vector for monster B</text>
+<path d="M28 372 H632" fill="none" stroke="#b2c0c9" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="28" y="390" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="16" font-weight="400" fill="#20313d" text-anchor="start">v_up</text>
+<text x="260" y="390" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" fill="#28665e" text-anchor="start">Up vector for monster B</text>
+</svg>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="398" viewBox="0 0 660 398" role="img" aria-labelledby="title desc"><title id="title">Dot product of unit vectors</title><desc id="desc">Three geometrically accurate examples show aligned, perpendicular and opposite unit vectors with dot products 1, 0 and -1. A fourth example shows a normalized displacement at 60 degrees with dot product 0.5. All examples lie in a plane.</desc><defs><marker id="call" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#285b77"/></marker><marker id="ref" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#28665e"/></marker><marker id="data" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#4c606e"/></marker></defs><rect width="100%" height="100%" fill="#ffffff"/>
+<text x="12" y="26" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="20" font-weight="700" fill="#285b77" text-anchor="start">dot = vec * v_forward</text>
+<text x="12" y="50" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" fill="#4c606e" text-anchor="start">Both vectors have length 1.</text>
+<rect x="12" y="67" width="310" height="146" rx="6" fill="#f3f5f6" stroke="#b2c0c9" stroke-width="1.4"/>
+<text x="26" y="92" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#20313d" text-anchor="start">Same direction</text>
+<text x="308" y="92" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="20" font-weight="700" fill="#285b77" text-anchor="end">1</text>
+<path d="M80 166 H255" fill="none" stroke="#b2c0c9" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M167 193 V106" fill="none" stroke="#b2c0c9" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M167 165 H209" fill="none" stroke="#285b77" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M167 167 H209" fill="none" stroke="#28665e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M209 159 L221 166 H209 Z" fill="#285b77"/><path d="M209 173 L221 166 H209 Z" fill="#28665e"/>
+<text x="194" y="153" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="400" fill="#4c606e" text-anchor="middle">both</text>
+<circle cx="167" cy="166" r="3" fill="#20313d"/>
+<rect x="338" y="67" width="310" height="146" rx="6" fill="#f3f5f6" stroke="#b2c0c9" stroke-width="1.4"/>
+<text x="352" y="92" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#20313d" text-anchor="start">Perpendicular</text>
+<text x="634" y="92" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="20" font-weight="700" fill="#285b77" text-anchor="end">0</text>
+<path d="M406 166 H581" fill="none" stroke="#b2c0c9" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M493 193 V106" fill="none" stroke="#b2c0c9" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M493 166 H547" fill="none" stroke="#285b77" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#call)"/>
+<path d="M493 166 L493 112" fill="none" stroke="#28665e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ref)"/>
+<circle cx="493" cy="166" r="3" fill="#20313d"/>
+<rect x="12" y="225" width="310" height="146" rx="6" fill="#f3f5f6" stroke="#b2c0c9" stroke-width="1.4"/>
+<text x="26" y="250" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#20313d" text-anchor="start">Opposite directions</text>
+<text x="308" y="250" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="20" font-weight="700" fill="#285b77" text-anchor="end">-1</text>
+<path d="M80 324 H255" fill="none" stroke="#b2c0c9" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M167 351 V264" fill="none" stroke="#b2c0c9" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M167 324 H221" fill="none" stroke="#285b77" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#call)"/>
+<path d="M167 324 L113 324" fill="none" stroke="#28665e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ref)"/>
+<circle cx="167" cy="324" r="3" fill="#20313d"/>
+<rect x="338" y="225" width="310" height="146" rx="6" fill="#f3f5f6" stroke="#b2c0c9" stroke-width="1.4"/>
+<text x="352" y="250" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#20313d" text-anchor="start">60° apart</text>
+<text x="634" y="250" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="20" font-weight="700" fill="#285b77" text-anchor="end">0.5</text>
+<path d="M406 324 H581" fill="none" stroke="#b2c0c9" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M493 351 V264" fill="none" stroke="#b2c0c9" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M493 324 H547" fill="none" stroke="#285b77" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#call)"/>
+<path d="M493 324 L520 277.2346282" fill="none" stroke="#28665e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ref)"/>
+<path d="M516 324 A23 23 0 0 0 504.5 304.0814" fill="none" stroke="#4c606e" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="493" cy="324" r="3" fill="#20313d"/>
+<path d="M20 385 H47" fill="none" stroke="#285b77" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#call)"/>
+<text x="57" y="390" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="15" font-weight="400" fill="#285b77" text-anchor="start">v_forward</text>
+<path d="M250 385 H277" fill="none" stroke="#28665e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#ref)"/>
+<text x="287" y="390" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="15" font-weight="400" fill="#28665e" text-anchor="start">vec</text>
+<text x="648" y="390" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" fill="#4c606e" text-anchor="end">Arrows are vectors</text>
+</svg>

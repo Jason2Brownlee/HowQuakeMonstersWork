@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="392" viewBox="0 0 660 392" role="img" aria-labelledby="title desc"><title id="title">Global variables, local variables and entity fields</title><desc id="desc">One shared global group, local values for one invocation of infront(), and separate field values for two Grunt entities. Illustrative values, not physical memory layout.</desc><defs><marker id="call" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#285b77"/></marker><marker id="ref" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#28665e"/></marker><marker id="data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#4c606e"/></marker></defs><rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="12" y="12" width="636" height="91" rx="6" fill="#f3f5f6" stroke="#b2c0c9" stroke-width="1.4"/>
+<text x="28" y="37" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="700" fill="#4c606e" text-anchor="start">Global variables</text>
+<text x="632" y="37" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" fill="#4c606e" text-anchor="end">One shared set</text>
+<text x="28" y="65" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="17" font-weight="400" fill="#20313d" text-anchor="start">time = 12.5</text>
+<text x="28" y="87" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="17" font-weight="400" fill="#20313d" text-anchor="start">total_monsters = 2</text>
+<rect x="12" y="115" width="636" height="91" rx="6" fill="#edf4f8" stroke="#285b77" stroke-width="1.4"/>
+<text x="28" y="140" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="700" fill="#285b77" text-anchor="start">Local variables</text>
+<text x="632" y="140" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" fill="#285b77" text-anchor="end">One invocation</text>
+<text x="28" y="168" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="17" font-weight="400" fill="#20313d" text-anchor="start">vec = '1 0 0'</text>
+<text x="28" y="190" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="17" font-weight="400" fill="#20313d" text-anchor="start">dot = 0.8</text>
+<text x="632" y="168" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="16" font-weight="400" fill="#285b77" text-anchor="end">infront()</text>
+<rect x="12" y="218" width="636" height="162" rx="6" fill="#eaf4f0" stroke="#28665e" stroke-width="1.4"/>
+<text x="28" y="243" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="700" fill="#28665e" text-anchor="start">Entity fields</text>
+<text x="632" y="243" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" fill="#28665e" text-anchor="end">Separate values per entity</text>
+<rect x="28" y="258" width="294" height="106" rx="6" fill="#ffffff" stroke="#28665e" stroke-width="1.4"/>
+<text x="42" y="283" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#28665e" text-anchor="start">Grunt A</text>
+<text x="42" y="313" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="17" font-weight="400" fill="#20313d" text-anchor="start">health = 30</text>
+<text x="42" y="340" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="17" font-weight="400" fill="#20313d" text-anchor="start">origin = '100 0 0'</text>
+<rect x="338" y="258" width="294" height="106" rx="6" fill="#ffffff" stroke="#28665e" stroke-width="1.4"/>
+<text x="352" y="283" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#28665e" text-anchor="start">Grunt B</text>
+<text x="352" y="313" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="17" font-weight="400" fill="#20313d" text-anchor="start">health = 10</text>
+<text x="352" y="340" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="17" font-weight="400" fill="#20313d" text-anchor="start">origin = '200 0 0'</text>
+</svg>

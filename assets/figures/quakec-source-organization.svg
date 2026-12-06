@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="477" viewBox="0 0 660 477" role="img" aria-labelledby="title desc">
+<title id="title">Organization of the QuakeC game code</title><desc id="desc">Files are grouped by principal responsibility: common definitions, monster-specific code, shared game logic and other game code. The grouping does not imply dependencies or enforced boundaries.</desc>
+<defs><marker id="arrow-data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4c606e"/></marker><marker id="arrow-call" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#285b77"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="10" y="10" width="640" height="457" rx="10" fill="#ffffff" stroke="#b2c0c9" stroke-width="1.4"/>
+<text x="30" y="39" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#20313d" text-anchor="start">QuakeC game code</text>
+<rect x="26" y="54" width="608" height="63" rx="6" fill="#f3f5f6" stroke="#b2c0c9" stroke-width="1.4"/>
+<text x="42" y="79" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#20313d" text-anchor="start">Common definitions</text>
+<text x="42" y="101" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="16" font-weight="400" fill="#20313d" text-anchor="start">defs.qc</text>
+<rect x="26" y="127" width="608" height="80" rx="6" fill="#edf4f8" stroke="#285b77" stroke-width="1.4"/>
+<text x="42" y="152" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#285b77" text-anchor="start">Monster-specific code</text>
+<text x="42" y="176" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="16" font-weight="400" fill="#20313d" text-anchor="start">knight.qc, ogre.qc, demon.qc,</text>
+<text x="42" y="195" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="16" font-weight="400" fill="#20313d" text-anchor="start">shambler.qc, ...</text>
+<rect x="26" y="217" width="608" height="165" rx="6" fill="#edf4f8" stroke="#285b77" stroke-width="1.4"/>
+<text x="42" y="243" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#285b77" text-anchor="start">Shared game logic</text>
+<text x="42" y="267" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="16" font-weight="400" fill="#20313d" text-anchor="start">monsters.qc</text>
+<text x="219" y="267" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" fill="#20313d" text-anchor="start">Initialization and common events</text>
+<path d="M42 274 H618" fill="none" stroke="#d1dfe7" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="42" y="290" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="16" font-weight="400" fill="#20313d" text-anchor="start">ai.qc</text>
+<text x="219" y="290" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" fill="#20313d" text-anchor="start">Shared monster AI</text>
+<path d="M42 297 H618" fill="none" stroke="#d1dfe7" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="42" y="313" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="16" font-weight="400" fill="#20313d" text-anchor="start">fight.qc</text>
+<text x="219" y="313" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" fill="#20313d" text-anchor="start">Attack logic</text>
+<path d="M42 320 H618" fill="none" stroke="#d1dfe7" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="42" y="336" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="16" font-weight="400" fill="#20313d" text-anchor="start">combat.qc</text>
+<text x="219" y="336" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" fill="#20313d" text-anchor="start">Damage processing</text>
+<path d="M42 343 H618" fill="none" stroke="#d1dfe7" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="42" y="359" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="16" font-weight="400" fill="#20313d" text-anchor="start">subs.qc</text>
+<text x="219" y="359" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" fill="#20313d" text-anchor="start">Common utilities</text>
+<rect x="26" y="392" width="608" height="60" rx="6" fill="#f3f5f6" stroke="#b2c0c9" stroke-width="1.4"/>
+<text x="42" y="417" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#20313d" text-anchor="start">Other game code</text>
+<text x="42" y="439" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="16" font-weight="400" fill="#20313d" text-anchor="start">world.qc, weapons.qc, triggers.qc, ...</text>
+</svg>

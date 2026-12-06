@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="328" viewBox="0 0 660 328" role="img" aria-labelledby="title desc"><title id="title">Exchanging self and other</title><desc id="desc">Four snapshots trace the references in self, other and temp before and after each assignment. P identifies the patrol point and M the contacting monster. Only the references change.</desc><defs><marker id="call" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#285b77"/></marker><marker id="ref" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#28665e"/></marker><marker id="data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#4c606e"/></marker></defs><rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="12" y="12" width="310" height="40" rx="6" fill="#f3f5f6" stroke="#4c606e" stroke-width="1.4"/>
+<text x="28" y="38" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="700" fill="#4c606e" text-anchor="start">P   Patrol point</text>
+<rect x="338" y="12" width="310" height="40" rx="6" fill="#eaf4f0" stroke="#28665e" stroke-width="1.4"/>
+<text x="354" y="38" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="700" fill="#28665e" text-anchor="start">M   Contacting monster</text>
+<rect x="12" y="68" width="636" height="229" rx="6" fill="#ffffff" stroke="#b2c0c9" stroke-width="1.4"/>
+<rect x="12" y="68" width="636" height="37" rx="6" fill="#edf4f8" stroke="#285b77" stroke-width="1.4"/>
+<text x="26" y="92" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" fill="#285b77" text-anchor="start">Statement just executed</text>
+<text x="368" y="92" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="17" font-weight="700" fill="#285b77" text-anchor="middle">self</text>
+<text x="480" y="92" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="17" font-weight="700" fill="#285b77" text-anchor="middle">other</text>
+<text x="592" y="92" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="17" font-weight="700" fill="#285b77" text-anchor="middle">temp</text>
+<text x="26" y="135" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" fill="#20313d" text-anchor="start">Before the exchange</text>
+<rect x="344" y="113" width="48" height="32" rx="5" fill="#f3f5f6" stroke="#4c606e" stroke-width="1.4"/>
+<text x="368" y="135" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="18" font-weight="700" fill="#4c606e" text-anchor="middle">P</text>
+<rect x="456" y="113" width="48" height="32" rx="5" fill="#eaf4f0" stroke="#28665e" stroke-width="1.4"/>
+<text x="480" y="135" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="18" font-weight="700" fill="#28665e" text-anchor="middle">M</text>
+<text x="592" y="135" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="18" font-weight="700" fill="#4c606e" text-anchor="middle">—</text>
+<path d="M12 153 H648" fill="none" stroke="#b2c0c9" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="26" y="183" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="16" font-weight="400" fill="#20313d" text-anchor="start">temp = self;</text>
+<rect x="344" y="161" width="48" height="32" rx="5" fill="#f3f5f6" stroke="#4c606e" stroke-width="1.4"/>
+<text x="368" y="183" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="18" font-weight="700" fill="#4c606e" text-anchor="middle">P</text>
+<rect x="456" y="161" width="48" height="32" rx="5" fill="#eaf4f0" stroke="#28665e" stroke-width="1.4"/>
+<text x="480" y="183" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="18" font-weight="700" fill="#28665e" text-anchor="middle">M</text>
+<rect x="568" y="161" width="48" height="32" rx="5" fill="#f3f5f6" stroke="#4c606e" stroke-width="1.4"/>
+<text x="592" y="183" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="18" font-weight="700" fill="#4c606e" text-anchor="middle">P</text>
+<path d="M12 201 H648" fill="none" stroke="#b2c0c9" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="26" y="231" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="16" font-weight="400" fill="#20313d" text-anchor="start">self = other;</text>
+<rect x="344" y="209" width="48" height="32" rx="5" fill="#eaf4f0" stroke="#28665e" stroke-width="1.4"/>
+<text x="368" y="231" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="18" font-weight="700" fill="#28665e" text-anchor="middle">M</text>
+<rect x="456" y="209" width="48" height="32" rx="5" fill="#eaf4f0" stroke="#28665e" stroke-width="1.4"/>
+<text x="480" y="231" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="18" font-weight="700" fill="#28665e" text-anchor="middle">M</text>
+<rect x="568" y="209" width="48" height="32" rx="5" fill="#f3f5f6" stroke="#4c606e" stroke-width="1.4"/>
+<text x="592" y="231" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="18" font-weight="700" fill="#4c606e" text-anchor="middle">P</text>
+<path d="M12 249 H648" fill="none" stroke="#b2c0c9" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="26" y="279" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="16" font-weight="400" fill="#20313d" text-anchor="start">other = temp;</text>
+<rect x="344" y="257" width="48" height="32" rx="5" fill="#eaf4f0" stroke="#28665e" stroke-width="1.4"/>
+<text x="368" y="279" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="18" font-weight="700" fill="#28665e" text-anchor="middle">M</text>
+<rect x="456" y="257" width="48" height="32" rx="5" fill="#f3f5f6" stroke="#4c606e" stroke-width="1.4"/>
+<text x="480" y="279" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="18" font-weight="700" fill="#4c606e" text-anchor="middle">P</text>
+<rect x="568" y="257" width="48" height="32" rx="5" fill="#f3f5f6" stroke="#4c606e" stroke-width="1.4"/>
+<text x="592" y="279" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="18" font-weight="700" fill="#4c606e" text-anchor="middle">P</text>
+<path d="M312 105 V297" fill="none" stroke="#b2c0c9" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M424 105 V297" fill="none" stroke="#b2c0c9" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M536 105 V297" fill="none" stroke="#b2c0c9" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="12" y="319" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" fill="#4c606e" text-anchor="start">—  Earlier value not shown. P and M are illustrative reference labels.</text>
+</svg>

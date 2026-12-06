@@ -42,20 +42,7 @@ Maps describe the environments in which gameplay occurs. Editable `.map` files a
 
 Assets provide the appearance and sounds of the game. They include models (`.mdl`), sounds (`.wav`), textures and sprites (`.spr`). A monster's model contains its animation frames, while the game code selects frames and performs the operations associated with them. Similarly, the game code determines when to request playback of an existing sound. We examine how monsters make these resources available to the engine in *Creating and Starting a Monster*.
 
-```mermaid
-flowchart TD
-    accTitle: Components of the running Quake game
-    accDescr: Compiled game code, maps and assets are used by the engine to produce the running game.
-    G["Game code<br/>progs.dat"]
-    M["Maps<br/>Compiled levels"]
-    A["Assets<br/>Models, sounds, textures"]
-    E["Engine<br/>Executes game code and uses game data"]
-    R["Running game"]
-    G -->|Executed by| E
-    M -->|Loaded by| E
-    A -->|Used by| E
-    E -->|Produces| R
-```
+![Compiled game code, maps and assets feed into the Quake engine, which produces the running game.](figures/quake-components.svg)
 
 *Figure: The components of Quake. The arrows represent how software and game data are used, rather than function calls.*
 
@@ -193,21 +180,9 @@ The names of the files do not always match the names of the monsters in the game
 
 We distinguish monster-specific code from shared monster AI and other shared game logic. The distinction describes the responsibilities of the code rather than strict boundaries between files. Both `ai.qc` and `fight.qc`, for example, contain logic particular to individual types of monsters.
 
-```mermaid
-flowchart TD
-    accTitle: Organization of the QuakeC source files relevant to monsters
-    accDescr: Common definitions, individual monster implementations and shared game logic are grouped by their principal responsibilities within the game code.
-    subgraph Q["QuakeC game code"]
-        direction TB
-        D["Common definitions<br/>defs.qc"]
-        M["Monster-specific code<br/>ogre.qc, demon.qc, shambler.qc, ..."]
-        I["Shared game logic<br/>monsters.qc — initialization and common events<br/>ai.qc — shared monster AI<br/>fight.qc — attack logic<br/>combat.qc — damage processing<br/>subs.qc — common utilities"]
-        O["Other game code<br/>world.qc, weapons.qc, triggers.qc, ..."]
-        D ~~~ M ~~~ I ~~~ O
-    end
-```
+![QuakeC source files grouped into common definitions, monster-specific code, shared game logic and other game code, with representative filenames and responsibilities.](figures/quakec-source-organization.svg)
 
-*Figure: Conceptual organization of the QuakeC source files relevant to monsters. The boxes group files by their principal responsibilities, not by function calls or dependencies. The boundaries are descriptive rather than enforced by the language.*
+*Figure: Conceptual organization of the QuakeC source files relevant to monsters. The groups represent principal responsibilities, not function calls or dependencies. Their boundaries are descriptive rather than enforced by the language.*
 
 Other game code, such as `weapons.qc`, becomes relevant when investigating particular behaviors. We introduce those files when necessary rather than attempting to examine the entire game.
 
@@ -227,32 +202,9 @@ The game code can, in turn, request services provided by the engine through buil
 
 This separation makes it possible to modify a monster's behavior by changing its QuakeC implementation and compiling a compatible replacement `progs.dat`, without recompiling the engine or modifying the monster's model.
 
-```mermaid
-flowchart TD
-    accTitle: Compilation and execution of the QuakeC game code
-    accDescr: Source files and progs.src are inputs to QCC, which produces progs.dat. The engine loads the program into memory and executes it through its VM. Engine code invokes QuakeC functions and QuakeC code calls built-ins; the engine also uses maps and assets.
-    subgraph DEV["Development time"]
-        direction TB
-        S["progs.src and QuakeC source files<br/>defs.qc, ai.qc, ogre.qc, ..."]
-        C["QuakeC compiler (QCC)"]
-        S -->|Compiler inputs| C
-    end
-    P["progs.dat<br/>Compiled game program"]
-    C -->|Produces| P
-    subgraph RUN["Runtime: Quake engine"]
-        direction TB
-        V["QuakeC virtual machine<br/>Executes compiled game code"]
-        E["Other engine code<br/>Simulation, physics, movement, ..."]
-        V -->|Built-in calls| E
-        E -->|Invokes QuakeC functions| V
-        V --- W["Shared game information<br/>Globals and entity fields"]
-        E --- W
-    end
-    P -->|Loaded into memory| V
-    D["Maps and assets"] -->|Loaded and used by| E
-```
+![QuakeC source files and progs.src are compiled by QCC into progs.dat. At runtime, the engine loads the program and uses maps and assets. Within the engine, the VM calls built-in functions, other engine code invokes QuakeC functions, and both access shared globals and entity fields.](figures/quakec-compilation-runtime.svg)
 
-*Figure: The relationship between the QuakeC source files, compilation and runtime execution. The VM is part of the engine. Labeled arrows indicate compilation, data loading or function invocation; undirected lines indicate access to shared information. This is a conceptual architecture diagram, not an execution trace.*
+*Figure: The relationship between QuakeC source files, compilation and runtime execution. The VM is part of the engine. Gray arrows indicate compilation or data use, blue arrows indicate immediate function calls, and undirected lines indicate access to shared information. This is a conceptual architecture diagram, not an execution trace.*
 
 Most of our investigation concerns the QuakeC source files. When the implementation of a particular operation resides in the engine, we follow the code into the engine as necessary.
 
