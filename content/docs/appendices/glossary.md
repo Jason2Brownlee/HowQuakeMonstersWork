@@ -1043,3 +1043,10 @@ The shared game logic function `T_RadiusDamage()` identifies nearby entities, ca
 
 A single invocation of `T_RadiusDamage()` may cause damage to multiple entities.
 
+## Velocity
+
+The rate and direction of movement of an entity, represented by its `velocity` entity field.
+
+The vector components specify movement rates along the world axes in game-world units per second. The engine uses velocity when advancing an entity during applicable physics processing. For example, the Fiend assigns a velocity when launching into a leap.
+
+Velocity is distinct from requested movement distance, actual displacement, and angular velocity.
