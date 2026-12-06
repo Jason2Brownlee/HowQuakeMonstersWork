@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="470" viewBox="0 0 820 470" role="img" aria-labelledby="title desc"><title id="title">Backward aiming calculation</title><desc id="desc">Top-down view in world XY coordinates, with Grunt at (0,0), enemy at (200,0), aim at (200,-60), and velocity along positive Y.</desc><defs>
+<marker id="ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#243447"/></marker>
+<marker id="blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#256c96"/></marker>
+<marker id="orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#b55a24"/></marker>
+<marker id="grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#63758a"/></marker>
+</defs>
+<rect x="0" y="0" width="820" height="470" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="28" y="32" font-family="DejaVu Sans,sans-serif" font-size="24" font-weight="600" fill="#243447" text-anchor="start">Aiming behind a moving enemy</text>
+<line x1="70" y1="250" x2="770" y2="250" stroke="#63758a" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="6 5" marker-end="url(#grey)"/>
+<line x1="120" y1="425" x2="120" y2="70" stroke="#63758a" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="6 5" marker-end="url(#grey)"/>
+<text x="775" y="256" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="400" fill="#63758a" text-anchor="start">+X</text>
+<text x="128" y="66" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="400" fill="#63758a" text-anchor="start">+Y</text>
+<rect x="88" y="218" width="64" height="64" rx="3" fill="#eef4f8" stroke="#63758a" stroke-width="1.5"/>
+<rect x="488" y="218" width="64" height="64" rx="3" fill="#e1eff4" stroke="#256c96" stroke-width="1.5"/>
+<line x1="120" y1="250" x2="520" y2="250" stroke="#63758a" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="7 5"/>
+<line x1="120" y1="250" x2="520" y2="370" stroke="#b55a24" stroke-width="3" stroke-linecap="round" marker-end="url(#orange)"/>
+<circle cx="120" cy="250" r="5" fill="#243447" stroke="none" stroke-width="1.5"/>
+<circle cx="520" cy="250" r="5" fill="#256c96" stroke="none" stroke-width="1.5"/>
+<circle cx="520" cy="370" r="6" fill="#b55a24" stroke="none" stroke-width="1.5"/>
+<line x1="520" y1="217" x2="520" y2="95" stroke="#256c96" stroke-width="3" stroke-linecap="round" marker-end="url(#blue)"/>
+<text x="538" y="113" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="400" fill="#256c96" text-anchor="start">Velocity (0, 300, 0)</text>
+<text x="538" y="136" font-family="DejaVu Sans,sans-serif" font-size="16" font-weight="400" fill="#256c96" text-anchor="start">units/s</text>
+<line x1="565" y1="250" x2="565" y2="370" stroke="#b55a24" stroke-width="1.5" stroke-linecap="round" marker-end="url(#orange)" marker-start="url(#orange)"/>
+<line x1="555" y1="250" x2="575" y2="250" stroke="#b55a24" stroke-width="1" stroke-linecap="round"/>
+<line x1="555" y1="370" x2="575" y2="370" stroke="#b55a24" stroke-width="1" stroke-linecap="round"/>
+<text x="578" y="309" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="400" fill="#b55a24" text-anchor="start">60 units</text>
+<text x="578" y="331" font-family="DejaVu Sans,sans-serif" font-size="16" font-weight="400" fill="#b55a24" text-anchor="start">0.2 × velocity</text>
+<text x="120" y="307" font-family="DejaVu Sans,sans-serif" font-size="19" font-weight="600" fill="#243447" text-anchor="middle">Grunt</text>
+<text x="120" y="331" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="400" fill="#63758a" text-anchor="middle">(0, 0, 0)</text>
+<text x="478" y="203" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="600" fill="#256c96" text-anchor="end">Enemy (200, 0, 0)</text>
+<text x="520" y="402" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="600" fill="#b55a24" text-anchor="middle">Aim (200, −60, 0)</text>
+<text x="316" y="239" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="400" fill="#63758a" text-anchor="middle">Direct direction</text>
+<text x="330" y="365" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="400" fill="#b55a24" text-anchor="middle">Calculated direction</text>
+<text x="28" y="451" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="400" fill="#63758a" text-anchor="start">Overhead view • bounding boxes schematic • 2 px per game-world unit</text>
+</svg>

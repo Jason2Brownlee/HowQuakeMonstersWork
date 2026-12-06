@@ -1,7 +1,6 @@
 ---
 title: "The Ogre: Choosing Between Attacks"
 weight: 30
-draft: true
 ---
 
 # The Ogre: Choosing Between Attacks

@@ -1,7 +1,6 @@
 ---
 title: "The Scrag: Flying and Strafing"
 weight: 90
-draft: true
 ---
 
 # The Scrag: Flying and Strafing

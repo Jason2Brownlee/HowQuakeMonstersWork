@@ -994,3 +994,28 @@ Solidity is distinct from the entity's bounding box, model, and movement type.
 The engine's server-side representation of an entity, implemented using `edict_t`.
 
 An edict contains the entity's QuakeC field storage and additional information maintained by the engine.
+
+## Hitscan
+
+An attack implementation in which collisions are determined through immediate spatial queries rather than by simulating the movement of projectile entities.
+
+For example, `FireBullets()` uses line traces to determine the entities and surfaces hit by shotgun pellets.
+
+## Shot Spread
+
+Variation in the directions associated with individual pellets or other components of a shot.
+
+The shared function `FireBullets()` calculates pellet directions by adding randomly scaled right and up vectors to a supplied base firing direction. The spread components specify magnitudes of vector offsets rather than angles.
+
+## Damage Accumulation
+
+The collection of multiple damage contributions before invoking the shared damage-processing logic.
+
+In `weapons.qc`, `AddMultiDamage()` combines successive damageable hits associated with the currently accumulated entity. `ApplyMultiDamage()` submits the accumulated damage to `T_Damage()`. A change of hit entity can cause damage to be applied before the remaining pellet traces execute.
+
+## Refire
+
+The repetition of an attack behavior sequence without returning to the ordinary attack-selection logic.
+
+The shared function `SUB_CheckRefire()` can replace a monster's scheduled continuation with a supplied attack behavior entry point when its conditions are satisfied. It does not change the scheduled think time or invoke the entry point immediately.
+

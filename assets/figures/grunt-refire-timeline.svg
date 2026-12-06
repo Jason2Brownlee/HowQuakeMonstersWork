@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="350" viewBox="0 0 820 350" role="img" aria-labelledby="title desc"><title id="title">Ordinary and Nightmare firing timelines</title><desc id="desc">Normal attack fires at 0.4 seconds and returns at 0.9. Nightmare repeats at 0.7 and fires at 1.1, returning at 1.6.</desc><defs>
+<marker id="ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#243447"/></marker>
+<marker id="blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#256c96"/></marker>
+<marker id="orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#b55a24"/></marker>
+<marker id="grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#63758a"/></marker>
+</defs>
+<rect x="0" y="0" width="820" height="350" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="28" y="31" font-family="DejaVu Sans,sans-serif" font-size="23" font-weight="600" fill="#243447" text-anchor="start">Ordinary attack</text>
+<rect x="50" y="48" width="396.0" height="36" rx="4" fill="#e1eff4" stroke="#256c96" stroke-width="1.5"/>
+<rect x="446.0" y="48" width="308.0" height="36" rx="4" fill="#eef4f8" stroke="#63758a" stroke-width="1.5"/>
+<text x="248.0" y="72" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="600" fill="#256c96" text-anchor="middle">Shooting</text>
+<text x="600.0" y="72" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="400" fill="#63758a" text-anchor="middle">Running</text>
+<circle cx="226.0" cy="84" r="5" fill="#b55a24" stroke="none" stroke-width="1.5"/>
+<line x1="226.0" y1="84" x2="226.0" y2="104" stroke="#b55a24" stroke-width="1.5" stroke-linecap="round"/>
+<text x="226.0" y="123" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="600" fill="#b55a24" text-anchor="middle">Fire</text>
+<line x1="446.0" y1="84" x2="446.0" y2="104" stroke="#63758a" stroke-width="1.5" stroke-linecap="round"/>
+<text x="446.0" y="123" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="400" fill="#63758a" text-anchor="middle">Return</text>
+<text x="28" y="167" font-family="DejaVu Sans,sans-serif" font-size="23" font-weight="600" fill="#243447" text-anchor="start">Nightmare with successful refire</text>
+<rect x="50" y="184" width="308.0" height="36" rx="4" fill="#e1eff4" stroke="#256c96" stroke-width="1.5"/>
+<rect x="358.0" y="184" width="396.0" height="36" rx="4" fill="#f5e8dd" stroke="#b55a24" stroke-width="1.5"/>
+<text x="204.0" y="208" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="600" fill="#256c96" text-anchor="middle">First sequence</text>
+<text x="556.0" y="208" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="600" fill="#b55a24" text-anchor="middle">Repeated sequence</text>
+<circle cx="226.0" cy="220" r="4" fill="#b55a24" stroke="none" stroke-width="1.5"/>
+<line x1="226.0" y1="224" x2="226.0" y2="229" stroke="#b55a24" stroke-width="1.3" stroke-linecap="round"/>
+<text x="226.0" y="247" font-family="DejaVu Sans,sans-serif" font-size="16" font-weight="600" fill="#b55a24" text-anchor="middle">Fire</text>
+<circle cx="314.0" cy="220" r="4" fill="#256c96" stroke="none" stroke-width="1.5"/>
+<line x1="314.0" y1="224" x2="314.0" y2="257" stroke="#256c96" stroke-width="1.3" stroke-linecap="round"/>
+<text x="314.0" y="275" font-family="DejaVu Sans,sans-serif" font-size="16" font-weight="400" fill="#256c96" text-anchor="middle">Refire accepted</text>
+<circle cx="358.0" cy="220" r="4" fill="#63758a" stroke="none" stroke-width="1.5"/>
+<line x1="358.0" y1="224" x2="358.0" y2="229" stroke="#63758a" stroke-width="1.3" stroke-linecap="round"/>
+<text x="358.0" y="247" font-family="DejaVu Sans,sans-serif" font-size="16" font-weight="400" fill="#63758a" text-anchor="middle">Repeat</text>
+<circle cx="534.0" cy="220" r="4" fill="#b55a24" stroke="none" stroke-width="1.5"/>
+<line x1="534.0" y1="224" x2="534.0" y2="229" stroke="#b55a24" stroke-width="1.3" stroke-linecap="round"/>
+<text x="534.0" y="247" font-family="DejaVu Sans,sans-serif" font-size="16" font-weight="600" fill="#b55a24" text-anchor="middle">Fire</text>
+<circle cx="622.0" cy="220" r="4" fill="#256c96" stroke="none" stroke-width="1.5"/>
+<line x1="622.0" y1="224" x2="622.0" y2="257" stroke="#256c96" stroke-width="1.3" stroke-linecap="round"/>
+<text x="622.0" y="275" font-family="DejaVu Sans,sans-serif" font-size="16" font-weight="400" fill="#256c96" text-anchor="middle">Refire denied</text>
+<circle cx="754.0" cy="220" r="4" fill="#63758a" stroke="none" stroke-width="1.5"/>
+<line x1="754.0" y1="224" x2="754.0" y2="229" stroke="#63758a" stroke-width="1.3" stroke-linecap="round"/>
+<text x="754.0" y="247" font-family="DejaVu Sans,sans-serif" font-size="16" font-weight="400" fill="#63758a" text-anchor="middle">Return</text>
+<line x1="50" y1="302" x2="754.0" y2="302" stroke="#63758a" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="50" y1="298" x2="50" y2="306" stroke="#63758a" stroke-width="1.2" stroke-linecap="round"/>
+<text x="50" y="325" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="400" fill="#63758a" text-anchor="middle">0</text>
+<line x1="226.0" y1="298" x2="226.0" y2="306" stroke="#63758a" stroke-width="1.2" stroke-linecap="round"/>
+<text x="226.0" y="325" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="400" fill="#63758a" text-anchor="middle">0.4</text>
+<line x1="314.0" y1="298" x2="314.0" y2="306" stroke="#63758a" stroke-width="1.2" stroke-linecap="round"/>
+<text x="314.0" y="325" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="400" fill="#63758a" text-anchor="middle">0.6</text>
+<line x1="358.0" y1="298" x2="358.0" y2="306" stroke="#63758a" stroke-width="1.2" stroke-linecap="round"/>
+<text x="358.0" y="325" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="400" fill="#63758a" text-anchor="middle">0.7</text>
+<line x1="446.0" y1="298" x2="446.0" y2="306" stroke="#63758a" stroke-width="1.2" stroke-linecap="round"/>
+<text x="446.0" y="325" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="400" fill="#63758a" text-anchor="middle">0.9</text>
+<line x1="534.0" y1="298" x2="534.0" y2="306" stroke="#63758a" stroke-width="1.2" stroke-linecap="round"/>
+<text x="534.0" y="325" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="400" fill="#63758a" text-anchor="middle">1.1</text>
+<line x1="622.0" y1="298" x2="622.0" y2="306" stroke="#63758a" stroke-width="1.2" stroke-linecap="round"/>
+<text x="622.0" y="325" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="400" fill="#63758a" text-anchor="middle">1.3</text>
+<line x1="754.0" y1="298" x2="754.0" y2="306" stroke="#63758a" stroke-width="1.2" stroke-linecap="round"/>
+<text x="754.0" y="325" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="400" fill="#63758a" text-anchor="middle">1.6</text>
+<text x="790" y="325" font-family="DejaVu Sans,sans-serif" font-size="16" font-weight="400" fill="#63758a" text-anchor="start">s</text>
+</svg>

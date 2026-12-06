@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="420" viewBox="0 0 820 420" role="img" aria-labelledby="title desc"><title id="title">Four shotgun pellet traces</title><desc id="desc">Conceptual overhead view of four traces, first and third hitting a player, second wall and fourth no obstruction.</desc><defs>
+<marker id="ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#243447"/></marker>
+<marker id="blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#256c96"/></marker>
+<marker id="orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#b55a24"/></marker>
+<marker id="grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#63758a"/></marker>
+</defs>
+<rect x="0" y="0" width="820" height="420" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="28" y="34" font-family="DejaVu Sans,sans-serif" font-size="24" font-weight="600" fill="#243447" text-anchor="start">One shot, four line traces</text>
+<rect x="55" y="164" width="100" height="100" rx="4" fill="#eef4f8" stroke="#63758a" stroke-width="1.5"/>
+<circle cx="105" cy="214" r="5" fill="#243447" stroke="none" stroke-width="1.5"/>
+<text x="105" y="289" font-family="DejaVu Sans,sans-serif" font-size="19" font-weight="600" fill="#243447" text-anchor="middle">Grunt</text>
+<rect x="515" y="155" width="112" height="118" rx="4" fill="#e1eff4" stroke="#256c96" stroke-width="1.5"/>
+<circle cx="571" cy="214" r="5" fill="#256c96" stroke="none" stroke-width="1.5"/>
+<text x="571" y="147" font-family="DejaVu Sans,sans-serif" font-size="19" font-weight="600" fill="#256c96" text-anchor="middle">Player</text>
+<rect x="728" y="49" width="25" height="116" rx="0" fill="#dce5ed" stroke="#63758a" stroke-width="1.5"/>
+<text x="740" y="39" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="400" fill="#63758a" text-anchor="middle">Wall</text>
+<line x1="729" y1="50" x2="752" y2="64" stroke="#63758a" stroke-width="1" stroke-linecap="round"/>
+<line x1="729" y1="69" x2="752" y2="83" stroke="#63758a" stroke-width="1" stroke-linecap="round"/>
+<line x1="729" y1="88" x2="752" y2="102" stroke="#63758a" stroke-width="1" stroke-linecap="round"/>
+<line x1="729" y1="107" x2="752" y2="121" stroke="#63758a" stroke-width="1" stroke-linecap="round"/>
+<line x1="729" y1="126" x2="752" y2="140" stroke="#63758a" stroke-width="1" stroke-linecap="round"/>
+<line x1="729" y1="145" x2="752" y2="159" stroke="#63758a" stroke-width="1" stroke-linecap="round"/>
+<circle cx="135" cy="214" r="6" fill="#243447" stroke="none" stroke-width="1.5"/>
+<line x1="135" y1="214" x2="515" y2="178" stroke="#b55a24" stroke-width="2.6" stroke-linecap="round" marker-end="url(#orange)"/>
+<circle cx="515" cy="178" r="5" fill="#b55a24" stroke="none" stroke-width="1.5"/>
+<line x1="135" y1="214" x2="728" y2="70" stroke="#256c96" stroke-width="2.6" stroke-linecap="round" marker-end="url(#blue)"/>
+<circle cx="728" cy="70" r="5" fill="#256c96" stroke="none" stroke-width="1.5"/>
+<line x1="135" y1="214" x2="515" y2="246" stroke="#b55a24" stroke-width="2.6" stroke-linecap="round" marker-end="url(#orange)"/>
+<circle cx="515" cy="246" r="5" fill="#b55a24" stroke="none" stroke-width="1.5"/>
+<line x1="135" y1="214" x2="770" y2="347" stroke="#63758a" stroke-width="2.6" stroke-linecap="round" marker-end="url(#grey)"/>
+<circle cx="770" cy="347" r="5" fill="#63758a" stroke="none" stroke-width="1.5"/>
+<text x="395" y="206" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="400" fill="#b55a24" text-anchor="middle">1 • player: 4</text>
+<text x="425" y="113" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="400" fill="#256c96" text-anchor="middle">2 • wall impact</text>
+<text x="395" y="227" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="400" fill="#b55a24" text-anchor="middle">3 • player: 4</text>
+<text x="635" y="361" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="400" fill="#63758a" text-anchor="middle">4 • miss</text>
+<text x="30" y="383" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="400" fill="#243447" text-anchor="start">All traces begin at src. The two player hits contribute 8 nominal damage.</text>
+<text x="30" y="405" font-family="DejaVu Sans,sans-serif" font-size="15" font-weight="400" fill="#63758a" text-anchor="start">Conceptual projection; distances and spread exaggerated.</text>
+</svg>

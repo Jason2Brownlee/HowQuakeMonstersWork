@@ -1,7 +1,6 @@
 ---
 title: "The Ogre: Throwing a Grenade"
 weight: 50
-draft: true
 ---
 
 # The Ogre: Throwing a Grenade

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="300" viewBox="0 0 820 300" role="img" aria-labelledby="title desc"><title id="title">Attack cooldown</title><desc id="desc">Shooting behavior 0 to 0.9 seconds, running thereafter; example cooldown ends at 1.6 seconds.</desc><defs>
+<marker id="ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#243447"/></marker>
+<marker id="blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#256c96"/></marker>
+<marker id="orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#b55a24"/></marker>
+<marker id="grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#63758a"/></marker>
+</defs>
+<rect x="0" y="0" width="820" height="300" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="28" y="33" font-family="DejaVu Sans,sans-serif" font-size="23" font-weight="600" fill="#243447" text-anchor="start">Attack cooldown overlaps the shooting sequence</text>
+<text x="50" y="64" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="400" fill="#63758a" text-anchor="start">Behavior</text>
+<rect x="50" y="78" width="324.0" height="40" rx="4" fill="#e1eff4" stroke="#256c96" stroke-width="1.5"/>
+<rect x="374.0" y="78" width="396.0" height="40" rx="4" fill="#eef4f8" stroke="#63758a" stroke-width="1.5"/>
+<text x="212.0" y="103" font-family="DejaVu Sans,sans-serif" font-size="19" font-weight="600" fill="#256c96" text-anchor="middle">Shooting</text>
+<text x="572.0" y="103" font-family="DejaVu Sans,sans-serif" font-size="19" font-weight="400" fill="#63758a" text-anchor="middle">Running logic</text>
+<line x1="194.0" y1="118" x2="194.0" y2="144" stroke="#b55a24" stroke-width="2" stroke-linecap="round"/>
+<circle cx="194.0" cy="118" r="5" fill="#b55a24" stroke="none" stroke-width="1.5"/>
+<text x="194.0" y="165" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="600" fill="#b55a24" text-anchor="middle">Fire</text>
+<text x="50" y="196" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="400" fill="#63758a" text-anchor="start">Example cooldown: 1.6 seconds</text>
+<rect x="50" y="207" width="576.0" height="31" rx="4" fill="#f5e8dd" stroke="#b55a24" stroke-width="1.5"/>
+<text x="338.0" y="228" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="400" fill="#b55a24" text-anchor="middle">New attack selection restricted</text>
+<line x1="626.0" y1="238" x2="626.0" y2="259" stroke="#b55a24" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="50" y1="259" x2="770" y2="259" stroke="#63758a" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="50" y1="254" x2="50" y2="264" stroke="#63758a" stroke-width="1.5" stroke-linecap="round"/>
+<text x="50" y="281" font-family="DejaVu Sans,sans-serif" font-size="16" font-weight="400" fill="#63758a" text-anchor="middle">0</text>
+<line x1="194.0" y1="254" x2="194.0" y2="264" stroke="#63758a" stroke-width="1.5" stroke-linecap="round"/>
+<text x="194.0" y="281" font-family="DejaVu Sans,sans-serif" font-size="16" font-weight="400" fill="#63758a" text-anchor="middle">0.4</text>
+<line x1="374.0" y1="254" x2="374.0" y2="264" stroke="#63758a" stroke-width="1.5" stroke-linecap="round"/>
+<text x="374.0" y="281" font-family="DejaVu Sans,sans-serif" font-size="16" font-weight="400" fill="#63758a" text-anchor="middle">0.9</text>
+<line x1="626.0" y1="254" x2="626.0" y2="264" stroke="#63758a" stroke-width="1.5" stroke-linecap="round"/>
+<text x="626.0" y="281" font-family="DejaVu Sans,sans-serif" font-size="16" font-weight="400" fill="#63758a" text-anchor="middle">1.6</text>
+<line x1="770" y1="254" x2="770" y2="264" stroke="#63758a" stroke-width="1.5" stroke-linecap="round"/>
+<text x="770" y="281" font-family="DejaVu Sans,sans-serif" font-size="16" font-weight="400" fill="#63758a" text-anchor="middle">2</text>
+<text x="790" y="281" font-family="DejaVu Sans,sans-serif" font-size="16" font-weight="400" fill="#63758a" text-anchor="start">s</text>
+</svg>

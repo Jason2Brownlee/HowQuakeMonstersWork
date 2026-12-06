@@ -1,7 +1,6 @@
 ---
 title: "The Shambler: Claws and Lightning"
 weight: 110
-draft: true
 ---
 
 # The Shambler: Claws and Lightning

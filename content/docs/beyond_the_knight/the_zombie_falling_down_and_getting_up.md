@@ -1,7 +1,6 @@
 ---
 title: "The Zombie: Falling Down and Getting Up"
 weight: 150
-draft: true
 ---
 
 # The Zombie: Falling Down and Getting Up

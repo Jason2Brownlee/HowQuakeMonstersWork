@@ -1,7 +1,6 @@
 ---
 title: "The Vore: Homing Projectiles"
 weight: 130
-draft: true
 ---
 
 # The Vore: Homing Projectiles

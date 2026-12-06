@@ -1,7 +1,6 @@
 ---
 title: "The Fiend: Leaping at the Player"
 weight: 70
-draft: true
 ---
 
 # The Fiend: Leaping at the Player
