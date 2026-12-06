@@ -9,7 +9,7 @@ layout: landing
 Welcome! You have discovered the book:
 
 **How Quake Monsters Work**: _Understanding the Original Game AI Source Code_\
-Written by Jason Brownlee, November 2026.
+Written by Jason Brownlee, December 2026.
 
 ## Read the Book
 

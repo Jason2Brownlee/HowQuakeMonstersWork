@@ -1,6 +1,6 @@
 # How Quake Monsters Work
 
-Visit: todo
+Visit: https://JasonBrownlee.me/HowQuakeMonstersWork/
 
 ## Licence
 
