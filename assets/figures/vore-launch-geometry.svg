@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" role="img"><title>Initial direction and launch position</title><desc>Side view of equal vertical offsets at the Vore and enemy, with parallel direction and velocity arrows.</desc><defs>
+<marker id="ink" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L6 3 L0 6 Z" fill="#22313e"/></marker>
+<marker id="teal" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L6 3 L0 6 Z" fill="#087e82"/></marker>
+<marker id="blue" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L6 3 L0 6 Z" fill="#285d9c"/></marker>
+<marker id="orange" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L6 3 L0 6 Z" fill="#a34e19"/></marker>
+<marker id="grey" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L6 3 L0 6 Z" fill="#516473"/></marker>
+</defs>
+<rect width="760" height="380" fill="white"/>
+<text x="28" y="35" fill="#22313e" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="700" text-anchor="start">Initial direction and launch position</text>
+<text x="28" y="60" fill="#516473" font-family="DejaVu Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start">Side view · vertical offsets exaggerated</text>
+<line x1="123.00" y1="270.00" x2="207.00" y2="270.00" stroke="#e3e9ed" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="4 4"/>
+<line x1="548.00" y1="190.00" x2="632.00" y2="190.00" stroke="#e3e9ed" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="4 4"/>
+<line x1="165.00" y1="270.00" x2="590.00" y2="125.00" stroke="#516473" stroke-width="2.3" stroke-linecap="round" stroke-dasharray="7 6" marker-end="url(#grey)"/>
+<line x1="165.00" y1="205.00" x2="590.00" y2="60.00" stroke="#087e82" stroke-width="3" stroke-linecap="round" marker-end="url(#teal)"/>
+<line x1="165.00" y1="270.00" x2="165.00" y2="205.00" stroke="#a6b4bd" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="4 4"/>
+<line x1="156.00" y1="270.00" x2="174.00" y2="270.00" stroke="#a6b4bd" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="156.00" y1="205.00" x2="174.00" y2="205.00" stroke="#a6b4bd" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="590.00" y1="190.00" x2="590.00" y2="125.00" stroke="#a6b4bd" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="4 4"/>
+<line x1="581.00" y1="190.00" x2="599.00" y2="190.00" stroke="#a6b4bd" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="581.00" y1="125.00" x2="599.00" y2="125.00" stroke="#a6b4bd" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="165.00" cy="270.00" r="6" fill="#22313e" stroke="white" stroke-width="1.5"/>
+<circle cx="165.00" cy="205.00" r="6" fill="#087e82" stroke="white" stroke-width="1.5"/>
+<circle cx="590.00" cy="190.00" r="6" fill="#285d9c" stroke="white" stroke-width="1.5"/>
+<circle cx="590.00" cy="125.00" r="6" fill="#285d9c" stroke="white" stroke-width="1.5"/>
+<text x="152" y="295" fill="#22313e" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="600" text-anchor="end">Vore origin</text>
+<text x="152" y="316" fill="#516473" font-family="DejaVu Sans Mono" font-size="14" font-weight="400" text-anchor="end">self.origin</text>
+<text x="152" y="191" fill="#087e82" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="600" text-anchor="end">Missile launch</text>
+<text x="152" y="211" fill="#516473" font-family="DejaVu Sans Mono" font-size="13" font-weight="400" text-anchor="end">missile.origin</text>
+<text x="186" y="250" fill="#516473" font-family="DejaVu Sans, sans-serif" font-size="15" font-weight="600" text-anchor="start">+10</text>
+<text x="567" y="161" fill="#516473" font-family="DejaVu Sans, sans-serif" font-size="15" font-weight="600" text-anchor="start">+10</text>
+<text x="607" y="116" fill="#285d9c" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="600" text-anchor="start">Enemy origin</text>
+<text x="607" y="137" fill="#285d9c" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="400" text-anchor="start">+ (0, 0, 10)</text>
+<text x="607" y="198" fill="#285d9c" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="600" text-anchor="start">Enemy origin</text>
+<text x="310" y="96" fill="#087e82" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="600" text-anchor="start">Initial velocity</text>
+<text x="310" y="117" fill="#087e82" font-family="DejaVu Sans Mono" font-size="15" font-weight="400" text-anchor="start">dir × 400</text>
+<text x="310" y="244" fill="#516473" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="600" text-anchor="start">Direction used for dir</text>
+<text x="310" y="265" fill="#516473" font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="400" text-anchor="start">normalize(enemy + offset − Vore)</text>
+<line x1="54.00" y1="344.00" x2="110.00" y2="344.00" stroke="#516473" stroke-width="2.3" stroke-linecap="round" stroke-dasharray="7 6" marker-end="url(#grey)"/>
+<text x="124" y="350" fill="#516473" font-family="DejaVu Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start">Direction calculation</text>
+<line x1="410.00" y1="344.00" x2="466.00" y2="344.00" stroke="#087e82" stroke-width="3" stroke-linecap="round" marker-end="url(#teal)"/>
+<text x="480" y="350" fill="#087e82" font-family="DejaVu Sans, sans-serif" font-size="15" font-weight="400" text-anchor="start">Parallel velocity vector</text>
+</svg>
