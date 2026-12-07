@@ -7,7 +7,7 @@ weight: 50
 
 A room in Quake may contain a player, several monsters, a moving projectile, a door, and an invisible trigger. Although these objects look and behave differently, the game code represents them using the same mechanism: entities. A monster is an entity configured with properties and functions that implement monster behavior.
 
-We examine the entity fields declared in `defs.qc`, how the engine invokes spawn functions such as `monster_army()`, and how built-in functions such as `setmodel()`, `setsize()`, and `setorigin()` establish an entity's physical properties. We also examine how monsters store references to other entities and register functions that shared game logic can invoke.
+We examine how entities are represented, how map definitions identify spawn functions, and how entity fields describe physical properties, relationships with other entities, and associated functions.
 
 ## A World of Entities
 
@@ -21,16 +21,7 @@ The world geometry represents the fixed structure of the map. It is associated w
 
 ## The Representation of an Entity
 
-The file `defs.qc` declares the entity fields used by the game code. Selected declarations illustrate the different kinds of values an entity can contain. The following are separate excerpts from that file.
-
-```c
-.vector		origin;			// ***
-.float		health;
-.entity 	enemy;
-.void()		think;
-```
-
-Each entity has its own values for these fields. Two Grunts may have the same classname and registered behavior callbacks, but different positions, health, and enemies. A rocket and a Grunt also have the same declared fields available to them, although many of those fields are irrelevant to the rocket.
+The file `defs.qc` declares the entity fields used by the game code. Each entity has its own values for these fields.
 
 The declarations preceding `end_sys_fields` in `defs.qc` define the system fields shared with the engine. These include `origin`, `solid`, `movetype`, `think`, and `nextthink`. Additional fields, such as `th_run` and `movetarget`, are defined for use by the game code. Both groups are accessed in the same way from QuakeC. System fields are not necessarily exclusive to the engine; game code also reads and modifies many of them.
 
@@ -46,7 +37,7 @@ There is no separate monster class, player class, or projectile class in this re
 | `health` | 30 | 100 | Not assigned | Not assigned |
 | `model` | Soldier model | Player model | Missile model | None assigned |
 
-These are representative initial configurations, not immutable properties of entity types. The patrol point's movement type, for example, has the value zero (`MOVETYPE_NONE`) because `movetarget_f()` in `ai.qc` does not assign it a different movement type. The rocket has no classname assigned by `W_FireRocket()`, yet its configured properties and callbacks allow it to function as a projectile.
+These are representative initial configurations, not immutable properties of entity types.
 
 The `classname` field identifies a kind of entity by name. Both the engine and game code make use of this string, but it is not a QuakeC type declaration. Changing a classname does not automatically change the entity's model, movement type, or callbacks.
 
@@ -98,19 +89,7 @@ flowchart TD
 
 *Figure: Loading one ordinary monster from a map. Arrows indicate successive processing steps, not scheduled continuations. Rejected entities, missing functions, and additional initialization are omitted.*
 
-A spawn function establishes the properties needed by the particular kind of entity. For example, after precaching resources, `monster_army()` in `soldier.qc` executes the following statements:
-
-```c
-self.solid = SOLID_SLIDEBOX;
-self.movetype = MOVETYPE_STEP;
-
-setmodel (self, "progs/soldier.mdl");
-
-setsize (self, '-16 -16 -24', '16 16 40');
-self.health = 30;
-```
-
-The map supplies the monster's initial location and optional configuration. The spawn function supplies its model, bounding box, initial health, and other properties. It also registers behavior callbacks and arranges additional initialization. We examine the complete initialization process in *Creating and Starting a Monster*.
+The map supplies the monster's initial location and optional configuration. The spawn function configures the existing entity with its model, bounding box, initial health, and other properties. We examine the complete initialization process in *Creating and Starting a Monster*.
 
 Entities can also be created during gameplay rather than loaded from a map. For example, `W_FireRocket()` in `weapons.qc` begins configuring a new projectile using these statements:
 
@@ -129,9 +108,9 @@ Several entity fields describe an entity's appearance and its spatial and physic
 
 ### Model and Animation Frame
 
-The `model` field identifies the entity's model, and `modelindex` identifies that model in the engine's list of precached models. The `setmodel()` built-in function assigns both fields and establishes initial bounds from the model. Its implementation, `PF_setmodel()` in the engine's `pr_cmds.c`, requires the model to have been precached.
+The `model` field identifies the entity's model, and `modelindex` identifies that model in the engine's list of precached models. The `setmodel()` built-in function assigns both fields. We examine this function in *Creating and Starting a Monster*.
 
-The `frame` field selects an animation frame of the model. Changing this field can display a different pose without changing the entity's identity. An animation frame is not a function and does not describe the monster's complete runtime state. We examine how animation frames are selected through state functions in *Thinking, Time and Animation*.
+The `frame` field selects an animation frame of the model. An animation frame is a pose, not an executable state function. We examine how animation frames are selected through state functions in *Thinking, Time and Animation*.
 
 ### Position, Orientation, and Velocity
 
@@ -145,13 +124,7 @@ A monster also has a `view_ofs` field, which specifies its view offset. Adding t
 
 *Figure: A monster's origin, orientation, and viewing position. The view offset is taken from walking monster initialization; the illustrated pose and yaw are conceptual.*
 
-The `velocity` field represents linear velocity in game-world units per second. Its direction need not match the entity's orientation. For a rocket, `W_FireRocket()` in `weapons.qc` obtains an aiming direction, scales it to establish the velocity, and sets the orientation from that velocity:
-
-```c
-missile.velocity = aim(self, 1000);
-missile.velocity = missile.velocity * 1000;
-missile.angles = vectoangles(missile.velocity);
-```
+The `velocity` field represents linear velocity in game-world units per second. Its direction need not match the entity's orientation.
 
 Ordinary walking and running monsters, however, commonly move through discrete requests to built-in functions such as `walkmove()` and `movetogoal()`. A monster can change its origin without assigning a corresponding forward velocity. The engine mechanisms responsible for such movement are examined in *Running and Chasing*.
 
@@ -173,7 +146,7 @@ The box measures 32 units along each horizontal axis and 64 units vertically. Th
 
 The bounding box participates in movement and collision-related operations. It need not match the precise shape of a model, nor does it automatically change to follow each animation frame.
 
-The engine also maintains `absmin` and `absmax`, absolute bounds used for spatial queries. In `SV_LinkEdict()` in the engine's `world.c`, these are calculated from the origin and relative extents for ordinary monsters, then expanded by one unit in each direction. Consequently, the nominal bounding box and the absolute bounds used for some engine operations are not identical.
+The engine also maintains `absmin` and `absmax`, absolute bounds used for spatial queries. These are derived from the origin and relative extents, but need not correspond exactly to the nominal bounding box. We examine their use in *Walking and Patrolling*.
 
 ### Solidity
 
@@ -187,19 +160,11 @@ The `solid` field describes how an entity participates in collision-related inte
 | `SOLID_SLIDEBOX` | Blocking bounding-box solidity commonly used for players and monsters. |
 | `SOLID_BSP` | Uses BSP-based collision, as used by the world and solid brush-model entities. |
 
-For example, `movetarget_f()` in `ai.qc` configures a patrol point as a trigger and establishes its bounding box and touch callback:
-
-```c
-self.solid = SOLID_TRIGGER;
-self.touch = t_movetarget;
-setsize (self, '-8 -8 -8', '8 8 8');
-```
-
-The patrol point does not need a model or block the monster's movement. The engine can detect contact with its trigger volume and invoke its touch callback. We examine how this contact advances a monster along a patrol route in *Walking and Patrolling*.
+For example, an invisible patrol point uses `SOLID_TRIGGER` to detect contact without blocking ordinary movement.
 
 ### Movement Type
 
-The `movetype` field specifies how the engine processes movement and physics for an entity. In `sv_phys.c`, the engine's `SV_Physics()` function dispatches non-client entities to different physics routines according to their movement type. The following are representative values from `defs.qc`:
+The `movetype` field specifies how the engine processes movement and physics for an entity. The following are representative values from `defs.qc`:
 
 | Constant | Representative use |
 |---|---|
@@ -218,24 +183,9 @@ Movement type is not a high-level behavior. A walking monster can stand, walk, r
 
 ### Health and Damage Eligibility
 
-The `health` field represents the entity's current health. Its initial value is typically established during monster initialization, as in the Grunt example. The separate `takedamage` field controls eligibility for ordinary damage processing.
+The `health` field represents the entity's current health. The separate `takedamage` field controls eligibility for ordinary damage processing. An entity can retain a health value while no longer being eligible to receive ordinary damage.
 
-In `monsters.qc`, `walkmonster_start_go()` assigns a value to `takedamage`:
-
-```c
-self.takedamage = DAMAGE_AIM;
-```
-
-The three values declared in `defs.qc` are `DAMAGE_NO` (not eligible for ordinary damage processing), `DAMAGE_YES` (eligible), and `DAMAGE_AIM` (eligible and considered by the engine's aiming assistance). The latter distinction is implemented in `PF_aim()` in the engine's `pr_cmds.c`.
-
-The shared damage-processing function `T_Damage()` in `combat.qc` begins its processing with the following check:
-
-```c
-if (!targ.takedamage)
-	return;
-```
-
-An entity can therefore retain a health value while no longer being eligible to receive ordinary damage. We examine how health changes and damage invokes monster-specific responses in *Taking Damage and Feeling Pain* and *Dying*.
+The three values declared in `defs.qc` are `DAMAGE_NO` (not eligible for ordinary damage processing), `DAMAGE_YES` (eligible), and `DAMAGE_AIM` (eligible and considered by the engine's aiming assistance). We examine damage processing in *Taking Damage and Feeling Pain* and *Dying*.
 
 ### Entity Flags
 
@@ -249,13 +199,7 @@ The `flags` field holds multiple entity flags, each represented by an individual
 | `FL_FLY` | Identifies an entity for flying-related movement treatment. |
 | `FL_SWIM` | Identifies an entity for swimming-related movement treatment. |
 
-For example, `walkmonster_start_go()` in `monsters.qc` sets the monster flag while preserving any other flags already present:
-
-```c
-self.flags = self.flags | FL_MONSTER;
-```
-
-Setting this flag does not install or execute monster AI. It allows other code to recognize a monster where that distinction matters. For example, `Killed()` in `combat.qc` tests `FL_MONSTER` when updating monster kill accounting.
+Setting `FL_MONSTER` does not install or execute monster AI. It allows other code to recognize a monster where that distinction matters.
 
 The `spawnflags` field is separate from `flags`. Spawn flags commonly originate in map entity definitions and provide configuration interpreted by the engine or spawn functions. Entity flags describe properties and conditions consulted during game execution. Both fields use bit flags, but their meanings are different.
 
@@ -283,21 +227,9 @@ A map can identify relationships between entities using the string fields `targe
 }
 ```
 
-These strings are not entity references. During initialization, game code can resolve the name into an entity reference using the `find()` built-in function. In `monsters.qc`, `walkmonster_start_go()` contains the following assignment when a target name has been supplied through `target`:
+These strings are not entity references. Game code can resolve a name into an entity reference using the `find()` built-in function. A target name need not be unique.
 
-```c
-self.goalentity = self.movetarget = find(world, targetname, self.target);
-```
-
-The call searches for an entity with a matching `targetname`, starting after `world`. If found, the same entity reference is assigned to both `goalentity` and `movetarget`. A target name need not be unique; `find()` returns the first matching entity after the supplied starting entity, or `world` if none is found.
-
-By contrast, `HuntTarget()` in `ai.qc` establishes a monster's enemy as its movement goal:
-
-```c
-self.goalentity = self.enemy;
-```
-
-This assignment changes `goalentity` without changing `movetarget`. Keeping these references separate allows the monster to retain information about its patrol while pursuing an opponent.
+The following figure illustrates how the movement goal may refer to a patrol point while the monster is following a patrol route, or to its enemy while it is pursuing an opponent.
 
 ```mermaid
 flowchart TD
@@ -337,37 +269,27 @@ Entity fields can contain function references. These fields allow different enti
 The system fields in `defs.qc` include the following function-valued fields:
 
 ```c
-.void()		touch;
-.void()		use;
-.void()		think;
+.void()     touch;
+.void()     use;
+.void()     think;
 ```
 
 The `touch` field registers a function responsible for responding to contact with another entity. The `use` field registers a function responsible for responding to activation. The `think` field identifies a function that can be scheduled for execution through the entity thinking mechanism, with its execution time specified by `nextthink`.
 
-These fields are not specific to monsters. A rocket, for example, registers functions for contact handling and removal in `W_FireRocket()` in `weapons.qc`:
-
-```c
-	missile.touch = T_MissileTouch;
-
-// set missile duration
-	missile.nextthink = time + 5;
-	missile.think = SUB_Remove;
-```
-
-The engine has direct mechanisms for invoking `think` and `touch` callbacks. Ordinary target-based invocation of `use`, however, is performed by the game code. For example, `SUB_UseTargets()` in `subs.qc` finds entities by their target names, establishes the appropriate entity context, and invokes their registered use callbacks. Despite its declaration among system fields, `use` is not automatically invoked by the engine whenever an entity is activated.
+The engine has direct mechanisms for invoking `think` and `touch` callbacks. Ordinary target-based invocation of `use`, however, is performed by the game code, for example through `SUB_UseTargets()` in `subs.qc`. Despite its declaration among system fields, `use` is not automatically invoked by the engine whenever an entity is activated.
 
 ### Behavior Callbacks
 
 The game-specific entity fields in `defs.qc` include the following declarations under the comment `monster ai`:
 
 ```c
-.void()		th_stand;
-.void()		th_walk;
-.void()		th_run;
-.void()		th_missile;
-.void()		th_melee;
-.void(entity attacker, float damage)		th_pain;
-.void()		th_die;
+.void()     th_stand;
+.void()     th_walk;
+.void()     th_run;
+.void()     th_missile;
+.void()     th_melee;
+.void(entity attacker, float damage)        th_pain;
+.void()     th_die;
 ```
 
 These are behavior callbacks. They make monster-specific functions available to shared game logic through a common set of fields.
@@ -382,58 +304,13 @@ These are behavior callbacks. They make monster-specific functions available to 
 | `th_pain` | Respond to nonfatal damage when invoked by damage-processing logic. |
 | `th_die` | Respond to fatal damage when invoked by damage-processing logic. |
 
-Not every monster registers all these callbacks. The Grunt, for example, registers the following functions in `monster_army()` in `soldier.qc`:
+Not every monster registers all these callbacks. The Grunt, for example, does not register a melee behavior callback, and its `th_missile` callback initiates a shooting behavior that does not create a missile entity. The field names describe conventional responsibilities rather than enforcing particular attack implementations. These callback fields are not exclusive to monsters: `PutClientInServer()` also registers player-specific pain and death callbacks.
 
-```c
-self.th_stand = army_stand1;
-self.th_walk = army_walk1;
-self.th_run = army_run1;
-self.th_missile = army_atk1;
-self.th_pain = army_pain;
-self.th_die = army_die;
-```
-
-There is no melee behavior callback assigned by this spawn function. The `th_missile` callback initiates the Grunt's shooting behavior, which does not create a missile entity. The field names describe conventional responsibilities rather than enforcing particular attack implementations.
-
-Another type of monster can assign different functions to the same fields. Shared monster AI can then initiate running behavior with `self.th_run()` without needing to name the appropriate monster-specific function. Similarly, `T_Damage()` and `Killed()` in `combat.qc` invoke registered pain and death callbacks, respectively. These callback fields are not exclusive to monsters: `PutClientInServer()` also registers player-specific pain and death callbacks.
-
-### Registered Callbacks and Scheduled Functions
-
-Registering a behavior callback does not initiate the corresponding behavior. A Grunt can retain `army_run1` in its `th_run` field while standing, attacking, or reacting to damage.
-
-A behavior callback can be invoked immediately or its function reference can be assigned to `think` for subsequent execution. For example, `HuntTarget()` in `ai.qc` contains the following assignment:
-
-```c
-self.think = self.th_run;
-```
-
-The assignment copies the function reference from the registered running behavior callback into the `think` field; it does not call the function. `HuntTarget()` also assigns a time to `nextthink`, establishing when the function is scheduled to execute.
-
-```mermaid
-flowchart TD
-    accTitle: Behavior callback and scheduled function
-    accDescr: The th_run and think fields both refer to army_run1 after assigning the behavior callback to think.
-    subgraph M["Grunt entity"]
-        direction TB
-        R["th_run"]
-        T["think"]
-    end
-    F["army_run1()"]
-    R -->|function reference| F
-    T -->|function reference| F
-    classDef field fill:#e8eff7,stroke:#55799c,color:#172b40
-    classDef fn fill:#e3f2eb,stroke:#48816a,color:#183c30
-    class R,T field
-    class F fn
-```
-
-*Figure: Function references after assigning `self.think = self.th_run` for a Grunt. Both fields identify the same function, but serve different purposes. The arrows represent stored references, not function calls or scheduled continuations.*
-
-The registered behavior callback can retain its value while the `think` field changes as the monster progresses through a behavior sequence. We examine this distinction in *Thinking, Time and Animation*.
+Different types of monsters can assign different functions to the same fields. Registered behavior callbacks identify available behaviors rather than the monster's currently scheduled function.
 
 ## Anatomy of a Monster Entity
 
-A monster is an ordinary entity with a particular configuration of entity field values. Its model and animation frame determine its selected visual representation. Its origin, orientation, bounding box, solidity, and movement type describe its physical presence in the world. Other fields describe its combat-related properties, its relationships with other entities, and the functions associated with it.
+A monster is an ordinary entity with a particular configuration of entity field values. The following figure groups selected fields according to their roles.
 
 ```mermaid
 flowchart TD
@@ -466,7 +343,7 @@ flowchart TD
 
 *Figure: Conceptual organization of selected monster entity fields, illustrated with a monster pursuing a player while retaining a patrol point as its movement target. All fields belong to one entity; the groupings are explanatory, not separate structures or classes. Arrows indicate references to other entities or functions.*
 
-These groups overlap in their use. The engine interprets fields such as `movetype` and `solid`, while shared game logic and monster-specific code also read and modify them. Much of the monster's runtime state is distributed across these fields; it is not represented solely by an animation frame, a scheduled function, or a single behavioral state variable.
+Much of the monster's runtime state is distributed across these fields; it is not represented solely by an animation frame, a scheduled function, or a single behavioral state variable. We examine how its functions execute and coordinate animation and game logic in *Thinking, Time and Animation*.
 
 ## Summary
 

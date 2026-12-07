@@ -21,11 +21,9 @@ QuakeC functions execute when invoked by the engine or by other QuakeC functions
 
 These are different ways of initiating execution, not different kinds of function definition. A function can be called immediately on one occasion and scheduled for deferred execution on another.
 
-The engine executes compiled QuakeC through the virtual machine function `PR_ExecuteProgram()` in `pr_exec.c`. For example, `SV_Physics()` in `sv_phys.c` invokes the global `StartFrame()` function at the beginning of server physics processing. When processing individual entities, it also provides opportunities for their scheduled functions to execute. There is no corresponding global function that updates every monster's AI on every engine frame.
+During server physics processing, `SV_Physics()` in `sv_phys.c` processes individual entities and provides opportunities for their scheduled functions to execute. There is no corresponding global function that updates every monster's AI on every engine frame.
 
-Events provide another way for game code to execute. The engine's `SV_Impact()` in `sv_phys.c` and `SV_TouchLinks()` in `world.c` can invoke touch callbacks, establishing `self` and `other` to identify the participating entities. Other callbacks are invoked by the game code itself. For example, `SUB_UseTargets()` in `subs.qc` can invoke a use callback, and `T_Damage()` in `combat.qc` can invoke a pain callback. Such calls need not wait for the affected entity's next scheduled think.
-
-Once a QuakeC function begins executing, an ordinary call such as `ai_stand()` executes as part of that call chain. Assigning a function reference to an entity field, by contrast, does not invoke the referenced function.
+Game events can also initiate execution. For example, contact with another entity or the receipt of damage may cause a callback to execute without waiting for the affected entity's next scheduled think.
 
 ## Thinking
 
@@ -166,7 +164,9 @@ The special syntax is supported by a virtual machine instruction, `OP_STATE`. It
 
 The instruction obtains the entity identified by `self`, sets `nextthink`, changes `frame` if necessary, and assigns the function reference to `think`. Execution then proceeds into the function body. The conceptual expansion above omits the redundant-assignment check for `frame`.
 
-The normal branch schedules execution 0.1 seconds in the future. The GPL engine source also contains an alternative compile-time `FPS_20` branch using 0.05 seconds; the remainder of this chapter assumes the normal branch.
+The normal branch schedules execution 0.1 seconds in the future.[^fps-20]
+
+[^fps-20]: The GPL engine source also contains an alternative compile-time `FPS_20` branch using 0.05 seconds. This chapter assumes the normal branch.
 
 An uninterrupted series of state functions retaining this schedule executes at a nominal rate of ten invocations per second. This does not mean that the engine renders ten frames per second, that physics runs at this rate, or even that every invocation selects a different model frame. It is the default interval established by a state function, and the game code can change it.
 
@@ -186,19 +186,6 @@ void()	army_stand8	=[	$stand8,	army_stand1	] {ai_stand();};
 ```
 
 Each function selects the corresponding standing animation frame and invokes `ai_stand()`. The default continuation of each function is the next function in the sequence. The final function schedules the first, forming a repeating sequence.
-
-```mermaid
-flowchart TD
-    accTitle: Grunt standing default continuations
-    accDescr: Eight standing state functions form a scheduled loop. The middle four functions are represented by a single abbreviated node.
-    A["army_stand1()<br/>$stand1"] -.-> B["army_stand2()<br/>$stand2"]
-    B -.-> C["army_stand3()<br/>$stand3"]
-    C -.-> D["army_stand4() through army_stand7()<br/>$stand4 through $stand7"]
-    D -.-> E["army_stand8()<br/>$stand8"]
-    E -.-> A
-```
-
-*Figure: Default continuation graph for the Grunt's standing behavior sequence. Dashed arrows represent scheduled continuations, normally 0.1 seconds apart. Four intermediate functions are abbreviated, and possible interruptions are omitted.*
 
 There is no explicit loop executing these functions continuously. For a sequence progressing entirely through scheduled thinking, each invocation returns to the engine. The engine invokes the next scheduled function when its think time falls within an applicable server physics frame.
 
@@ -307,18 +294,7 @@ flowchart TD
 
 ### Calling Versus Scheduling
 
-Compare these two illustrative alternatives for beginning the walking behavior:
-
-```c
-self.think = army_walk1;
-self.nextthink = time + 0.1;
-```
-
-```c
-army_walk1();
-```
-
-The first schedules the initial walking state function. The second executes it immediately, selecting its animation frame and establishing its own continuation. Assuming the current time is 10.0 and nothing else changes the schedule, the outcomes differ:
+The following table compares scheduling `army_walk1()` for deferred execution with calling it immediately, assuming the current time is 10.0 and the walking logic does not change the schedule or the global `time`.
 
 | | Scheduling | Immediate call |
 | --- | --- | --- |
@@ -327,9 +303,9 @@ The first schedules the initial walking state function. The second executes it i
 | Next scheduled function after current execution | `army_walk1` | `army_walk2` |
 | Next think time | 10.1 | 10.1 |
 
-The next think time can be identical even though the selected frame, executed game logic, and scheduled function differ. The comparison assumes the walking logic does not alter the global `time` during execution. An immediate call does not suspend the previous behavior sequence so that the engine can resume it later. Resuming it requires game logic to establish the appropriate continuation.
+An immediate call does not suspend the previous behavior sequence so that the engine can resume it later. Resuming it requires game logic to establish the appropriate continuation.
 
-A game event can also replace a continuation after the original think function has returned. For example, shared damage processing can invoke a monster's pain callback, which may initiate a pain behavior sequence. The original scheduled function need not execute first.
+A game event, such as damage invoking a monster's pain callback, can also replace a continuation after the original think function has returned.
 
 ## Changing the Scheduled Time
 
@@ -349,9 +325,9 @@ Conversely, `SUB_CheckRefire()` in `subs.qc` contains the following assignment, 
 
 When the conditions for this assignment are met, the function replaces the scheduled function without changing `nextthink`. We examine refiring in *The Grunt: Shooting at the Player*.
 
-Setting `nextthink` to zero prevents invocation through `SV_RunThink()` until a positive think time is established again. A function that neither establishes a new think time nor calls something that does will ordinarily stop scheduled thinking when it returns, because the engine cleared `nextthink` before invoking it.
+As we saw in `SV_RunThink()`, setting `nextthink` to zero stops scheduled thinking until a positive think time is established again.
 
-The game code can therefore vary the intervals between think invocations, replace a continuation while preserving its timing, or stop scheduled thinking altogether. We examine the use of think-time offsets during monster initialization in *Creating and Starting a Monster*.
+We examine the use of think-time offsets during monster initialization in *Creating and Starting a Monster*.
 
 ## State at Different Levels
 
@@ -367,27 +343,12 @@ The term *state* can refer to several different aspects of a monster. Quake does
 
 A behavior callback such as `th_run` identifies a function that can initiate a behavior, not necessarily one that is currently active. Likewise, `think` identifies the scheduled function, not the function currently executing. Inside an immediate call chain, several state functions may execute before the next scheduled invocation.
 
-Some aspects of behavior do have an explicit representation. For example, `defs.qc` contains the `attack_state` field and the associated constants:
-
-```c
-.float	attack_state;
-
-float	AS_STRAIGHT		= 1;
-float	AS_SLIDING		= 2;
-float	AS_MELEE		= 3;
-float	AS_MISSILE		= 4;
-```
-
-Shared running logic in `ai_run()` examines `attack_state` to determine whether to perform certain operations, including preparing to execute a selected attack or sliding sideways. These values do not enumerate all possible monster behaviors. A monster can be executing any of many state functions while retaining an attack mode. We examine the use of this field in *The Ogre: Choosing Between Attacks*.
+Some aspects of behavior do have an explicit representation, such as the `attack_state` field examined by `ai_run()`. We examine the use of this field in *The Ogre: Choosing Between Attacks*.
 
 The complete runtime state also includes ordinary entity fields such as the current enemy, position, health, and timing-related fields. These values influence the decisions made by state functions and the shared monster AI they invoke.
 
 Behavior sequences and transitions can usefully be understood using a finite state machine model. The literal implementation, however, combines function references, scheduled execution, immediate calls, event handlers, and entity fields. The diagrams in this book distinguish default continuations from possible runtime state transitions rather than assuming a centralized state-dispatch function.
 
 ## Summary
-
-Entities arrange deferred execution by assigning a function reference to `think` and an execution time to `nextthink`. The engine processes this schedule and invokes the function with the appropriate entity context. State functions combine this mechanism with animation by selecting a model frame and establishing a default continuation before executing their bodies.
-
-A behavior sequence progresses through scheduled functions until game logic replaces a continuation, changes its timing, or invokes another state function immediately. This mechanism allows monsters to coordinate animation with movement, perception, combat, and responses to game events without maintaining a continuously executing behavior function.
 
 Having established how the game code is organized, how monsters are represented, and how their functions execute, we are now ready to investigate the implementation of a complete monster. In the next part of the book, *Anatomy of a Monster*, we follow the Knight throughout its lifecycle, examining both its monster-specific code and the shared game logic that implements much of its behavior.
