@@ -81,11 +81,11 @@ float() ShamCheckAttack =
 };
 ```
 
-A melee attack is selected when the enemy is in the `RANGE_MELEE` range category and passes `CanDamage()`. Recall that the range category is calculated using the entities' viewing positions and includes distances less than 120 units. This is not the melee reach of the eventual damage attempt. The implementation of `CanDamage()` is examined in *The Ogre: Throwing a Grenade*.
+As with the Ogre, melee takes priority over missile selection and is not restricted by the attack cooldown. The melee and clear-shot tests use mechanisms examined in *The Ogre: Choosing Between Attacks* and *The Ogre: Throwing a Grenade*.
 
-If the melee conditions fail, the function considers lightning. The attack cooldown must have expired, the enemy must be visible, and the distance between the viewing positions must be no greater than 600 units. A line trace between these positions must hit the enemy and must not report both open space and water. The final `RANGE_FAR` check is redundant given the preceding distance restriction: `range()` returns that category for distances of at least 1000 units.
+The Shambler's selector adds a maximum lightning selection distance of 600 units between the viewing positions. The subsequent `RANGE_FAR` check is redundant given this restriction: `range()` returns that category for distances of at least 1000 units.
 
-Unlike `SoldierCheckAttack()`, the Shambler's selector does not use a random probability to decide whether an eligible ranged attack should be selected. The random value instead determines the interval supplied to `SUB_AttackFinished()`, between two and four seconds. The function establishes the attack cooldown relative to the time of selection, except on Nightmare difficulty, when it does not assign a new deadline. Melee selection precedes the cooldown check and is therefore not restricted by it.
+The interval supplied to `SUB_AttackFinished()` is between two and four seconds, subject to the usual Nightmare exception. Unlike `SoldierCheckAttack()`, there is no probabilistic missile-selection test: the random value determines the cooldown interval, not whether an eligible attack is selected.
 
 ```mermaid
 flowchart TD
@@ -107,7 +107,7 @@ flowchart TD
 
 *Figure: Decision flow within `ShamCheckAttack()`. Arrows indicate control flow, not scheduled continuations. The caller has already checked `enemy_vis`.*
 
-Selection does not begin either attack immediately. The selector assigns `AS_MELEE` or `AS_MISSILE` to `attack_state` and returns. On a subsequent invocation of `ai_run()`, `ai_run_melee()` or `ai_run_missile()` turns the monster toward its enemy. When `FacingIdeal()` succeeds, the applicable behavior callback is invoked and `attack_state` is restored to `AS_STRAIGHT`. Neither pending-attack helper repeats the selection tests. We examine this shared mechanism in *The Ogre: Choosing Between Attacks*.
+The selected attack is pending until the shared running logic invokes the applicable behavior callback, as described in *The Ogre: Choosing Between Attacks*.
 
 ## Attacking With Claws
 
@@ -136,7 +136,7 @@ At other health values, the approximate probabilities are 40% for a smash and 30
 
 ### Smashing With Both Claws
 
-The smash behavior sequence comprises `sham_smash1()` through `sham_smash12()`. These state functions invoke `ai_charge()` to turn toward the enemy and request movement. The tenth state function performs the only damage attempt:
+The smash behavior sequence comprises `sham_smash1()` through `sham_smash12()`. The tenth state function performs the only damage attempt:
 
 ```c
 void() sham_smash10    =[      $smash10,      sham_smash11   ] {
@@ -163,15 +163,11 @@ local float 	ldmg;
 };
 ```
 
-The damage attempt checks that an enemy reference exists, invokes `ai_charge(0)` and calculates the distance between the entities' origins. Even with a requested movement distance of zero, `ai_charge()` invokes `ai_face()` and `movetogoal()`.
-
-The enemy must be within 100 units and pass `CanDamage()`. The requested damage is the sum of three random values multiplied by 40, giving a nominal range of 0–120 and an expected value of approximately 60. The Shambler is both the attacker and inflictor in the call to `T_Damage()`. The impact sound and meat spray effects follow that call.
-
-The damage attempt occurs nominally 0.9 seconds after the first state function. Whether it succeeds or returns early, its default continuation is `sham_smash11()`. The sequence subsequently returns to running at 1.2 seconds, assuming uninterrupted execution.
+The enemy must be within 100 units, measured between the entities' origins, and pass `CanDamage()`. The requested damage is the sum of three random values multiplied by 40, giving a nominal range of 0–120 and an expected value of approximately 60.
 
 ### Swiping With a Claw
 
-The left and right claw behavior sequences each contain nine state functions. They use different animation frames and requested movement distances, but both invoke the same damage function in their seventh state function. These are the relevant declarations in `shambler.qc`:
+The left and right claw behavior sequences each contain nine state functions. Both invoke `ShamClaw()` in their seventh state function:
 
 ```c
 void() sham_swingl7 =[      $swingl7,      sham_swingl8   ] {ai_charge(5); ShamClaw(250);};
@@ -207,11 +203,9 @@ local float 	ldmg;
 };
 ```
 
-Each damage attempt requests a further 10 units of movement before measuring the distance to the enemy. The reach is again 100 units, but the damage calculation multiplies the sum of three random values by 20, giving a nominal range of 0–60 and an expected value of approximately 30.
+The melee reach is again 100 units, but the damage calculation multiplies the sum of three random values by 20, giving a nominal range of 0–60 and an expected value of approximately 30. The `side` argument affects only the meat spray effect; both swipes attempt to damage `self.enemy`.
 
-The `side` argument determines the direction and magnitude of the initial velocity supplied to `SpawnMeatSpray()`, using the Shambler's right vector. It does not determine the damage or select an entity on that side of the monster. Like the smash, this attack attempts to damage `self.enemy`, not entities intersecting the animated claws.
-
-An important difference is that `ShamClaw()` does not invoke `CanDamage()`. A swipe checks the enemy's distance when damage is attempted but does not explicitly check for an intervening obstruction. Although the initial melee selection included `CanDamage()`, the enemy or the surrounding geometry may have changed since then.
+Unlike the smash, `ShamClaw()` does not invoke `CanDamage()`. Although the initial melee selection included this test, a swipe does not explicitly check for an intervening obstruction when damage is attempted.
 
 The following table compares the damage attempts in several melee implementations. The reach is measured between the entities' origins in each case.
 
@@ -223,7 +217,7 @@ The following table compares the damage attempts in several melee implementation
 | `sham_smash10()` | 100 | Yes |
 | `ShamClaw()` | 100 | No |
 
-The differences are in the damage attempts themselves, not merely the animation sequences. The absence of an obstruction test in `ShamClaw()` permits the code to call `T_Damage()` when a smash at the same positions would fail its `CanDamage()` test.
+A swipe can therefore call `T_Damage()` when a smash at the same positions would fail its `CanDamage()` test.
 
 > **🔴 EDITORIAL — EXPERIMENT:** Arrange a thin obstruction between the Shambler and its enemy after melee selection, with their origins still within 100 units. Compare swipe and smash damage attempts; record the results of `CanDamage()` and the calls to `T_Damage()`.
 
@@ -263,7 +257,7 @@ flowchart TD
 
 These continuations bypass `ai_run()`, `ShamCheckAttack()` and `sham_melee()`. Neither the original melee range category nor the initial `CanDamage()` test is reexamined. The decision to continue also does not depend on whether the preceding damage attempt succeeded. Each new swipe nevertheless performs its own distance check in `ShamClaw()`.
 
-This resembles the Grunt's refire mechanism described in *The Grunt: Shooting at the Player*. Here, the continuation replacement is implemented directly and alternates between different behavior sequences rather than repeating the same one.
+This resembles the Grunt's refire mechanism described in *The Grunt: Shooting at the Player*. Unlike the Grunt's limited Nightmare refire, however, the Shambler can repeatedly alternate between different behavior sequences on any difficulty. There is no explicit limit on the number of successive swipes. A longer melee behavior is constructed by chaining shorter behavior sequences.
 
 | Property | Smash | Claw swipe |
 | --- | ---: | ---: |
@@ -273,8 +267,6 @@ This resembles the Grunt's refire mechanism described in *The Grunt: Shooting at
 | Nominal requested damage | 0–120 | 0–60 |
 | Expected requested damage | 60 | 30 |
 | May schedule another swipe | No | Yes |
-
-The smash attempts more damage in a single sequence. The swipes attempt damage sooner and may sustain melee behavior without another attack-selection decision.
 
 ## Preparing and Discharging Lightning
 
@@ -298,9 +290,7 @@ o.think = SUB_Remove;
 };
 ```
 
-The state declaration schedules `sham_magic4()` 0.1 seconds later. Adding 0.2 to `nextthink` extends this interval to 0.3 seconds without adding another state function.
-
-The function also creates an entity using `spawn()`, retains a reference in the Shambler's `owner` field and assigns the model `progs/s_light.mdl`. Its origin and orientation are copied from the Shambler. The effect entity is not configured as a damaging projectile; its scheduled function is `SUB_Remove()`, which removes it 0.7 seconds after creation.
+The adjustment to `nextthink` extends the interval before `sham_magic4()` from 0.1 to 0.3 seconds. The preparation effect is a separate entity with the model `progs/s_light.mdl`, positioned and oriented like the Shambler at creation. The Shambler retains its reference in `owner`, while the effect entity has its own removal scheduled through `SUB_Remove()` for 0.7 seconds after creation.
 
 The following state functions control the effect's animation and begin the discharge:
 
@@ -323,9 +313,7 @@ sound (self, CHAN_WEAPON, "shambler/sboom.wav", 1, ATTN_NORM);
 };
 ```
 
-Notice that the state declarations select animation frames for the Shambler, while the assignments to `self.owner.frame` select animation frames for the separate entity. The entity does not advance its own animation sequence. The Shambler also sets `EF_MUZZLEFLASH` to request a transient lighting effect.
-
-In `sham_magic6()`, the Shambler removes the effect entity explicitly, invokes `CastLightning()` and plays the discharge sound. If the Shambler enters a pain or death behavior before reaching this function, the effect still has its independently scheduled removal.
+The Shambler controls the effect entity's animation through `self.owner.frame` and requests transient lighting through `EF_MUZZLEFLASH`. In `sham_magic6()`, it explicitly removes the effect, invokes `CastLightning()` and plays the discharge sound. If pain or death interrupts preparation, the effect still has its independently scheduled removal.
 
 The remaining state functions are:
 
@@ -342,9 +330,7 @@ if (skill == 3)
 void() sham_magic12    =[      $magic12,      sham_run1	   ] {};
 ```
 
-The default continuation of `sham_magic6()` is `sham_magic9()`. Although the model frame declarations include `$magic7` and `$magic8`, neither has an associated state function in this sequence. They are skipped.
-
-The discharge begins nominally 0.7 seconds after the attack starts. Three invocations of `CastLightning()` occur at intervals of 0.1 seconds, with a fourth on Nightmare (`skill == 3`). The Shambler returns to running at 1.2 seconds if the sequence is not interrupted.
+The sequence skips `$magic7` and `$magic8` and invokes `CastLightning()` three times, or four on Nightmare (`skill == 3`). The timeline shows the timing of the preparation effect, discharges and return to running.
 
 ![Vertical timeline showing ten lightning state functions, the extended preparation interval, the preparation effect's lifetime and three discharges plus a fourth on Nightmare.](figures/lightning-timeline.svg)
 
@@ -483,7 +469,7 @@ If the entity hit by the first trace is damageable, the function generates parti
 
 The function is not restricted to the Shambler's enemy. Another monster in a damage trace's path can receive damage instead. The traces may terminate before the displayed lightning endpoint. If the three traces hit different damageable entities, each can receive its own damage call.
 
-There is a subtle qualification to the duplicate-hit checks: `e1` and `e2` are assigned from the shared global `trace_ent` *after* the preceding calls to `T_Damage()`. Damage processing can invoke other game logic, including death callbacks and map target activation. The saved entity reference is therefore not guaranteed to remain the original trace result if that logic performs another line trace. The code should not be described as guaranteeing exactly one damage call per entity per discharge under all circumstances.
+**Technical aside: Shared trace globals.** There is a subtle qualification to the duplicate-hit checks: `e1` and `e2` are assigned from the shared global `trace_ent` *after* the preceding calls to `T_Damage()`. Damage processing can invoke other game logic, including death callbacks and map target activation. The saved entity reference is therefore not guaranteed to remain the original trace result if that logic performs another line trace. The code should not be described as guaranteeing exactly one damage call per entity per discharge under all circumstances.
 
 ### The Offset Calculation
 
@@ -581,8 +567,6 @@ A rocket also attempts direct impact damage. The impacted entity is excluded fro
 ```
 
 The nominal direct impact damage is 100–120, reduced to 50–60 if `other` is a Shambler and the direct damage branch executes. The subsequent call to `T_RadiusDamage()` excludes `other`. A Shambler struck directly does not receive both direct and radius damage from this rocket impact.
-
-There is also an equivalent classname check in `T_BeamDamage()` in `combat.qc`. Despite its name, this function uses `findradius()` and `CanDamage()`, rather than the three line traces of `LightningDamage()`. No call sites for `T_BeamDamage()` occur in the GPL QuakeC source.
 
 The resistance is not a general modifier in `T_Damage()`. Neither ordinary shotgun damage nor the `LightningDamage()` path applies this Shambler-specific reduction. Its resistance is a property implemented at particular damage-producing call sites, rather than through a dedicated field on the monster entity.
 

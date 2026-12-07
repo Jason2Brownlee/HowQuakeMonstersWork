@@ -7,7 +7,7 @@ weight: 70
 
 A Fiend can close the distance to its enemy by leaping through the air. Unlike a claw attack, which attempts damage at particular points in an animation, a leap can cause damage whenever the moving monster collides with a damageable entity.
 
-The implementation in `demon.qc` combines attack selection in `DemonCheckAttack()`, the state functions of the leap behavior sequence, and the touch callback `Demon_JumpTouch()`. The engine moves the airborne monster and reports collisions, while QuakeC determines whether those collisions cause damage and when the monster should resume running.
+The implementation in `demon.qc` combines attack selection in `DemonCheckAttack()`, the state functions of the leap behavior sequence, and the touch callback `Demon_JumpTouch()`. The engine moves the airborne monster and reports collisions, while QuakeC determines whether those collisions cause damage and whether they should replace the scheduled continuation of the leap behavior sequence.
 
 ## A Missile Attack Without a Projectile
 
@@ -71,23 +71,7 @@ Selecting an attack assigns `AS_MELEE` or `AS_MISSILE` to `attack_state`; it doe
 
 The Fiend-specific selector does not examine `attack_finished`, require `enemy_infront`, or perform the attack-path trace used by the generic `CheckAttack()`. Its initial selection is subject to line-of-sight visibility, but it does not test the proposed leap trajectory for obstructions.
 
-### Selecting a Claw Attack
-
-`CheckDemonMelee()` uses the range category calculated by shared monster AI:
-
-```c
-float()	CheckDemonMelee =
-{
-	if (enemy_range == RANGE_MELEE)
-	{	// FIXME: check canreach
-		self.attack_state = AS_MELEE;
-		return TRUE;
-	}
-	return FALSE;
-};
-```
-
-As described in *Finding an Enemy*, `RANGE_MELEE` indicates a distance of less than 120 game-world units between viewing positions. It does not establish that a claw attack will hit. The actual damage attempt performs its own spatial checks.
+`CheckDemonMelee()` uses the range category calculated by shared monster AI, accepting a claw attack when `enemy_range == RANGE_MELEE`. As described in *Finding an Enemy*, `RANGE_MELEE` indicates a distance of less than 120 game-world units between viewing positions. It does not establish that a claw attack will hit. The actual damage attempt performs its own spatial checks.
 
 ### Selecting a Leap
 
@@ -148,10 +132,6 @@ If both vertical tests pass, the function calculates the displacement between th
 | 100 through 200 units, inclusive | Accept the leap. |
 | Greater than 200 units | Accept with approximately 10% probability. |
 
-![Step plot showing zero acceptance below 100 units, full acceptance from 100 to 200 inclusive, and approximately ten percent acceptance beyond 200.](figures/leap-horizontal-distance.svg)
-
-*Figure: Horizontal distance conditions in `CheckDemonJump()`, conditional on the vertical tests passing. Filled markers indicate included endpoints; open markers indicate excluded endpoints.*
-
 There is no hard maximum horizontal distance in this function. Beyond 200 units, the random test is performed on each eligible invocation, not once per encounter. These probabilities describe the distance test, not the probability of the Fiend leaping on an arbitrary engine frame. Other conditions, including visibility and the earlier melee test, govern whether the function is reached.
 
 In particular, the melee selection and leap selection use different measurements. An enemy can satisfy the leap geometry but still be selected for a claw attack because `CheckDemonMelee()` is evaluated first.
@@ -177,57 +157,11 @@ flowchart TD
 
 *Figure: Decision flow of `DemonCheckAttack()` and its two spatial tests. Arrows represent control flow, not scheduled continuations. The initial visibility test in `CheckAnyAttack()` is omitted.*
 
-### Initiating the Selected Attack
-
-The mechanism for initiating a pending attack is shared with the Ogre, as described in *The Ogre: Choosing Between Attacks*.
-
-When a leap is selected, `ai_run()` returns without requesting its ordinary goal-directed movement. The running state function has already established its default continuation. On a subsequent invocation, `ai_run()` sees `AS_MISSILE` and invokes `ai_run_missile()`, which turns the monster toward its enemy. Once `FacingIdeal()` succeeds, the function immediately invokes `self.th_missile()` and resets `attack_state` to `AS_STRAIGHT`.
-
-For the Fiend, this invokes `demon1_jump1()`. A claw attack is initiated through `ai_run_melee()` in the same manner. Neither pending-attack path repeats the original attack-selection tests. In particular, the Fiend can begin a leap after its enemy has moved out of the region in which the leap was selected.
+The shared pending-attack mechanism described in *The Ogre: Choosing Between Attacks* initiates the selected attack through `ai_run_melee()` or `ai_run_missile()`, the latter invoking `demon1_jump1()` for the Fiend.
 
 ## Attacking With Claws
 
-The melee behavior entry point `Demon_MeleeAttack()` invokes `demon1_atta1()`. The 15 state functions of the claw behavior sequence use `ai_charge()` to request movement and include two damage attempts. The following nonconsecutive state functions in `demon.qc` identify those attempts:
-
-```c
-void()	demon1_atta5	=[	$attacka5,		demon1_atta6	] {ai_charge(2); Demon_Melee(200);};
-void()	demon1_atta11	=[	$attacka11,		demon1_atta12] {Demon_Melee(-200);};
-```
-
-The fifth state function invokes `Demon_Melee(200)` and the eleventh invokes `Demon_Melee(-200)`, nominally 0.4 and 1.0 seconds after entering the sequence. The final state function schedules `demon1_run1()`.
-
-Both damage attempts use the monster-specific function `Demon_Melee()`:
-
-```c
-void(float side)	Demon_Melee =
-{
-	local	float	ldmg;
-	local vector	delta;
-
-	ai_face ();
-	walkmove (self.ideal_yaw, 12);	// allow a little closing
-
-	delta = self.enemy.origin - self.origin;
-
-	if (vlen(delta) > 100)
-		return;
-	if (!CanDamage (self.enemy, self))
-		return;
-
-    sound (self, CHAN_WEAPON, "demon/dhit2.wav", 1, ATTN_NORM);
-	ldmg = 10 + 5*random();
-	T_Damage (self.enemy, self, self, ldmg);
-
-	makevectors (self.angles);
-	SpawnMeatSpray (self.origin + v_forward*16, side * v_right);
-};
-```
-
-The function turns toward the enemy and attempts a movement step of 12 units in the desired yaw direction before measuring the distance between origins. The step need not succeed. Damage requires a distance no greater than 100 units and a successful `CanDamage()` check, which tests whether damage can reach the enemy through the world. The latter function was examined in *The Ogre: Throwing a Grenade*.
-
-If these tests pass, the Fiend requests a hit sound, calculates base damage of 10–15 points, and invokes `T_Damage()`. The `side` argument affects the lateral velocity passed to `SpawnMeatSpray()`, a visual effect. It does not select a different damage recipient or define the direction of a claw collision.
-
-The mechanism resembles the melee attacks in *Swinging a Sword*, although the Fiend has a greater melee reach (100 rather than 60 units) and a different damage expression. Both approaches make damage attempts from scheduled state functions. The leap, by contrast, delivers damage through contact with the moving monster.
+The claw behavior sequence uses `ai_charge()` to request movement and includes two damage attempts through the monster-specific function `Demon_Melee()`. The function turns toward the enemy and directly invokes `walkmove (self.ideal_yaw, 12)` to attempt a movement step of 12 units in the desired yaw direction before measuring the distance between origins. The step need not succeed. Damage requires a distance no greater than 100 units and a successful `CanDamage()` check after movement. If these tests pass, the Fiend calculates base damage of 10–15 points and invokes `T_Damage()`. Like the Knight's melee attacks in *Swinging a Sword*, the claw attack makes damage attempts from scheduled state functions. The leap, by contrast, delivers damage through contact with the moving monster.
 
 ## Launching Into the Air
 
@@ -332,21 +266,7 @@ The airborne branch precedes `SV_RunThink()`. When the launch state function exe
 
 ### The Leap Trajectory
 
-The gravity operation in `SV_AddGravity()` is:
-
-```c
-ent->v.velocity[2] -= ent_gravity * sv_gravity.value * host_frametime;
-```
-
-Gravity changes the vertical velocity according to the engine frame time, `host_frametime`. With default gravity of 800 units/s² and the default entity gravity multiplier of 1, the Fiend's upward velocity gradually becomes negative. In unobstructed movement, gravity does not directly alter the horizontal velocity.
-
-An idealized continuous-motion calculation for an upright Fiend gives the horizontal displacement and height above the launch position at time $t$:
-
-$$
-x(t) = 600t, \qquad z(t) = 250t - 400t^2
-$$
-
-The Fiend would reach a maximum height of about 39.1 units after 0.3125 seconds and return to its launch height after 0.625 seconds, with a horizontal displacement of 375 units. This is not an exact prediction of its in-game movement. The engine applies gravity before each discrete movement update, the launch raises the origin by one unit, and collisions and differences in floor height affect the trajectory.
+With default gravity of 800 units/s² and the default entity gravity multiplier of 1, the Fiend's upward velocity gradually becomes negative. In unobstructed movement, gravity does not directly alter the horizontal velocity. The resulting idealized continuous-motion trajectory is parabolic, but the engine applies gravity before each discrete movement update, and collisions and differences in floor height affect the actual trajectory.
 
 ![Velocity vector diagram showing forward and upward components and their resultant, followed by an idealized parabolic trajectory with its apex and return to launch height labeled.](figures/leap-launch-and-trajectory.svg)
 
@@ -477,8 +397,6 @@ float(entity e) checkbottom			= #40;		// true if self is on ground
 ```
 
 The engine implements it in `PF_checkbottom()` in `WinQuake/pr_cmds.c`, which calls `SV_CheckBottom()` in `WinQuake/sv_move.c`. As examined in *Running and Chasing*, this function tests floor support beneath the bounding box.
-
-If the points one unit below all four bottom corners are solid world, the check succeeds immediately. Otherwise, the engine traces down from the midpoint and four corners, using twice `STEPSIZE` as the trace distance (36 units in this engine). It rejects missing support or a corner support height more than `STEPSIZE` (18 units) below the midpoint's support height.
 
 The query is distinct from `FL_ONGROUND`. During collision handling, `SV_FlyMove()` can set that flag and assign `groundentity` when a collision plane has a vertical normal component greater than 0.7 and belongs to a `SOLID_BSP` entity. This happens before `SV_Impact()` invokes the touch callback. The Fiend may have contacted a floor surface without having sufficient support across its bounding box.
 
@@ -611,26 +529,7 @@ Suppose the Fiend contacts the player at sufficient speed while it lacks floor s
 
 The Fiend's leap is implemented across several parts of its runtime state. `attack_state` describes a pending attack before the behavior begins. `velocity` and `flags` influence airborne movement, `touch` identifies the collision response, and `think` and `nextthink` determine how the behavior sequence progresses. No single field identifies all aspects of the leap.
 
-## Another Leaping Monster: The Rottweiler
-
-The Rottweiler in `dog.qc` uses nearly the same mechanism. `DogCheckAttack()` prefers melee and otherwise uses `CheckDogJump()` to select a leap. The vertical conditions are identical, but the horizontal distance test accepts only distances from 80 through 150 units, inclusive.
-
-The launch takes place in `dog_leap2()`, which registers `Dog_JumpTouch()`, raises the origin, assigns velocity, and clears `FL_ONGROUND`. The principal differences are in the values used by the two implementations:
-
-| Property | Fiend | Rottweiler |
-|---|---:|---:|
-| Forward velocity component | 600 | 300 |
-| Upward velocity component | 250 | 200 |
-| Speed required for damage | Greater than 400 | Greater than 300 |
-| Base leap damage | 40–50 | 10–20 |
-
-The velocity and speed values are in game-world units per second. Both monsters use the same floor-support checks in their touch callbacks. When support is sufficient, however, `Dog_JumpTouch()` schedules `dog_run1()` directly rather than a separate completion sequence. The Rottweiler's final airborne state function is self-repeating:
-
-```c
-void() dog_leap9	=[	$leap9,		dog_leap9	] {};
-```
-
-There is no three-second fallback in this state function. The underlying approach is shared conceptually, although the leap-specific selection, launch, damage and recovery logic is duplicated in monster-specific code rather than implemented through a common jumping function.
+The Rottweiler in `dog.qc` uses nearly the same mechanism. Its leap also assigns velocity, clears `FL_ONGROUND`, and registers a touch callback that attempts damage on contact and uses floor-support checks to determine how the behavior should continue. The underlying approach is shared conceptually, although the leap-specific selection, launch, damage and recovery logic is duplicated in monster-specific code rather than implemented through a common jumping function.
 
 ## Summary
 

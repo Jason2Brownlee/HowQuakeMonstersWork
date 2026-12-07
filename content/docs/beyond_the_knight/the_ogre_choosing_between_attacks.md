@@ -7,7 +7,7 @@ weight: 30
 
 The Ogre attacks nearby enemies with a chainsaw and more distant enemies with grenades. During pursuit, it can stop advancing, turn toward its enemy and then begin either attack. How does it choose which attack to perform, and how does it retain that decision while turning?
 
-We examine `OgreCheckAttack()` in `fight.qc`, the `attack_state` entity field and the shared monster AI functions `ai_run_melee()`, `ai_run_missile()` and `FacingIdeal()`. We then follow the Ogre's two chainsaw behavior sequences to see how a selected attack becomes a series of movement requests and damage attempts.
+We examine `OgreCheckAttack()` in `fight.qc`, the `attack_state` entity field and the shared monster AI functions `ai_run_melee()`, `ai_run_missile()` and `FacingIdeal()`. We focus on how an attack decision is retained across subsequent executions of `ai_run()` until the appropriate behavior callback is invoked. The Ogre's two chainsaw behavior sequences illustrate the execution of a selected attack.
 
 ## Attack Behavior Callbacks
 
@@ -98,7 +98,7 @@ float() OgreCheckAttack =
 
 The first branch considers a melee attack. The shared global `enemy_range`, calculated by `ai_run()`, must contain `RANGE_MELEE`. As described in *Finding an Enemy*, this range category corresponds to a distance of less than 120 game-world units between the entities' viewing positions.
 
-The function also requires `CanDamage(self.enemy, self)` to succeed. For an ordinary player or monster, `CanDamage()` in `combat.qc` traces from the Ogre's origin to the enemy's origin and, if necessary, to four positions offset horizontally from it. These line traces ignore ordinary non-brush-model entities. At least one trace must reach its destination without obstruction. We examine the function more fully in *The Ogre: Throwing a Grenade*.
+The function also requires `CanDamage(self.enemy, self)` in `combat.qc` to succeed, establishing that damage is spatially possible. We examine the function more fully in *The Ogre: Throwing a Grenade*.
 
 If both conditions hold, `OgreCheckAttack()` assigns `AS_MELEE` to `attack_state` and returns `TRUE`. It does not invoke `th_melee`. The selected attack has been recorded, but its behavior sequence has not begun.
 
@@ -112,13 +112,7 @@ These are attack path checks, distinct from the line-of-sight visibility and `Ca
 
 After another cooldown check, `OgreCheckAttack()` rejects `RANGE_FAR`, corresponding to distances of 1,000 units or greater between viewing positions. The remaining range categories are accepted if the preceding conditions succeed.
 
-### An Unused Attack Chance
-
-The local variable `chance` is assigned 0.10 for `RANGE_NEAR`, 0.05 for `RANGE_MID`, and zero otherwise. Unlike `SoldierCheckAttack()`, examined in *The Grunt: Shooting at the Player*, this function never tests the calculated chance against a random value. In fact, it never reads the variable.
-
-Instead, execution proceeds directly to the assignment of `AS_MISSILE`, the call to `SUB_AttackFinished()` and the return of `TRUE`. Thus, once all the preceding checks succeed, the Ogre selects a missile attack. The assigned values do not establish attack probabilities. Even the zero assignment does not prevent selection if the melee branch failed and the remaining checks passed.
-
-The random value in `SUB_AttackFinished (1 + 2*random())` controls the cooldown duration, not whether the attack is selected. The unused variable is an observable property of the GPL QuakeC v1.01 implementation; its original purpose cannot be established from this function alone.
+Unlike `SoldierCheckAttack()`, examined in *The Grunt: Shooting at the Player*, `OgreCheckAttack()` assigns values to `chance` but never reads the variable. No random attack-selection test occurs. Once all the preceding checks succeed, the Ogre assigns `AS_MISSILE` to `attack_state`, establishes the cooldown and returns `TRUE` without invoking `th_missile`. The random value in `SUB_AttackFinished (1 + 2*random())` controls the cooldown duration, not whether the attack is selected.
 
 ```mermaid
 flowchart TD
@@ -137,24 +131,11 @@ flowchart TD
     F -->|No| G["attack_state = AS_MISSILE<br/>Set cooldown; return TRUE"]
 ```
 
-*Figure: The Ogre's attack selection decision flow. Arrows represent decision flow rather than scheduled continuations. Repeated visibility and cooldown checks and the unused assignments to `chance` are omitted. Neither successful outcome begins an attack behavior sequence.*
+*Figure: The Ogre's attack selection decision flow. Arrows represent decision flow rather than scheduled continuations. Repeated visibility and cooldown checks are omitted. Neither successful outcome begins an attack behavior sequence.*
 
 ### The Missile Attack Cooldown
 
-The field `attack_finished` contains an absolute game-time threshold. The selector rejects a missile attack while `time < self.attack_finished`. The shared function `SUB_AttackFinished()` in `subs.qc` establishes this threshold:
-
-```c
-void(float normal) SUB_AttackFinished =
-{
-	self.cnt = 0;		// refire count for nightmare
-	if (skill != 3)
-		self.attack_finished = time + normal;
-};
-```
-
-Outside Nightmare difficulty (Nightmare corresponds to `skill == 3`), the Ogre's call with `1 + 2*random()` establishes a cooldown of approximately one to three seconds, measured from attack selection. On Nightmare, the function does not update `attack_finished`. It resets `cnt` regardless of difficulty; the Grunt's use of this field for refire is covered in *The Grunt: Shooting at the Player*.
-
-The cooldown begins before the grenade attack sequence starts, not when the grenade is launched or the sequence finishes. Similarly, `HuntTarget()` calls `SUB_AttackFinished(1)` when preparing a monster to hunt, as discussed in *Waking Up and Hunting*. Neither cooldown prevents melee selection by `OgreCheckAttack()`.
+The Ogre establishes a normal missile attack cooldown of one to three seconds when selecting the attack, using `SUB_AttackFinished (1 + 2*random())`. As with the Grunt, this cooldown is not assigned on Nightmare. The earlier melee branch is unaffected.
 
 ## Retaining the Selected Attack
 
@@ -344,7 +325,7 @@ void() ogre_melee =
 };
 ```
 
-This function makes a second decision. Rather than choosing between melee and missile attacks, it chooses between two melee behavior sequences: smash and swing. Each is selected with approximately equal probability. Unlike the unused `chance` variable in `OgreCheckAttack()`, the random value is actually tested here.
+This function makes a second decision. Rather than choosing between melee and missile attacks, it chooses between two melee behavior sequences: smash and swing. Each is selected with approximately equal probability.
 
 The decision is followed by an immediate call to the first state function of the chosen sequence. There is no additional entity field storing the choice. The state function establishes the animation frame and scheduled continuation for the chosen sequence.
 
@@ -352,39 +333,11 @@ The decision is followed by an immediate call to the first state function of the
 
 Both chainsaw behavior sequences contain 14 state functions. They request movement, play a chainsaw sound, make repeated damage attempts and eventually schedule a return to running. The associated animation sequences are named `$swing1` through `$swing14` and `$smash1` through `$smash14`.
 
-The first swing state function in `ogre.qc` requests movement and plays the attack sound:
-
-```c
-void() ogre_swing1	=[	$swing1,		ogre_swing2	] {ai_charge(11);
-sound (self, CHAN_WEAPON, "ogre/ogsawatk.wav", 1, ATTN_NORM);
-};
-```
-
-In `ogre_swing5()` through `ogre_swing11()`, the state functions invoke `chainsaw()` and then add a random amount of up to 25 degrees directly to `angles_y`. For example:
-
-```c
-void() ogre_swing6	=[	$swing6,		ogre_swing7	] {chainsaw(200);self.angles_y = self.angles_y + random()* 25;};
-```
-
-The smash sequence plays the same sound in its first state function, but invokes `chainsaw()` in `ogre_smash6()` through `ogre_smash11()`, one fewer damage attempt than the swing. Several smash state functions explicitly invoke `ai_charge()` before calling `chainsaw()`. The smash sequence does not contain the equivalent direct randomized yaw changes.
-
-The smash sequence also varies its timing. The following two consecutive state functions contain a scheduling adjustment and an unusual call to `ai_charge()`:
-
-```c
-void() ogre_smash11	=[	$smash11,		ogre_smash12 ] {ai_charge(2); chainsaw(0);
-self.nextthink = self.nextthink + random()*0.2;};	// slight variation
-void() ogre_smash12	=[	$smash12,		ogre_smash13 ] {ai_charge();};
-```
-
-The body of `ogre_smash11()` adds `random()*0.2` to its already established `nextthink`, increasing the interval before `ogre_smash12()` executes by up to approximately 0.2 seconds. The following state function invokes `ai_charge()` without specifying its distance argument. The source does not establish an explicit requested movement distance for that call.
-
-> **🔴 EDITORIAL — SOURCE:** Inspect the GPL QuakeC compiler and generated instructions for the argument omitted in `ogre_smash12()`. Verify the resulting argument in the virtual machine before assigning a movement distance to this state function. Do not treat the omitted argument as zero.
+The swing invokes `chainsaw()` in `ogre_swing5()` through `ogre_swing11()`, while the smash invokes it in `ogre_smash6()` through `ogre_smash11()`, one fewer damage attempt than the swing. Several smash state functions explicitly invoke `ai_charge()` before calling `chainsaw()`. The timeline compares these operations, the direct yaw changes in the swing and the extra scheduling delay in the smash.
 
 ![Two vertically stacked chainsaw behavior timelines showing the fourteen swing and smash state functions, explicit movement requests, damage attempts, meat spray arguments, yaw changes and the extra smash delay.](figures/chainsaw-timelines.svg)
 
 *Figure: Operations associated with the Ogre's swing and smash behavior sequences. Columns correspond to state functions and their associated animation frames, not engine frames. Values in the `ai_charge()` row show only explicit requests in the state-function body; each `chainsaw()` call can request another 10 units. Damage markers identify attempts, not confirmed hits. The added delay after smash state function 11 is shown symbolically, not to scale.*
-
-With the ordinary 0.1-second interval between state functions and no interruptions, the first swing damage attempt occurs about 0.4 seconds after the attack begins, and the last about 1.0 seconds after it begins. The corresponding times for the smash are 0.5 and 1.0 seconds. Both sequences select the same number of animation frames, but the swing normally returns to running after approximately 1.4 seconds and the smash after approximately 1.4–1.6 seconds. These times describe the scheduling implied by the source, not measurements from the game.
 
 > **🔴 EDITORIAL — EXPERIMENT:** Generate contact sheets of the original Ogre model's swing and smash animation frames, aligned with the state-function timeline. Verify the physical motions in-game and confirm the asset publication permissions before including the contact sheets.
 
@@ -432,13 +385,7 @@ The function first checks for an enemy reference and invokes `CanDamage()` to de
 
 If the initial checks succeed, `chainsaw()` invokes `ai_charge(10)`. As described in *Swinging a Sword*, `ai_charge()` invokes `ai_face()` and requests goal-directed movement through the `movetogoal()` built-in function. The requested movement distance does not necessarily correspond to the actual displacement.
 
-Some state functions already invoke `ai_charge()` explicitly. For example, `ogre_smash8()` in `ogre.qc` performs both operations:
-
-```c
-void() ogre_smash8	=[	$smash8,		ogre_smash9	] {ai_charge(10); chainsaw(0);};
-```
-
-This requests 10 units of movement directly and, if the checks in `chainsaw()` succeed, a further 10 units. Other state functions rely on `chainsaw()` for their movement request.
+Some state functions already invoke `ai_charge()` explicitly. These can make a second movement request through `chainsaw()` if its initial checks succeed. Other state functions rely on `chainsaw()` for their movement request.
 
 After the internal movement request, `chainsaw()` calculates the distance between the Ogre's origin and its enemy's origin. If it exceeds 100 units, the function returns. The Ogre's chainsaw has a different melee reach from the 60-unit reach used by `ai_melee()` and `ai_melee_side()`.
 
@@ -452,37 +399,23 @@ The ordering matters: `CanDamage()` is checked before the internal movement requ
 
 Each successful progression through the checks calculates a damage value by summing three calls to `random()` and multiplying by four. The nominal damage argument is between zero and 12, with an expected value of approximately six under the usual uniform-random model. `T_Damage()` receives the enemy as the target and the Ogre as both inflictor and attacker.
 
-The number of damage attempts differs between the two behavior sequences:
-
-| | Swing | Smash |
-|---|---:|---:|
-| Calls to `chainsaw()` | 7 | 6 |
-| Expected total damage argument if every call reaches `T_Damage()` | 42 | 36 |
-| Upper bound on the total damage argument | 84 | 72 |
-
-These are nominal values for an uninterrupted sequence, assuming the specified damage calculations occur. They are not predictions of health lost; armor, damage processing, failed reach checks, interruptions and the target's death can change the outcome. See *Taking Damage and Feeling Pain* for the shared damage-processing logic.
-
 The chainsaw is thus implemented as several discrete damage attempts distributed across the behavior sequence. An enemy can be close enough for one attempt and too far away for the next, producing different outcomes without changing the selected animation sequence.
 
-### Meat Spray Effects
+The `side` argument controls an optional meat spray effect after the call to `T_Damage()`. It does not perform another damage operation, and its invocation does not establish that the enemy actually lost health.
 
-The `side` argument controls an optional visual effect after the call to `T_Damage()`. A zero argument produces no meat spray. A value of `1` supplies a randomized velocity component along `v_right`; other nonzero values supply `side * v_right`.
+Both chainsaw behavior sequences eventually schedule `ogre_run1()`.
 
-The swing requests these effects in `ogre_swing6()` and `ogre_swing10()` with opposite signs, while the smash requests a randomized effect in `ogre_smash10()`. `SpawnMeatSpray()` in `weapons.qc` creates a temporary non-solid entity for the effect. It does not perform another damage operation, and its invocation does not establish that the enemy actually lost health.
+### Technical Note: An Omitted Argument
 
-## Returning to Running
-
-The final state functions of the chainsaw sequences in `ogre.qc` establish the same default continuation:
+The following state function invokes `ai_charge()` without specifying its distance argument:
 
 ```c
-void() ogre_swing14	=[	$swing14,		ogre_run1	] {ai_charge(9);};
-
-void() ogre_smash14	=[	$smash14,		ogre_run1	] {ai_charge(12);};
+void() ogre_smash12	=[	$smash12,		ogre_smash13 ] {ai_charge();};
 ```
 
-After the final movement request, `ogre_run1()` is scheduled to execute. Its invocation of `ai_run()` resumes ordinary enemy handling and attack selection. The Ogre can select another chainsaw attack, choose a missile attack if its conditions permit, or continue pursuit. The attack-state field was already reset when the previous attack began, so the final melee state functions do not need to clear it.
+The source does not establish an explicit requested movement distance for that call.
 
-This is the default continuation pattern. Pain, death or other events may replace a scheduled function before it executes.
+> **🔴 EDITORIAL — SOURCE:** Inspect the GPL QuakeC compiler and generated instructions for the argument omitted in `ogre_smash12()`. Verify the resulting argument in the virtual machine before assigning a movement distance to this state function. Do not treat the omitted argument as zero.
 
 ## Summary
 

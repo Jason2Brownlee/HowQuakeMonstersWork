@@ -11,78 +11,13 @@ We examine how `zombie_pain()` restores health and selects a pain behavior, how 
 
 ## Meet the Zombie
 
-The Zombie is implemented in `zombie.qc`. Its spawn function, `monster_zombie()`, configures an ordinary walking monster with `MOVETYPE_STEP`, `SOLID_SLIDEBOX`, and an initial health of 60. The following excerpt establishes its bounding box, health, and behavior callbacks:
-
-```c
-	setsize (self, '-16 -16 -24', '16 16 40');
-	self.health = 60;
-
-	self.th_stand = zombie_stand1;
-	self.th_walk = zombie_walk1;
-	self.th_run = zombie_run1;
-	self.th_pain = zombie_pain;
-	self.th_die = zombie_die;
-	self.th_missile = zombie_missile;
-```
-
-Unlike the monsters with both melee and missile attacks, the Zombie has no registered melee behavior callback. It throws pieces of flesh, even at close range. Its distinctive behavior is implemented primarily by its pain callback, `zombie_pain()`.
-
-The spawn function also supports a crucified variant that uses `MOVETYPE_NONE` and executes the `zombie_cruc*` sequence instead of entering the ordinary walking monster initialization process. We consider only the ordinary, initialized Zombie in this chapter.
+The Zombie is implemented in `zombie.qc`. Its spawn function, `monster_zombie()`, configures an ordinary walking monster with `MOVETYPE_STEP`, `SOLID_SLIDEBOX`, and an initial health of 60. Its distinctive behavior is implemented primarily by `zombie_pain()`, which the spawn function registers as the pain callback (`self.th_pain = zombie_pain`).
 
 ## Throwing Pieces of Flesh
 
-The Zombie uses the generic `CheckAttack()` function in `fight.qc`, examined in *Deciding to Attack*. Without a melee behavior callback, it can select a missile attack even in the melee range category. Its missile behavior callback randomly selects one of three attack behavior sequences. From `zombie.qc`:
+The Zombie uses the generic `CheckAttack()` function in `fight.qc`, examined in *Deciding to Attack*. Without a melee behavior callback, it can select a missile attack even in the melee range category. Its missile behavior callback randomly selects one of three attack behavior sequences, each of which invokes `ZombieFireGrenade()` in its final state function before returning to running.
 
-```c
-void() zombie_missile =
-{
-	local float	r;
-
-	r = random();
-
-	if (r < 0.3)
-		zombie_atta1 ();
-	else if (r < 0.6)
-		zombie_attb1 ();
-	else
-		zombie_attc1 ();
-};
-```
-
-Each sequence repeatedly invokes `ai_face()` to turn toward the enemy and invokes `ZombieFireGrenade()` in its final state function before returning to running.
-
-| Behavior entry point | Approximate probability | State functions | Projectile release |
-|---|---:|---:|---|
-| `zombie_atta1()` | 30% | 13 | `zombie_atta13()` |
-| `zombie_attb1()` | 30% | 14 | `zombie_attb14()` |
-| `zombie_attc1()` | 40% | 12 | `zombie_attc12()` |
-
-`ZombieFireGrenade()` creates a projectile much like the Ogre's grenade. Both use a point-sized bounding box, `MOVETYPE_BOUNCE`, `SOLID_BBOX`, and a velocity initially calculated toward the enemy, scaled by 600, with its vertical component replaced by 200. The Zombie's projectile starts at an offset associated with the selected attack sequence and uses the `progs/zom_gib.mdl` model.
-
-The principal difference is the response to contact. From `zombie.qc`:
-
-```c
-void() ZombieGrenadeTouch =
-{
-	if (other == self.owner)
-		return;		// don't explode on owner
-	if (other.takedamage)
-	{
-		T_Damage (other, self, self.owner, 10 );
-		sound (self, CHAN_WEAPON, "zombie/z_hit.wav", 1, ATTN_NORM);
-		remove (self);
-		return;
-	}
-	sound (self, CHAN_WEAPON, "zombie/z_miss.wav", 1, ATTN_NORM);	// bounce sound
-	self.velocity = '0 0 0';
-	self.avelocity = '0 0 0';
-	self.touch = SUB_Remove;
-};
-```
-
-The projectile ignores contact with its owner. Contact with an entity eligible to receive damage invokes `T_Damage()` with a damage argument of 10, credits the Zombie as the attacker, and removes the projectile. Other contact clears the projectile's linear and angular velocity and replaces its touch callback with `SUB_Remove()`. Its scheduled removal 2.5 seconds after creation remains in place. The engine still handles its subsequent physics; clearing velocity is not a change of movement type.
-
-Unlike the grenade in *The Ogre: Throwing a Grenade*, the Zombie's projectile does not explode or cause radius damage, either upon contact or when its scheduled lifetime expires. It is the same general projectile architecture with different contact handling and a different scheduled function.
+`ZombieFireGrenade()` creates a bouncing projectile much like the grenade in *The Ogre: Throwing a Grenade*. The principal difference is the response to contact. Its touch callback, `ZombieGrenadeTouch()`, ignores contact with its owner and invokes `T_Damage()` with a damage argument of 10 on contact with a damageable entity, then removes the projectile. Unlike the Ogre's grenade, the Zombie's projectile does not explode or cause radius damage.
 
 ## Taking Damage Without Losing Health
 
@@ -254,9 +189,7 @@ The following table summarizes the damage thresholds, assuming the Zombie begins
 
 ## Recovering From Ordinary Pain
 
-The four ordinary pain behavior sequences are named `zombie_paina*` through `zombie_paind*`. Their state functions select animation frames, play sounds, and in some cases request movement using `ai_pain()` and `ai_painforward()`.
-
-In `ai.qc`, `ai_pain()` invokes `ai_back()`, which requests movement opposite the monster's current yaw. `ai_painforward()` requests movement along its desired yaw. Neither guarantees actual displacement.
+The four ordinary pain behavior sequences are named `zombie_paina*` through `zombie_paind*`. Their state functions select animation frames, play sounds, and in some cases request movement using `ai_pain()` and `ai_painforward()`. Their durations are important because they determine when `inpain` is cleared during uninterrupted execution.
 
 | Sequence | State functions | Nominal time until `zombie_run1()` |
 |---|---:|---:|
@@ -265,7 +198,7 @@ In `ai.qc`, `ai_pain()` invokes `ai_back()`, which requests movement opposite th
 | C | 18 | 1.8 seconds |
 | D | 13 | 1.3 seconds |
 
-The durations assume uninterrupted execution at the default 0.1-second scheduling interval. Sequence B is notable because it plays the falling sound, `zombie/z_fall.wav`, but never changes the monster's solidity or establishes the additional delay of the extended knockdown sequence. A visual depiction of falling need not imply the same game behavior.
+The durations assume uninterrupted execution at the default 0.1-second scheduling interval. None of these sequences changes the monster's solidity or establishes the additional delay of the extended knockdown sequence.
 
 > **🔴 EDITORIAL — EXPERIMENT:** Inspect representative animation frames of the ordinary pain sequences, particularly sequence B, and confirm which poses depict falling or lying on the ground. If useful, include a small contact sheet using publication-cleared model assets.
 >
@@ -293,7 +226,7 @@ If the second hit had arrived after the first pain sequence completed, it would 
 
 ## Falling Down
 
-The extended knockdown and recovery behavior is implemented by `zombie_paine1()` through `zombie_paine30()`. It begins with `inpain` already set to 2. The first state function plays a pain sound and restores health. The next eight state functions invoke `ai_pain()` with requested movement distances totaling 23 game-world units backward. This is animation-associated movement, not a separate physics mechanism for falling down.
+The extended knockdown and recovery behavior is implemented by `zombie_paine1()` through `zombie_paine30()`. It begins with `inpain` already set to 2.
 
 The important change occurs in `zombie_paine10()`, in `zombie.qc`:
 
@@ -304,7 +237,7 @@ self.solid = SOLID_NOT;
 };
 ```
 
-The Zombie plays the falling sound and changes its solidity to `SOLID_NOT`. Its original bounding box extents remain unchanged, as do its movement type, behavior callbacks, and `takedamage` field. It is alive and can continue scheduled thinking, but it no longer acts as an ordinary solid obstruction.
+The Zombie changes its solidity to `SOLID_NOT`. Its original bounding box extents remain unchanged, as do its movement type, behavior callbacks, and `takedamage` field. It is alive and can continue scheduled thinking, but it no longer acts as an ordinary solid obstruction.
 
 ![Two side-view schematics comparing an upright solid Zombie and a non-solid downed Zombie, with identical nominal bounding box extents.](figures/zombie-solidity.svg)
 
@@ -354,13 +287,11 @@ if (!walkmove (0, 0))
 };
 ```
 
-The state function selects the next animation frame and establishes `zombie_paine13()` as its default continuation. It restores health, plays a sound, sets `solid` to `SOLID_SLIDEBOX`, and invokes `walkmove(0, 0)`.
+The state function selects the next animation frame and establishes `zombie_paine13()` as its default continuation. It restores health, sets `solid` to `SOLID_SLIDEBOX`, and invokes `walkmove(0, 0)`.
 
 ### Testing the Position
 
-The two arguments to `walkmove()` specify a yaw and a requested movement distance. With a distance of zero, the Zombie is not attempting to travel horizontally. It is reusing the engine's ordinary movement validation mechanism to test whether it can occupy the position as a solid walking monster.
-
-`PF_walkmove()` in `WinQuake/pr_cmds.c` first checks for one of the flags `FL_ONGROUND`, `FL_FLY`, or `FL_SWIM`. It then constructs a horizontal displacement vector and invokes `SV_movestep()` in `WinQuake/sv_move.c`. For an ordinary grounded Zombie, the displacement is zero, but the engine still performs its normal step-height collision trace and floor-support checks, as examined in *Running and Chasing*. The same bounding box is used throughout. A successful movement step may adjust the origin vertically and relink the entity.
+With a requested movement distance of zero, the Zombie reuses the engine's ordinary movement validation mechanism to test whether it can occupy the position as a solid walking monster. As examined in *Running and Chasing*, `walkmove()` uses `SV_movestep()` to perform collision and floor-support checks. A successful movement step may still adjust the origin vertically and relink the entity.
 
 ![Two side views of a downed Zombie testing its existing bounding box, one clear and one blocked by another entity.](figures/zombie-recovery-clearance.svg)
 
@@ -385,7 +316,7 @@ flowchart TD
     accTitle: Knockdown and recovery behavior sequence
     accDescr: The Zombie becomes non-solid, waits, tests movement, and either retries or completes recovery.
     A["zombie_pain(): inpain = 2"] --> B["zombie_paine1()"]
-    B -.-> C["paine2–9: backward movement requests"]
+    B -.-> C["paine2–9: falling"]
     C -.-> D["paine10: SOLID_NOT"]
     D -.-> E["paine11: nextthink += 5"]
     E -.->|5.1 s| F["paine12: SOLID_SLIDEBOX"]

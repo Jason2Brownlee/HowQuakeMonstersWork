@@ -11,41 +11,19 @@ We examine how `SoldierCheckAttack()` decides to shoot, how the shooting behavio
 
 ## Introducing the Grunt
 
-The Grunt is identified by the classname `monster_army`. Its implementation is in `soldier.qc`, where the spawn function `monster_army()` assigns the model `progs/soldier.mdl`, establishes 30 health and registers its behavior callbacks.
-
-The following excerpt from `monster_army()` shows the callback assignments and the call that begins deferred initialization.
+The Grunt (`monster_army`) is implemented in `soldier.qc` and uses the ordinary walking monster initialization mechanism. Unlike the Knight, it registers a missile behavior callback but not a melee behavior callback:
 
 ```c
-self.th_stand = army_stand1;
-self.th_walk = army_walk1;
-self.th_run = army_run1;
 self.th_missile = army_atk1;
-self.th_pain = army_pain;
-self.th_die = army_die;
-
-walkmonster_start ();
 ```
 
-As with the Knight, the Grunt uses the shared initialization, standing, walking and running logic. Its distinguishing feature is the assignment of `army_atk1` to `th_missile`, with no corresponding assignment to `th_melee`. Its only attack behavior is shooting, even when its enemy is close enough to fall within the melee range category.
-
-A missile behavior callback need not launch a missile entity. The name identifies a category of attack supported by the shared monster AI; the implementation of that attack is the responsibility of the monster-specific code. For the Grunt, `army_atk1()` is the behavior entry point for a sequence that fires a shotgun.
+Its only attack behavior is shooting, even when its enemy is within melee range. A missile behavior callback need not launch a missile entity; for the Grunt, `army_atk1()` is the behavior entry point for a sequence that fires a shotgun.
 
 ## Deciding to Shoot
 
 ### Selecting the Attack Function
 
-Each of the Grunt's eight running state functions invokes `ai_run()`. As described in *Running and Chasing*, this shared function examines the current enemy, calculates its visibility, range category and direction, and considers whether to begin an attack before requesting ordinary movement.
-
-The function `CheckAnyAttack()` in `ai.qc` dispatches attack selection according to the monster's classname. The beginning of the function is particularly relevant to the Grunt:
-
-```c
-if (!enemy_vis)
-    return;
-if (self.classname == "monster_army")
-    return SoldierCheckAttack ();
-```
-
-An enemy must be visible before the selector is invoked. For the Grunt, control passes to `SoldierCheckAttack()` in `fight.qc` rather than the generic `CheckAttack()` examined in *Deciding to Attack*. If the selector reports success, `ai_run()` returns without making its ordinary `movetogoal()` request. Otherwise, the running logic can continue.
+As described in *Running and Chasing*, the Grunt's running state functions invoke `ai_run()`. When the enemy is visible, `CheckAnyAttack()` in `ai.qc` dispatches to `SoldierCheckAttack()` in `fight.qc` rather than the generic `CheckAttack()` examined in *Deciding to Attack*.
 
 ### Conditions for Shooting
 
@@ -103,20 +81,18 @@ float() SoldierCheckAttack =
 };
 ```
 
-The first condition concerns the path between the Grunt's viewing position and its enemy's viewing position. The function uses a line trace that includes intervening solid entities. It rejects a trace that crosses both open space and water, or one that does not hit the enemy.
+The first test checks for a clear attack path between viewing positions, as described in *Finding an Enemy*. This is not one of the line traces that will determine the actual shotgun impacts.
 
-Recall the distinction established in *Finding an Enemy*: `visible()` uses a line trace that can ignore intervening monsters, whereas the attack path test can be obstructed by them. A Grunt may see its enemy without having a clear shot. This test is performed when deciding to shoot; it is not one of the line traces that will determine the actual shotgun impacts.
+The next condition concerns the attack cooldown. If `time` is less than `self.attack_finished`, the Grunt cannot initiate a shooting behavior sequence.
 
-The next condition concerns the attack cooldown. The entity field `attack_finished` contains an absolute game-time value. If the current `time` is less than that value, the Grunt cannot initiate a shooting behavior sequence. The restriction ends when the deadline is reached, but that does not itself trigger an attack.
+Finally, the selector uses the range category calculated by `ai_run()` to determine whether to shoot.
 
-Finally, the selector uses the range category calculated by `ai_run()` to determine whether to shoot. The `range()` function measures the distance between the viewing positions, not the distance along a path through the map.
-
-| Range category | Distance (game-world units) | Chance of shooting |
-| --- | --- | ---: |
-| `RANGE_MELEE` | Less than 120 | 90% |
-| `RANGE_NEAR` | 120 to less than 500 | 40% |
-| `RANGE_MID` | 500 to less than 1,000 | 5% |
-| `RANGE_FAR` | 1,000 or more | 0% |
+| Range category | Chance of shooting |
+| --- | ---: |
+| `RANGE_MELEE` | 90% |
+| `RANGE_NEAR` | 40% |
+| `RANGE_MID` | 5% |
+| `RANGE_FAR` | 0% |
 
 These are nominal probabilities per eligible evaluation of the selector, not probabilities per second or probabilities of hitting the enemy. At near range, for example, each evaluation that reaches the random test has approximately a 40% chance of initiating the shooting behavior. A failed test allows the Grunt to continue hunting and reconsider attacking during a subsequent running state function.
 
@@ -140,28 +116,19 @@ flowchart TD
     I --> J{"random() less<br/>than chance?"}
     J -->|No| N
     J -->|Yes| K["Invoke th_missile()"]
-    K --> L["Set cooldown / reset refire count<br/>Possibly toggle lefty"]
+    K --> L["Set cooldown / reset refire count"]
     L --> M["Return TRUE"]
 ```
 
-*Figure: The Grunt's attack-decision tree. Arrows represent control flow through tests and operations, not scheduled continuations.*
+*Figure: The Grunt's attack-decision tree. Arrows represent control flow through tests and operations, not scheduled continuations. The incidental change to `lefty` is omitted.*
 
 ### Beginning the Attack
 
-When the probability test succeeds, `self.th_missile()` invokes `army_atk1()` immediately. The call establishes the first animation frame and the first scheduled continuation of the shooting behavior sequence. `SoldierCheckAttack()` then calls `SUB_AttackFinished(1 + random())`, which establishes a cooldown on ordinary difficulty settings and resets the refire count. It also has a 30% chance of toggling `lefty`, a field used by the shared strafing logic, although the ordinary Grunt does not select the strafing attack state. The selector returns `TRUE`.
+When the probability test succeeds, `self.th_missile()` invokes `army_atk1()` immediately. The call establishes the first animation frame and the first scheduled continuation of the shooting behavior sequence. `SoldierCheckAttack()` then calls `SUB_AttackFinished(1 + random())`, which establishes a cooldown on ordinary difficulty settings and resets the refire count. (The change to `lefty` concerns the strafing logic examined in *The Scrag: Flying and Strafing*.) The selector returns `TRUE`.
 
 The Grunt does not establish a pending attack by assigning `AS_MISSILE` to `attack_state`. Nor does it wait until it has turned sufficiently far toward its enemy before entering the shooting sequence. We examine that alternative mechanism in *The Ogre: Choosing Between Attacks*.
 
-The specialized selector resembles the missile branch of the generic `CheckAttack()`, but it does not test for a melee callback or the existence of a missile callback. Its near-range probability is the same as that of a generic monster with only a missile attack. Its mid-range probability is lower, and the normal cooldown interval has a longer minimum.
-
-| Property | Grunt selector | Generic selector, missile-only monster |
-| --- | ---: | ---: |
-| Melee-range shooting chance | 90% | 90% |
-| Near-range shooting chance | 40% | 40% |
-| Mid-range shooting chance | 5% | 10% |
-| Assigned normal cooldown interval | 1–2 seconds | 0–2 seconds |
-
-The generic selector also clears `attack_finished` in its melee-range missile branch after passing the cooldown test. The Grunt's selector does not. These differences are enough to establish how the Grunt's decision differs from the generic behavior without assuming why the developers selected these values.
+Compared with the generic `CheckAttack()` for a missile-only monster, the Grunt has a lower mid-range attack probability (5% rather than 10%) and a longer minimum normal cooldown (one second rather than zero).
 
 ## The Shooting Behavior Sequence
 
@@ -186,9 +153,7 @@ The significant operation occurs in `army_atk5()`. It invokes `army_fire()` and 
 
 The first state function executes as an immediate function call from the attack selector. Under the ordinary 0.1-second state-function scheduling interval, four intervals elapse before `army_atk5()` executes. The shot therefore occurs nominally 0.4 seconds after the decision to attack, and running resumes at 0.9 seconds if the sequence completes without refiring or interruption.
 
-![Timeline showing all nine Grunt attack state functions, the shot at 0.4 seconds, the refire check at 0.6 seconds and the return to running at 0.9 seconds.](figures/grunt-firing-timeline.svg)
-
-*Figure: The default shooting timeline. All attack state functions invoke `ai_face()`; `army_atk5()` fires and `army_atk7()` checks for refiring. Times are nominal, not measured, and assume no interruption or refire.*
+The combined timeline in *Shooting Again* shows the timing of these state functions alongside the cooldown and refire mechanism.
 
 > **🔴 EDITORIAL — EXPERIMENT:** Inspect `progs/soldier.mdl` and capture selected frames (`$shoot1`, `$shoot5`, `$shoot7`, `$shoot9`) in a controlled encounter. Verify the visual poses and muzzle flash before adding an animation contact sheet. Intended caption: *Figure: Selected Grunt shooting animation frames aligned with the corresponding state functions and the weapon-firing operation.*
 
@@ -244,11 +209,9 @@ The subtraction is important. Rather than extrapolating the enemy's position for
 
 The function does not store or retrieve an earlier enemy position. The calculated position corresponds to the position 0.2 seconds earlier only if the enemy maintained the same velocity during that interval. Both the position and velocity are read at the moment of firing, not when the attack is selected.
 
-For example, suppose the Grunt is at `(0, 0, 0)`, its enemy is at `(200, 0, 0)`, and the enemy has a velocity of `(0, 300, 0)` game-world units per second. The displacement `en.velocity*0.2` is `(0, 60, 0)`. Subtracting it produces an aiming position of `(200, -60, 0)`. The normalized firing direction is approximately `(0.958, -0.287, 0)`.
-
 ![Overhead coordinate diagram with Grunt at the origin, enemy 200 units along positive X, enemy velocity along positive Y and the calculated aiming position 60 units along negative Y.](figures/grunt-backward-aim.svg)
 
-*Figure: Backward extrapolation of the enemy's position in a numerical example. The base direction points behind the moving enemy. The actual firing origin and shot spread are omitted.*
+*Figure: Backward extrapolation of the enemy's position. With the Grunt at (0, 0, 0), the enemy at (200, 0, 0) and an enemy velocity of (0, 300, 0) game-world units per second, the calculated aiming position is (200, -60, 0). The normalized base direction is approximately (0.958, -0.287, 0). The actual firing origin and shot spread are omitted.*
 
 Sideways movement can cause this calculation to direct the shot away from the enemy's current bounding box. Movement toward or away from the Grunt along the same line has a different effect: it changes the extrapolated position but may leave the normalized direction unchanged. The calculation is not a guarantee that a moving enemy will be missed; the actual hit depends on the firing origin, the individual pellet directions and the collision geometry at the time of firing.
 
@@ -298,17 +261,9 @@ The firing origin is not the Grunt's entity origin, its viewing position or the 
 
 The choice of orientation is significant. The first statement, `makevectors(self.v_angle)`, calculates the shared forward, right and up vectors from `v_angle`, which `defs.qc` describes as the view or targeting angle for players. It does not use the firing entity's `angles` or the `dir` argument.
 
-The Grunt's ordinary behavior does not assign `v_angle`. In the GPL engine source, `ED_ClearEdict()` in `pr_edict.c` initializes entity fields to zero, and `PF_makevectors()` in `pr_cmds.c` calls `AngleVectors()` in `mathlib.c`. For a Grunt whose `v_angle` remains zero, the resulting vectors are:
+The Grunt's ordinary behavior does not assign `v_angle`. For a Grunt whose `v_angle` remains zero, the horizontal offset of ten units is therefore along positive world X, regardless of the Grunt's current yaw. The right and up vectors used to perturb the pellet directions are likewise not necessarily aligned with the base direction.
 
-| Global | Value |
-| --- | --- |
-| `v_forward` | `(1, 0, 0)` |
-| `v_right` | `(0, -1, 0)` |
-| `v_up` | `(0, 0, 1)` |
-
-The horizontal offset of ten units is therefore along positive world X, regardless of the Grunt's current yaw. The right and up vectors used to perturb the pellet directions are likewise not necessarily aligned with the base direction.
-
-The nominal bounding-box height established by `monster_army()` is 64 units, from `mins_z = -24` to `maxs_z = 40`. The firing origin is consequently 44.8 units above `absmin_z`. The GPL engine's `SV_LinkEdict()` in `world.c` expands the absolute bounds of an ordinary non-item entity by one unit on each side. For a normally linked Grunt, `absmin_z` is therefore `origin_z - 25`, giving a firing height 19.8 units above its origin. Its viewing position, by comparison, is 25 units above the origin, as established by `walkmonster_start_go()`.
+The calculated firing height is 19.8 units above the Grunt's origin, rather than the viewing height of 25 units. This follows from the nominal bounding-box height of 64 units and the one-unit expansion of the absolute bounds in the GPL engine's `SV_LinkEdict()` in `world.c`: the lower bound is 25 units below the origin, and 70% of 64 is 44.8.
 
 ![Side view of the Grunt bounding box with its origin, viewing position, absolute lower bound and calculated firing origin, plus an overhead view showing the world X offset independent of the Grunt's yaw.](figures/grunt-firing-origin.svg)
 
@@ -493,11 +448,7 @@ It performs two distinct operations. It resets `cnt`, the entity field used to c
 
 The interval begins when the attack is selected, not when the shot is fired or when the behavior sequence ends. Consequently the cooldown overlaps the shooting behavior. When the Grunt returns to running after a nominal 0.9 seconds, the cooldown ordinarily still prevents another attack from being selected. Once it expires, the selector must still pass its other tests.
 
-![Timeline of a normal Grunt attack with shooting behavior from 0 to 0.9 seconds, shot at 0.4 seconds and an illustrative cooldown lasting 1.6 seconds from attack selection.](figures/grunt-attack-cooldown.svg)
-
-*Figure: An illustrative 1.6-second attack cooldown overlaps the shooting behavior and extends into the following running behavior. Expiration makes a new attack eligible, not inevitable.*
-
-The first attack after acquiring an enemy is also subject to this mechanism. As described in *Waking Up and Hunting*, `HuntTarget()` calls `SUB_AttackFinished(1)` when preparing the hunting behavior. This normally imposes a one-second initial cooldown, distinct from the randomized interval assigned after selecting an attack.
+The initial one-second cooldown established through `HuntTarget()` is described in *Waking Up and Hunting*.
 
 On Nightmare, `SUB_AttackFinished()` resets `cnt` but does not assign `attack_finished`. Despite the comment preceding the function stating that attack-finished times become zero, the code does not explicitly clear that field. An ordinary Grunt initialized and operated on Nightmare has no future attack cooldown imposed by these calls. The selector still checks the field, however, and the attack behavior sequence still consumes time.
 
@@ -540,9 +491,9 @@ flowchart TD
 
 When the repeated sequence reaches `army_atk5()`, the Grunt fires again. The refire count remains one because the second sequence was entered without calling `SoldierCheckAttack()` or `SUB_AttackFinished()`. Its second invocation of `SUB_CheckRefire()` therefore returns without replacing the default continuation. Assuming uninterrupted execution, a single successful attack selection produces at most two shots through this mechanism.
 
-![Two firing timelines comparing an ordinary attack ending at 0.9 seconds with a Nightmare refire that repeats the sequence at 0.7 seconds, fires at 1.1 seconds and returns to running at 1.6 seconds.](figures/grunt-refire-timeline.svg)
+![Combined timeline showing the nine ordinary attack state functions, the overlapping illustrative 1.6-second cooldown and a successful Nightmare refire with a second shot at 1.1 seconds.](figures/grunt-combined-firing-timeline.svg)
 
-*Figure: Ordinary shooting and a successful Nightmare refire compared on the same nominal time axis. The second sequence begins without returning to the attack selector, and its refire check fails because `cnt` is one. Interruptions are omitted.*
+*Figure: Ordinary shooting, the overlapping attack cooldown and a successful Nightmare refire on the same nominal time axis. The illustrative 1.6-second cooldown extends into the ordinary running behavior. On Nightmare, the second sequence begins without returning to the attack selector, and its refire check fails because `cnt` is one. Interruptions are omitted.*
 
 The first shot occurs at a nominal 0.4 seconds, the successful refire check at 0.6 seconds, and the repeated first state function at 0.7 seconds. The second shot occurs at 1.1 seconds, giving a nominal interval of 0.7 seconds between shots. Running resumes at 1.6 seconds. These values follow the state-function scheduling interval and are not measurements of engine frame timing.
 
@@ -551,16 +502,6 @@ The first shot occurs at a nominal 0.4 seconds, the successful refire check at 0
 `SUB_CheckRefire()` does not repeat all the checks in `SoldierCheckAttack()`. It uses the shared `visible()` function rather than the stricter attack path trace. It does not check the range category, attack cooldown or random attack probability, and it does not test the enemy's health separately.
 
 A refire can therefore be scheduled when the enemy has moved to a range that would prevent a new attack from being selected, or when another monster obstructs the actual attack path. The second call to `army_fire()` still uses the enemy's position and velocity at the time of firing and calculates new pellet directions.
-
-The effects of these two shared helpers can be summarized as follows:
-
-| Property | Easy, Normal, Hard | Nightmare |
-| --- | --- | --- |
-| Initial hunting cooldown assigned | 1 second | Not assigned |
-| Cooldown assigned after attack selection | 1–2 seconds | Not assigned |
-| Refire count reset | Yes | Yes |
-| Automatic refire | No | Conditional on visibility and count |
-| Shots per selected attack, uninterrupted | 1 | 1 or 2 |
 
 The attack probabilities, pellet count, damage per pellet and spread are unchanged by these helpers. Nightmare changes the timing and repetition of the attack rather than directly increasing the weapon's nominal damage or accuracy. Difficulty also influences pain handling in shared damage-processing logic, which we examine comparatively in *Difficulty, Infighting and Emergent Behaviour*.
 
@@ -575,54 +516,7 @@ void()  army_die3   =[  $death3,    army_die4   ]
 {self.solid = SOLID_NOT;self.ammo_shells = 5;DropBackpack();};
 ```
 
-```c
-void()  army_cdie3  =[  $deathc3,   army_cdie4  ]
-{self.solid = SOLID_NOT;self.ammo_shells = 5;DropBackpack();ai_back(4);};
-```
-
-Each function makes the corpse non-solid, assigns five shells to `ammo_shells` and calls `DropBackpack()`. The ammunition quantity is fixed by the death behavior, not calculated from how many times the monster fired. The drop normally occurs 0.2 seconds after entering the death sequence. The gibbing branch of `army_die()` returns without entering either sequence, and therefore does not perform this drop.
-
-The function `DropBackpack()` in `items.qc` creates and configures a separate entity:
-
-```c
-void() DropBackpack =
-{
-    local entity    item;
-
-    if (!(self.ammo_shells + self.ammo_nails + self.ammo_rockets + self.ammo_cells))
-        return; // nothing in it
-
-    item = spawn();
-    item.origin = self.origin - '0 0 24';
-
-    item.items = self.weapon;
-
-    item.ammo_shells = self.ammo_shells;
-    item.ammo_nails = self.ammo_nails;
-    item.ammo_rockets = self.ammo_rockets;
-    item.ammo_cells = self.ammo_cells;
-
-    item.velocity_z = 300;
-    item.velocity_x = -100 + (random() * 200);
-    item.velocity_y = -100 + (random() * 200);
-
-    item.flags = FL_ITEM;
-    item.solid = SOLID_TRIGGER;
-    item.movetype = MOVETYPE_TOSS;
-    setmodel (item, "progs/backpack.mdl");
-    setsize (item, '-16 -16 0', '16 16 56');
-    item.touch = BackpackTouch;
-
-    item.nextthink = time + 120;    // remove after 2 minutes
-    item.think = SUB_Remove;
-};
-```
-
-The new entity copies the ammunition and weapon information of the dying entity. Its initial position is 24 units below the Grunt's origin, with upward and randomized horizontal velocity. `MOVETYPE_TOSS` allows the engine to simulate its movement. Its solidity is `SOLID_TRIGGER`, and its touch callback is `BackpackTouch()`.
-
-When a living player touches the backpack, `BackpackTouch()` adds its stored ammunition to the player's inventory, applies ammunition bounds and removes the backpack. If it is not collected, its scheduled function `SUB_Remove()` removes it after 120 seconds. The backpack and the corpse are independent entities with separate scheduled functions. The creation of the backpack does not replace the monster's remaining death behavior sequence.
-
-The item handling is shared game logic. The monster-specific contribution is simply the decision to assign five shells and invoke the drop function during death.
+Both `army_die3()` and `army_cdie3()` make the corpse non-solid, assign five shells to `ammo_shells` and call `DropBackpack()` in `items.qc`, creating a separate collectible backpack entity. The ammunition quantity is fixed by the death behavior, not calculated from how many times the monster fired. The gibbing branch of `army_die()` returns without entering either sequence, and therefore does not perform this drop.
 
 ## Summary
 

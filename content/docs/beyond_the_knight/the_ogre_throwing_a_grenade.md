@@ -5,7 +5,7 @@ weight: 50
 
 # The Ogre: Throwing a Grenade
 
-An Ogre fires a grenade that travels through the air, bounces off surfaces, and explodes. Unlike the Grunt's shotgun pellets, the grenade remains in the game world after firing. The player can move away from it, and another monster can encounter it before it reaches the player.
+An Ogre fires a grenade that travels through the air, bounces off surfaces, and explodes. The player can move away from it, and another monster can encounter it before it reaches the player.
 
 We examine how `OgreFireGrenade()` creates and configures a projectile entity, how engine physics and `OgreGrenadeTouch()` determine its movement and collision response, and how `OgreGrenadeExplode()` uses the shared functions `T_RadiusDamage()` and `CanDamage()` to damage nearby entities before the projectile is removed. The implementation examined is the GPL QuakeC v1.01 source and the original GPL engine's WinQuake implementation.
 
@@ -15,21 +15,15 @@ In *The Grunt: Shooting at the Player*, we examined `FireBullets()`, which perfo
 
 An Ogre's grenade is different. Firing creates an entity that moves through the world under the control of the engine. The grenade has its own velocity, touch callback, and scheduled function. It can remain in the world while the Ogre performs other behaviors.
 
-The Ogre registers `ogre_nail1()` as its missile behavior callback in `monster_ogre()`. We examined the selection and initiation of this behavior in *The Ogre: Choosing Between Attacks*. The firing behavior sequence in `ogre.qc` is as follows:
+The Ogre registers `ogre_nail1()` as its missile behavior callback in `monster_ogre()`. We examined the selection and initiation of this behavior in *The Ogre: Choosing Between Attacks*. The grenade is created in the fourth state function of the firing behavior sequence in `ogre.qc`:
 
 ```c
-void() ogre_nail1	=[	$shoot1,		ogre_nail2	] {ai_face();};
-void() ogre_nail2	=[	$shoot2,		ogre_nail3	] {ai_face();};
-void() ogre_nail3	=[	$shoot2,		ogre_nail4	] {ai_face();};
 void() ogre_nail4	=[	$shoot3,		ogre_nail5	] {ai_face();OgreFireGrenade();};
-void() ogre_nail5	=[	$shoot4,		ogre_nail6	] {ai_face();};
-void() ogre_nail6	=[	$shoot5,		ogre_nail7	] {ai_face();};
-void() ogre_nail7	=[	$shoot6,		ogre_run1	] {ai_face();};
 ```
 
-Seven state functions select six distinct animation frames. Each invokes `ai_face()` to turn the Ogre toward its enemy. The second animation frame is selected twice, and the grenade is created by an immediate call to `OgreFireGrenade()` in `ogre_nail4()`. The final default continuation is `ogre_run1()`.
+Each of the seven state functions invokes `ai_face()` to turn the Ogre toward its enemy. In `ogre_nail4()`, an immediate call to `OgreFireGrenade()` creates the grenade. The final default continuation of the sequence is `ogre_run1()`.
 
-The grenade's scheduled explosion is established 2.5 seconds after firing. In an uninterrupted sequence, the Ogre can resume running about 0.4 seconds after firing, well before the grenade explodes by timeout.
+The grenade's explosion is scheduled to occur 2.5 seconds after firing. In an uninterrupted sequence, the Ogre can resume running about 0.4 seconds after firing, well before the grenade explodes by timeout.
 
 ```mermaid
 flowchart TD
@@ -89,9 +83,7 @@ void() OgreFireGrenade =
 };
 ```
 
-The function first establishes a muzzle-flash effect on the Ogre and requests playback of its firing sound. It then allocates a new entity using the `spawn()` built-in function. The engine implements this operation through `PF_Spawn()` in `pr_cmds.c` and `ED_Alloc()` in `pr_edict.c`.
-
-The local variable `missile` holds an entity reference to the new grenade. The global `self` continues to refer to the Ogre. The new entity does not inherit the Ogre's fields; its configuration is established explicitly.
+The function first establishes a muzzle-flash effect on the Ogre and requests playback of its firing sound. It then creates the grenade using `spawn()` and configures it through the local variable `missile`.
 
 The assignment to `missile.owner` retains a reference to the Ogre after the firing function returns. This relationship serves two purposes: the engine can exclude the owner from ordinary projectile movement collision, and the game code can identify the attacker when the grenade explodes. The grenade does not retain the Ogre's `enemy` reference or attempt to follow it.
 
@@ -105,7 +97,7 @@ flowchart TD
 
 *Figure: Relationships between the Ogre, its enemy, and the grenade after firing. Directed arrows represent entity references; undirected lines associate selected entity fields with the grenade. The Ogre and grenade retain independent runtime state.*
 
-The grenade's movement type is `MOVETYPE_BOUNCE`, which selects gravity-affected movement with bouncing collisions. Its solidity is `SOLID_BBOX`, allowing it to encounter solid entities during movement. These fields specify different properties: how the engine moves the entity and how the entity participates in collision-related operations.
+The grenade's movement type is `MOVETYPE_BOUNCE`, which selects gravity-affected movement with bouncing collisions. Its solidity is `SOLID_BBOX`, allowing it to encounter solid entities during movement.
 
 The model `progs/grenade.mdl` is precached in `monster_ogre()`. After assigning the model, the firing function uses `setsize()` to replace the model-related bounds with zero extents. The grenade therefore has a point-sized bounding box for its ordinary movement traces, despite the dimensions of its visible model.
 
@@ -122,15 +114,6 @@ Three statements in `OgreFireGrenade()` calculate the grenade's initial velocity
 ```
 
 The displacement from the Ogre's origin to its enemy's origin is normalized and scaled by 600. The vertical component is then replaced with 200. This replacement is important: 600 is the magnitude of the intermediate vector, not necessarily the magnitude of the final velocity.
-
-For example, consider an enemy displaced by 300 game-world units along the positive X axis, at the same elevation as the Ogre.
-
-| Operation | Vector |
-|---|---|
-| Displacement | `(300, 0, 0)` |
-| Normalized displacement | `(1, 0, 0)` |
-| Scaled displacement | `(600, 0, 0)` |
-| Initial velocity | `(600, 0, 200)` |
 
 The horizontal components depend on the original three-dimensional displacement. If the enemy is above or below the Ogre, some of the magnitude of the intermediate vector is allocated to its vertical component, reducing the resulting horizontal speed. In either case, the final vertical component is 200 game-world units per second.
 
@@ -415,32 +398,6 @@ For a recipient with `MOVETYPE_PUSH`, such as a moving brush-model entity, `CanD
 
 After checking the distance and `CanDamage()`, `T_RadiusDamage()` invokes `T_Damage()` with the grenade as inflictor and the Ogre as attacker. A special case halves the damage again if the recipient's classname is `monster_shambler`. We examine this distinction in *The Shambler: Claws and Lightning*.
 
-The following diagram summarizes the shared radius damage function.
-
-```mermaid
-flowchart TD
-    A["findradius(inflictor.origin, damage + 40)"] --> B{"head is not world?"}
-    B -->|No| Z["Return"]
-    B -->|Yes| C{"head is not ignore and takedamage is nonzero?"}
-    C -->|No| N["head = head.chain"]
-    C -->|Yes| D["Calculate distance-based points"]
-    D --> E{"head is attacker?"}
-    E -->|Yes| F["Halve points"]
-    E -->|No| G{"points > 0?"}
-    F --> G
-    G -->|No| N
-    G -->|Yes| H{"CanDamage(head, inflictor)?"}
-    H -->|No| N
-    H -->|Yes| I{"head is monster_shambler?"}
-    I -->|Yes| J["T_Damage() with points * 0.5"]
-    I -->|No| K["T_Damage() with points"]
-    J --> N
-    K --> N
-    N --> B
-```
-
-*Figure: Control flow of `T_RadiusDamage()`. Each entity in the returned chain is considered separately. Arrows represent control flow within the function, including immediate calls to the indicated helpers; there is no deferred execution in the loop.*
-
 Consider an illustrative explosion involving a player, a Grunt, the firing Ogre, and a monster behind a wall. Assume their bounding-box centers are at the following distances and that all four entities are returned by `findradius()` and have nonzero `takedamage` values.
 
 | Recipient | Distance | `CanDamage()` | Damage passed to `T_Damage()` |
@@ -454,55 +411,11 @@ The initial damage value of 40 is not a budget divided among the recipients. Eac
 
 ## Damaging Another Monster
 
-The preceding example reveals how the Ogre can damage another monster without deliberately attacking it. Suppose both the Ogre and the Grunt are hunting the player. A grenade fired by the Ogre explodes near the Grunt, which survives the resulting damage.
-
-The invocation of `T_Damage()` for the Grunt can be expressed as follows using illustrative entity variable names:
-
-```c
-T_Damage(grunt, grenade, ogre, 20);
-```
-
-The inflictor is the grenade, but the attacker is the Ogre. After reducing the Grunt's health, `T_Damage()` temporarily changes `self` to the Grunt to process its reaction to the damage. The Grunt and Ogre have different classnames, and the Ogre is neither the Grunt itself nor its current enemy. The relevant branch of `T_Damage()` therefore retains the player in the Grunt's `oldenemy` field, assigns the Ogre to `enemy`, and invokes `FoundTarget()`.
-
-As examined in *Waking Up and Hunting*, `FoundTarget()` uses `HuntTarget()` to prepare the monster to hunt its newly established enemy. The Grunt's pain callback can subsequently affect its scheduled continuation. Once ordinary pursuit and attack behavior resume, these mechanisms can operate against the Ogre rather than the player.
-
-```mermaid
-sequenceDiagram
-    participant O as Ogre
-    participant G as Grenade
-    participant E as Engine
-    participant C as Shared game logic
-    participant M as Grunt
-
-    O->>G: OgreFireGrenade() creates entity
-    Note over O,G: self = Ogre
-    Note over G: owner = Ogre
-    Note over G: Explosion scheduled at time + 2.5
-
-    E->>G: Movement and collision
-    E->>G: OgreGrenadeTouch()
-    Note over G: self = grenade
-    G->>G: OgreGrenadeExplode()
-    G->>C: T_RadiusDamage(grenade, ogre, 40, world)
-    C->>C: findradius() and CanDamage()
-    C->>C: T_Damage(grunt, grenade, ogre, 20)
-    Note over C,M: self temporarily becomes Grunt
-    C->>M: Assign Ogre as enemy
-    C->>C: FoundTarget() and pain callback
-    Note over C,G: Restore self to grenade
-    Note over C: Process any remaining recipients
-    G->>G: s_explode1()
-```
-
-*Figure: Illustrative multi-entity sequence for a contact-initiated explosion that damages a Grunt. Solid arrows represent immediate calls or labeled engine and entity operations. Participants identify entities and code responsibilities, not object methods. Other recipients, intermediate calls, and returns are omitted.*
-
-> **🔴 EDITORIAL — EXPERIMENT:** Arrange a nonfatal grenade explosion near a Grunt hunting the player. Record the target, attacker, inflictor, `enemy` and `oldenemy` in `T_Damage()` and capture the subsequent change of behavior.
-
-*Figure: Intended gameplay capture showing a grenade damaging a Grunt, followed by the Grunt hunting the Ogre.*
+Because the grenade is the inflictor and the Ogre is the attacker, a monster damaged by the explosion may retaliate against the Ogre, even if both monsters were originally hunting the player. The change of enemy follows the ordinary damage-processing mechanism examined in *Taking Damage and Feeling Pain*. We examine monster infighting comparatively in *Difficulty, Infighting and Emergent Behaviour*.
 
 ## Presenting the Explosion and Removing the Entity
 
-After `T_RadiusDamage()` returns, `OgreGrenadeExplode()` requests an explosion sound and sends a `TE_EXPLOSION` temporary entity message containing the grenade's origin. The client-side implementation in `CL_ParseTEnt()` in `cl_tent.c` uses this position to produce a particle explosion, dynamic light, and explosion sound. These effects do not themselves perform damage processing.
+After `T_RadiusDamage()` returns, `OgreGrenadeExplode()` requests an explosion sound and sends a `TE_EXPLOSION` temporary entity message containing the grenade's origin. The temporary entity message produces client-side explosion effects that do not themselves perform damage processing.
 
 The remaining statements transform the grenade itself:
 
@@ -515,10 +428,6 @@ The remaining statements transform the grenade itself:
 ```
 
 The function clears linear velocity, replaces the touch callback with `SUB_Null()`, assigns the explosion sprite model, changes solidity to `SOLID_NOT`, and immediately invokes `s_explode1()`. The entity is reused rather than replaced with another QuakeC entity.
-
-Notice that the function does not change `movetype` or explicitly clear angular velocity. An explosion initiated while airborne can therefore still undergo subsequent engine physics. The position sent in the temporary entity message, however, is the grenade's position at the time of the explosion.
-
-> **🔴 EDITORIAL — EXPERIMENT:** Observe an airborne timeout explosion and record the entity's subsequent positions. Verify whether the explosion sprite visibly moves after the temporary explosion effect appears.
 
 The explosion animation is implemented by six shared state functions in `weapons.qc`:
 
@@ -539,7 +448,7 @@ The removal function is defined in `subs.qc`:
 void() SUB_Remove = {remove(self);};
 ```
 
-The `remove()` built-in function ultimately invokes `ED_Free()` in `pr_edict.c`, which unlinks the entity, marks its edict as free, clears selected fields, and sets `nextthink` to -1. The edict is available for subsequent reuse according to the engine's allocation policy. Under uninterrupted execution with ordinary state-function scheduling, removal occurs approximately 0.6 seconds after the explosion begins.
+The `remove()` built-in function removes the entity from the game world. Under uninterrupted execution with ordinary state-function scheduling, removal occurs approximately 0.6 seconds after the explosion begins.
 
 ```mermaid
 flowchart TD

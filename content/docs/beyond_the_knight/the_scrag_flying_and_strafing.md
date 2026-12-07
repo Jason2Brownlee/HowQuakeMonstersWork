@@ -11,41 +11,11 @@ The GPL QuakeC v1.01 implementation in `wizard.qc` combines flying movement prov
 
 ## Creating a Flying Monster
 
-The Scrag is identified by the classname `monster_wizard`. Its spawn function, `monster_wizard()` in `wizard.qc`, assigns two familiar properties:
+The Scrag is identified by the classname `monster_wizard`. Its spawn function, `monster_wizard()` in `wizard.qc`, assigns the familiar `SOLID_SLIDEBOX` solidity and `MOVETYPE_STEP` movement type used by walking monsters. The difference is established during deferred initialization. After registering the behavior callbacks, the spawn function invokes `flymonster_start()` in `monsters.qc`, which schedules `flymonster_start_go()` using the two-phase initialization mechanism examined in *Creating and Starting a Monster*.
 
-```c
-self.solid = SOLID_SLIDEBOX;
-self.movetype = MOVETYPE_STEP;
-```
+The function `flymonster_start_go()` establishes the `FL_FLY` entity flag before attempting `walkmove(0,0)` to check placement. Unlike `walkmonster_start_go()`, it does not invoke `droptofloor()` or deliberately move the monster onto the floor. It also establishes a default yaw speed of 10 degrees per turning operation rather than 20.
 
-`MOVETYPE_STEP` is also used by walking monsters. The difference is established during deferred initialization. After registering the behavior callbacks, the spawn function invokes `flymonster_start()` in `monsters.qc`:
-
-```c
-void() flymonster_start =
-{
-// spread think times so they don't all happen at same time
-	self.nextthink = self.nextthink + random()*0.5;
-	self.think = flymonster_start_go;
-	total_monsters = total_monsters + 1;
-};
-```
-
-As with the initialization mechanism examined in *Creating and Starting a Monster*, this function schedules a second initialization function and increments the monster count. The important flying-specific operations occur in `flymonster_start_go()`:
-
-```c
-self.ideal_yaw = self.angles * '0 1 0';
-if (!self.yaw_speed)
-	self.yaw_speed = 10;
-self.view_ofs = '0 0 25';
-self.use = monster_use;
-
-self.flags = self.flags | FL_FLY;
-self.flags = self.flags | FL_MONSTER;
-```
-
-The function establishes the `FL_FLY` entity flag before attempting `walkmove(0,0)` to check placement. Unlike `walkmonster_start_go()`, it does not invoke `droptofloor()` or deliberately move the monster onto the floor. It also establishes a default yaw speed of 10 degrees per turning operation rather than 20.
-
-The remaining initialization selects the standing or walking behavior using the familiar movement-target lookup and registered behavior callbacks. There is no flying behavior callback: flight changes the interpretation of the ordinary movement requests made by those behaviors.
+The remaining initialization selects the standing or walking behavior using the familiar movement-target lookup and registered behavior callbacks. There is no flying behavior callback: flight changes the interpretation of the ordinary movement requests made by those behaviors through `movetogoal()` and `walkmove()`.
 
 ## How Flying Movement Works
 
@@ -191,23 +161,9 @@ The `lefty` entity field retains the preferred side: a nonzero value selects the
 
 *Figure: Strafing separates orientation from movement direction. The two horizontal movement directions are perpendicular to enemy yaw, even if the Scrag has not yet turned to face its enemy.*
 
-The separation is possible because `walkmove()` accepts a movement yaw without assigning it as the entity's orientation. Its engine implementation, `PF_walkmove()` in `WinQuake/pr_cmds.c`, constructs the displacement as follows:
-
-```c
-yaw = yaw*M_PI*2 / 360;
-
-move[0] = cos(yaw)*dist;
-move[1] = sin(yaw)*dist;
-move[2] = 0;
-```
-
-It passes the vector to `SV_movestep()`. Unlike the goal-directed movement path through `SV_StepDirection()`, this operation does not turn the monster toward the requested movement direction. The flying branch can still add vertical displacement.
+As examined in *Running and Chasing*, `walkmove()` accepts a movement yaw without assigning it as the entity's orientation. Unlike the goal-directed movement path through `SV_StepDirection()`, this operation does not turn the monster toward the requested movement direction. The flying branch of `SV_movestep()` can still add vertical displacement.
 
 If the first `walkmove()` succeeds, `ai_run_slide()` returns. Otherwise it reverses `lefty` and attempts movement in the opposite direction. The new preference is retained even if the second attempt fails. There is no random choice of side in this function.
-
-![Two overhead panels showing a failed strafe toward a wall, followed by reversal of the preferred side and a movement attempt in the opposite direction.](figures/strafe-direction-reversal.svg)
-
-*Figure: Reversing the preferred strafing direction after a failed movement step. The example assumes that the opposite direction is unobstructed.*
 
 Because enemy yaw is recalculated during `ai_run()`, successive sideways movement requests can produce approximately circling movement around a stationary enemy. However, the code does not maintain an exact radius. An unobstructed finite perpendicular step increases horizontal distance from a stationary enemy, and both collision checks and movement of the enemy can change the resulting trajectory.
 
@@ -484,21 +440,9 @@ The destination is offset 13 units in the direction opposite the stored sideways
 
 ### Creating the Actual Projectile
 
-The shared function `launch_spike()` in `weapons.qc` creates a separate projectile entity and stores its reference in the shared global `newmis`. It establishes `MOVETYPE_FLYMISSILE`, `SOLID_BBOX`, `spike_touch()` as the touch callback, an initial velocity and scheduled removal after six seconds. `Wiz_FastFire()` then changes its speed from 1,000 to 600 units per second, assigns the Scrag-specific model and classname, and replaces the projectile's owner.
+The shared function `launch_spike()` in `weapons.qc` creates a separate projectile entity and stores its reference in the shared global `newmis`. Unlike the Ogre's bouncing grenade, the spike uses `MOVETYPE_FLYMISSILE` and deals direct damage on contact through `spike_touch()`. `Wiz_FastFire()` then changes its speed from 1,000 to 600 units per second, assigns the Scrag-specific model and classname, and replaces the projectile's owner.
 
-The owner assignment is significant. Inside `launch_spike()`, the original assignment is:
-
-```c
-newmis.owner = self;
-```
-
-Here, `self` is the additional entity rather than the Scrag. `Wiz_FastFire()` corrects the owner reference with `newmis.owner = self.owner`. The projectile can then ignore contact with the Scrag, and `spike_touch()` can attribute damage to it:
-
-```c
-T_Damage (other, self, self.owner, 9);
-```
-
-The projectile is the inflictor, and its owner is the attacker. The shared collision and damage mechanisms work as examined in *The Ogre: Throwing a Grenade* and *Taking Damage and Feeling Pain*.
+The owner assignment is significant. Inside `launch_spike()`, the original assignment is `newmis.owner = self`. Here, `self` is the additional entity rather than the Scrag. `Wiz_FastFire()` corrects the owner reference with `newmis.owner = self.owner`. The projectile can then ignore contact with the Scrag, and `spike_touch()` can attribute its 9 points of damage to it. The projectile is the inflictor, and its owner is the attacker, as examined in *The Ogre: Throwing a Grenade* and *Taking Damage and Feeling Pain*.
 
 ```mermaid
 flowchart TD
