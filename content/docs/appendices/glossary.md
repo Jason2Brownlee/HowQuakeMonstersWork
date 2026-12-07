@@ -1050,3 +1050,20 @@ The rate and direction of movement of an entity, represented by its `velocity` e
 The vector components specify movement rates along the world axes in game-world units per second. The engine uses velocity when advancing an entity during applicable physics processing. For example, the Fiend assigns a velocity when launching into a leap.
 
 Velocity is distinct from requested movement distance, actual displacement, and angular velocity.
+
+## Strafing
+
+Movement sideways relative to a facing or desired facing direction.
+
+The shared monster AI function `ai_run_slide()` attempts to turn a monster toward its enemy and requests movement perpendicular to the enemy yaw using `walkmove()`. It retains a preferred side in the `lefty` entity field and reverses it when the first movement attempt fails.
+
+The monster's current yaw need not exactly match its desired yaw. The actual displacement may also include vertical movement for flying monsters.
+
+## Attack State
+
+A value stored in a monster's `attack_state` entity field that influences attack execution and movement decisions in shared monster AI.
+
+`AS_MELEE` and `AS_MISSILE` identify pending attacks handled by `ai_run_melee()` and `ai_run_missile()`, respectively. `AS_SLIDING` selects strafing through `ai_run_slide()` when no attack is selected; `AS_STRAIGHT` represents ordinary goal-directed movement.
+
+The attack state is distinct from the currently executing state function, the scheduled continuation, and the monster's high-level behavior. It does not represent a complete enumeration of monster behaviors.
+

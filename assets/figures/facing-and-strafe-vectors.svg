@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 425" width="680" height="425" role="img"><title>Facing and strafing vectors</title><desc>Top view of a Scrag facing somewhat away from its desired yaw and requesting a sideways step perpendicular to enemy yaw.</desc>
+<defs>
+<marker id="ink" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#243447"/></marker>
+<marker id="blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#21669a"/></marker>
+<marker id="teal" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#147c73"/></marker>
+<marker id="orange" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#b55a21"/></marker>
+<marker id="red" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#a34239"/></marker>
+<marker id="muted" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#526579"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<circle cx="340" cy="62" r="15" fill="#f8e2d0" stroke="#b55a21" stroke-width="1.6"/>
+<circle cx="340" cy="62" r="3" fill="#b55a21"/>
+<text x="340" y="33" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="600" text-anchor="middle" fill="#b55a21">Enemy</text>
+<line x1="340" y1="235" x2="340" y2="82" stroke="#526579" stroke-width="1.2" stroke-dasharray="6 5"  />
+<line x1="340" y1="235" x2="340" y2="105" stroke="#21669a" stroke-width="3"  marker-end="url(#blue)" />
+<text x="323" y="100" font-family="DejaVu Sans Mono, sans-serif" font-size="15" font-weight="400" text-anchor="end" fill="#21669a">enemy_yaw</text>
+<text x="323" y="120" font-family="DejaVu Sans Mono, sans-serif" font-size="15" font-weight="400" text-anchor="end" fill="#21669a">ideal_yaw</text>
+<line x1="340" y1="235" x2="390" y2="138" stroke="#b55a21" stroke-width="2.6"  marker-end="url(#orange)" />
+<text x="401" y="143" font-family="DejaVu Sans Mono, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#b55a21">angles_y</text>
+<text x="401" y="163" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#b55a21">Current yaw</text>
+<line x1="340" y1="235" x2="120" y2="235" stroke="#147c73" stroke-width="3"  marker-end="url(#teal)" />
+<line x1="340" y1="235" x2="560" y2="235" stroke="#147c73" stroke-width="3"  marker-end="url(#teal)" />
+<path d="M316 235V211H340 M364 235V211H340" fill="none" stroke="#526579" stroke-width="1.3"/>
+<g transform="translate(340 235) rotate(27) scale(0.85)"><path d="M0 -22 Q14 -13 13 -2 L31 5 L12 9 Q7 20 0 23 Q-7 20 -12 9 L-31 5 L-13 -2 Q-14 -13 0 -22Z" fill="#b9d0df" stroke="#21669a" stroke-width="1.5"/><circle r="3.5" fill="#243447"/></g>
+<text x="120" y="266" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="600" text-anchor="middle" fill="#147c73">+90°</text>
+<text x="120" y="290" font-family="DejaVu Sans Mono, sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#147c73">lefty = 1</text>
+<text x="120" y="311" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#526579">Left</text>
+<text x="560" y="266" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="600" text-anchor="middle" fill="#147c73">−90°</text>
+<text x="560" y="290" font-family="DejaVu Sans Mono, sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#147c73">lefty = 0</text>
+<text x="560" y="311" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#526579">Right</text>
+<text x="340" y="283" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="600" text-anchor="middle" fill="#243447">Scrag</text>
+<rect x="39" y="337" width="602" height="62" rx="8" fill="#f7fafb" stroke="#d8e1e8"/>
+<text x="340" y="360" font-family="DejaVu Sans Mono, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#243447">walkmove(ideal_yaw ± 90, movedist)</text>
+<text x="340" y="383" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#526579">Top view • arrows show requested horizontal displacement</text>
+</svg>
