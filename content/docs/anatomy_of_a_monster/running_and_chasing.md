@@ -20,17 +20,17 @@ In `ai.qc`, `HuntTarget()` prepares a monster to hunt by assigning its enemy as 
 The Knight's running behavior sequence consists of eight state functions in `knight.qc`:
 
 ```c
-void()	knight_run1	=[	$runb1,		knight_run2	] {
+void()    knight_run1    =[    $runb1,        knight_run2    ] {
 if (random() < 0.2)
-	sound (self, CHAN_VOICE, "knight/idle.wav", 1,  ATTN_IDLE);
+    sound (self, CHAN_VOICE, "knight/idle.wav", 1,  ATTN_IDLE);
 ai_run(16);};
-void()	knight_run2	=[	$runb2,		knight_run3	] {ai_run(20);};
-void()	knight_run3	=[	$runb3,		knight_run4	] {ai_run(13);};
-void()	knight_run4	=[	$runb4,		knight_run5	] {ai_run(7);};
-void()	knight_run5	=[	$runb5,		knight_run6	] {ai_run(16);};
-void()	knight_run6	=[	$runb6,		knight_run7	] {ai_run(20);};
-void()	knight_run7	=[	$runb7,		knight_run8	] {ai_run(14);};
-void()	knight_run8	=[	$runb8,		knight_run1	] {ai_run(6);};
+void()    knight_run2    =[    $runb2,        knight_run3    ] {ai_run(20);};
+void()    knight_run3    =[    $runb3,        knight_run4    ] {ai_run(13);};
+void()    knight_run4    =[    $runb4,        knight_run5    ] {ai_run(7);};
+void()    knight_run5    =[    $runb5,        knight_run6    ] {ai_run(16);};
+void()    knight_run6    =[    $runb6,        knight_run7    ] {ai_run(20);};
+void()    knight_run7    =[    $runb7,        knight_run8    ] {ai_run(14);};
+void()    knight_run8    =[    $runb8,        knight_run1    ] {ai_run(6);};
 ```
 
 Each state function selects one of the eight running animation frames, establishes a default continuation and invokes `ai_run()` with a requested movement distance. The final state function establishes `knight_run1()` as its default continuation, forming a loop.
@@ -86,73 +86,73 @@ The shared monster AI function `ai_run()` is defined in `ai.qc`. Its name might 
 ```c
 void(float dist) ai_run =
 {
-	local	vector	delta;
-	local	float	axis;
-	local	float	direct, ang_rint, ang_floor, ang_ceil;
+    local    vector    delta;
+    local    float    axis;
+    local    float    direct, ang_rint, ang_floor, ang_ceil;
 
-	movedist = dist;
+    movedist = dist;
 // see if the enemy is dead
-	if (self.enemy.health <= 0)
-	{
-		self.enemy = world;
-	// FIXME: look all around for other targets
-		if (self.oldenemy.health > 0)
-		{
-			self.enemy = self.oldenemy;
-			HuntTarget ();
-		}
-		else
-		{
-			if (self.movetarget)
-				self.th_walk ();
-			else
-				self.th_stand ();
-			return;
-		}
-	}
+    if (self.enemy.health <= 0)
+    {
+        self.enemy = world;
+    // FIXME: look all around for other targets
+        if (self.oldenemy.health > 0)
+        {
+            self.enemy = self.oldenemy;
+            HuntTarget ();
+        }
+        else
+        {
+            if (self.movetarget)
+                self.th_walk ();
+            else
+                self.th_stand ();
+            return;
+        }
+    }
 
-	self.show_hostile = time + 1;		// wake up other monsters
+    self.show_hostile = time + 1;        // wake up other monsters
 
 // check knowledge of enemy
-	enemy_vis = visible(self.enemy);
-	if (enemy_vis)
-		self.search_time = time + 5;
+    enemy_vis = visible(self.enemy);
+    if (enemy_vis)
+        self.search_time = time + 5;
 
 // look for other coop players
-	if (coop && self.search_time < time)
-	{
-		if (FindTarget ())
-			return;
-	}
+    if (coop && self.search_time < time)
+    {
+        if (FindTarget ())
+            return;
+    }
 
-	enemy_infront = infront(self.enemy);
-	enemy_range = range(self.enemy);
-	enemy_yaw = vectoyaw(self.enemy.origin - self.origin);
+    enemy_infront = infront(self.enemy);
+    enemy_range = range(self.enemy);
+    enemy_yaw = vectoyaw(self.enemy.origin - self.origin);
 
-	if (self.attack_state == AS_MISSILE)
-	{
+    if (self.attack_state == AS_MISSILE)
+    {
 //dprint ("ai_run_missile\n");
-		ai_run_missile ();
-		return;
-	}
-	if (self.attack_state == AS_MELEE)
-	{
+        ai_run_missile ();
+        return;
+    }
+    if (self.attack_state == AS_MELEE)
+    {
 //dprint ("ai_run_melee\n");
-		ai_run_melee ();
-		return;
-	}
+        ai_run_melee ();
+        return;
+    }
 
-	if (CheckAnyAttack ())
-		return;					// beginning an attack
+    if (CheckAnyAttack ())
+        return;                    // beginning an attack
 
-	if (self.attack_state == AS_SLIDING)
-	{
-		ai_run_slide ();
-		return;
-	}
+    if (self.attack_state == AS_SLIDING)
+    {
+        ai_run_slide ();
+        return;
+    }
 
 // head straight in
-	movetogoal (dist);		// done in C code...
+    movetogoal (dist);        // done in C code...
 };
 ```
 
@@ -267,7 +267,7 @@ When the current enemy dies, the presence of a retained `movetarget` causes `ai_
 If the monster still has a living enemy, or has restored a previous enemy, `ai_run()` refreshes its hostility deadline:
 
 ```c
-self.show_hostile = time + 1;		// wake up other monsters
+self.show_hostile = time + 1;        // wake up other monsters
 ```
 
 This makes the hunting monster continue to exhibit recent hostility for the purposes of the target-acquisition logic examined earlier. It does not establish a new shared sight signal or play another sight sound.
@@ -295,8 +295,8 @@ The five-second interval is therefore not a general pursuit timeout or a measure
 The next three statements update `enemy_infront`, `enemy_range` and `enemy_yaw` using `infront()`, `range()` and `vectoyaw()` respectively. Together with `enemy_vis`, these values are declared as shared globals in `fight.qc`:
 
 ```c
-float	enemy_vis, enemy_infront, enemy_range;
-float	enemy_yaw;
+float    enemy_vis, enemy_infront, enemy_range;
+float    enemy_yaw;
 ```
 
 The variables represent the following information.
@@ -351,7 +351,7 @@ Recall the initialization of a walking monster in `walkmonster_start_go()` in `m
 ```c
 self.ideal_yaw = self.angles * '0 1 0';
 if (!self.yaw_speed)
-	self.yaw_speed = 20;
+    self.yaw_speed = 20;
 ```
 
 The dot product with the vector `(0, 1, 0)` extracts the yaw component from the entity's angles. The default yaw speed is then established as 20 if it has not already been set to a nonzero value. This limits the magnitude of rotation in an individual turning operation.
@@ -371,39 +371,39 @@ Following built-in function number 49 through the engine's function table in `Wi
 ```c
 void PF_changeyaw (void)
 {
-	edict_t		*ent;
-	float		ideal, current, move, speed;
+    edict_t        *ent;
+    float        ideal, current, move, speed;
 
-	ent = PROG_TO_EDICT(pr_global_struct->self);
-	current = anglemod( ent->v.angles[1] );
-	ideal = ent->v.ideal_yaw;
-	speed = ent->v.yaw_speed;
+    ent = PROG_TO_EDICT(pr_global_struct->self);
+    current = anglemod( ent->v.angles[1] );
+    ideal = ent->v.ideal_yaw;
+    speed = ent->v.yaw_speed;
 
-	if (current == ideal)
-		return;
-	move = ideal - current;
-	if (ideal > current)
-	{
-		if (move >= 180)
-			move = move - 360;
-	}
-	else
-	{
-		if (move <= -180)
-			move = move + 360;
-	}
-	if (move > 0)
-	{
-		if (move > speed)
-			move = speed;
-	}
-	else
-	{
-		if (move < -speed)
-			move = -speed;
-	}
+    if (current == ideal)
+        return;
+    move = ideal - current;
+    if (ideal > current)
+    {
+        if (move >= 180)
+            move = move - 360;
+    }
+    else
+    {
+        if (move <= -180)
+            move = move + 360;
+    }
+    if (move > 0)
+    {
+        if (move > speed)
+            move = speed;
+    }
+    else
+    {
+        if (move < -speed)
+            move = -speed;
+    }
 
-	ent->v.angles[1] = anglemod (current + move);
+    ent->v.angles[1] = anglemod (current + move);
 }
 ```
 
@@ -432,7 +432,7 @@ The pending attack helpers explicitly call `ChangeYaw()`. The ordinary pursuit b
 The `movetogoal()` built-in function was introduced when we examined walking and patrolling. Its declaration in `defs.qc` is:
 
 ```c
-void(float step) movetogoal				= #67;
+void(float step) movetogoal                = #67;
 ```
 
 Built-in function number 67 maps to `SV_MoveToGoal()` in the engine's `WinQuake/sv_move.c`. We will follow the ordinary Quake compilation branch of the engine source, rather than the conditional Quake II code or the QuakeWorld implementation.
@@ -446,37 +446,37 @@ Here is the engine implementation of `SV_MoveToGoal()` in `sv_move.c`:
 ```c
 void SV_MoveToGoal (void)
 {
-	edict_t		*ent, *goal;
-	float		dist;
+    edict_t        *ent, *goal;
+    float        dist;
 #ifdef QUAKE2
-	edict_t		*enemy;
+    edict_t        *enemy;
 #endif
 
-	ent = PROG_TO_EDICT(pr_global_struct->self);
-	goal = PROG_TO_EDICT(ent->v.goalentity);
-	dist = G_FLOAT(OFS_PARM0);
+    ent = PROG_TO_EDICT(pr_global_struct->self);
+    goal = PROG_TO_EDICT(ent->v.goalentity);
+    dist = G_FLOAT(OFS_PARM0);
 
-	if ( !( (int)ent->v.flags & (FL_ONGROUND|FL_FLY|FL_SWIM) ) )
-	{
-		G_FLOAT(OFS_RETURN) = 0;
-		return;
-	}
+    if ( !( (int)ent->v.flags & (FL_ONGROUND|FL_FLY|FL_SWIM) ) )
+    {
+        G_FLOAT(OFS_RETURN) = 0;
+        return;
+    }
 
 // if the next step hits the enemy, return immediately
 #ifdef QUAKE2
-	enemy = PROG_TO_EDICT(ent->v.enemy);
-	if (enemy != sv.edicts &&  SV_CloseEnough (ent, enemy, dist) )
+    enemy = PROG_TO_EDICT(ent->v.enemy);
+    if (enemy != sv.edicts &&  SV_CloseEnough (ent, enemy, dist) )
 #else
-	if ( PROG_TO_EDICT(ent->v.enemy) != sv.edicts &&  SV_CloseEnough (ent, goal, dist) )
+    if ( PROG_TO_EDICT(ent->v.enemy) != sv.edicts &&  SV_CloseEnough (ent, goal, dist) )
 #endif
-		return;
+        return;
 
 // bump around...
-	if ( (rand()&3)==1 ||
-	!SV_StepDirection (ent, ent->v.ideal_yaw, dist))
-	{
-		SV_NewChaseDir (ent, goal, dist);
-	}
+    if ( (rand()&3)==1 ||
+    !SV_StepDirection (ent, ent->v.ideal_yaw, dist))
+    {
+        SV_NewChaseDir (ent, goal, dist);
+    }
 }
 ```
 
@@ -491,16 +491,16 @@ Next, in the ordinary Quake branch, the function checks whether the monster has 
 ```c
 qboolean SV_CloseEnough (edict_t *ent, edict_t *goal, float dist)
 {
-	int		i;
+    int        i;
 
-	for (i=0 ; i<3 ; i++)
-	{
-		if (goal->v.absmin[i] > ent->v.absmax[i] + dist)
-			return false;
-		if (goal->v.absmax[i] < ent->v.absmin[i] - dist)
-			return false;
-	}
-	return true;
+    for (i=0 ; i<3 ; i++)
+    {
+        if (goal->v.absmin[i] > ent->v.absmax[i] + dist)
+            return false;
+        if (goal->v.absmax[i] < ent->v.absmin[i] - dist)
+            return false;
+    }
+    return true;
 }
 ```
 
@@ -531,31 +531,31 @@ The engine uses `SV_StepDirection()` in `sv_move.c` to attempt movement in a pro
 ```c
 qboolean SV_StepDirection (edict_t *ent, float yaw, float dist)
 {
-	vec3_t		move, oldorigin;
-	float		delta;
+    vec3_t        move, oldorigin;
+    float        delta;
 
-	ent->v.ideal_yaw = yaw;
-	PF_changeyaw();
+    ent->v.ideal_yaw = yaw;
+    PF_changeyaw();
 
-	yaw = yaw*M_PI*2 / 360;
-	move[0] = cos(yaw)*dist;
-	move[1] = sin(yaw)*dist;
-	move[2] = 0;
+    yaw = yaw*M_PI*2 / 360;
+    move[0] = cos(yaw)*dist;
+    move[1] = sin(yaw)*dist;
+    move[2] = 0;
 
-	VectorCopy (ent->v.origin, oldorigin);
-	if (SV_movestep (ent, move, false))
-	{
-		delta = ent->v.angles[YAW] - ent->v.ideal_yaw;
-		if (delta > 45 && delta < 315)
-		{		// not turned far enough, so don't take the step
-			VectorCopy (oldorigin, ent->v.origin);
-		}
-		SV_LinkEdict (ent, true);
-		return true;
-	}
-	SV_LinkEdict (ent, true);
+    VectorCopy (ent->v.origin, oldorigin);
+    if (SV_movestep (ent, move, false))
+    {
+        delta = ent->v.angles[YAW] - ent->v.ideal_yaw;
+        if (delta > 45 && delta < 315)
+        {        // not turned far enough, so don't take the step
+            VectorCopy (oldorigin, ent->v.origin);
+        }
+        SV_LinkEdict (ent, true);
+        return true;
+    }
+    SV_LinkEdict (ent, true);
 
-	return false;
+    return false;
 }
 ```
 
@@ -637,15 +637,15 @@ The grounded branch of `SV_movestep()` checks the tentative position:
 ```c
 if (!SV_CheckBottom (ent))
 {
-	if ( (int)ent->v.flags & FL_PARTIALGROUND )
-	{	// entity had floor mostly pulled out from underneath it
-		// and is trying to correct
-		if (relink)
-			SV_LinkEdict (ent, true);
-		return true;
-	}
-	VectorCopy (oldorg, ent->v.origin);
-	return false;
+    if ( (int)ent->v.flags & FL_PARTIALGROUND )
+    {    // entity had floor mostly pulled out from underneath it
+        // and is trying to correct
+        if (relink)
+            SV_LinkEdict (ent, true);
+        return true;
+    }
+    VectorCopy (oldorg, ent->v.origin);
+    return false;
 }
 ```
 
@@ -692,17 +692,17 @@ The function then calculates the horizontal differences between the actor's orig
 deltax = enemy->v.origin[0] - actor->v.origin[0];
 deltay = enemy->v.origin[1] - actor->v.origin[1];
 if (deltax>10)
-	d[1]= 0;
+    d[1]= 0;
 else if (deltax<-10)
-	d[1]= 180;
+    d[1]= 180;
 else
-	d[1]= DI_NODIR;
+    d[1]= DI_NODIR;
 if (deltay<-10)
-	d[2]= 270;
+    d[2]= 270;
 else if (deltay>10)
-	d[2]= 90;
+    d[2]= 90;
 else
-	d[2]= DI_NODIR;
+    d[2]= DI_NODIR;
 ```
 
 The differences are compared against thresholds of +10 and -10 units. If the goal is more than 10 units to the positive x side, the first candidate is 0 degrees; if it is more than 10 units to the negative x side, the candidate is 180 degrees. Otherwise, no x-axis candidate is established. The same process selects a y-axis candidate of 90 or 270 degrees.
@@ -713,13 +713,13 @@ If both cardinal candidates exist, the function attempts a diagonal direction fi
 // try direct route
 if (d[1] != DI_NODIR && d[2] != DI_NODIR)
 {
-	if (d[1] == 0)
-		tdir = d[2] == 90 ? 45 : 315;
-	else
-		tdir = d[2] == 90 ? 135 : 215;
+    if (d[1] == 0)
+        tdir = d[2] == 90 ? 45 : 315;
+    else
+        tdir = d[2] == 90 ? 135 : 215;
 
-	if (tdir != turnaround && SV_StepDirection(actor, tdir, dist))
-		return;
+    if (tdir != turnaround && SV_StepDirection(actor, tdir, dist))
+        return;
 }
 ```
 
@@ -737,47 +737,47 @@ If the initial diagonal attempt fails or is unavailable, the engine attempts oth
 // try other directions
 if ( ((rand()&3) & 1) ||  abs(deltay)>abs(deltax))
 {
-	tdir=d[1];
-	d[1]=d[2];
-	d[2]=tdir;
+    tdir=d[1];
+    d[1]=d[2];
+    d[2]=tdir;
 }
 
 if (d[1]!=DI_NODIR && d[1]!=turnaround
 && SV_StepDirection(actor, d[1], dist))
-		return;
+        return;
 
 if (d[2]!=DI_NODIR && d[2]!=turnaround
 && SV_StepDirection(actor, d[2], dist))
-		return;
+        return;
 
 /* there is no direct path to the player, so pick another direction */
 
 if (olddir!=DI_NODIR && SV_StepDirection(actor, olddir, dist))
-		return;
+        return;
 
-if (rand()&1) 	/*randomly determine direction of search*/
+if (rand()&1)     /*randomly determine direction of search*/
 {
-	for (tdir=0 ; tdir<=315 ; tdir += 45)
-		if (tdir!=turnaround && SV_StepDirection(actor, tdir, dist) )
-				return;
+    for (tdir=0 ; tdir<=315 ; tdir += 45)
+        if (tdir!=turnaround && SV_StepDirection(actor, tdir, dist) )
+                return;
 }
 else
 {
-	for (tdir=315 ; tdir >=0 ; tdir -= 45)
-		if (tdir!=turnaround && SV_StepDirection(actor, tdir, dist) )
-				return;
+    for (tdir=315 ; tdir >=0 ; tdir -= 45)
+        if (tdir!=turnaround && SV_StepDirection(actor, tdir, dist) )
+                return;
 }
 
 if (turnaround != DI_NODIR && SV_StepDirection(actor, turnaround, dist) )
-		return;
+        return;
 
-actor->v.ideal_yaw = olddir;		// can't move
+actor->v.ideal_yaw = olddir;        // can't move
 
 // if a bridge was pulled out from underneath a monster, it may not have
 // a valid standing position at all
 
 if (!SV_CheckBottom (actor))
-	SV_FixCheckBottom (actor);
+    SV_FixCheckBottom (actor);
 ```
 
 The complete selection order can be summarized as follows:

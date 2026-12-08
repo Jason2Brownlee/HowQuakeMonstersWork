@@ -20,35 +20,35 @@ The Ogre's grenade and the Vore's projectile are both separate entities created 
 ```c
 void() ShalMissile =
 {
-	local	entity 	missile;
-	local	vector	dir;
-	local	float	dist, flytime;
+    local    entity     missile;
+    local    vector    dir;
+    local    float    dist, flytime;
 
-	dir = normalize((self.enemy.origin + '0 0 10') - self.origin);
-	dist = vlen (self.enemy.origin - self.origin);
-	flytime = dist * 0.002;
-	if (flytime < 0.1)
-		flytime = 0.1;
+    dir = normalize((self.enemy.origin + '0 0 10') - self.origin);
+    dist = vlen (self.enemy.origin - self.origin);
+    flytime = dist * 0.002;
+    if (flytime < 0.1)
+        flytime = 0.1;
 
-	self.effects = self.effects | EF_MUZZLEFLASH;
-	sound (self, CHAN_WEAPON, "shalrath/attack2.wav", 1, ATTN_NORM);
+    self.effects = self.effects | EF_MUZZLEFLASH;
+    sound (self, CHAN_WEAPON, "shalrath/attack2.wav", 1, ATTN_NORM);
 
-	missile = spawn ();
-	missile.owner = self;
+    missile = spawn ();
+    missile.owner = self;
 
-	missile.solid = SOLID_BBOX;
-	missile.movetype = MOVETYPE_FLYMISSILE;
-	setmodel (missile, "progs/v_spike.mdl");
+    missile.solid = SOLID_BBOX;
+    missile.movetype = MOVETYPE_FLYMISSILE;
+    setmodel (missile, "progs/v_spike.mdl");
 
-	setsize (missile, '0 0 0', '0 0 0');
+    setsize (missile, '0 0 0', '0 0 0');
 
-	missile.origin = self.origin + '0 0 10';
-	missile.velocity = dir * 400;
-	missile.avelocity = '300 300 300';
-	missile.nextthink = flytime + time;
-	missile.think = ShalHome;
-	missile.enemy = self.enemy;
-	missile.touch = ShalMissileTouch;
+    missile.origin = self.origin + '0 0 10';
+    missile.velocity = dir * 400;
+    missile.avelocity = '300 300 300';
+    missile.nextthink = flytime + time;
+    missile.think = ShalHome;
+    missile.enemy = self.enemy;
+    missile.touch = ShalMissileTouch;
 };
 ```
 
@@ -98,20 +98,20 @@ When the first scheduled think time arrives, the engine invokes `ShalHome()` in 
 ```c
 void() ShalHome =
 {
-	local vector	dir, vtemp;
-	vtemp = self.enemy.origin + '0 0 10';
-	if (self.enemy.health < 1)
-	{
-		remove(self);
-		return;
-	}
-	dir = normalize(vtemp - self.origin);
-	if (skill == 3)
-		self.velocity = dir * 350;
-	else
-		self.velocity = dir * 250;
-	self.nextthink = time + 0.2;
-	self.think = ShalHome;
+    local vector    dir, vtemp;
+    vtemp = self.enemy.origin + '0 0 10';
+    if (self.enemy.health < 1)
+    {
+        remove(self);
+        return;
+    }
+    dir = normalize(vtemp - self.origin);
+    if (skill == 3)
+        self.velocity = dir * 350;
+    else
+        self.velocity = dir * 250;
+    self.nextthink = time + 0.2;
+    self.think = ShalHome;
 };
 ```
 
@@ -177,25 +177,25 @@ Here is the complete touch callback in `shalrath.qc`:
 ```c
 void() ShalMissileTouch =
 {
-	if (other == self.owner)
-		return;		// don't explode on owner
+    if (other == self.owner)
+        return;        // don't explode on owner
 
-	if (other.classname == "monster_zombie")
-		T_Damage (other, self, self, 110);
-	T_RadiusDamage (self, self.owner, 40, world);
-	sound (self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NORM);
+    if (other.classname == "monster_zombie")
+        T_Damage (other, self, self, 110);
+    T_RadiusDamage (self, self.owner, 40, world);
+    sound (self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NORM);
 
-	WriteByte (MSG_BROADCAST, SVC_TEMPENTITY);
-	WriteByte (MSG_BROADCAST, TE_EXPLOSION);
-	WriteCoord (MSG_BROADCAST, self.origin_x);
-	WriteCoord (MSG_BROADCAST, self.origin_y);
-	WriteCoord (MSG_BROADCAST, self.origin_z);
+    WriteByte (MSG_BROADCAST, SVC_TEMPENTITY);
+    WriteByte (MSG_BROADCAST, TE_EXPLOSION);
+    WriteCoord (MSG_BROADCAST, self.origin_x);
+    WriteCoord (MSG_BROADCAST, self.origin_y);
+    WriteCoord (MSG_BROADCAST, self.origin_z);
 
-	self.velocity = '0 0 0';
-	self.touch = SUB_Null;
-	setmodel (self, "progs/s_explod.spr");
-	self.solid = SOLID_NOT;
-	s_explode1 ();
+    self.velocity = '0 0 0';
+    self.touch = SUB_Null;
+    setmodel (self, "progs/s_explod.spr");
+    self.solid = SOLID_NOT;
+    s_explode1 ();
 };
 ```
 

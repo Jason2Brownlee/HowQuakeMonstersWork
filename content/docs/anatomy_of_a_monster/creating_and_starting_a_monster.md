@@ -40,37 +40,37 @@ The Knight's spawn function is located at the end of `knight.qc`, following the 
 ```c
 void() monster_knight =
 {
-	if (deathmatch)
-	{
-		remove(self);
-		return;
-	}
-	precache_model ("progs/knight.mdl");
-	precache_model ("progs/h_knight.mdl");
+    if (deathmatch)
+    {
+        remove(self);
+        return;
+    }
+    precache_model ("progs/knight.mdl");
+    precache_model ("progs/h_knight.mdl");
 
-	precache_sound ("knight/kdeath.wav");
-	precache_sound ("knight/khurt.wav");
-	precache_sound ("knight/ksight.wav");
-	precache_sound ("knight/sword1.wav");
-	precache_sound ("knight/sword2.wav");
-	precache_sound ("knight/idle.wav");
+    precache_sound ("knight/kdeath.wav");
+    precache_sound ("knight/khurt.wav");
+    precache_sound ("knight/ksight.wav");
+    precache_sound ("knight/sword1.wav");
+    precache_sound ("knight/sword2.wav");
+    precache_sound ("knight/idle.wav");
 
-	self.solid = SOLID_SLIDEBOX;
-	self.movetype = MOVETYPE_STEP;
+    self.solid = SOLID_SLIDEBOX;
+    self.movetype = MOVETYPE_STEP;
 
-	setmodel (self, "progs/knight.mdl");
+    setmodel (self, "progs/knight.mdl");
 
-	setsize (self, '-16 -16 -24', '16 16 40');
-	self.health = 75;
+    setsize (self, '-16 -16 -24', '16 16 40');
+    self.health = 75;
 
-	self.th_stand = knight_stand1;
-	self.th_walk = knight_walk1;
-	self.th_run = knight_run1;
-	self.th_melee = knight_atk1;
-	self.th_pain = knight_pain;
-	self.th_die = knight_die;
+    self.th_stand = knight_stand1;
+    self.th_walk = knight_walk1;
+    self.th_run = knight_run1;
+    self.th_melee = knight_atk1;
+    self.th_pain = knight_pain;
+    self.th_die = knight_die;
 
-	walkmonster_start ();
+    walkmonster_start ();
 };
 ```
 
@@ -103,13 +103,13 @@ The assignment to `health` gives every Knight that reaches it an initial health 
 The spawn function assigns function references to the monster's behavior callback fields. These fields are declared in `defs.qc`:
 
 ```c
-.void()		th_stand;
-.void()		th_walk;
-.void()		th_run;
-.void()		th_missile;
-.void()		th_melee;
-.void(entity attacker, float damage)		th_pain;
-.void()		th_die;
+.void()        th_stand;
+.void()        th_walk;
+.void()        th_run;
+.void()        th_missile;
+.void()        th_melee;
+.void(entity attacker, float damage)        th_pain;
+.void()        th_die;
 ```
 
 The Knight registers behavior entry points for standing, walking, running, melee attacks, pain and death. It leaves `th_missile` unassigned because it does not implement a ranged attack through this callback.
@@ -127,9 +127,9 @@ void() walkmonster_start =
 {
 // delay drop to floor to make sure all doors have been spawned
 // spread think times so they don't all happen at same time
-	self.nextthink = self.nextthink + random()*0.5;
-	self.think = walkmonster_start_go;
-	total_monsters = total_monsters + 1;
+    self.nextthink = self.nextthink + random()*0.5;
+    self.think = walkmonster_start_go;
+    total_monsters = total_monsters + 1;
 };
 ```
 
@@ -160,28 +160,28 @@ The shared function first performs floor placement and establishes properties co
 ```c
 void() walkmonster_start_go =
 {
-local string	stemp;
-local entity	etemp;
+local string    stemp;
+local entity    etemp;
 
-	self.origin_z = self.origin_z + 1;	// raise off floor a bit
-	droptofloor();
+    self.origin_z = self.origin_z + 1;    // raise off floor a bit
+    droptofloor();
 
-	if (!walkmove(0,0))
-	{
-		dprint ("walkmonster in wall at: ");
-		dprint (vtos(self.origin));
-		dprint ("\n");
-	}
+    if (!walkmove(0,0))
+    {
+        dprint ("walkmonster in wall at: ");
+        dprint (vtos(self.origin));
+        dprint ("\n");
+    }
 
-	self.takedamage = DAMAGE_AIM;
+    self.takedamage = DAMAGE_AIM;
 
-	self.ideal_yaw = self.angles * '0 1 0';
-	if (!self.yaw_speed)
-		self.yaw_speed = 20;
-	self.view_ofs = '0 0 25';
-	self.use = monster_use;
+    self.ideal_yaw = self.angles * '0 1 0';
+    if (!self.yaw_speed)
+        self.yaw_speed = 20;
+    self.view_ofs = '0 0 25';
+    self.use = monster_use;
 
-	self.flags = self.flags | FL_MONSTER;
+    self.flags = self.flags | FL_MONSTER;
 ```
 
 ```mermaid
@@ -248,25 +248,25 @@ The remainder of `walkmonster_start_go()` resolves the monster's movement target
 ```c
 if (self.target)
 {
-	self.goalentity = self.movetarget = find(world, targetname, self.target);
-	self.ideal_yaw = vectoyaw(self.goalentity.origin - self.origin);
-	if (!self.movetarget)
-	{
-		dprint ("Monster can't find target at ");
-		dprint (vtos(self.origin));
-		dprint ("\n");
-	}
+    self.goalentity = self.movetarget = find(world, targetname, self.target);
+    self.ideal_yaw = vectoyaw(self.goalentity.origin - self.origin);
+    if (!self.movetarget)
+    {
+        dprint ("Monster can't find target at ");
+        dprint (vtos(self.origin));
+        dprint ("\n");
+    }
 // this used to be an objerror
-	if (self.movetarget.classname == "path_corner")
-		self.th_walk ();
-	else
-		self.pausetime = 99999999;
-		self.th_stand ();
+    if (self.movetarget.classname == "path_corner")
+        self.th_walk ();
+    else
+        self.pausetime = 99999999;
+        self.th_stand ();
 }
 else
 {
-	self.pausetime = 99999999;
-	self.th_stand ();
+    self.pausetime = 99999999;
+    self.th_stand ();
 }
 
 // spread think times so they don't all happen at same time
@@ -405,22 +405,22 @@ The complete function is defined near the beginning of `monsters.qc`:
 ```c
 void() monster_use =
 {
-	if (self.enemy)
-		return;
-	if (self.health <= 0)
-		return;
-	if (activator.items & IT_INVISIBILITY)
-		return;
-	if (activator.flags & FL_NOTARGET)
-		return;
-	if (activator.classname != "player")
-		return;
+    if (self.enemy)
+        return;
+    if (self.health <= 0)
+        return;
+    if (activator.items & IT_INVISIBILITY)
+        return;
+    if (activator.flags & FL_NOTARGET)
+        return;
+    if (activator.classname != "player")
+        return;
 
 // delay reaction so if the monster is teleported, its sound is still
 // heard
-	self.enemy = activator;
-	self.nextthink = time + 0.1;
-	self.think = FoundTarget;
+    self.enemy = activator;
+    self.nextthink = time + 0.1;
+    self.think = FoundTarget;
 };
 ```
 

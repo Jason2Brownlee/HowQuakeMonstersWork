@@ -30,9 +30,9 @@ Game events can also initiate execution. For example, contact with another entit
 Thinking is the mechanism through which an entity arranges for game logic to execute at a later time. It is used by monsters, projectiles, doors, and other entities. Three values are central to this mechanism. Their declarations in `defs.qc` are shown below, collected from separate locations in the file.
 
 ```c
-float		time;
-.void()		think;
-.float		nextthink;
+float        time;
+.void()        think;
+.float        nextthink;
 ```
 
 The global `time` contains the game-time value supplied to the executing code. The entity's `nextthink` field specifies an absolute execution time in seconds of game time, and its `think` field contains the function reference to invoke.
@@ -53,22 +53,22 @@ Ordinary walking monsters use the engine's `MOVETYPE_STEP` movement type. During
 ```c
 qboolean SV_RunThink (edict_t *ent)
 {
-	float	thinktime;
+    float    thinktime;
 
-	thinktime = ent->v.nextthink;
-	if (thinktime <= 0 || thinktime > sv.time + host_frametime)
-		return true;
+    thinktime = ent->v.nextthink;
+    if (thinktime <= 0 || thinktime > sv.time + host_frametime)
+        return true;
 
-	if (thinktime < sv.time)
-		thinktime = sv.time;	// don't let things stay in the past.
-								// it is possible to start that way
-								// by a trigger with a local time.
-	ent->v.nextthink = 0;
-	pr_global_struct->time = thinktime;
-	pr_global_struct->self = EDICT_TO_PROG(ent);
-	pr_global_struct->other = EDICT_TO_PROG(sv.edicts);
-	PR_ExecuteProgram (ent->v.think);
-	return !ent->free;
+    if (thinktime < sv.time)
+        thinktime = sv.time;    // don't let things stay in the past.
+                                // it is possible to start that way
+                                // by a trigger with a local time.
+    ent->v.nextthink = 0;
+    pr_global_struct->time = thinktime;
+    pr_global_struct->self = EDICT_TO_PROG(ent);
+    pr_global_struct->other = EDICT_TO_PROG(sv.edicts);
+    PR_ExecuteProgram (ent->v.think);
+    return !ent->free;
 }
 ```
 
@@ -112,7 +112,7 @@ A function can select a frame by assigning a value to `self.frame`. To animate a
 Consider the first function in the Grunt's standing sequence in `soldier.qc`:
 
 ```c
-void()	army_stand1	=[	$stand1,	army_stand2	] {ai_stand();};
+void()    army_stand1    =[    $stand1,    army_stand2    ] {ai_stand();};
 ```
 
 This is a state function. In addition to the function body, its definition specifies an animation frame and a default continuation: the function to be scheduled for subsequent execution.
@@ -148,18 +148,18 @@ The special syntax is supported by a virtual machine instruction, `OP_STATE`. It
 
 ```c
 case OP_STATE:
-	ed = PROG_TO_EDICT(pr_global_struct->self);
+    ed = PROG_TO_EDICT(pr_global_struct->self);
 #ifdef FPS_20
-	ed->v.nextthink = pr_global_struct->time + 0.05;
+    ed->v.nextthink = pr_global_struct->time + 0.05;
 #else
-	ed->v.nextthink = pr_global_struct->time + 0.1;
+    ed->v.nextthink = pr_global_struct->time + 0.1;
 #endif
-	if (a->_float != ed->v.frame)
-	{
-		ed->v.frame = a->_float;
-	}
-	ed->v.think = b->function;
-	break;
+    if (a->_float != ed->v.frame)
+    {
+        ed->v.frame = a->_float;
+    }
+    ed->v.think = b->function;
+    break;
 ```
 
 The instruction obtains the entity identified by `self`, sets `nextthink`, changes `frame` if necessary, and assigns the function reference to `think`. Execution then proceeds into the function body. The conceptual expansion above omits the redundant-assignment check for `frame`.
@@ -173,14 +173,14 @@ An uninterrupted series of state functions retaining this schedule executes at a
 Related state functions are organized into behavior sequences. For example, the Grunt's standing sequence consists of eight functions in `soldier.qc`:
 
 ```c
-void()	army_stand1	=[	$stand1,	army_stand2	] {ai_stand();};
-void()	army_stand2	=[	$stand2,	army_stand3	] {ai_stand();};
-void()	army_stand3	=[	$stand3,	army_stand4	] {ai_stand();};
-void()	army_stand4	=[	$stand4,	army_stand5	] {ai_stand();};
-void()	army_stand5	=[	$stand5,	army_stand6	] {ai_stand();};
-void()	army_stand6	=[	$stand6,	army_stand7	] {ai_stand();};
-void()	army_stand7	=[	$stand7,	army_stand8	] {ai_stand();};
-void()	army_stand8	=[	$stand8,	army_stand1	] {ai_stand();};
+void()    army_stand1    =[    $stand1,    army_stand2    ] {ai_stand();};
+void()    army_stand2    =[    $stand2,    army_stand3    ] {ai_stand();};
+void()    army_stand3    =[    $stand3,    army_stand4    ] {ai_stand();};
+void()    army_stand4    =[    $stand4,    army_stand5    ] {ai_stand();};
+void()    army_stand5    =[    $stand5,    army_stand6    ] {ai_stand();};
+void()    army_stand6    =[    $stand6,    army_stand7    ] {ai_stand();};
+void()    army_stand7    =[    $stand7,    army_stand8    ] {ai_stand();};
+void()    army_stand8    =[    $stand8,    army_stand1    ] {ai_stand();};
 ```
 
 Each function selects the corresponding standing animation frame and invokes `ai_stand()`. The default continuation of each function is the next function in the sequence. The final function schedules the first, forming a repeating sequence.
@@ -205,8 +205,8 @@ The standing animation sequence consists of the eight model poses. The standing 
 Not all sequences form loops. Consider two state functions from separate locations in `soldier.qc`:
 
 ```c
-void()	army_atk9	=[	$shoot9,	army_run1	] {ai_face();};
-void()	army_die10	=[	$death10,	army_die10	] {};
+void()    army_atk9    =[    $shoot9,    army_run1    ] {ai_face();};
+void()    army_die10    =[    $death10,    army_die10    ] {};
 ```
 
 The final attack state function schedules the beginning of the running behavior. The final state function of one death sequence schedules itself, leaving the same animation frame selected while continuing to think. The default continuation determines how a sequence proceeds in the absence of other changes to its schedule.
@@ -256,17 +256,17 @@ A different way of changing behavior is to call another state function during th
 ```c
 if (time > self.pausetime)
 {
-	self.th_walk ();
-	return;
+    self.th_walk ();
+    return;
 }
 ```
 
 The Grunt's walking behavior callback, `th_walk`, references `army_walk1`. Its definition in `soldier.qc` is:
 
 ```c
-void()	army_walk1	=[	$prowl_1,	army_walk2	] {
+void()    army_walk1    =[    $prowl_1,    army_walk2    ] {
 if (random() < 0.2)
-	sound (self, CHAN_VOICE, "soldier/idle.wav", 1, ATTN_IDLE);
+    sound (self, CHAN_VOICE, "soldier/idle.wav", 1, ATTN_IDLE);
 ai_walk(1);};
 ```
 

@@ -19,8 +19,8 @@ targ.health = targ.health - take;
 
 if (targ.health <= 0)
 {
-	Killed (targ, attacker);
-	return;
+    Killed (targ, attacker);
+    return;
 }
 ```
 
@@ -33,39 +33,39 @@ The shared function `Killed()` in `combat.qc` handles fatal damage before invoki
 ```c
 void(entity targ, entity attacker) Killed =
 {
-	local entity oself;
+    local entity oself;
 
-	oself = self;
-	self = targ;
+    oself = self;
+    self = targ;
 
-	if (self.health < -99)
-		self.health = -99;		// don't let sbar look bad if a player
+    if (self.health < -99)
+        self.health = -99;        // don't let sbar look bad if a player
 
-	if (self.movetype == MOVETYPE_PUSH || self.movetype == MOVETYPE_NONE)
-	{	// doors, triggers, etc
-		self.th_die ();
-		self = oself;
-		return;
-	}
+    if (self.movetype == MOVETYPE_PUSH || self.movetype == MOVETYPE_NONE)
+    {    // doors, triggers, etc
+        self.th_die ();
+        self = oself;
+        return;
+    }
 
-	self.enemy = attacker;
+    self.enemy = attacker;
 
 // bump the monster counter
-	if (self.flags & FL_MONSTER)
-	{
-		killed_monsters = killed_monsters + 1;
-		WriteByte (MSG_ALL, SVC_KILLEDMONSTER);
-	}
+    if (self.flags & FL_MONSTER)
+    {
+        killed_monsters = killed_monsters + 1;
+        WriteByte (MSG_ALL, SVC_KILLEDMONSTER);
+    }
 
-	ClientObituary(self, attacker);
+    ClientObituary(self, attacker);
 
-	self.takedamage = DAMAGE_NO;
-	self.touch = SUB_Null;
+    self.takedamage = DAMAGE_NO;
+    self.touch = SUB_Null;
 
-	monster_death_use();
-	self.th_die ();
+    monster_death_use();
+    self.th_die ();
 
-	self = oself;
+    self = oself;
 };
 ```
 
@@ -111,8 +111,8 @@ The assignment establishes the function reference that `Killed()` invokes after 
 // bump the monster counter
 if (self.flags & FL_MONSTER)
 {
-	killed_monsters = killed_monsters + 1;
-	WriteByte (MSG_ALL, SVC_KILLEDMONSTER);
+    killed_monsters = killed_monsters + 1;
+    WriteByte (MSG_ALL, SVC_KILLEDMONSTER);
 }
 ```
 
@@ -140,19 +140,19 @@ Before invoking the death callback, `Killed()` calls the shared function `monste
 ```c
 void() monster_death_use =
 {
-	local entity 	ent, otemp, stemp;
+    local entity     ent, otemp, stemp;
 
 // fall to ground
-	if (self.flags & FL_FLY)
-		self.flags = self.flags - FL_FLY;
-	if (self.flags & FL_SWIM)
-		self.flags = self.flags - FL_SWIM;
+    if (self.flags & FL_FLY)
+        self.flags = self.flags - FL_FLY;
+    if (self.flags & FL_SWIM)
+        self.flags = self.flags - FL_SWIM;
 
-	if (!self.target)
-		return;
+    if (!self.target)
+        return;
 
-	activator = self.enemy;
-	SUB_UseTargets ();
+    activator = self.enemy;
+    SUB_UseTargets ();
 };
 ```
 
@@ -171,28 +171,28 @@ The relevant portion of `SUB_UseTargets()` in `subs.qc` locates entities by targ
 //
 if (self.target)
 {
-	act = activator;
-	t = world;
-	do
-	{
-		t = find (t, targetname, self.target);
-		if (!t)
-		{
-			return;
-		}
-		stemp = self;
-		otemp = other;
-		self = t;
-		other = stemp;
-		if (self.use != SUB_Null)
-		{
-			if (self.use)
-				self.use ();
-		}
-		self = stemp;
-		other = otemp;
-		activator = act;
-	} while ( 1 );
+    act = activator;
+    t = world;
+    do
+    {
+        t = find (t, targetname, self.target);
+        if (!t)
+        {
+            return;
+        }
+        stemp = self;
+        otemp = other;
+        self = t;
+        other = stemp;
+        if (self.use != SUB_Null)
+        {
+            if (self.use)
+                self.use ();
+        }
+        self = stemp;
+        other = otemp;
+        activator = act;
+    } while ( 1 );
 }
 ```
 
@@ -219,9 +219,9 @@ If the monster has a nonzero `delay`, `SUB_UseTargets()` creates a temporary ent
 ```c
 void() DelayThink =
 {
-	activator = self.enemy;
-	SUB_UseTargets ();
-	remove(self);
+    activator = self.enemy;
+    SUB_UseTargets ();
+    remove(self);
 };
 ```
 
@@ -237,22 +237,22 @@ After `monster_death_use()` returns, `Killed()` invokes the registered death cal
 void() knight_die =
 {
 // check for gib
-	if (self.health < -40)
-	{
-		sound (self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		ThrowHead ("progs/h_knight.mdl", self.health);
-		ThrowGib ("progs/gib1.mdl", self.health);
-		ThrowGib ("progs/gib2.mdl", self.health);
-		ThrowGib ("progs/gib3.mdl", self.health);
-		return;
-	}
+    if (self.health < -40)
+    {
+        sound (self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
+        ThrowHead ("progs/h_knight.mdl", self.health);
+        ThrowGib ("progs/gib1.mdl", self.health);
+        ThrowGib ("progs/gib2.mdl", self.health);
+        ThrowGib ("progs/gib3.mdl", self.health);
+        return;
+    }
 
 // regular death
-	sound (self, CHAN_VOICE, "knight/kdeath.wav", 1, ATTN_NORM);
-	if (random() < 0.5)
-		knight_die1 ();
-	else
-		knight_dieb1 ();
+    sound (self, CHAN_VOICE, "knight/kdeath.wav", 1, ATTN_NORM);
+    if (random() < 0.5)
+        knight_die1 ();
+    else
+        knight_dieb1 ();
 };
 ```
 
@@ -282,17 +282,17 @@ flowchart TD
 The two normal death behavior sequences select ten and eleven animation frames, respectively. The first sequence consists of the following state functions.
 
 ```c
-void()	knight_die1	=[	$death1,	knight_die2	] {};
-void()	knight_die2	=[	$death2,	knight_die3	] {};
-void()	knight_die3	=[	$death3,	knight_die4	]
+void()    knight_die1    =[    $death1,    knight_die2    ] {};
+void()    knight_die2    =[    $death2,    knight_die3    ] {};
+void()    knight_die3    =[    $death3,    knight_die4    ]
 {self.solid = SOLID_NOT;};
-void()	knight_die4	=[	$death4,	knight_die5	] {};
-void()	knight_die5	=[	$death5,	knight_die6	] {};
-void()	knight_die6	=[	$death6,	knight_die7	] {};
-void()	knight_die7	=[	$death7,	knight_die8	] {};
-void()	knight_die8	=[	$death8,	knight_die9	] {};
-void()	knight_die9	=[	$death9,	knight_die10] {};
-void()	knight_die10=[	$death10,	knight_die10] {};
+void()    knight_die4    =[    $death4,    knight_die5    ] {};
+void()    knight_die5    =[    $death5,    knight_die6    ] {};
+void()    knight_die6    =[    $death6,    knight_die7    ] {};
+void()    knight_die7    =[    $death7,    knight_die8    ] {};
+void()    knight_die8    =[    $death8,    knight_die9    ] {};
+void()    knight_die9    =[    $death9,    knight_die10] {};
+void()    knight_die10=[    $death10,    knight_die10] {};
 ```
 
 ![Figure: The ten animation frames of the Knight's first normal death animation sequence, $death1 through $death10.](/figures/knight/death_sheet.png)
@@ -306,18 +306,18 @@ void()	knight_die10=[	$death10,	knight_die10] {};
 The second sequence selects a different set of model poses and contains one additional state function.
 
 ```c
-void()	knight_dieb1	=[	$deathb1,	knight_dieb2	] {};
-void()	knight_dieb2	=[	$deathb2,	knight_dieb3	] {};
-void()	knight_dieb3	=[	$deathb3,	knight_dieb4	]
+void()    knight_dieb1    =[    $deathb1,    knight_dieb2    ] {};
+void()    knight_dieb2    =[    $deathb2,    knight_dieb3    ] {};
+void()    knight_dieb3    =[    $deathb3,    knight_dieb4    ]
 {self.solid = SOLID_NOT;};
-void()	knight_dieb4	=[	$deathb4,	knight_dieb5	] {};
-void()	knight_dieb5	=[	$deathb5,	knight_dieb6	] {};
-void()	knight_dieb6	=[	$deathb6,	knight_dieb7	] {};
-void()	knight_dieb7	=[	$deathb7,	knight_dieb8	] {};
-void()	knight_dieb8	=[	$deathb8,	knight_dieb9	] {};
-void()	knight_dieb9	=[	$deathb9,	knight_dieb10] {};
-void()	knight_dieb10 = [	$deathb10,	knight_dieb11] {};
-void()	knight_dieb11 = [	$deathb11,	knight_dieb11] {};
+void()    knight_dieb4    =[    $deathb4,    knight_dieb5    ] {};
+void()    knight_dieb5    =[    $deathb5,    knight_dieb6    ] {};
+void()    knight_dieb6    =[    $deathb6,    knight_dieb7    ] {};
+void()    knight_dieb7    =[    $deathb7,    knight_dieb8    ] {};
+void()    knight_dieb8    =[    $deathb8,    knight_dieb9    ] {};
+void()    knight_dieb9    =[    $deathb9,    knight_dieb10] {};
+void()    knight_dieb10 = [    $deathb10,    knight_dieb11] {};
+void()    knight_dieb11 = [    $deathb11,    knight_dieb11] {};
 ```
 
 ![Figure: The eleven animation frames of the Knight's second normal death animation sequence, $deathb1 through $deathb11.](/figures/knight/deathb_sheet.png)
@@ -392,18 +392,18 @@ flowchart TD
 ```c
 void(string gibname, float dm) ThrowHead =
 {
-	setmodel (self, gibname);
-	self.frame = 0;
-	self.nextthink = -1;
-	self.movetype = MOVETYPE_BOUNCE;
-	self.takedamage = DAMAGE_NO;
-	self.solid = SOLID_NOT;
-	self.view_ofs = '0 0 8';
-	setsize (self, '-16 -16 0', '16 16 56');
-	self.velocity = VelocityForDamage (dm);
-	self.origin_z = self.origin_z - 24;
-	self.flags = self.flags - (self.flags & FL_ONGROUND);
-	self.avelocity = crandom() * '0 600 0';
+    setmodel (self, gibname);
+    self.frame = 0;
+    self.nextthink = -1;
+    self.movetype = MOVETYPE_BOUNCE;
+    self.takedamage = DAMAGE_NO;
+    self.solid = SOLID_NOT;
+    self.view_ofs = '0 0 8';
+    setsize (self, '-16 -16 0', '16 16 56');
+    self.velocity = VelocityForDamage (dm);
+    self.origin_z = self.origin_z - 24;
+    self.flags = self.flags - (self.flags & FL_ONGROUND);
+    self.avelocity = crandom() * '0 600 0';
 };
 ```
 
@@ -422,23 +422,23 @@ There is no call to `spawn()` or `remove()`. The head remains the original entit
 ```c
 void(string gibname, float dm) ThrowGib =
 {
-	local	entity new;
+    local    entity new;
 
-	new = spawn();
-	new.origin = self.origin;
-	setmodel (new, gibname);
-	setsize (new, '0 0 0', '0 0 0');
-	new.velocity = VelocityForDamage (dm);
-	new.movetype = MOVETYPE_BOUNCE;
-	new.solid = SOLID_NOT;
-	new.avelocity_x = random()*600;
-	new.avelocity_y = random()*600;
-	new.avelocity_z = random()*600;
-	new.think = SUB_Remove;
-	new.ltime = time;
-	new.nextthink = time + 10 + random()*10;
-	new.frame = 0;
-	new.flags = 0;
+    new = spawn();
+    new.origin = self.origin;
+    setmodel (new, gibname);
+    setsize (new, '0 0 0', '0 0 0');
+    new.velocity = VelocityForDamage (dm);
+    new.movetype = MOVETYPE_BOUNCE;
+    new.solid = SOLID_NOT;
+    new.avelocity_x = random()*600;
+    new.avelocity_y = random()*600;
+    new.avelocity_z = random()*600;
+    new.think = SUB_Remove;
+    new.ltime = time;
+    new.nextthink = time + 10 + random()*10;
+    new.frame = 0;
+    new.flags = 0;
 };
 ```
 
@@ -463,26 +463,26 @@ Both `ThrowHead()` and `ThrowGib()` call `VelocityForDamage()`, a shared functio
 ```c
 vector(float dm) VelocityForDamage =
 {
-	local vector v;
+    local vector v;
 
-	v_x = 100 * crandom();
-	v_y = 100 * crandom();
-	v_z = 200 + 100 * random();
+    v_x = 100 * crandom();
+    v_y = 100 * crandom();
+    v_z = 200 + 100 * random();
 
-	if (dm > -50)
-	{
-//		dprint ("level 1\n");
-		v = v * 0.7;
-	}
-	else if (dm > -200)
-	{
-//		dprint ("level 3\n");
-		v = v * 2;
-	}
-	else
-		v = v * 10;
+    if (dm > -50)
+    {
+//        dprint ("level 1\n");
+        v = v * 0.7;
+    }
+    else if (dm > -200)
+    {
+//        dprint ("level 3\n");
+        v = v * 2;
+    }
+    else
+        v = v * 10;
 
-	return v;
+    return v;
 };
 ```
 
@@ -491,7 +491,7 @@ The function first constructs a three-dimensional velocity vector. The helper `c
 ```c
 float() crandom =
 {
-	return 2*(random() - 0.5);
+    return 2*(random() - 0.5);
 };
 ```
 
@@ -542,12 +542,12 @@ The combination of `MOVETYPE_BOUNCE` and `SOLID_NOT` may seem contradictory. The
 
 ```c
 if (ent->v.movetype == MOVETYPE_FLYMISSILE)
-	trace = SV_Move (ent->v.origin, ent->v.mins, ent->v.maxs, end, MOVE_MISSILE, ent);
+    trace = SV_Move (ent->v.origin, ent->v.mins, ent->v.maxs, end, MOVE_MISSILE, ent);
 else if (ent->v.solid == SOLID_TRIGGER || ent->v.solid == SOLID_NOT)
 // only clip against bmodels
-	trace = SV_Move (ent->v.origin, ent->v.mins, ent->v.maxs, end, MOVE_NOMONSTERS, ent);
+    trace = SV_Move (ent->v.origin, ent->v.mins, ent->v.maxs, end, MOVE_NOMONSTERS, ent);
 else
-	trace = SV_Move (ent->v.origin, ent->v.mins, ent->v.maxs, end, MOVE_NORMAL, ent);
+    trace = SV_Move (ent->v.origin, ent->v.mins, ent->v.maxs, end, MOVE_NORMAL, ent);
 ```
 
 For the head and gibs, the engine uses `MOVE_NOMONSTERS` to test their own movement. `SV_ClipToLinks()` in `WinQuake/world.c` excludes linked entities whose solidity is not `SOLID_BSP` from this type of trace, while the trace still considers world geometry.

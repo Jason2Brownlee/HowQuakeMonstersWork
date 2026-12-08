@@ -18,7 +18,7 @@ An Ogre's grenade is different. Firing creates an entity that moves through the 
 The Ogre registers `ogre_nail1()` as its missile behavior callback in `monster_ogre()`. We examined the selection and initiation of this behavior in *The Ogre: Choosing Between Attacks*. The grenade is created in the fourth state function of the firing behavior sequence in `ogre.qc`:
 
 ```c
-void() ogre_nail4	=[	$shoot3,		ogre_nail5	] {ai_face();OgreFireGrenade();};
+void() ogre_nail4    =[    $shoot3,        ogre_nail5    ] {ai_face();OgreFireGrenade();};
 ```
 
 Each of the seven state functions invokes `ai_face()` to turn the Ogre toward its enemy. In `ogre_nail4()`, an immediate call to `OgreFireGrenade()` creates the grenade. The final default continuation of the sequence is `ogre_run1()`.
@@ -44,38 +44,38 @@ The function `OgreFireGrenade()` in `ogre.qc` creates and configures the project
 ```c
 void() OgreFireGrenade =
 {
-	local	entity missile, mpuff;
+    local    entity missile, mpuff;
 
-	self.effects = self.effects | EF_MUZZLEFLASH;
+    self.effects = self.effects | EF_MUZZLEFLASH;
 
-	sound (self, CHAN_WEAPON, "weapons/grenade.wav", 1, ATTN_NORM);
+    sound (self, CHAN_WEAPON, "weapons/grenade.wav", 1, ATTN_NORM);
 
-	missile = spawn ();
-	missile.owner = self;
-	missile.movetype = MOVETYPE_BOUNCE;
-	missile.solid = SOLID_BBOX;
+    missile = spawn ();
+    missile.owner = self;
+    missile.movetype = MOVETYPE_BOUNCE;
+    missile.solid = SOLID_BBOX;
 
 // set missile speed
 
-	makevectors (self.angles);
+    makevectors (self.angles);
 
-	missile.velocity = normalize(self.enemy.origin - self.origin);
-	missile.velocity = missile.velocity * 600;
-	missile.velocity_z = 200;
+    missile.velocity = normalize(self.enemy.origin - self.origin);
+    missile.velocity = missile.velocity * 600;
+    missile.velocity_z = 200;
 
-	missile.avelocity = '300 300 300';
+    missile.avelocity = '300 300 300';
 
-	missile.angles = vectoangles(missile.velocity);
+    missile.angles = vectoangles(missile.velocity);
 
-	missile.touch = OgreGrenadeTouch;
+    missile.touch = OgreGrenadeTouch;
 
 // set missile duration
-	missile.nextthink = time + 2.5;
-	missile.think = OgreGrenadeExplode;
+    missile.nextthink = time + 2.5;
+    missile.think = OgreGrenadeExplode;
 
-	setmodel (missile, "progs/grenade.mdl");
-	setsize (missile, '0 0 0', '0 0 0');
-	setorigin (missile, self.origin);
+    setmodel (missile, "progs/grenade.mdl");
+    setsize (missile, '0 0 0', '0 0 0');
+    setorigin (missile, self.origin);
 };
 ```
 
@@ -159,16 +159,16 @@ The complete callback in `ogre.qc` is short:
 ```c
 void() OgreGrenadeTouch =
 {
-	if (other == self.owner)
-		return;		// don't explode on owner
-	if (other.takedamage == DAMAGE_AIM)
-	{
-		OgreGrenadeExplode();
-		return;
-	}
-	sound (self, CHAN_VOICE, "weapons/bounce.wav", 1, ATTN_NORM);	// bounce sound
-	if (self.velocity == '0 0 0')
-		self.avelocity = '0 0 0';
+    if (other == self.owner)
+        return;        // don't explode on owner
+    if (other.takedamage == DAMAGE_AIM)
+    {
+        OgreGrenadeExplode();
+        return;
+    }
+    sound (self, CHAN_VOICE, "weapons/bounce.wav", 1, ATTN_NORM);    // bounce sound
+    if (self.velocity == '0 0 0')
+        self.avelocity = '0 0 0';
 };
 ```
 
@@ -176,7 +176,7 @@ The callback first excludes the grenade's owner. This is complemented by collisi
 
 ```c
 if (PROG_TO_EDICT(clip->passedict->v.owner) == touch)
-	continue;	// don't clip against owner
+    continue;    // don't clip against owner
 ```
 
 Ordinary movement traces exclude the moving entity's owner and, through the preceding condition in the engine function, entities owned by the moving entity. The grenade's owner check in the touch callback is therefore not its only protection against contact with the Ogre. Neither mechanism grants the Ogre immunity to explosion damage.
@@ -209,20 +209,20 @@ Here is the complete `OgreGrenadeExplode()` function in `ogre.qc`:
 ```c
 void() OgreGrenadeExplode =
 {
-	T_RadiusDamage (self, self.owner, 40, world);
-	sound (self, CHAN_VOICE, "weapons/r_exp3.wav", 1, ATTN_NORM);
+    T_RadiusDamage (self, self.owner, 40, world);
+    sound (self, CHAN_VOICE, "weapons/r_exp3.wav", 1, ATTN_NORM);
 
-	WriteByte (MSG_BROADCAST, SVC_TEMPENTITY);
-	WriteByte (MSG_BROADCAST, TE_EXPLOSION);
-	WriteCoord (MSG_BROADCAST, self.origin_x);
-	WriteCoord (MSG_BROADCAST, self.origin_y);
-	WriteCoord (MSG_BROADCAST, self.origin_z);
+    WriteByte (MSG_BROADCAST, SVC_TEMPENTITY);
+    WriteByte (MSG_BROADCAST, TE_EXPLOSION);
+    WriteCoord (MSG_BROADCAST, self.origin_x);
+    WriteCoord (MSG_BROADCAST, self.origin_y);
+    WriteCoord (MSG_BROADCAST, self.origin_z);
 
-	self.velocity = '0 0 0';
-	self.touch = SUB_Null;
-	setmodel (self, "progs/s_explod.spr");
-	self.solid = SOLID_NOT;
-	s_explode1 ();
+    self.velocity = '0 0 0';
+    self.touch = SUB_Null;
+    setmodel (self, "progs/s_explod.spr");
+    self.solid = SOLID_NOT;
+    s_explode1 ();
 };
 ```
 
@@ -246,39 +246,39 @@ The shared function `T_RadiusDamage()` in `combat.qc` finds nearby entities, cal
 ```c
 void(entity inflictor, entity attacker, float damage, entity ignore) T_RadiusDamage =
 {
-	local	float 	points;
-	local	entity	head;
-	local	vector	org;
+    local    float     points;
+    local    entity    head;
+    local    vector    org;
 
-	head = findradius(inflictor.origin, damage+40);
+    head = findradius(inflictor.origin, damage+40);
 
-	while (head)
-	{
-		if (head != ignore)
-		{
-			if (head.takedamage)
-			{
-				org = head.origin + (head.mins + head.maxs)*0.5;
-				points = 0.5*vlen (inflictor.origin - org);
-				if (points < 0)
-					points = 0;
-				points = damage - points;
-				if (head == attacker)
-					points = points * 0.5;
-				if (points > 0)
-				{
-					if (CanDamage (head, inflictor))
-					{	// shambler takes half damage from all explosions
-						if (head.classname == "monster_shambler")
-							T_Damage (head, inflictor, attacker, points*0.5);
-						else
-							T_Damage (head, inflictor, attacker, points);
-					}
-				}
-			}
-		}
-		head = head.chain;
-	}
+    while (head)
+    {
+        if (head != ignore)
+        {
+            if (head.takedamage)
+            {
+                org = head.origin + (head.mins + head.maxs)*0.5;
+                points = 0.5*vlen (inflictor.origin - org);
+                if (points < 0)
+                    points = 0;
+                points = damage - points;
+                if (head == attacker)
+                    points = points * 0.5;
+                if (points > 0)
+                {
+                    if (CanDamage (head, inflictor))
+                    {    // shambler takes half damage from all explosions
+                        if (head.classname == "monster_shambler")
+                            T_Damage (head, inflictor, attacker, points*0.5);
+                        else
+                            T_Damage (head, inflictor, attacker, points);
+                    }
+                }
+            }
+        }
+        head = head.chain;
+    }
 };
 ```
 
@@ -378,12 +378,12 @@ The function clears linear velocity, replaces the touch callback with `SUB_Null(
 The explosion animation is implemented by six shared state functions in `weapons.qc`:
 
 ```c
-void()	s_explode1	=	[0,		s_explode2] {};
-void()	s_explode2	=	[1,		s_explode3] {};
-void()	s_explode3	=	[2,		s_explode4] {};
-void()	s_explode4	=	[3,		s_explode5] {};
-void()	s_explode5	=	[4,		s_explode6] {};
-void()	s_explode6	=	[5,		SUB_Remove] {};
+void()    s_explode1    =    [0,        s_explode2] {};
+void()    s_explode2    =    [1,        s_explode3] {};
+void()    s_explode3    =    [2,        s_explode4] {};
+void()    s_explode4    =    [3,        s_explode5] {};
+void()    s_explode5    =    [4,        s_explode6] {};
+void()    s_explode6    =    [5,        SUB_Remove] {};
 ```
 
 The immediate invocation of `s_explode1()` selects frame 0 and schedules `s_explode2()`. The empty function bodies and default continuations advance the sprite animation without performing any additional damage attempts. The final state function schedules `SUB_Remove()` rather than another animation frame.

@@ -24,7 +24,7 @@ When the Shambler is hunting, its running state functions invoke `ai_run()`. If 
 
 ```c
 if (self.classname == "monster_shambler")
-	return ShamCheckAttack ();
+    return ShamCheckAttack ();
 ```
 
 The implementation of `ShamCheckAttack()` in `fight.qc` is similar to that of `OgreCheckAttack()`. It considers melee attacks before missile attacks, but imposes an additional distance restriction on lightning:
@@ -32,52 +32,52 @@ The implementation of `ShamCheckAttack()` in `fight.qc` is similar to that of `O
 ```c
 float() ShamCheckAttack =
 {
-	local vector	spot1, spot2;
-	local entity	targ;
-	local float		chance;
-	local float		enemy_yaw;
+    local vector    spot1, spot2;
+    local entity    targ;
+    local float        chance;
+    local float        enemy_yaw;
 
-	if (enemy_range == RANGE_MELEE)
-	{
-		if (CanDamage (self.enemy, self))
-		{
-			self.attack_state = AS_MELEE;
-			return TRUE;
-		}
-	}
+    if (enemy_range == RANGE_MELEE)
+    {
+        if (CanDamage (self.enemy, self))
+        {
+            self.attack_state = AS_MELEE;
+            return TRUE;
+        }
+    }
 
-	if (time < self.attack_finished)
-		return FALSE;
+    if (time < self.attack_finished)
+        return FALSE;
 
-	if (!enemy_vis)
-		return FALSE;
+    if (!enemy_vis)
+        return FALSE;
 
-	targ = self.enemy;
+    targ = self.enemy;
 
 // see if any entities are in the way of the shot
-	spot1 = self.origin + self.view_ofs;
-	spot2 = targ.origin + targ.view_ofs;
+    spot1 = self.origin + self.view_ofs;
+    spot2 = targ.origin + targ.view_ofs;
 
-	if (vlen(spot1 - spot2) > 600)
-		return FALSE;
+    if (vlen(spot1 - spot2) > 600)
+        return FALSE;
 
-	traceline (spot1, spot2, FALSE, self);
+    traceline (spot1, spot2, FALSE, self);
 
-	if (trace_inopen && trace_inwater)
-		return FALSE;			// sight line crossed contents
+    if (trace_inopen && trace_inwater)
+        return FALSE;            // sight line crossed contents
 
-	if (trace_ent != targ)
-	{
-		return FALSE;	// don't have a clear shot
-	}
+    if (trace_ent != targ)
+    {
+        return FALSE;    // don't have a clear shot
+    }
 
 // missile attack
-	if (enemy_range == RANGE_FAR)
-		return FALSE;
+    if (enemy_range == RANGE_FAR)
+        return FALSE;
 
-	self.attack_state = AS_MISSILE;
-	SUB_AttackFinished (2 + 2*random());
-	return TRUE;
+    self.attack_state = AS_MISSILE;
+    SUB_AttackFinished (2 + 2*random());
+    return TRUE;
 };
 ```
 
@@ -118,15 +118,15 @@ The Shambler can perform a two-handed smash, a left claw swipe or a right claw s
 ```c
 void() sham_melee =
 {
-	local float chance;
+    local float chance;
 
-	chance = random();
-	if (chance > 0.6 || self.health == 600)
-		sham_smash1 ();
-	else if (chance > 0.3)
-		sham_swingr1 ();
-	else
-		sham_swingl1 ();
+    chance = random();
+    if (chance > 0.6 || self.health == 600)
+        sham_smash1 ();
+    else if (chance > 0.3)
+        sham_swingr1 ();
+    else
+        sham_swingl1 ();
 };
 ```
 
@@ -140,26 +140,26 @@ The smash behavior sequence comprises `sham_smash1()` through `sham_smash12()`. 
 
 ```c
 void() sham_smash10    =[      $smash10,      sham_smash11   ] {
-local vector	delta;
-local float 	ldmg;
+local vector    delta;
+local float     ldmg;
 
-	if (!self.enemy)
-		return;
-	ai_charge(0);
+    if (!self.enemy)
+        return;
+    ai_charge(0);
 
-	delta = self.enemy.origin - self.origin;
+    delta = self.enemy.origin - self.origin;
 
-	if (vlen(delta) > 100)
-		return;
-	if (!CanDamage (self.enemy, self))
-		return;
+    if (vlen(delta) > 100)
+        return;
+    if (!CanDamage (self.enemy, self))
+        return;
 
-	ldmg = (random() + random() + random()) * 40;
-	T_Damage (self.enemy, self, self, ldmg);
-	sound (self, CHAN_VOICE, "shambler/smack.wav", 1, ATTN_NORM);
+    ldmg = (random() + random() + random()) * 40;
+    T_Damage (self.enemy, self, self, ldmg);
+    sound (self, CHAN_VOICE, "shambler/smack.wav", 1, ATTN_NORM);
 
-	SpawnMeatSpray (self.origin + v_forward*16, crandom() * 100 * v_right);
-	SpawnMeatSpray (self.origin + v_forward*16, crandom() * 100 * v_right);
+    SpawnMeatSpray (self.origin + v_forward*16, crandom() * 100 * v_right);
+    SpawnMeatSpray (self.origin + v_forward*16, crandom() * 100 * v_right);
 };
 ```
 
@@ -179,27 +179,27 @@ The implementation of `ShamClaw()` is also in `shambler.qc`:
 ```c
 void(float side) ShamClaw =
 {
-local vector	delta;
-local float 	ldmg;
+local vector    delta;
+local float     ldmg;
 
-	if (!self.enemy)
-		return;
-	ai_charge(10);
+    if (!self.enemy)
+        return;
+    ai_charge(10);
 
-	delta = self.enemy.origin - self.origin;
+    delta = self.enemy.origin - self.origin;
 
-	if (vlen(delta) > 100)
-		return;
+    if (vlen(delta) > 100)
+        return;
 
-	ldmg = (random() + random() + random()) * 20;
-	T_Damage (self.enemy, self, self, ldmg);
-	sound (self, CHAN_VOICE, "shambler/smack.wav", 1, ATTN_NORM);
+    ldmg = (random() + random() + random()) * 20;
+    T_Damage (self.enemy, self, self, ldmg);
+    sound (self, CHAN_VOICE, "shambler/smack.wav", 1, ATTN_NORM);
 
-	if (side)
-	{
-		makevectors (self.angles);
-		SpawnMeatSpray (self.origin + v_forward*16, side * v_right);
-	}
+    if (side)
+    {
+        makevectors (self.angles);
+        SpawnMeatSpray (self.origin + v_forward*16, side * v_right);
+    }
 };
 ```
 
@@ -227,13 +227,13 @@ The last state function of each swipe sequence establishes `sham_run1()` as its 
 void() sham_swingl9 =[      $swingl9,      sham_run1  ] {
 ai_charge(8);
 if (random()<0.5)
-	self.think = sham_swingr1;
+    self.think = sham_swingr1;
 };
 
 void() sham_swingr9 =[      $swingr9,      sham_run1  ] {ai_charge(1);
 ai_charge(10);
 if (random()<0.5)
-	self.think = sham_swingl1;
+    self.think = sham_swingl1;
 };
 ```
 
@@ -323,9 +323,9 @@ void() sham_magic10    =[      $magic10,      sham_magic11   ]
 void() sham_magic11    =[      $magic11,      sham_magic12   ]
 {
 if (skill == 3)
-	CastLightning();
+    CastLightning();
 };
-void() sham_magic12    =[      $magic12,      sham_run1	   ] {};
+void() sham_magic12    =[      $magic12,      sham_run1       ] {};
 ```
 
 The sequence skips `$magic7` and `$magic8` and invokes `CastLightning()` three times, or four on Nightmare (`skill == 3`). The timeline shows the timing of the preparation effect, discharges and return to running.
@@ -341,30 +341,30 @@ Each invocation of `CastLightning()` produces a visible lightning effect and att
 ```c
 void() CastLightning =
 {
-	local	vector	org, dir;
+    local    vector    org, dir;
 
-	self.effects = self.effects | EF_MUZZLEFLASH;
+    self.effects = self.effects | EF_MUZZLEFLASH;
 
-	ai_face ();
+    ai_face ();
 
-	org = self.origin + '0 0 40';
+    org = self.origin + '0 0 40';
 
-	dir = self.enemy.origin + '0 0 16' - org;
-	dir = normalize (dir);
+    dir = self.enemy.origin + '0 0 16' - org;
+    dir = normalize (dir);
 
-	traceline (org, self.origin + dir*600, TRUE, self);
+    traceline (org, self.origin + dir*600, TRUE, self);
 
-	WriteByte (MSG_BROADCAST, SVC_TEMPENTITY);
-	WriteByte (MSG_BROADCAST, TE_LIGHTNING1);
-	WriteEntity (MSG_BROADCAST, self);
-	WriteCoord (MSG_BROADCAST, org_x);
-	WriteCoord (MSG_BROADCAST, org_y);
-	WriteCoord (MSG_BROADCAST, org_z);
-	WriteCoord (MSG_BROADCAST, trace_endpos_x);
-	WriteCoord (MSG_BROADCAST, trace_endpos_y);
-	WriteCoord (MSG_BROADCAST, trace_endpos_z);
+    WriteByte (MSG_BROADCAST, SVC_TEMPENTITY);
+    WriteByte (MSG_BROADCAST, TE_LIGHTNING1);
+    WriteEntity (MSG_BROADCAST, self);
+    WriteCoord (MSG_BROADCAST, org_x);
+    WriteCoord (MSG_BROADCAST, org_y);
+    WriteCoord (MSG_BROADCAST, org_z);
+    WriteCoord (MSG_BROADCAST, trace_endpos_x);
+    WriteCoord (MSG_BROADCAST, trace_endpos_y);
+    WriteCoord (MSG_BROADCAST, trace_endpos_z);
 
-	LightningDamage (org, trace_endpos, self, 10);
+    LightningDamage (org, trace_endpos, self, 10);
 };
 ```
 
@@ -389,9 +389,9 @@ Unlike the preparation effect created with `spawn()`, the lightning beam is not 
 In `WinQuake/cl_tent.c`, `CL_ParseTEnt()` handles this message using the lightning bolt model:
 
 ```c
-case TE_LIGHTNING1:				// lightning bolts
-	CL_ParseBeam (Mod_ForName("progs/bolt.mdl", true));
-	break;
+case TE_LIGHTNING1:                // lightning bolts
+    CL_ParseBeam (Mod_ForName("progs/bolt.mdl", true));
+    break;
 ```
 
 `CL_ParseBeam()` searches for an existing beam associated with the supplied entity identifier. When it finds one, it updates the beam's model, endpoints and expiration time. The following excerpt shows the timing and position updates:
@@ -415,45 +415,45 @@ The message does not describe which entities are hit or how much damage they rec
 ```c
 void(vector p1, vector p2, entity from, float damage) LightningDamage =
 {
-	local entity		e1, e2;
-	local vector		f;
+    local entity        e1, e2;
+    local vector        f;
 
-	f = p2 - p1;
-	normalize (f);
-	f_x = 0 - f_y;
-	f_y = f_x;
-	f_z = 0;
-	f = f*16;
+    f = p2 - p1;
+    normalize (f);
+    f_x = 0 - f_y;
+    f_y = f_x;
+    f_z = 0;
+    f = f*16;
 
-	e1 = e2 = world;
+    e1 = e2 = world;
 
-	traceline (p1, p2, FALSE, self);
-	if (trace_ent.takedamage)
-	{
-		particle (trace_endpos, '0 0 100', 225, damage*4);
-		T_Damage (trace_ent, from, from, damage);
-		if (self.classname == "player")
-		{
-			if (other.classname == "player")
-				trace_ent.velocity_z = trace_ent.velocity_z + 400;
-		}
-	}
-	e1 = trace_ent;
+    traceline (p1, p2, FALSE, self);
+    if (trace_ent.takedamage)
+    {
+        particle (trace_endpos, '0 0 100', 225, damage*4);
+        T_Damage (trace_ent, from, from, damage);
+        if (self.classname == "player")
+        {
+            if (other.classname == "player")
+                trace_ent.velocity_z = trace_ent.velocity_z + 400;
+        }
+    }
+    e1 = trace_ent;
 
-	traceline (p1 + f, p2 + f, FALSE, self);
-	if (trace_ent != e1 && trace_ent.takedamage)
-	{
-		particle (trace_endpos, '0 0 100', 225, damage*4);
-		T_Damage (trace_ent, from, from, damage);
-	}
-	e2 = trace_ent;
+    traceline (p1 + f, p2 + f, FALSE, self);
+    if (trace_ent != e1 && trace_ent.takedamage)
+    {
+        particle (trace_endpos, '0 0 100', 225, damage*4);
+        T_Damage (trace_ent, from, from, damage);
+    }
+    e2 = trace_ent;
 
-	traceline (p1 - f, p2 - f, FALSE, self);
-	if (trace_ent != e1 && trace_ent != e2 && trace_ent.takedamage)
-	{
-		particle (trace_endpos, '0 0 100', 225, damage*4);
-		T_Damage (trace_ent, from, from, damage);
-	}
+    traceline (p1 - f, p2 - f, FALSE, self);
+    if (trace_ent != e1 && trace_ent != e2 && trace_ent.takedamage)
+    {
+        particle (trace_endpos, '0 0 100', 225, damage*4);
+        T_Damage (trace_ent, from, from, damage);
+    }
 };
 ```
 
@@ -536,9 +536,9 @@ The principal exception occurs in `T_RadiusDamage()` in `combat.qc`. After compu
 
 ```c
 if (head.classname == "monster_shambler")
-	T_Damage (head, inflictor, attacker, points*0.5);
+    T_Damage (head, inflictor, attacker, points*0.5);
 else
-	T_Damage (head, inflictor, attacker, points);
+    T_Damage (head, inflictor, attacker, points);
 ```
 
 A Shambler receives half the calculated damage. The reduction does not alter the radius of the explosion or the obstruction tests. For example, if the radius damage calculation produces 80 points for an eligible Shambler, the requested damage supplied to `T_Damage()` is 40. The general radius damage mechanism is examined in *The Ogre: Throwing a Grenade*.
@@ -550,9 +550,9 @@ damg = 100 + random()*20;
 
 if (other.health)
 {
-	if (other.classname == "monster_shambler")
-		damg = damg * 0.5;	// mostly immune
-	T_Damage (other, self, self.owner, damg );
+    if (other.classname == "monster_shambler")
+        damg = damg * 0.5;    // mostly immune
+    T_Damage (other, self, self.owner, damg );
 }
 
 // don't do radius damage to the other, because all the damage

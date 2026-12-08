@@ -22,8 +22,8 @@ The function selects at most one candidate per invocation, rejects candidates th
 ```c
 float() FindTarget =
 {
-	local entity	client;
-	local float		r;
+    local entity    client;
+    local float        r;
 
 // if the first spawnflag bit is set, the monster will only wake up on
 // really seeing the player, not another monster getting angry
@@ -31,62 +31,62 @@ float() FindTarget =
 // spawnflags & 3 is a big hack, because zombie crucified used the first
 // spawn flag prior to the ambush flag, and I forgot about it, so the second
 // spawn flag works as well
-	if (sight_entity_time >= time - 0.1 && !(self.spawnflags & 3) )
-	{
-		client = sight_entity;
-		if (client.enemy == self.enemy)
-			return;
-	}
-	else
-	{
-		client = checkclient ();
-		if (!client)
-			return FALSE;	// current check entity isn't in PVS
-	}
+    if (sight_entity_time >= time - 0.1 && !(self.spawnflags & 3) )
+    {
+        client = sight_entity;
+        if (client.enemy == self.enemy)
+            return;
+    }
+    else
+    {
+        client = checkclient ();
+        if (!client)
+            return FALSE;    // current check entity isn't in PVS
+    }
 
-	if (client == self.enemy)
-		return FALSE;
+    if (client == self.enemy)
+        return FALSE;
 
-	if (client.flags & FL_NOTARGET)
-		return FALSE;
-	if (client.items & IT_INVISIBILITY)
-		return FALSE;
+    if (client.flags & FL_NOTARGET)
+        return FALSE;
+    if (client.items & IT_INVISIBILITY)
+        return FALSE;
 
-	r = range (client);
-	if (r == RANGE_FAR)
-		return FALSE;
+    r = range (client);
+    if (r == RANGE_FAR)
+        return FALSE;
 
-	if (!visible (client))
-		return FALSE;
+    if (!visible (client))
+        return FALSE;
 
-	if (r == RANGE_NEAR)
-	{
-		if (client.show_hostile < time && !infront (client))
-			return FALSE;
-	}
-	else if (r == RANGE_MID)
-	{
-		if ( /* client.show_hostile < time || */ !infront (client))
-			return FALSE;
-	}
+    if (r == RANGE_NEAR)
+    {
+        if (client.show_hostile < time && !infront (client))
+            return FALSE;
+    }
+    else if (r == RANGE_MID)
+    {
+        if ( /* client.show_hostile < time || */ !infront (client))
+            return FALSE;
+    }
 
 //
 // got one
 //
-	self.enemy = client;
-	if (self.enemy.classname != "player")
-	{
-		self.enemy = self.enemy.enemy;
-		if (self.enemy.classname != "player")
-		{
-			self.enemy = world;
-			return FALSE;
-		}
-	}
+    self.enemy = client;
+    if (self.enemy.classname != "player")
+    {
+        self.enemy = self.enemy.enemy;
+        if (self.enemy.classname != "player")
+        {
+            self.enemy = world;
+            return FALSE;
+        }
+    }
 
-	FoundTarget ();
+    FoundTarget ();
 
-	return TRUE;
+    return TRUE;
 };
 ```
 
@@ -97,15 +97,15 @@ The first decision in `FindTarget()` is whether to use the shared sight entity o
 ```c
 if (sight_entity_time >= time - 0.1 && !(self.spawnflags & 3) )
 {
-	client = sight_entity;
-	if (client.enemy == self.enemy)
-		return;
+    client = sight_entity;
+    if (client.enemy == self.enemy)
+        return;
 }
 else
 {
-	client = checkclient ();
-	if (!client)
-		return FALSE;	// current check entity isn't in PVS
+    client = checkclient ();
+    if (!client)
+        return FALSE;    // current check entity isn't in PVS
 }
 ```
 
@@ -137,7 +137,7 @@ If either bit is set, the function bypasses the shared sight entity and calls `c
 When the shared sight entity is not eligible, `FindTarget()` invokes `checkclient()`, declared as a built-in function in `defs.qc`:
 
 ```c
-entity() checkclient				= #17;	// returns a client to look for
+entity() checkclient                = #17;    // returns a client to look for
 ```
 
 If the engine returns `world`, which is false in the entity-reference test `!client`, `FindTarget()` returns `FALSE`. Otherwise, the returned player becomes the candidate. This establishes potential visibility, not line-of-sight visibility.
@@ -153,8 +153,8 @@ The engine does not search through the players separately for every monster. The
 ```c
 if (sv.time - sv.lastchecktime >= 0.1)
 {
-	sv.lastcheck = PF_newcheckclient (sv.lastcheck);
-	sv.lastchecktime = sv.time;
+    sv.lastcheck = PF_newcheckclient (sv.lastcheck);
+    sv.lastchecktime = sv.time;
 }
 ```
 
@@ -217,7 +217,7 @@ The first geometric operation in `FindTarget()` is a call to `range()`:
 ```c
 r = range (client);
 if (r == RANGE_FAR)
-	return FALSE;
+    return FALSE;
 ```
 
 The function `range()` is an ordinary QuakeC function defined earlier in `ai.qc`. Its complete implementation is:
@@ -225,19 +225,19 @@ The function `range()` is an ordinary QuakeC function defined earlier in `ai.qc`
 ```c
 float(entity targ) range =
 {
-local vector	spot1, spot2;
-local float		r;
-	spot1 = self.origin + self.view_ofs;
-	spot2 = targ.origin + targ.view_ofs;
+local vector    spot1, spot2;
+local float        r;
+    spot1 = self.origin + self.view_ofs;
+    spot2 = targ.origin + targ.view_ofs;
 
-	r = vlen (spot1 - spot2);
-	if (r < 120)
-		return RANGE_MELEE;
-	if (r < 500)
-		return RANGE_NEAR;
-	if (r < 1000)
-		return RANGE_MID;
-	return RANGE_FAR;
+    r = vlen (spot1 - spot2);
+    if (r < 120)
+        return RANGE_MELEE;
+    if (r < 500)
+        return RANGE_NEAR;
+    if (r < 1000)
+        return RANGE_MID;
+    return RANGE_FAR;
 };
 ```
 
@@ -291,18 +291,18 @@ After rejecting candidates in `RANGE_FAR`, `FindTarget()` calls `visible()` and 
 ```c
 float (entity targ) visible =
 {
-	local vector	spot1, spot2;
+    local vector    spot1, spot2;
 
-	spot1 = self.origin + self.view_ofs;
-	spot2 = targ.origin + targ.view_ofs;
-	traceline (spot1, spot2, TRUE, self);	// see through other monsters
+    spot1 = self.origin + self.view_ofs;
+    spot2 = targ.origin + targ.view_ofs;
+    traceline (spot1, spot2, TRUE, self);    // see through other monsters
 
-	if (trace_inopen && trace_inwater)
-		return FALSE;			// sight line crossed contents
+    if (trace_inopen && trace_inwater)
+        return FALSE;            // sight line crossed contents
 
-	if (trace_fraction == 1)
-		return TRUE;
-	return FALSE;
+    if (trace_fraction == 1)
+        return TRUE;
+    return FALSE;
 };
 ```
 
@@ -347,18 +347,18 @@ The shared monster AI function `infront()` evaluates the direction of another en
 ```c
 float(entity targ) infront =
 {
-	local vector	vec;
-	local float		dot;
+    local vector    vec;
+    local float        dot;
 
-	makevectors (self.angles);
-	vec = normalize (targ.origin - self.origin);
-	dot = vec * v_forward;
+    makevectors (self.angles);
+    vec = normalize (targ.origin - self.origin);
+    dot = vec * v_forward;
 
-	if ( dot > 0.3)
-	{
-		return TRUE;
-	}
-	return FALSE;
+    if ( dot > 0.3)
+    {
+        return TRUE;
+    }
+    return FALSE;
 };
 ```
 
@@ -401,13 +401,13 @@ The following portion of `FindTarget()` combines the geometric tests with a time
 ```c
 if (r == RANGE_NEAR)
 {
-	if (client.show_hostile < time && !infront (client))
-		return FALSE;
+    if (client.show_hostile < time && !infront (client))
+        return FALSE;
 }
 else if (r == RANGE_MID)
 {
-	if ( /* client.show_hostile < time || */ !infront (client))
-		return FALSE;
+    if ( /* client.show_hostile < time || */ !infront (client))
+        return FALSE;
 }
 ```
 
@@ -418,7 +418,7 @@ At this point, the candidate has passed the eligibility, range and visibility ch
 The candidate's `show_hostile` entity field is an absolute game-time value, which we call the *hostility deadline*. In `weapons.qc`, the player attack function `W_Attack()` establishes this deadline after checking that the player can use the weapon:
 
 ```c
-self.show_hostile = time + 1;	// wake monsters up
+self.show_hostile = time + 1;    // wake monsters up
 ```
 
 Here, `self` represents the player. The assignment establishes a deadline one second in the future. In `FindTarget()`, the deadline is expired when `client.show_hostile < time`; equality is sufficient for the deadline to remain current. The player does not need to be attacking at the moment of detection.
@@ -457,12 +457,12 @@ If the candidate passes the preceding tests, `FindTarget()` reaches its final se
 self.enemy = client;
 if (self.enemy.classname != "player")
 {
-	self.enemy = self.enemy.enemy;
-	if (self.enemy.classname != "player")
-	{
-		self.enemy = world;
-		return FALSE;
-	}
+    self.enemy = self.enemy.enemy;
+    if (self.enemy.classname != "player")
+    {
+        self.enemy = world;
+        return FALSE;
+    }
 }
 
 FoundTarget ();

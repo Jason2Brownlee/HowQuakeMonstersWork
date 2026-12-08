@@ -28,15 +28,15 @@ targ.health = targ.health - take;
 
 if (targ.health <= 0)
 {
-	Killed (targ, attacker);
-	return;
+    Killed (targ, attacker);
+    return;
 }
 ```
 
 If the monster survives, `T_Damage()` processes any applicable change of enemy and invokes the registered pain callback, with `self` representing the damaged monster. The first executable statement of `zombie_pain()` in `zombie.qc` is:
 
 ```c
-self.health = 60;		// allways reset health
+self.health = 60;        // allways reset health
 ```
 
 Every invocation restores the Zombie's health to 60 before deciding whether to initiate a pain behavior. For example, a Zombie with 60 health that receives 20 points of effective damage temporarily has 40 health. Its pain callback immediately restores health to 60, regardless of whether it changes behavior.
@@ -80,51 +80,51 @@ The pain callback also uses `pain_finished`, an existing entity field representi
 ```c
 void(entity attacker, float take) zombie_pain =
 {
-	local float r;
+    local float r;
 
-	self.health = 60;		// allways reset health
+    self.health = 60;        // allways reset health
 
-	if (take < 9)
-		return;				// totally ignore
+    if (take < 9)
+        return;                // totally ignore
 
-	if (self.inpain == 2)
-		return;			// down on ground, so don't reset any counters
+    if (self.inpain == 2)
+        return;            // down on ground, so don't reset any counters
 
 // go down immediately if a big enough hit
-	if (take >= 25)
-	{
-		self.inpain = 2;
-		zombie_paine1 ();
-		return;
-	}
+    if (take >= 25)
+    {
+        self.inpain = 2;
+        zombie_paine1 ();
+        return;
+    }
 
-	if (self.inpain)
-	{
+    if (self.inpain)
+    {
 // if hit again in next gre seconds while not in pain frames, definately drop
-		self.pain_finished = time + 3;
-		return;			// currently going through an animation, don't change
-	}
+        self.pain_finished = time + 3;
+        return;            // currently going through an animation, don't change
+    }
 
-	if (self.pain_finished > time)
-	{
+    if (self.pain_finished > time)
+    {
 // hit again, so drop down
-		self.inpain = 2;
-		zombie_paine1 ();
-		return;
-	}
+        self.inpain = 2;
+        zombie_paine1 ();
+        return;
+    }
 
 // gp into one of the fast pain animations
-	self.inpain = 1;
+    self.inpain = 1;
 
-	r = random();
-	if (r < 0.25)
-		zombie_paina1 ();
-	else if (r <  0.5)
-		zombie_painb1 ();
-	else if (r <  0.75)
-		zombie_painc1 ();
-	else
-		zombie_paind1 ();
+    r = random();
+    if (r < 0.25)
+        zombie_paina1 ();
+    else if (r <  0.5)
+        zombie_painb1 ();
+    else if (r <  0.75)
+        zombie_painc1 ();
+    else
+        zombie_paind1 ();
 };
 ```
 
@@ -203,7 +203,7 @@ The durations assume uninterrupted execution at the default 0.1-second schedulin
 Each sequence ends by scheduling `zombie_run1()`. This state function in `zombie.qc` is significant:
 
 ```c
-void() zombie_run1		=[	$run1,		zombie_run2	] {ai_run(1);self.inpain = 0;};
+void() zombie_run1        =[    $run1,        zombie_run2    ] {ai_run(1);self.inpain = 0;};
 ```
 
 It clears `inpain` after invoking `ai_run()`. Thus, the ordinary pain sequence has not cleared `inpain` merely because its last state function has executed. The assignment occurs when the running behavior entry point executes. The pain deadline is not cleared, allowing it to influence later damage responses.
@@ -227,7 +227,7 @@ The extended knockdown and recovery behavior is implemented by `zombie_paine1()`
 The important change occurs in `zombie_paine10()`, in `zombie.qc`:
 
 ```c
-void() zombie_paine10	=[	$paine10,	zombie_paine11	] {
+void() zombie_paine10    =[    $paine10,    zombie_paine11    ] {
 sound (self, CHAN_BODY, "zombie/z_fall.wav", 1, ATTN_NORM);
 self.solid = SOLID_NOT;
 };
@@ -247,7 +247,7 @@ This excludes the downed Zombie from ordinary hitscan traces and projectile coll
 
 ```c
 if (ent->v.solid == SOLID_NOT)
-	continue;
+    continue;
 ```
 
 Consequently, `T_RadiusDamage()` cannot discover the downed Zombie using its ordinary `findradius()` search. It is not simply immune to damage. An attack that retains a direct enemy reference, such as a Shambler’s claw swipe or a Knight’s standing melee damage attempt, can invoke `T_Damage()` without first finding the enemy through a collision query. If the damage is applied, the usual health test still determines whether the Zombie dies. We return to the implications for knockdown recovery under *Interactions With Shared Game Logic*.
@@ -257,7 +257,7 @@ Consequently, `T_RadiusDamage()` cannot discover the downed Zombie using its ord
 The next state function in `zombie.qc` extends the scheduled think time:
 
 ```c
-void() zombie_paine11	=[	$paine11,	zombie_paine12	] {self.nextthink = self.nextthink + 5;self.health = 60;};
+void() zombie_paine11    =[    $paine11,    zombie_paine12    ] {self.nextthink = self.nextthink + 5;self.health = 60;};
 ```
 
 The state declaration establishes `zombie_paine12()` as the default continuation, normally scheduled 0.1 seconds later. The function body adds five seconds to `nextthink`, producing a nominal delay of 5.1 seconds. Health is restored again.
@@ -269,16 +269,16 @@ No waiting loop is necessary. The selected animation frame persists and the mons
 While the Zombie is non-solid, another entity can occupy its position. Restoring solidity without checking the position could leave overlapping solid entities. The next state function, `zombie_paine12()` in `zombie.qc`, attempts to restore solidity:
 
 ```c
-void() zombie_paine12	=[	$paine12,	zombie_paine13	]{
+void() zombie_paine12    =[    $paine12,    zombie_paine13    ]{
 // see if ok to stand up
 self.health = 60;
 sound (self, CHAN_VOICE, "zombie/z_idle.wav", 1, ATTN_IDLE);
 self.solid = SOLID_SLIDEBOX;
 if (!walkmove (0, 0))
 {
-	self.think = zombie_paine11;
-	self.solid = SOLID_NOT;
-	return;
+    self.think = zombie_paine11;
+    self.solid = SOLID_NOT;
+    return;
 }
 };
 ```
@@ -302,7 +302,7 @@ If `walkmove()` fails, the function replaces the scheduled continuation with `zo
 If the movement succeeds, the default continuation `zombie_paine13()` remains scheduled. The Zombie remains solid while the remaining state functions advance the animation sequence and request a few movement steps. The last state function, from `zombie.qc`, schedules running:
 
 ```c
-void() zombie_paine30	=[	$paine30,	zombie_run1		] {};
+void() zombie_paine30    =[    $paine30,    zombie_run1        ] {};
 ```
 
 The monster can be hit again as soon as solidity is restored and the entity participates in ordinary collision queries, even though `inpain` remains 2. Nonfatal damage still cannot initiate a new pain behavior through `zombie_pain()`. `zombie_run1()` eventually executes and clears `inpain`.
@@ -357,11 +357,11 @@ When fatal damage occurs, `Killed()` performs shared death processing, including
 ```c
 void() zombie_die =
 {
-	sound (self, CHAN_VOICE, "zombie/z_gib.wav", 1, ATTN_NORM);
-	ThrowHead ("progs/h_zombie.mdl", self.health);
-	ThrowGib ("progs/gib1.mdl", self.health);
-	ThrowGib ("progs/gib2.mdl", self.health);
-	ThrowGib ("progs/gib3.mdl", self.health);
+    sound (self, CHAN_VOICE, "zombie/z_gib.wav", 1, ATTN_NORM);
+    ThrowHead ("progs/h_zombie.mdl", self.health);
+    ThrowGib ("progs/gib1.mdl", self.health);
+    ThrowGib ("progs/gib2.mdl", self.health);
+    ThrowGib ("progs/gib3.mdl", self.health);
 };
 ```
 

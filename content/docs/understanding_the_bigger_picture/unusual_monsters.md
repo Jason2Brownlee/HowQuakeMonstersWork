@@ -18,22 +18,22 @@ The Death Knight (`monster_hell_knight`) uses the generic `CheckAttack()` functi
 The registered melee behavior callback references `hknight_melee()`. In `hknight.qc`, the function selects one of three behavior entry points using a global variable declared immediately above it.
 
 ```c
-float	hknight_type;
+float    hknight_type;
 
 void() hknight_melee =
 {
-	hknight_type = hknight_type + 1;
+    hknight_type = hknight_type + 1;
 
-	sound (self, CHAN_WEAPON, "hknight/slash1.wav", 1, ATTN_NORM);
-	if (hknight_type == 1)
-		hknight_slice1 ();
-	else if (hknight_type == 2)
-		hknight_smash1 ();
-	else if (hknight_type == 3)
-	{
-		hknight_watk1 ();
-		hknight_type = 0;
-	}
+    sound (self, CHAN_WEAPON, "hknight/slash1.wav", 1, ATTN_NORM);
+    if (hknight_type == 1)
+        hknight_slice1 ();
+    else if (hknight_type == 2)
+        hknight_smash1 ();
+    else if (hknight_type == 3)
+    {
+        hknight_watk1 ();
+        hknight_type = 0;
+    }
 };
 ```
 
@@ -65,7 +65,7 @@ flowchart TD
 The Death Knight supplements the generic attack selector with a decision in its running behavior. The first state function in `hknight.qc` calls `CheckForCharge()` after `ai_run()`.
 
 ```c
-void()	hknight_run1	=[	$run1,		hknight_run2	] {
+void()    hknight_run1    =[    $run1,        hknight_run2    ] {
 hk_idle_sound();
 ai_run (20); CheckForCharge (); };
 ```
@@ -79,17 +79,17 @@ void() CheckForCharge =
 {
 // check for mad charge
 if (!enemy_vis)
-	return;
+    return;
 if (time < self.attack_finished)
-	return;
+    return;
 if ( fabs(self.origin_z - self.enemy.origin_z) > 20)
-	return;		// too much height change
+    return;        // too much height change
 if ( vlen (self.origin - self.enemy.origin) < 80)
-	return;		// use regular attack
+    return;        // use regular attack
 
 // charge
-	SUB_AttackFinished (2);
-	hknight_char_a1 ();
+    SUB_AttackFinished (2);
+    hknight_char_a1 ();
 
 };
 ```
@@ -127,10 +127,10 @@ The active charging behavior consists of 16 state functions, `hknight_char_a1()`
 For example, the transition into the damage-attempt portion and the final state are defined as follows in `hknight.qc` (nonconsecutive excerpts):
 
 ```c
-void()	hknight_char_a5	=[	$char_a5,	hknight_char_a6	] {ai_charge(14);};
-void()	hknight_char_a6	=[	$char_a6,	hknight_char_a7	] {ai_charge(20); ai_melee();};
-void()	hknight_char_a11=[	$char_a11,	hknight_char_a12	] {ai_charge(18); ai_melee();};
-void()	hknight_char_a16=[	$char_a16,	hknight_run1	] {ai_charge(13);};
+void()    hknight_char_a5    =[    $char_a5,    hknight_char_a6    ] {ai_charge(14);};
+void()    hknight_char_a6    =[    $char_a6,    hknight_char_a7    ] {ai_charge(20); ai_melee();};
+void()    hknight_char_a11=[    $char_a11,    hknight_char_a12    ] {ai_charge(18); ai_melee();};
+void()    hknight_char_a16=[    $char_a16,    hknight_run1    ] {ai_charge(13);};
 ```
 
 The nominal uninterrupted duration is 1.6 seconds, from the entry function to the scheduled return to running. The two-second attack cooldown is separate from the continuation schedule. It does not determine how long the charge lasts. Actual movement depends on whether the engine accepts the requested movement steps.
@@ -148,12 +148,12 @@ The six B charge state functions form a closed loop: `hknight_char_b6()` schedul
 The missile behavior callback references `hknight_magicc1()`. The first five state functions call `ai_face()`; the remaining six call `hknight_shot()` with successive offsets. The firing states in `hknight.qc` are:
 
 ```c
-void()	hknight_magicc6 =[	$magicc6,	hknight_magicc7	] {hknight_shot(-2);};
-void()	hknight_magicc7 =[	$magicc7,	hknight_magicc8	] {hknight_shot(-1);};
-void()	hknight_magicc8 =[	$magicc8,	hknight_magicc9	] {hknight_shot(0);};
-void()	hknight_magicc9 =[	$magicc9,	hknight_magicc10] {hknight_shot(1);};
-void()	hknight_magicc10 =[	$magicc10,	hknight_magicc11] {hknight_shot(2);};
-void()	hknight_magicc11 =[	$magicc11,	hknight_run1] {hknight_shot(3);};
+void()    hknight_magicc6 =[    $magicc6,    hknight_magicc7    ] {hknight_shot(-2);};
+void()    hknight_magicc7 =[    $magicc7,    hknight_magicc8    ] {hknight_shot(-1);};
+void()    hknight_magicc8 =[    $magicc8,    hknight_magicc9    ] {hknight_shot(0);};
+void()    hknight_magicc9 =[    $magicc9,    hknight_magicc10] {hknight_shot(1);};
+void()    hknight_magicc10 =[    $magicc10,    hknight_magicc11] {hknight_shot(2);};
+void()    hknight_magicc11 =[    $magicc11,    hknight_run1] {hknight_shot(3);};
 ```
 
 Each invocation occurs at a different scheduled time, nominally 0.1 seconds apart. The projectiles are not launched simultaneously. The final state schedules a return to running.
@@ -163,26 +163,26 @@ The function `hknight_shot()` calculates both the projectile origin and directio
 ```c
 void(float offset) hknight_shot =
 {
-	local	vector	offang;
-	local	vector	org, vec;
+    local    vector    offang;
+    local    vector    org, vec;
 
-	offang = vectoangles (self.enemy.origin - self.origin);
-	offang_y = offang_y + offset * 6;
+    offang = vectoangles (self.enemy.origin - self.origin);
+    offang_y = offang_y + offset * 6;
 
-	makevectors (offang);
+    makevectors (offang);
 
-	org = self.origin + self.mins + self.size*0.5 + v_forward * 20;
+    org = self.origin + self.mins + self.size*0.5 + v_forward * 20;
 
 // set missile speed
-	vec = normalize (v_forward);
-	vec_z = 0 - vec_z + (random() - 0.5)*0.1;
+    vec = normalize (v_forward);
+    vec_z = 0 - vec_z + (random() - 0.5)*0.1;
 
-	launch_spike (org, vec);
-	newmis.classname = "knightspike";
-	setmodel (newmis, "progs/k_spike.mdl");
-	setsize (newmis, VEC_ORIGIN, VEC_ORIGIN);
-	newmis.velocity = vec*300;
-	sound (self, CHAN_WEAPON, "hknight/attack1.wav", 1, ATTN_NORM);
+    launch_spike (org, vec);
+    newmis.classname = "knightspike";
+    setmodel (newmis, "progs/k_spike.mdl");
+    setsize (newmis, VEC_ORIGIN, VEC_ORIGIN);
+    newmis.velocity = vec*300;
+    sound (self, CHAN_WEAPON, "hknight/attack1.wav", 1, ATTN_NORM);
 };
 ```
 
@@ -248,7 +248,7 @@ The engine imposes an additional restriction when accepting a movement step for 
 
 ```c
 if ( ((int)ent->v.flags & FL_SWIM) && SV_PointContents(trace.endpos) == CONTENTS_EMPTY )
-	return false;	// swim monster left water
+    return false;    // swim monster left water
 ```
 
 The check rejects a destination in `CONTENTS_EMPTY`. It does not require `CONTENTS_WATER`, nor does it verify that the entire bounding box is submerged. The test examines the contents at the destination origin. If it rejects the proposed destination, the function returns immediately rather than trying the second movement step.
@@ -283,9 +283,9 @@ Swimming initialization increments `total_monsters` in both phases. The first in
 void() swimmonster_start =
 {
 // spread think times so they don't all happen at same time
-	self.nextthink = self.nextthink + random()*0.5;
-	self.think = swimmonster_start_go;
-	total_monsters = total_monsters + 1;
+    self.nextthink = self.nextthink + random()*0.5;
+    self.think = swimmonster_start_go;
+    total_monsters = total_monsters + 1;
 };
 ```
 
@@ -317,17 +317,17 @@ The Spawn's walking and running sequences in `tarbaby.qc` contain 25 state funct
 The first four jumping state functions call `ai_face()`. The fifth launches the Spawn:
 
 ```c
-void()	tbaby_jump5		=[	$jump5,	tbaby_jump6		]
+void()    tbaby_jump5        =[    $jump5,    tbaby_jump6        ]
 {
-	self.movetype = MOVETYPE_BOUNCE;
-	self.touch = Tar_JumpTouch;
-	makevectors (self.angles);
-	self.origin_z = self.origin_z + 1;
-	self.velocity = v_forward * 600 + '0 0 200';
-	self.velocity_z = self.velocity_z + random()*150;
-	if (self.flags & FL_ONGROUND)
-		self.flags = self.flags - FL_ONGROUND;
-	self.cnt = 0;
+    self.movetype = MOVETYPE_BOUNCE;
+    self.touch = Tar_JumpTouch;
+    makevectors (self.angles);
+    self.origin_z = self.origin_z + 1;
+    self.velocity = v_forward * 600 + '0 0 200';
+    self.velocity_z = self.velocity_z + random()*150;
+    if (self.flags & FL_ONGROUND)
+        self.flags = self.flags - FL_ONGROUND;
+    self.cnt = 0;
 };
 ```
 
@@ -356,15 +356,15 @@ The damage portion of `Tar_JumpTouch()` in `tarbaby.qc` reads:
 ```c
 if (other.takedamage && other.classname != self.classname)
 {
-	if ( vlen(self.velocity) > 400 )
-	{
-		ldmg = 10 + 10*random();
-		T_Damage (other, self, self, ldmg);
-		sound (self, CHAN_WEAPON, "blob/hit1.wav", 1, ATTN_NORM);
-	}
+    if ( vlen(self.velocity) > 400 )
+    {
+        ldmg = 10 + 10*random();
+        T_Damage (other, self, self, ldmg);
+        sound (self, CHAN_WEAPON, "blob/hit1.wav", 1, ATTN_NORM);
+    }
 }
 else
-	sound (self, CHAN_WEAPON, "blob/land1.wav", 1, ATTN_NORM);
+    sound (self, CHAN_WEAPON, "blob/land1.wav", 1, ATTN_NORM);
 ```
 
 The contacted entity must be damageable, have a different classname, and be struck while the Spawn's speed exceeds 400 units per second. The damage argument is `10 + 10*random()`. Contact is evaluated against `other`, not necessarily against the current enemy. The landing sound is selected by the outer `else`, not by a failed speed test.
@@ -386,7 +386,7 @@ The engine's ordering is important here. `SV_Physics_Toss()` calls `SV_PushEntit
 The default continuation of `tbaby_jump5()` is `tbaby_jump6()`, which then schedules `tbaby_fly1()`. Four flying state functions form a loop. The fourth, in `tarbaby.qc`, contains additional game logic:
 
 ```c
-void()	tbaby_fly4		=[	$fly4,	tbaby_fly1	] {
+void()    tbaby_fly4        =[    $fly4,    tbaby_fly1    ] {
 self.cnt = self.cnt + 1;
 if (self.cnt == 4)
 {
@@ -421,23 +421,23 @@ The flying behavior can renew the launch without a landing event. Alternatively,
 The Spawn's death can inflict damage on nearby entities. The shared `Killed()` function disables damage reception and contact attacks, then invokes the registered death callback, `tbaby_die1()`. The two death state functions in `tarbaby.qc` are:
 
 ```c
-void()	tbaby_die1	=[	$exp,		tbaby_die2	] {
+void()    tbaby_die1    =[    $exp,        tbaby_die2    ] {
 self.takedamage = DAMAGE_NO;
 };
-void()	tbaby_die2	=[	$exp,		tbaby_run1	]
+void()    tbaby_die2    =[    $exp,        tbaby_run1    ]
 {
-	T_RadiusDamage (self, self, 120, world);
+    T_RadiusDamage (self, self, 120, world);
 
-	sound (self, CHAN_VOICE, "blob/death1.wav", 1, ATTN_NORM);
-	self.origin = self.origin - 8*normalize(self.velocity);
+    sound (self, CHAN_VOICE, "blob/death1.wav", 1, ATTN_NORM);
+    self.origin = self.origin - 8*normalize(self.velocity);
 
-	WriteByte (MSG_BROADCAST, SVC_TEMPENTITY);
-	WriteByte (MSG_BROADCAST, TE_TAREXPLOSION);
-	WriteCoord (MSG_BROADCAST, self.origin_x);
-	WriteCoord (MSG_BROADCAST, self.origin_y);
-	WriteCoord (MSG_BROADCAST, self.origin_z);
+    WriteByte (MSG_BROADCAST, SVC_TEMPENTITY);
+    WriteByte (MSG_BROADCAST, TE_TAREXPLOSION);
+    WriteCoord (MSG_BROADCAST, self.origin_x);
+    WriteCoord (MSG_BROADCAST, self.origin_y);
+    WriteCoord (MSG_BROADCAST, self.origin_z);
 
-	BecomeExplosion ();
+    BecomeExplosion ();
 };
 ```
 
@@ -481,14 +481,14 @@ Unlike the Grunt's hitscan attack, the Enforcer's laser is a projectile entity. 
 ```c
 void() enforcer_fire =
 {
-	local vector org;
+    local vector org;
 
-	self.effects = self.effects | EF_MUZZLEFLASH;
-	makevectors (self.angles);
+    self.effects = self.effects | EF_MUZZLEFLASH;
+    makevectors (self.angles);
 
-	org = self.origin + v_forward * 30 + v_right * 8.5 + '0 0 16';
+    org = self.origin + v_forward * 30 + v_right * 8.5 + '0 0 16';
 
-	LaunchLaser(org, self.enemy.origin - self.origin);
+    LaunchLaser(org, self.enemy.origin - self.origin);
 };
 ```
 
@@ -509,11 +509,11 @@ In `WinQuake/world.c`, `SV_Move()` sets alternate collision extents for a missil
 ```c
 if (type == MOVE_MISSILE)
 {
-	for (i=0 ; i<3 ; i++)
-	{
-		clip.mins2[i] = -15;
-		clip.maxs2[i] = 15;
-	}
+    for (i=0 ; i<3 ; i++)
+    {
+        clip.mins2[i] = -15;
+        clip.maxs2[i] = 15;
+    }
 }
 ```
 
@@ -550,7 +550,7 @@ The distance conditions apply to the jump check, not to melee selection or guara
 The final airborne state function in `dog.qc` has a self-referencing default continuation:
 
 ```c
-void() dog_leap9	=[	$leap9,		dog_leap9	] {};
+void() dog_leap9    =[    $leap9,        dog_leap9    ] {};
 ```
 
 The corresponding Fiend state, `demon1_jump10()`, schedules another leap after three seconds. The Rottweiler has no equivalent timed recovery in its airborne behavior sequence; its ordinary recovery depends on the contact handler replacing the continuation. An external event can also interrupt the behavior.

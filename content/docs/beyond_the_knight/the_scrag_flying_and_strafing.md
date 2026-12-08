@@ -39,36 +39,36 @@ The following branch of `SV_movestep()` handles flying and swimming monsters bef
 if ( (int)ent->v.flags & (FL_SWIM | FL_FLY) )
 {
 // try one move with vertical motion, then one without
-	for (i=0 ; i<2 ; i++)
-	{
-		VectorAdd (ent->v.origin, move, neworg);
-		enemy = PROG_TO_EDICT(ent->v.enemy);
-		if (i == 0 && enemy != sv.edicts)
-		{
-			dz = ent->v.origin[2] - PROG_TO_EDICT(ent->v.enemy)->v.origin[2];
-			if (dz > 40)
-				neworg[2] -= 8;
-			if (dz < 30)
-				neworg[2] += 8;
-		}
-		trace = SV_Move (ent->v.origin, ent->v.mins, ent->v.maxs, neworg, false, ent);
+    for (i=0 ; i<2 ; i++)
+    {
+        VectorAdd (ent->v.origin, move, neworg);
+        enemy = PROG_TO_EDICT(ent->v.enemy);
+        if (i == 0 && enemy != sv.edicts)
+        {
+            dz = ent->v.origin[2] - PROG_TO_EDICT(ent->v.enemy)->v.origin[2];
+            if (dz > 40)
+                neworg[2] -= 8;
+            if (dz < 30)
+                neworg[2] += 8;
+        }
+        trace = SV_Move (ent->v.origin, ent->v.mins, ent->v.maxs, neworg, false, ent);
 
-		if (trace.fraction == 1)
-		{
-			if ( ((int)ent->v.flags & FL_SWIM) && SV_PointContents(trace.endpos) == CONTENTS_EMPTY )
-				return false;	// swim monster left water
+        if (trace.fraction == 1)
+        {
+            if ( ((int)ent->v.flags & FL_SWIM) && SV_PointContents(trace.endpos) == CONTENTS_EMPTY )
+                return false;    // swim monster left water
 
-			VectorCopy (trace.endpos, ent->v.origin);
-			if (relink)
-				SV_LinkEdict (ent, true);
-			return true;
-		}
+            VectorCopy (trace.endpos, ent->v.origin);
+            if (relink)
+                SV_LinkEdict (ent, true);
+            return true;
+        }
 
-		if (enemy == sv.edicts)
-			break;
-	}
+        if (enemy == sv.edicts)
+            break;
+    }
 
-	return false;
+    return false;
 }
 ```
 
@@ -95,8 +95,8 @@ The adjustment is based on `enemy`, not `goalentity`, and applies even when the 
 The Scrag has two movement behavior sequences used while hunting. The following representative state functions from `wizard.qc` use the forward-flight and hovering animation frames, respectively:
 
 ```c
-void()	wiz_run2	=[	$fly2,		wiz_run3	] {ai_run(16);};
-void()	wiz_side2	=[	$hover2,		wiz_side3	] {ai_run(8);};
+void()    wiz_run2    =[    $fly2,        wiz_run3    ] {ai_run(16);};
+void()    wiz_side2    =[    $hover2,        wiz_side3    ] {ai_run(8);};
 ```
 
 | Behavior sequence | Animation frames | Requested movement distance |
@@ -110,16 +110,16 @@ The field was introduced in *The Ogre: Choosing Between Attacks* as a means of r
 
 ```c
 if (CheckAnyAttack ())
-	return;					// beginning an attack
+    return;                    // beginning an attack
 
 if (self.attack_state == AS_SLIDING)
 {
-	ai_run_slide ();
-	return;
+    ai_run_slide ();
+    return;
 }
 
 // head straight in
-movetogoal (dist);		// done in C code...
+movetogoal (dist);        // done in C code...
 ```
 
 The shared monster AI first considers selecting an attack. If `CheckAnyAttack()` returns false, it invokes `ai_run_slide()` when `attack_state` is `AS_SLIDING`. Otherwise it invokes `movetogoal()`.
@@ -133,21 +133,21 @@ The shared monster AI function `ai_run_slide()` in `ai.qc` implements strafing:
 ```c
 void() ai_run_slide =
 {
-	local float	ofs;
+    local float    ofs;
 
-	self.ideal_yaw = enemy_yaw;
-	ChangeYaw ();
-	if (self.lefty)
-		ofs = 90;
-	else
-		ofs = -90;
+    self.ideal_yaw = enemy_yaw;
+    ChangeYaw ();
+    if (self.lefty)
+        ofs = 90;
+    else
+        ofs = -90;
 
-	if (walkmove (self.ideal_yaw + ofs, movedist))
-		return;
+    if (walkmove (self.ideal_yaw + ofs, movedist))
+        return;
 
-	self.lefty = 1 - self.lefty;
+    self.lefty = 1 - self.lefty;
 
-	walkmove (self.ideal_yaw - ofs, movedist);
+    walkmove (self.ideal_yaw - ofs, movedist);
 };
 ```
 
@@ -170,78 +170,78 @@ Because enemy yaw is recalculated during `ai_run()`, successive sideways movemen
 `CheckAnyAttack()` in `ai.qc` dispatches to `WizardCheckAttack()` for the classname `monster_wizard`. Unlike an attack selector that only decides whether to begin an attack, this function also changes the movement behavior. Here is its implementation in `wizard.qc`:
 
 ```c
-float()	WizardCheckAttack =
+float()    WizardCheckAttack =
 {
-	local vector	spot1, spot2;
-	local entity	targ;
-	local float		chance;
+    local vector    spot1, spot2;
+    local entity    targ;
+    local float        chance;
 
-	if (time < self.attack_finished)
-		return FALSE;
-	if (!enemy_vis)
-		return FALSE;
+    if (time < self.attack_finished)
+        return FALSE;
+    if (!enemy_vis)
+        return FALSE;
 
-	if (enemy_range == RANGE_FAR)
-	{
-		if (self.attack_state != AS_STRAIGHT)
-		{
-			self.attack_state = AS_STRAIGHT;
-			wiz_run1 ();
-		}
-		return FALSE;
-	}
+    if (enemy_range == RANGE_FAR)
+    {
+        if (self.attack_state != AS_STRAIGHT)
+        {
+            self.attack_state = AS_STRAIGHT;
+            wiz_run1 ();
+        }
+        return FALSE;
+    }
 
-	targ = self.enemy;
+    targ = self.enemy;
 
 // see if any entities are in the way of the shot
-	spot1 = self.origin + self.view_ofs;
-	spot2 = targ.origin + targ.view_ofs;
+    spot1 = self.origin + self.view_ofs;
+    spot2 = targ.origin + targ.view_ofs;
 
-	traceline (spot1, spot2, FALSE, self);
+    traceline (spot1, spot2, FALSE, self);
 
-	if (trace_ent != targ)
-	{	// don't have a clear shot, so move to a side
-		if (self.attack_state != AS_STRAIGHT)
-		{
-			self.attack_state = AS_STRAIGHT;
-			wiz_run1 ();
-		}
-		return FALSE;
-	}
+    if (trace_ent != targ)
+    {    // don't have a clear shot, so move to a side
+        if (self.attack_state != AS_STRAIGHT)
+        {
+            self.attack_state = AS_STRAIGHT;
+            wiz_run1 ();
+        }
+        return FALSE;
+    }
 
-	if (enemy_range == RANGE_MELEE)
-		chance = 0.9;
-	else if (enemy_range == RANGE_NEAR)
-		chance = 0.6;
-	else if (enemy_range == RANGE_MID)
-		chance = 0.2;
-	else
-		chance = 0;
+    if (enemy_range == RANGE_MELEE)
+        chance = 0.9;
+    else if (enemy_range == RANGE_NEAR)
+        chance = 0.6;
+    else if (enemy_range == RANGE_MID)
+        chance = 0.2;
+    else
+        chance = 0;
 
-	if (random () < chance)
-	{
-		self.attack_state = AS_MISSILE;
-		return TRUE;
-	}
+    if (random () < chance)
+    {
+        self.attack_state = AS_MISSILE;
+        return TRUE;
+    }
 
-	if (enemy_range == RANGE_MID)
-	{
-		if (self.attack_state != AS_STRAIGHT)
-		{
-			self.attack_state = AS_STRAIGHT;
-			wiz_run1 ();
-		}
-	}
-	else
-	{
-		if (self.attack_state != AS_SLIDING)
-		{
-			self.attack_state = AS_SLIDING;
-			wiz_side1 ();
-		}
-	}
+    if (enemy_range == RANGE_MID)
+    {
+        if (self.attack_state != AS_STRAIGHT)
+        {
+            self.attack_state = AS_STRAIGHT;
+            wiz_run1 ();
+        }
+    }
+    else
+    {
+        if (self.attack_state != AS_SLIDING)
+        {
+            self.attack_state = AS_SLIDING;
+            wiz_side1 ();
+        }
+    }
 
-	return FALSE;
+    return FALSE;
 };
 ```
 
@@ -311,16 +311,16 @@ When the attack state is `AS_MISSILE`, `ai_run()` invokes `ai_run_missile()` ins
 The Scrag registers `Wiz_Missile()` as its missile behavior callback. The function in `wizard.qc` immediately invokes `wiz_fast1()`. The ten state functions forming the attack behavior sequence are:
 
 ```c
-void()	wiz_fast1	=[	$magatt1,		wiz_fast2	] {ai_face();Wiz_StartFast();};
-void()	wiz_fast2	=[	$magatt2,		wiz_fast3	] {ai_face();};
-void()	wiz_fast3	=[	$magatt3,		wiz_fast4	] {ai_face();};
-void()	wiz_fast4	=[	$magatt4,		wiz_fast5	] {ai_face();};
-void()	wiz_fast5	=[	$magatt5,		wiz_fast6	] {ai_face();};
-void()	wiz_fast6	=[	$magatt6,		wiz_fast7	] {ai_face();};
-void()	wiz_fast7	=[	$magatt5,		wiz_fast8	] {ai_face();};
-void()	wiz_fast8	=[	$magatt4,		wiz_fast9	] {ai_face();};
-void()	wiz_fast9	=[	$magatt3,		wiz_fast10	] {ai_face();};
-void()	wiz_fast10	=[	$magatt2,		wiz_run1	] {ai_face();SUB_AttackFinished(2);WizardAttackFinished ();};
+void()    wiz_fast1    =[    $magatt1,        wiz_fast2    ] {ai_face();Wiz_StartFast();};
+void()    wiz_fast2    =[    $magatt2,        wiz_fast3    ] {ai_face();};
+void()    wiz_fast3    =[    $magatt3,        wiz_fast4    ] {ai_face();};
+void()    wiz_fast4    =[    $magatt4,        wiz_fast5    ] {ai_face();};
+void()    wiz_fast5    =[    $magatt5,        wiz_fast6    ] {ai_face();};
+void()    wiz_fast6    =[    $magatt6,        wiz_fast7    ] {ai_face();};
+void()    wiz_fast7    =[    $magatt5,        wiz_fast8    ] {ai_face();};
+void()    wiz_fast8    =[    $magatt4,        wiz_fast9    ] {ai_face();};
+void()    wiz_fast9    =[    $magatt3,        wiz_fast10    ] {ai_face();};
+void()    wiz_fast10    =[    $magatt2,        wiz_run1    ] {ai_face();SUB_AttackFinished(2);WizardAttackFinished ();};
 ```
 
 The sequence selects six distinct animation frames, progressing from `magatt1` to `magatt6` and then back to `magatt2`. Each state function invokes `ai_face()` to turn toward the enemy. None requests ordinary pursuit or strafing movement.
@@ -336,31 +336,31 @@ The function `Wiz_StartFast()` in `wizard.qc` creates two additional entities:
 ```c
 void() Wiz_StartFast =
 {
-	local	entity	missile;
+    local    entity    missile;
 
-	sound (self, CHAN_WEAPON, "wizard/wattack.wav", 1, ATTN_NORM);
-	self.v_angle = self.angles;
-	makevectors (self.angles);
+    sound (self, CHAN_WEAPON, "wizard/wattack.wav", 1, ATTN_NORM);
+    self.v_angle = self.angles;
+    makevectors (self.angles);
 
-	missile = spawn ();
-	missile.owner = self;
-	missile.nextthink = time + 0.6;
-	setsize (missile, '0 0 0', '0 0 0');
-	setorigin (missile, self.origin + '0 0 30' + v_forward*14 + v_right*14);
-	missile.enemy = self.enemy;
-	missile.nextthink = time + 0.8;
-	missile.think = Wiz_FastFire;
-	missile.movedir = v_right;
+    missile = spawn ();
+    missile.owner = self;
+    missile.nextthink = time + 0.6;
+    setsize (missile, '0 0 0', '0 0 0');
+    setorigin (missile, self.origin + '0 0 30' + v_forward*14 + v_right*14);
+    missile.enemy = self.enemy;
+    missile.nextthink = time + 0.8;
+    missile.think = Wiz_FastFire;
+    missile.movedir = v_right;
 
-	missile = spawn ();
-	missile.owner = self;
-	missile.nextthink = time + 1;
-	setsize (missile, '0 0 0', '0 0 0');
-	setorigin (missile, self.origin + '0 0 30' + v_forward*14 + v_right* -14);
-	missile.enemy = self.enemy;
-	missile.nextthink = time + 0.3;
-	missile.think = Wiz_FastFire;
-	missile.movedir = VEC_ORIGIN - v_right;
+    missile = spawn ();
+    missile.owner = self;
+    missile.nextthink = time + 1;
+    setsize (missile, '0 0 0', '0 0 0');
+    setorigin (missile, self.origin + '0 0 30' + v_forward*14 + v_right* -14);
+    missile.enemy = self.enemy;
+    missile.nextthink = time + 0.3;
+    missile.think = Wiz_FastFire;
+    missile.movedir = VEC_ORIGIN - v_right;
 };
 ```
 
@@ -392,27 +392,27 @@ The engine invokes `Wiz_FastFire()` when one of the additional entities reaches 
 ```c
 void() Wiz_FastFire =
 {
-	local vector		vec;
-	local vector		dst;
+    local vector        vec;
+    local vector        dst;
 
-	if (self.owner.health > 0)
-	{
-		self.owner.effects = self.owner.effects | EF_MUZZLEFLASH;
+    if (self.owner.health > 0)
+    {
+        self.owner.effects = self.owner.effects | EF_MUZZLEFLASH;
 
-		makevectors (self.enemy.angles);
-		dst = self.enemy.origin - 13*self.movedir;
+        makevectors (self.enemy.angles);
+        dst = self.enemy.origin - 13*self.movedir;
 
-		vec = normalize(dst - self.origin);
-		sound (self, CHAN_WEAPON, "wizard/wattack.wav", 1, ATTN_NORM);
-		launch_spike (self.origin, vec);
-		newmis.velocity = vec*600;
-		newmis.owner = self.owner;
-		newmis.classname = "wizspike";
-		setmodel (newmis, "progs/w_spike.mdl");
-		setsize (newmis, VEC_ORIGIN, VEC_ORIGIN);
-	}
+        vec = normalize(dst - self.origin);
+        sound (self, CHAN_WEAPON, "wizard/wattack.wav", 1, ATTN_NORM);
+        launch_spike (self.origin, vec);
+        newmis.velocity = vec*600;
+        newmis.owner = self.owner;
+        newmis.classname = "wizspike";
+        setmodel (newmis, "progs/w_spike.mdl");
+        setsize (newmis, VEC_ORIGIN, VEC_ORIGIN);
+    }
 
-	remove (self);
+    remove (self);
 };
 ```
 
@@ -504,18 +504,18 @@ The final state function, `wiz_fast10()`, invokes `SUB_AttackFinished(2)`. As ex
 The state function then calls `WizardAttackFinished()` in `wizard.qc`:
 
 ```c
-float()	WizardAttackFinished =
+float()    WizardAttackFinished =
 {
-	if (enemy_range >= RANGE_MID || !enemy_vis)
-	{
-		self.attack_state = AS_STRAIGHT;
-		self.think = wiz_run1;
-	}
-	else
-	{
-		self.attack_state = AS_SLIDING;
-		self.think = wiz_side1;
-	}
+    if (enemy_range >= RANGE_MID || !enemy_vis)
+    {
+        self.attack_state = AS_STRAIGHT;
+        self.think = wiz_run1;
+    }
+    else
+    {
+        self.attack_state = AS_SLIDING;
+        self.think = wiz_side1;
+    }
 };
 ```
 

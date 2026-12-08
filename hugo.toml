@@ -3,11 +3,11 @@ locale = 'en-us'
 title = 'How Quake Monsters Work'
 theme = 'hugo-book'
 
+
 [markup]
   [markup.highlight]
-    style = "github"   # light theme instead of a dark Chroma style
-    noClasses = false  # lets CSS classes/overrides apply cleanly
-  [markup.goldmark]
+    style = "friendly"
+
 [markup.goldmark.renderer]
   unsafe = true
 

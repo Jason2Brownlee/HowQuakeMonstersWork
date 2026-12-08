@@ -39,58 +39,58 @@ The complete attack selector is as follows:
 ```c
 float() OgreCheckAttack =
 {
-	local vector	spot1, spot2;
-	local entity	targ;
-	local float		chance;
+    local vector    spot1, spot2;
+    local entity    targ;
+    local float        chance;
 
-	if (enemy_range == RANGE_MELEE)
-	{
-		if (CanDamage (self.enemy, self))
-		{
-			self.attack_state = AS_MELEE;
-			return TRUE;
-		}
-	}
+    if (enemy_range == RANGE_MELEE)
+    {
+        if (CanDamage (self.enemy, self))
+        {
+            self.attack_state = AS_MELEE;
+            return TRUE;
+        }
+    }
 
-	if (time < self.attack_finished)
-		return FALSE;
+    if (time < self.attack_finished)
+        return FALSE;
 
-	if (!enemy_vis)
-		return FALSE;
+    if (!enemy_vis)
+        return FALSE;
 
-	targ = self.enemy;
+    targ = self.enemy;
 
 // see if any entities are in the way of the shot
-	spot1 = self.origin + self.view_ofs;
-	spot2 = targ.origin + targ.view_ofs;
+    spot1 = self.origin + self.view_ofs;
+    spot2 = targ.origin + targ.view_ofs;
 
-	traceline (spot1, spot2, FALSE, self);
+    traceline (spot1, spot2, FALSE, self);
 
-	if (trace_inopen && trace_inwater)
-		return FALSE;			// sight line crossed contents
+    if (trace_inopen && trace_inwater)
+        return FALSE;            // sight line crossed contents
 
-	if (trace_ent != targ)
-	{
-		return FALSE;	// don't have a clear shot
-	}
+    if (trace_ent != targ)
+    {
+        return FALSE;    // don't have a clear shot
+    }
 
 // missile attack
-	if (time < self.attack_finished)
-		return FALSE;
+    if (time < self.attack_finished)
+        return FALSE;
 
-	if (enemy_range == RANGE_FAR)
-		return FALSE;
+    if (enemy_range == RANGE_FAR)
+        return FALSE;
 
-	else if (enemy_range == RANGE_NEAR)
-		chance = 0.10;
-	else if (enemy_range == RANGE_MID)
-		chance = 0.05;
-	else
-		chance = 0;
+    else if (enemy_range == RANGE_NEAR)
+        chance = 0.10;
+    else if (enemy_range == RANGE_MID)
+        chance = 0.05;
+    else
+        chance = 0;
 
-	self.attack_state = AS_MISSILE;
-	SUB_AttackFinished (1 + 2*random());
-	return TRUE;
+    self.attack_state = AS_MISSILE;
+    SUB_AttackFinished (1 + 2*random());
+    return TRUE;
 };
 ```
 
@@ -144,11 +144,11 @@ The Ogre establishes a normal missile attack cooldown of one to three seconds wh
 The declarations in `defs.qc` introduce four named values associated with the `attack_state` entity field:
 
 ```c
-.float	attack_state;
+.float    attack_state;
 
-float	AS_STRAIGHT		= 1;
-float	AS_SLIDING		= 2;
-float	AS_MELEE		= 3;float	AS_MISSILE		= 4;
+float    AS_STRAIGHT        = 1;
+float    AS_SLIDING        = 2;
+float    AS_MELEE        = 3;float    AS_MISSILE        = 4;
 ```
 
 `attack_state` belongs to the individual monster, unlike shared globals such as `enemy_range` and `enemy_yaw`. This allows an attack decision to survive beyond the current execution of `ai_run()`.
@@ -172,18 +172,18 @@ The relevant portion of `ai_run()` in `ai.qc` handles previously selected attack
 if (self.attack_state == AS_MISSILE)
 {
 //dprint ("ai_run_missile\n");
-	ai_run_missile ();
-	return;
+    ai_run_missile ();
+    return;
 }
 if (self.attack_state == AS_MELEE)
 {
 //dprint ("ai_run_melee\n");
-	ai_run_melee ();
-	return;
+    ai_run_melee ();
+    return;
 }
 
 if (CheckAnyAttack ())
-	return;					// beginning an attack
+    return;                    // beginning an attack
 ```
 
 When `OgreCheckAttack()` returns `TRUE`, execution returns through `CheckAnyAttack()` and `ai_run()`. No attack callback is invoked and the default continuation established by the running state function remains scheduled. The ordinary movement request at the end of `ai_run()` is also skipped.
@@ -217,14 +217,14 @@ The shared functions `ai_run_melee()` and `ai_run_missile()` act on an attack th
 ```c
 void() ai_run_melee =
 {
-	self.ideal_yaw = enemy_yaw;
-	ChangeYaw ();
+    self.ideal_yaw = enemy_yaw;
+    ChangeYaw ();
 
-	if (FacingIdeal())
-	{
-		self.th_melee ();
-		self.attack_state = AS_STRAIGHT;
-	}
+    if (FacingIdeal())
+    {
+        self.th_melee ();
+        self.attack_state = AS_STRAIGHT;
+    }
 };
 ```
 
@@ -237,13 +237,13 @@ The corresponding missile function differs in the callback it invokes:
 ```c
 void() ai_run_missile =
 {
-	self.ideal_yaw = enemy_yaw;
-	ChangeYaw ();
-	if (FacingIdeal())
-	{
-		self.th_missile ();
-		self.attack_state = AS_STRAIGHT;
-	}
+    self.ideal_yaw = enemy_yaw;
+    ChangeYaw ();
+    if (FacingIdeal())
+    {
+        self.th_missile ();
+        self.attack_state = AS_STRAIGHT;
+    }
 };
 ```
 
@@ -256,12 +256,12 @@ The orientation check is implemented by `FacingIdeal()` in `ai.qc`:
 ```c
 float() FacingIdeal =
 {
-	local	float	delta;
+    local    float    delta;
 
-	delta = anglemod(self.angles_y - self.ideal_yaw);
-	if (delta > 45 && delta < 315)
-		return FALSE;
-	return TRUE;
+    delta = anglemod(self.angles_y - self.ideal_yaw);
+    if (delta > 45 && delta < 315)
+        return FALSE;
+    return TRUE;
 };
 ```
 
@@ -316,10 +316,10 @@ Once the Ogre is sufficiently aligned for a melee attack, its registered callbac
 ```c
 void() ogre_melee =
 {
-	if (random() > 0.5)
-		ogre_smash1 ();
-	else
-		ogre_swing1 ();
+    if (random() > 0.5)
+        ogre_smash1 ();
+    else
+        ogre_swing1 ();
 };
 ```
 
@@ -344,32 +344,32 @@ Both behavior sequences invoke the monster-specific `chainsaw()` function in `og
 ```c
 void(float side) chainsaw =
 {
-local vector	delta;
-local float 	ldmg;
+local vector    delta;
+local float     ldmg;
 
-	if (!self.enemy)
-		return;
-	if (!CanDamage (self.enemy, self))
-		return;
+    if (!self.enemy)
+        return;
+    if (!CanDamage (self.enemy, self))
+        return;
 
-	ai_charge(10);
+    ai_charge(10);
 
-	delta = self.enemy.origin - self.origin;
+    delta = self.enemy.origin - self.origin;
 
-	if (vlen(delta) > 100)
-		return;
+    if (vlen(delta) > 100)
+        return;
 
-	ldmg = (random() + random() + random()) * 4;
-	T_Damage (self.enemy, self, self, ldmg);
+    ldmg = (random() + random() + random()) * 4;
+    T_Damage (self.enemy, self, self, ldmg);
 
-	if (side)
-	{
-		makevectors (self.angles);
-		if (side == 1)
-			SpawnMeatSpray (self.origin + v_forward*16, crandom() * 100 * v_right);
-		else
-			SpawnMeatSpray (self.origin + v_forward*16, side * v_right);
-	}
+    if (side)
+    {
+        makevectors (self.angles);
+        if (side == 1)
+            SpawnMeatSpray (self.origin + v_forward*16, crandom() * 100 * v_right);
+        else
+            SpawnMeatSpray (self.origin + v_forward*16, side * v_right);
+    }
 };
 ```
 
@@ -404,7 +404,7 @@ Both chainsaw behavior sequences eventually schedule `ogre_run1()`.
 The following state function invokes `ai_charge()` without specifying its distance argument:
 
 ```c
-void() ogre_smash12	=[	$smash12,		ogre_smash13 ] {ai_charge();};
+void() ogre_smash12    =[    $smash12,        ogre_smash13 ] {ai_charge();};
 ```
 
 The source does not establish an explicit requested movement distance for that call.

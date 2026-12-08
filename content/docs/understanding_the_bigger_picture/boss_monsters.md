@@ -56,9 +56,9 @@ setmodel (self, "progs/boss.mdl");
 setsize (self, '-128 -128 -24', '128 128 256');
 
 if (skill == 0)
-	self.health = 1;
+    self.health = 1;
 else
-	self.health = 3;
+    self.health = 3;
 
 self.enemy = activator;
 ```
@@ -74,9 +74,9 @@ The 17 rising state functions play two sounds and advance the rising animation. 
 Chthon's attack behavior comprises 23 state functions, from `boss_missile1()` through `boss_missile23()`. The following declarations from `boss.qc` show the two launches and the continuation that repeats the sequence. Intervening state functions are omitted.
 
 ```c
-void() boss_missile9	=[	$attack9, boss_missile10 ] {boss_missile('100 100 200');};
-void() boss_missile20	=[	$attack20, boss_missile21 ] {boss_missile('100 -100 200');};
-void() boss_missile23	=[	$attack23, boss_missile1 ] {boss_face();};
+void() boss_missile9    =[    $attack9, boss_missile10 ] {boss_missile('100 100 200');};
+void() boss_missile20    =[    $attack20, boss_missile21 ] {boss_missile('100 -100 200');};
+void() boss_missile23    =[    $attack23, boss_missile1 ] {boss_face();};
 ```
 
 Most of the state functions invoke `boss_face()`. The ninth and twentieth instead launch a projectile. The last schedules the first state function again. There is no separate attack cooldown, range check or call to `CheckAnyAttack()` between repetitions.
@@ -92,13 +92,13 @@ void() boss_face =
 {
 
 // go for another player if multi player
-	if (self.enemy.health <= 0 || random() < 0.02)
-	{
-		self.enemy = find(self.enemy, classname, "player");
-		if (!self.enemy)
-			self.enemy = find(self.enemy, classname, "player");
-	}
-	ai_face();
+    if (self.enemy.health <= 0 || random() < 0.02)
+    {
+        self.enemy = find(self.enemy, classname, "player");
+        if (!self.enemy)
+            self.enemy = find(self.enemy, classname, "player");
+    }
+    ai_face();
 };
 ```
 
@@ -120,14 +120,14 @@ The function also predicts the enemy's movement on hard and nightmare difficulty
 ```c
 if (skill > 1)
 {
-	t = vlen(self.enemy.origin - org) / 300;
-	vec = self.enemy.velocity;
-	vec_z = 0;
-	d = self.enemy.origin + t * vec;
+    t = vlen(self.enemy.origin - org) / 300;
+    vec = self.enemy.velocity;
+    vec_z = 0;
+    d = self.enemy.origin + t * vec;
 }
 else
 {
-	d = self.enemy.origin;
+    d = self.enemy.origin;
 }
 
 vec = normalize (d - org);
@@ -159,7 +159,7 @@ The entire spawn function in `boss.qc` is:
 ```c
 void() event_lightning =
 {
-	self.use = lightning_use;
+    self.use = lightning_use;
 };
 ```
 
@@ -174,8 +174,8 @@ le1 = find( world, target, "lightning");
 le2 = find( le1, target, "lightning");
 if (!le1 || !le2)
 {
-	dprint ("missing lightning targets\n");
-	return;
+    dprint ("missing lightning targets\n");
+    return;
 }
 ```
 
@@ -189,8 +189,8 @@ if (
 || (le2.state != STATE_TOP && le2.state != STATE_BOTTOM)
 || (le1.state != le2.state) )
 {
-//		dprint ("not aligned\n");
-	return;
+//        dprint ("not aligned\n");
+    return;
 }
 ```
 
@@ -228,14 +228,14 @@ After initiating the lightning effect, `lightning_use()` locates the first entit
 ```c
 if (le1.state == STATE_TOP && self.health > 0)
 {
-	sound (self, CHAN_VOICE, "boss1/pain.wav", 1, ATTN_NORM);
-	self.health = self.health - 1;
-	if (self.health >= 2)
-		boss_shocka1();
-	else if (self.health == 1)
-		boss_shockb1();
-	else if (self.health == 0)
-		boss_shockc1();
+    sound (self, CHAN_VOICE, "boss1/pain.wav", 1, ATTN_NORM);
+    self.health = self.health - 1;
+    if (self.health >= 2)
+        boss_shocka1();
+    else if (self.health == 1)
+        boss_shockb1();
+    else if (self.health == 0)
+        boss_shockc1();
 }
 ```
 
@@ -280,10 +280,10 @@ The final shock sequence continues into `boss_death1()`. The death behavior sequ
 ```c
 void() boss_death10 = [$death9, boss_death10]
 {
-	killed_monsters = killed_monsters + 1;
-	WriteByte (MSG_ALL, SVC_KILLEDMONSTER);	// FIXME: reliable broadcast
-	SUB_UseTargets ();
-	remove (self);
+    killed_monsters = killed_monsters + 1;
+    WriteByte (MSG_ALL, SVC_KILLEDMONSTER);    // FIXME: reliable broadcast
+    SUB_UseTargets ();
+    remove (self);
 };
 ```
 
@@ -319,7 +319,7 @@ Shub-Niggurath is the monster in the final level, END. In contrast to Chthon, sh
 The spawn function `monster_oldone()` in `oldone.qc` removes the entity in deathmatch, precaches resources, assigns `SOLID_SLIDEBOX` and `MOVETYPE_STEP`, and establishes a large bounding box. It concludes with the following statements:
 
 ```c
-self.health = 40000;		// kill by telefrag
+self.health = 40000;        // kill by telefrag
 self.think = old_idle1;
 self.nextthink = time + 0.1;
 self.takedamage = DAMAGE_YES;
@@ -359,18 +359,18 @@ The `train_next()` function in `plats.qc` resolves the next route entity and cal
 ```c
 void() train_next =
 {
-	local entity	targ;
+    local entity    targ;
 
-	targ = find (world, targetname, self.target);
-	self.target = targ.target;
-	if (!self.target)
-		objerror ("train_next: no next target");
-	if (targ.wait)
-		self.wait = targ.wait;
-	else
-		self.wait = 0;
-	sound (self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
-	SUB_CalcMove (targ.origin - self.mins, self.speed, train_wait);
+    targ = find (world, targetname, self.target);
+    self.target = targ.target;
+    if (!self.target)
+        objerror ("train_next: no next target");
+    if (targ.wait)
+        self.wait = targ.wait;
+    else
+        self.wait = 0;
+    sound (self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
+    SUB_CalcMove (targ.origin - self.mins, self.speed, train_wait);
 };
 ```
 
@@ -381,7 +381,7 @@ The player's teleporter is a `trigger_teleport` entity. Its touch callback, `tel
 ```c
 t = find (world, targetname, self.target);
 if (!t)
-	objerror ("couldn't find target");
+    objerror ("couldn't find target");
 ```
 
 The lookup does not require the destination to have the classname `info_teleport_destination`. The moving train can therefore be identified through its target name and used as the destination. The destination's current origin determines where teleportation takes place, so entering the same teleporter at different times can produce different results. As we will see, teleportation creates a temporary trigger at that position to damage overlapping entities.
@@ -423,21 +423,21 @@ The `spawn_tdeath()` function in `triggers.qc` creates the entity responsible fo
 ```c
 void(vector org, entity death_owner) spawn_tdeath =
 {
-local entity	death;
+local entity    death;
 
-	death = spawn();
-	death.classname = "teledeath";
-	death.movetype = MOVETYPE_NONE;
-	death.solid = SOLID_TRIGGER;
-	death.angles = '0 0 0';
-	setsize (death, death_owner.mins - '1 1 1', death_owner.maxs + '1 1 1');
-	setorigin (death, org);
-	death.touch = tdeath_touch;
-	death.nextthink = time + 0.2;
-	death.think = SUB_Remove;
-	death.owner = death_owner;
+    death = spawn();
+    death.classname = "teledeath";
+    death.movetype = MOVETYPE_NONE;
+    death.solid = SOLID_TRIGGER;
+    death.angles = '0 0 0';
+    setsize (death, death_owner.mins - '1 1 1', death_owner.maxs + '1 1 1');
+    setorigin (death, org);
+    death.touch = tdeath_touch;
+    death.nextthink = time + 0.2;
+    death.think = SUB_Remove;
+    death.owner = death_owner;
 
-	force_retouch = 2;		// make sure even still objects get hit
+    force_retouch = 2;        // make sure even still objects get hit
 };
 ```
 
@@ -454,7 +454,7 @@ In the engine source, `SV_Physics()` in `sv_phys.c` checks `force_retouch` while
 ```c
 if (pr_global_struct->force_retouch)
 {
-	SV_LinkEdict (ent, true);	// force retouch even for stationary
+    SV_LinkEdict (ent, true);    // force retouch even for stationary
 }
 ```
 
@@ -469,7 +469,7 @@ The first condition in `tdeath_touch()` prevents the trigger from damaging its o
 ```c
 if (other.health)
 {
-	T_Damage (other, self, self, 50000);
+    T_Damage (other, self, self, 50000);
 }
 ```
 
@@ -521,10 +521,10 @@ The `finale_3()` function in `oldone.qc` transfers control of the death presenta
 ```c
 void() finale_3 =
 {
-	// start shub thrashing wildly
-	shub.think = old_thrash1;
-	sound (shub, CHAN_VOICE, "boss2/death.wav", 1, ATTN_NORM);
-	lightstyle(0, "abcdefghijklmlkjihgfedcb");
+    // start shub thrashing wildly
+    shub.think = old_thrash1;
+    sound (shub, CHAN_VOICE, "boss2/death.wav", 1, ATTN_NORM);
+    lightstyle(0, "abcdefghijklmlkjihgfedcb");
 };
 ```
 
@@ -536,7 +536,7 @@ The resulting behavior sequence contains 20 state functions. In addition to adva
 void() old_thrash15       =[      $shake15, old_thrash16      ] {lightstyle(0, "m");
 self.cnt = self.cnt + 1;
 if (self.cnt != 3)
-	self.think = old_thrash1;
+    self.think = old_thrash1;
 };
 ```
 

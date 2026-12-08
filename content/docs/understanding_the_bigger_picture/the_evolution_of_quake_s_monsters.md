@@ -110,7 +110,7 @@ The final encounter is intended to end when the player telefrags Shub-Niggurath.
 In v1.01, the spawn function `monster_oldone()` in `oldone.qc` initializes the following fields:
 
 ```c
-self.health = 40000;		// kill by telefrag
+self.health = 40000;        // kill by telefrag
 self.think = old_idle1;
 self.nextthink = time + 0.1;
 self.takedamage = DAMAGE_YES;
@@ -136,8 +136,8 @@ targ.health = targ.health - take;
 
 if (targ.health <= 0)
 {
-	Killed (targ, attacker);
-	return;
+    Killed (targ, attacker);
+    return;
 }
 ```
 

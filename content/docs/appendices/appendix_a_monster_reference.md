@@ -175,7 +175,7 @@ Use the following table to locate examples of particular implementation mechanis
 ```c
 void() monster_ogre_marksman =
 {
-	monster_ogre ();
+    monster_ogre ();
 };
 ```
 

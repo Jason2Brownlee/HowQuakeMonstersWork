@@ -14,8 +14,8 @@ Three operations are involved: selecting an attack, executing the selected behav
 After calculating the shared enemy globals (`enemy_vis`, `enemy_infront`, `enemy_range`, and `enemy_yaw`), `ai_run()` in `ai.qc` reaches the following call on the ordinary pursuit path:
 
 ```c
-	if (CheckAnyAttack ())
-		return;					// beginning an attack
+if (CheckAnyAttack ())
+    return;                    // beginning an attack
 ```
 
 A successful attack decision causes `ai_run()` to return rather than request its ordinary pursuit movement.
@@ -27,21 +27,21 @@ Different monsters use different attack-selection algorithms. The shared `CheckA
 ```c
 float() CheckAnyAttack =
 {
-	if (!enemy_vis)
-		return;
-	if (self.classname == "monster_army")
-		return SoldierCheckAttack ();
-	if (self.classname == "monster_ogre")
-		return OgreCheckAttack ();
-	if (self.classname == "monster_shambler")
-		return ShamCheckAttack ();
-	if (self.classname == "monster_demon1")
-		return DemonCheckAttack ();
-	if (self.classname == "monster_dog")
-		return DogCheckAttack ();
-	if (self.classname == "monster_wizard")
-		return WizardCheckAttack ();
-	return CheckAttack ();
+    if (!enemy_vis)
+        return;
+    if (self.classname == "monster_army")
+        return SoldierCheckAttack ();
+    if (self.classname == "monster_ogre")
+        return OgreCheckAttack ();
+    if (self.classname == "monster_shambler")
+        return ShamCheckAttack ();
+    if (self.classname == "monster_demon1")
+        return DemonCheckAttack ();
+    if (self.classname == "monster_dog")
+        return DogCheckAttack ();
+    if (self.classname == "monster_wizard")
+        return WizardCheckAttack ();
+    return CheckAttack ();
 };
 ```
 
@@ -70,35 +70,35 @@ flowchart TD
 ```c
 float() CheckAttack =
 {
-	local vector	spot1, spot2;
-	local entity	targ;
-	local float		chance;
+    local vector    spot1, spot2;
+    local entity    targ;
+    local float        chance;
 
-	targ = self.enemy;
+    targ = self.enemy;
 
 // see if any entities are in the way of the shot
-	spot1 = self.origin + self.view_ofs;
-	spot2 = targ.origin + targ.view_ofs;
+    spot1 = self.origin + self.view_ofs;
+    spot2 = targ.origin + targ.view_ofs;
 
-	traceline (spot1, spot2, FALSE, self);
+    traceline (spot1, spot2, FALSE, self);
 
-	if (trace_ent != targ)
-		return FALSE;		// don't have a clear shot
+    if (trace_ent != targ)
+        return FALSE;        // don't have a clear shot
 
-	if (trace_inopen && trace_inwater)
-		return FALSE;			// sight line crossed contents
+    if (trace_inopen && trace_inwater)
+        return FALSE;            // sight line crossed contents
 
-	if (enemy_range == RANGE_MELEE)
-	{	// melee attack
-		if (self.th_melee)
-		{
-			if (self.classname == "monster_knight")
-				knight_attack ();
-			else
-				self.th_melee ();
-			return TRUE;
-		}
-	}
+    if (enemy_range == RANGE_MELEE)
+    {    // melee attack
+        if (self.th_melee)
+        {
+            if (self.classname == "monster_knight")
+                knight_attack ();
+            else
+                self.th_melee ();
+            return TRUE;
+        }
+    }
 ```
 
 The following diagram summarizes the first part of the function. The missile branch is expanded later in this chapter.
@@ -138,7 +138,7 @@ Why perform another line trace when the enemy has already passed the visibility 
 Recall the call to `traceline()` in `visible()` in `ai.qc`:
 
 ```c
-traceline (spot1, spot2, TRUE, self);	// see through other monsters
+traceline (spot1, spot2, TRUE, self);    // see through other monsters
 ```
 
 Compare it with the call in `CheckAttack()`:
@@ -155,7 +155,7 @@ In `WinQuake/world.c`, `SV_ClipToLinks()` contains the following condition when 
 
 ```c
 if (clip->type == MOVE_NOMONSTERS && touch->v.solid != SOLID_BSP)
-	continue;
+    continue;
 ```
 
 With `nomonsters` set to true, non-BSP solid entities are skipped. With it set to false, they can participate in the collision query, subject to the other collision rules. Both forms can be obstructed by world geometry and solid BSP entities.
@@ -197,15 +197,15 @@ The complete `knight_attack()` function is also defined in `fight.qc`:
 ```c
 void() knight_attack =
 {
-	local float		len;
+    local float        len;
 
 // decide if now is a good swing time
-	len = vlen(self.enemy.origin+self.enemy.view_ofs - (self.origin+self.view_ofs));
+    len = vlen(self.enemy.origin+self.enemy.view_ofs - (self.origin+self.view_ofs));
 
-	if (len<80)
-		knight_atk1 ();
-	else
-		knight_runatk1 ();
+    if (len<80)
+        knight_atk1 ();
+    else
+        knight_runatk1 ();
 };
 ```
 
@@ -236,41 +236,41 @@ The following listing is the remainder of `CheckAttack()`:
 ```c
 // missile attack
 if (!self.th_missile)
-	return FALSE;
+    return FALSE;
 
 if (time < self.attack_finished)
-	return FALSE;
+    return FALSE;
 
 if (enemy_range == RANGE_FAR)
-	return FALSE;
+    return FALSE;
 
 if (enemy_range == RANGE_MELEE)
 {
-	chance = 0.9;
-	self.attack_finished = 0;
+    chance = 0.9;
+    self.attack_finished = 0;
 }
 else if (enemy_range == RANGE_NEAR)
 {
-	if (self.th_melee)
-		chance = 0.2;
-	else
-		chance = 0.4;
+    if (self.th_melee)
+        chance = 0.2;
+    else
+        chance = 0.4;
 }
 else if (enemy_range == RANGE_MID)
 {
-	if (self.th_melee)
-		chance = 0.05;
-	else
-		chance = 0.1;
+    if (self.th_melee)
+        chance = 0.05;
+    else
+        chance = 0.1;
 }
 else
-	chance = 0;
+    chance = 0;
 
 if (random () < chance)
 {
-	self.th_missile ();
-	SUB_AttackFinished (2*random());
-	return TRUE;
+    self.th_missile ();
+    SUB_AttackFinished (2*random());
+    return TRUE;
 }
 
 return FALSE;
