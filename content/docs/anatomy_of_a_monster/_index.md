@@ -15,8 +15,6 @@ Our objective is not simply to understand the Knight. It is to understand the me
 
 The Knight is a relatively simple walking melee monster. It uses much of the shared monster AI and game logic found in Quake, without requiring us to first understand projectile attacks, hitscan weapons, flying, swimming, or specialized movement behaviors.
 
-This makes it a useful starting point for investigating how monsters work.
-
 We will examine the Knight-specific implementation in `knight.qc`, follow its calls into shared QuakeC functions, and investigate the engine implementation where necessary to understand the services on which the game code depends.
 
 Throughout the investigation, we will distinguish three cooperating parts of the implementation:
@@ -24,8 +22,6 @@ Throughout the investigation, we will distinguish three cooperating parts of the
 - Monster-specific code that establishes the properties, animation sequences, and particular behaviors of a monster.
 - Shared monster AI and game logic that implement common operations such as target acquisition, pursuit, attack selection, and damage processing.
 - Engine services that execute scheduled functions, perform movement and collision-related operations, and simulate the physical game world.
-
-Understanding how these parts cooperate is central to understanding how a Quake monster works.
 
 ## Organization of the Investigation
 
@@ -58,10 +54,4 @@ The following table identifies the principal functions and mechanisms examined i
 
 The final chapter brings these mechanisms together, examining how the Knight's behavior emerges from the cooperation of state functions, scheduled thinking, shared monster AI, entity fields, and event-driven execution.
 
-## Beyond the Knight
 
-Many of the mechanisms examined in this part are not specific to the Knight. Other monsters use the same initialization functions, perception tests, movement operations, and damage-processing logic. They differ in the properties they establish, the behaviors they implement, and the decisions they make.
-
-By understanding the Knight in detail, we establish a foundation for investigating those differences without having to examine the entire monster implementation again.
-
-By the end of this part, we should be able to read the implementation of another Quake monster, recognize the mechanisms it shares with the Knight, and identify the additional code that gives it its distinctive behavior.

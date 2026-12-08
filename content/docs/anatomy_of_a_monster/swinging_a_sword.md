@@ -38,7 +38,7 @@ void()	knight_atk10=[	$attackb10,		knight_run1	] {ai_charge(5);};
 
 ![The ten animation frames of the Knight's standing attack animation sequence, $attackb1 through $attackb10.](/figures/knight/attackb_sheet.png)
 
-*The ten animation frames of the Knight's standing attack animation sequence, `$attackb1` through `$attackb10`.*
+*Figure: The ten animation frames of the Knight's standing attack animation sequence, `$attackb1` through `$attackb10`.*
 
 ![Figure: Animated preview of the Knight's standing attack animation sequence.](/figures/knight/attackb.gif)
 
