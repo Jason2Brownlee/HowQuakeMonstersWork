@@ -381,7 +381,7 @@ void(float dist) ai_painforward =
 
 Despite the preceding source comment, "stagger back a bit," the function requests movement along the monster's desired yaw (`ideal_yaw`). It does not reverse the yaw, calculate a direction away from the attacker, or explicitly turn the monster. The requested movement direction need not match its current yaw.
 
-![Top-down diagram of desired yaw, current yaw, and the horizontal displacement requested during pain](figures/knight-pain-movement.png)
+![Top-down diagram of desired yaw, current yaw, and the horizontal displacement requested during pain](/figures/knight-pain-movement.png)
 
 *Figure: A top-down view of the movement direction used by `ai_painforward()`. The orange arrow represents the requested horizontal displacement along the desired yaw. The gray-blue arrow represents the Knight's current yaw, which need not be the same. The illustrated angles are arbitrary; the requested position is not necessarily reached.*
 

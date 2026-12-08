@@ -207,7 +207,7 @@ The subtraction is important. Rather than extrapolating the enemy's position for
 
 The function does not store or retrieve an earlier enemy position. The calculated position corresponds to the position 0.2 seconds earlier only if the enemy maintained the same velocity during that interval. Both the position and velocity are read at the moment of firing, not when the attack is selected.
 
-![Overhead coordinate diagram with Grunt at the origin, enemy 200 units along positive X, enemy velocity along positive Y and the calculated aiming position 60 units along negative Y.](figures/grunt-backward-aim.svg)
+![Overhead coordinate diagram with Grunt at the origin, enemy 200 units along positive X, enemy velocity along positive Y and the calculated aiming position 60 units along negative Y.](/figures/grunt-backward-aim.svg)
 
 *Figure: Backward extrapolation of the enemy's position. With the Grunt at (0, 0, 0), the enemy at (200, 0, 0) and an enemy velocity of (0, 300, 0) game-world units per second, the calculated aiming position is (200, -60, 0). The normalized base direction is approximately (0.958, -0.287, 0). The actual firing origin and shot spread are omitted.*
 
@@ -261,7 +261,7 @@ The Grunt's ordinary behavior does not assign `v_angle`. For a Grunt whose `v_an
 
 The calculated firing height is 19.8 units above the Grunt's origin, rather than the viewing height of 25 units. This follows from the nominal bounding-box height of 64 units and the one-unit expansion of the absolute bounds in the engine's `SV_LinkEdict()` in `world.c`: the lower bound is 25 units below the origin, and 70% of 64 is 44.8.
 
-![Side view of the Grunt bounding box with its origin, viewing position, absolute lower bound and calculated firing origin, plus an overhead view showing the world X offset independent of the Grunt's yaw.](figures/grunt-firing-origin.svg)
+![Side view of the Grunt bounding box with its origin, viewing position, absolute lower bound and calculated firing origin, plus an overhead view showing the world X offset independent of the Grunt's yaw.](/figures/grunt-firing-origin.svg)
 
 *Figure: The calculated firing origin for an ordinary Grunt with zero `v_angle` and the engine's expanded absolute bounds. The bounding boxes are schematic; the field values and offsets are derived from the source.*
 
@@ -296,7 +296,7 @@ The engine implements the built-in through `PF_traceline()` in `pr_cmds.c`. It c
 
 The attack selector tested a line between viewing positions before the shooting sequence began. The actual pellet traces start at a different position, follow individually perturbed directions and occur later. They can hit the enemy, another entity or a surface, or encounter no obstruction before the requested endpoint. The enemy need not be the entity that receives damage.
 
-![Conceptual overhead view of four pellet traces from a single firing origin: two hit the player's bounding box, one hits a wall and one encounters no obstruction.](figures/grunt-shotgun-traces.svg)
+![Conceptual overhead view of four pellet traces from a single firing origin: two hit the player's bounding box, one hits a wall and one encounters no obstruction.](/figures/grunt-shotgun-traces.svg)
 
 *Figure: Four illustrative pellet traces in one shotgun blast, shown in an overhead projection. Two hit the player, one hits a wall and one completes without an obstruction. Directions and lengths are schematic rather than measured.*
 
@@ -474,7 +474,7 @@ flowchart TD
 
 When the repeated sequence reaches `army_atk5()`, the Grunt fires again. The refire count remains one because the second sequence was entered without calling `SoldierCheckAttack()` or `SUB_AttackFinished()`. Its second invocation of `SUB_CheckRefire()` therefore returns without replacing the default continuation. Assuming uninterrupted execution, a single successful attack selection produces at most two shots through this mechanism.
 
-![Combined timeline showing the nine ordinary attack state functions, the overlapping illustrative 1.6-second cooldown and a successful Nightmare refire with a second shot at 1.1 seconds.](figures/grunt-combined-firing-timeline.svg)
+![Combined timeline showing the nine ordinary attack state functions, the overlapping illustrative 1.6-second cooldown and a successful Nightmare refire with a second shot at 1.1 seconds.](/figures/grunt-combined-firing-timeline.svg)
 
 *Figure: Ordinary shooting, the overlapping attack cooldown and a successful Nightmare refire on the same nominal time axis. The illustrative 1.6-second cooldown extends into the ordinary running behavior. On Nightmare, the second sequence begins without returning to the attack selector, and its refire check fails because `cnt` is one. Interruptions are omitted.*
 

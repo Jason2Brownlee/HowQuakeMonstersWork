@@ -214,7 +214,7 @@ flowchart TD
 
 The function raises the monster's current origin by one unit and calls `droptofloor()`. This built-in attempts to move the monster's bounding box downward by tracing toward a position 256 units below its origin (`PF_droptofloor()` in `pr_cmds.c`). If successful, it places the monster on a supporting surface, sets `FL_ONGROUND` and assigns the supporting entity to `groundentity`. The operation uses the bounding box established by `setsize()`, not the geometry of the visible model.
 
-![Before and after a successful droptofloor call. The box and origin move downward together until the lower face rests on the supporting surface.](figures/knight-floor-placement.svg)
+![Before and after a successful droptofloor call. The box and origin move downward together until the lower face rests on the supporting surface.](/figures/knight-floor-placement.svg)
 
 *Figure: Illustrative successful floor placement by `droptofloor()`, after the one-unit rise. The solid blue arrow shows downward displacement, and the dashed outline marks the earlier position. The bounding box and its origin move together; the starting clearance is illustrative, not a measured drop distance.*
 

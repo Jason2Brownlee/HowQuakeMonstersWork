@@ -269,7 +269,7 @@ The ordinary QuakeC function `anglemod()` normalizes the difference between the 
 
 Equivalently, the current yaw must be within 45 degrees of the desired yaw. This is a horizontal orientation test, not a test of line-of-sight visibility, melee reach or the forward cone used by `infront()`.
 
-![Top-down diagram of current and desired yaw with a 45-degree tolerance on either side of the desired direction.](figures/facing-ideal.svg)
+![Top-down diagram of current and desired yaw with a 45-degree tolerance on either side of the desired direction.](/figures/facing-ideal.svg)
 
 *Figure: `FacingIdeal()` accepts current yaw values within 45 degrees of `ideal_yaw`. A normalized difference of 315 degrees is equivalent to a signed difference of minus 45 degrees. The shaded sector represents acceptable orientations, not a spatial detection or damage region.*
 
@@ -333,7 +333,7 @@ Both chainsaw behavior sequences contain 14 state functions. They request moveme
 
 The swing invokes `chainsaw()` in `ogre_swing5()` through `ogre_swing11()`, while the smash invokes it in `ogre_smash6()` through `ogre_smash11()`, one fewer damage attempt than the swing. Several smash state functions explicitly invoke `ai_charge()` before calling `chainsaw()`. The timeline compares these operations, the direct yaw changes in the swing and the extra scheduling delay in the smash.
 
-![Two vertically stacked chainsaw behavior timelines showing the fourteen swing and smash state functions, explicit movement requests, damage attempts, meat spray arguments, yaw changes and the extra smash delay.](figures/chainsaw-timelines.svg)
+![Two vertically stacked chainsaw behavior timelines showing the fourteen swing and smash state functions, explicit movement requests, damage attempts, meat spray arguments, yaw changes and the extra smash delay.](/figures/chainsaw-timelines.svg)
 
 *Figure: Operations associated with the Ogre's swing and smash behavior sequences. Columns correspond to state functions and their associated animation frames, not engine frames. Values in the `ai_charge()` row show only explicit requests in the state-function body; each `chainsaw()` call can request another 10 units. Damage markers identify attempts, not confirmed hits. The added delay after smash state function 11 is shown symbolically, not to scale.*
 
@@ -383,7 +383,7 @@ Some state functions already invoke `ai_charge()` explicitly. These can make a s
 
 After the internal movement request, `chainsaw()` calculates the distance between the Ogre's origin and its enemy's origin. If it exceeds 100 units, the function returns. The Ogre's chainsaw has a different melee reach from the 60-unit reach used by `ai_melee()` and `ai_melee_side()`.
 
-![Two side-view panels contrasting the range-category distance between viewing positions with the chainsaw melee reach between entity origins after movement.](figures/chainsaw-reach.svg)
+![Two side-view panels contrasting the range-category distance between viewing positions with the chainsaw melee reach between entity origins after movement.](/figures/chainsaw-reach.svg)
 
 *Figure: The distance used to select a melee attack differs from the distance used to attempt chainsaw damage. The first is measured between viewing positions and must be less than 120 units. The second is measured between entity origins after an internal movement request and must be no greater than 100 units. Positions and offsets are schematic, and the figure does not represent the collision volume of the animated chainsaw.*
 

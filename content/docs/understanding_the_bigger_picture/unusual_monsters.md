@@ -135,7 +135,7 @@ void()	hknight_char_a16=[	$char_a16,	hknight_run1	] {ai_charge(13);};
 
 The nominal uninterrupted duration is 1.6 seconds, from the entry function to the scheduled return to running. The two-second attack cooldown is separate from the continuation schedule. It does not determine how long the charge lasts. Actual movement depends on whether the engine accepts the requested movement steps.
 
-![Sixteen charging states with requested movement distances and six melee damage attempts highlighted.](figures/death-knight-charge.svg)
+![Sixteen charging states with requested movement distances and six melee damage attempts highlighted.](/figures/death-knight-charge.svg)
 
 *Figure: Nominal timing of the uninterrupted charge. Each cell identifies the requested movement distance passed to `ai_charge()`; the highlighted cells also call `ai_melee()`. Damage attempts are not guaranteed hits.*
 
@@ -190,7 +190,7 @@ The initial yaw comes from `vectoangles(self.enemy.origin - self.origin)`. Addin
 
 The launch position is the center of the Death Knight's bounding box plus 20 units along the calculated forward vector. The vertical component of the firing vector is then negated and perturbed by `(random() - 0.5)*0.1`. In the engine, `PF_vectoangles()` in `pr_cmds.c` calculates pitch from the vertical displacement, while `AngleVectors()` in `mathlib.c` negates its sine when calculating the forward vector. The negation in `hknight_shot()` thus restores the vertical sign for ordinary aiming, before adding the random variation. It occurs after calculation of the launch position.
 
-![Overhead geometry of six projectile rays with yaw offsets from minus twelve to plus eighteen degrees, beginning twenty units along their respective forward vectors.](figures/death-knight-spread.svg)
+![Overhead geometry of six projectile rays with yaw offsets from minus twelve to plus eighteen degrees, beginning twenty units along their respective forward vectors.](/figures/death-knight-spread.svg)
 
 *Figure: Nominal horizontal spread for a stationary Death Knight and enemy at equal origin heights, with the central calculated yaw aligned to the positive x-axis. Each ray begins at its own offset launch position. Vertical variation is omitted.*
 
@@ -253,7 +253,7 @@ The engine imposes an additional restriction when accepting a movement step for 
 
 The check rejects a destination in `CONTENTS_EMPTY`. It does not require `CONTENTS_WATER`, nor does it verify that the entire bounding box is submerged. The test examines the contents at the destination origin. If it rejects the proposed destination, the function returns immediately rather than trying the second movement step.
 
-![Two side-view water-boundary examples: a fish bounding box partly above water but with submerged origin, and a proposed origin in empty space.](figures/rotfish-water-boundary.svg)
+![Two side-view water-boundary examples: a fish bounding box partly above water but with submerged origin, and a proposed origin in empty space.](/figures/rotfish-water-boundary.svg)
 
 *Figure: The swimming-specific destination test. An origin underwater can pass this test even when part of the bounding box extends above the surface. An origin in empty space fails it. Other collision conditions are omitted.*
 
@@ -343,7 +343,7 @@ Its movement is therefore governed by the bouncing physics implemented in `SV_Ph
 
 Unlike a grenade, the Spawn can repeatedly initiate new movement through its behavior functions. Even after it comes to rest, scheduled thinking allows another launch to restart its movement.
 
-![Illustrative side-view trajectory showing a Spawn launching, bouncing off the floor, then rebounding from a wall.](figures/spawn-bouncing.svg)
+![Illustrative side-view trajectory showing a Spawn launching, bouncing off the floor, then rebounding from a wall.](/figures/spawn-bouncing.svg)
 
 *Figure: Conceptual movement under bouncing physics. The trajectory is illustrative rather than simulated; scheduled launches, contact handling and additional collisions can change it.*
 
@@ -494,7 +494,7 @@ void() enforcer_fire =
 
 The launch position is 30 units forward, 8.5 units right and 16 units upward relative to the Enforcer's origin (the last offset is along the world vertical axis). The firing direction, however, is calculated between the Enforcer's origin and its enemy's origin. It is not calculated between the launch position and the enemy.
 
-![Overhead view with the Enforcer origin, enemy origin, forward and right launch offsets, and parallel laser trajectory.](figures/enforcer-aiming.svg)
+![Overhead view with the Enforcer origin, enemy origin, forward and right launch offsets, and parallel laser trajectory.](/figures/enforcer-aiming.svg)
 
 *Figure: For aligned, level entities, the laser trajectory is parallel to the direction between their origins, displaced by the 8.5-unit rightward launch offset. The 16-unit vertical offset is omitted in this overhead view.*
 
@@ -519,7 +519,7 @@ In `WinQuake/world.c`, `SV_Move()` sets alternate collision extents for a missil
 
 `SV_ClipToLinks()` uses these alternate extents when testing against entities marked with `FL_MONSTER`. The effective extents of a point-sized flying missile are therefore −15 to +15 units along each axis for these collision tests. A point-sized laser instead uses its nominal extents. This distinction does not change the stored bounding box or expand the missile in the same way for collisions against the world.
 
-![Two overhead panels showing the same point trajectory passing outside a monster bounding box, missing for MOVE_NORMAL but overlapping with the expanded missile collision extents.](figures/laser-missile-collision.svg)
+![Two overhead panels showing the same point trajectory passing outside a monster bounding box, missing for MOVE_NORMAL but overlapping with the expanded missile collision extents.](/figures/laser-missile-collision.svg)
 
 *Figure: Conceptual collision comparison against an entity carrying `FL_MONSTER`. The arrows represent proposed movement, not actual displacement. A point-sized laser misses in this example; a flying missile using alternate extents overlaps the monster's bounding box. Other collision conditions are omitted.*
 

@@ -238,7 +238,7 @@ flowchart TD
 
 The route is intended to end at patrol point C. Alternatively, setting C's `target` to `patrol_a` forms a repeating route:
 
-![Overhead view of the Knight and patrol points A, B and C at the illustrative map coordinates, with C linking back to A.](figures/knight-repeating-patrol-route.svg)
+![Overhead view of the Knight and patrol points A, B and C at the illustrative map coordinates, with C linking back to A.](/figures/knight-repeating-patrol-route.svg)
 
 *Figure: A repeating patrol route using the illustrative map coordinates. Setting C’s `target` to `patrol_a` closes the route. Teal arrows identify successive destinations, not exact movement trajectories. All positions are shown in the horizontal plane; the example entities share z = 24.*
 
@@ -311,7 +311,7 @@ Consider the Knight's nominal 32-by-32-unit horizontal bounding box approaching 
 
 The engine slightly expands the absolute bounds of ordinary non-item entities when linking them into the world, so the nominal bounding boxes do not establish the exact boundary at which contact is detected.
 
-![Two equally scaled overhead views showing separated and overlapping nominal Knight and patrol point bounding boxes. The origins remain apart in both examples.](figures/knight-patrol-point-contact.svg)
+![Two equally scaled overhead views showing separated and overlapping nominal Knight and patrol point bounding boxes. The origins remain apart in both examples.](/figures/knight-patrol-point-contact.svg)
 
 *Figure: Nominal horizontal bounding boxes at two illustrative origin separations. The Knight measures 32 by 32 units and the patrol point 16 by 16 units. The shaded overlap shows that the origins need not coincide. Dashed blue outlines mark the nominal trigger bounds; double-ended arrows measure origin separation. Actual contact also requires vertical overlap and uses the engine’s expanded absolute bounds.*
 
@@ -387,7 +387,7 @@ Starting at `world`, the lookup searches subsequent entities for a `targetname` 
 
 For example, contact with patrol point A in our example resolves its `target` value of `patrol_b` to patrol point B.
 
-![Before and after contact with patrol point A, showing movetarget and goalentity changing from A to B while the Knight target string remains unchanged.](figures/knight-patrol-reference-update.svg)
+![Before and after contact with patrol point A, showing movetarget and goalentity changing from A to B while the Knight target string remains unchanged.](/figures/knight-patrol-reference-update.svg)
 
 *Figure: Contact with patrol point A changes the Knight’s movement target and movement goal to B. Teal arrows represent entity references; the panels show successive field values of the same Knight. The `target` string remains unchanged.*
 

@@ -330,7 +330,7 @@ void() sham_magic12    =[      $magic12,      sham_run1	   ] {};
 
 The sequence skips `$magic7` and `$magic8` and invokes `CastLightning()` three times, or four on Nightmare (`skill == 3`). The timeline shows the timing of the preparation effect, discharges and return to running.
 
-![Vertical timeline showing ten lightning state functions, the extended preparation interval, the preparation effect's lifetime and three discharges plus a fourth on Nightmare.](figures/lightning-timeline.svg)
+![Vertical timeline showing ten lightning state functions, the extended preparation interval, the preparation effect's lifetime and three discharges plus a fourth on Nightmare.](/figures/lightning-timeline.svg)
 
 *Figure: Nominal execution of the lightning behavior sequence, relative to entry into `sham_magic1()`. The preparation effect is normally removed at 0.7 seconds; its independently scheduled removal would occur at 0.9 seconds if not already removed. The timeline assumes uninterrupted execution and is not a measured runtime trace.*
 
@@ -372,7 +372,7 @@ The function turns the Shambler toward its enemy with `ai_face()` and calculates
 
 The initial line trace begins at `org` and requests an endpoint of `self.origin + dir*600`. Note the difference between this expression and `org + dir*600`. The endpoint is calculated from the unadjusted origin, whereas the aiming direction is calculated from the elevated starting position. The requested endpoint is therefore 40 units below the endpoint that would result from extending the calculated direction 600 units from `org`. The requested segment generally does not point precisely at the selected aiming position, and its length is not necessarily 600 units.
 
-![Side view showing the lightning origin 40 units above the Shambler's origin, an aim point 16 units above the enemy's origin, and the requested trace endpoint 40 units below the extrapolated aiming endpoint.](figures/lightning-aim-geometry.svg)
+![Side view showing the lightning origin 40 units above the Shambler's origin, an aim point 16 units above the enemy's origin, and the requested trace endpoint 40 units below the extrapolated aiming endpoint.](/figures/lightning-aim-geometry.svg)
 
 *Figure: Geometry of the initial line trace before clipping against the game world. The dashed line extends the calculated direction from `org`; the solid blue line connects `org` to the actual requested endpoint. Entity outlines are illustrative.*
 
@@ -494,7 +494,7 @@ f = (-16 * dy, -16 * dy, 0)
 
 The offset lies in the horizontal plane and depends on the y component of the central trace's displacement. It is not generally perpendicular to the trace and can be far greater than 16 units. When `dy` is zero, all three requested line segments coincide.
 
-![Schematic of three parallel damage traces terminating at separate entities, followed by two scaled overhead examples showing coincident traces and traces displaced by 1600 units in both horizontal coordinates.](figures/lightning-damage-traces.svg)
+![Schematic of three parallel damage traces terminating at separate entities, followed by two scaled overhead examples showing coincident traces and traces displaced by 1600 units in both horizontal coordinates.](/figures/lightning-damage-traces.svg)
 
 *Figure: The three damage traces and the actual offset calculation. The upper panel illustrates possible independent hit results without implying a particular offset geometry. The lower panels show the calculated requested segments for two example displacements, using equal x and y scales within each panel. They do not predict collision results.*
 

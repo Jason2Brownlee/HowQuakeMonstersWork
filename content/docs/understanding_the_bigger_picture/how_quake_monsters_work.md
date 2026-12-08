@@ -87,7 +87,7 @@ When the engine invokes a scheduled function, that function can schedule another
 
 Each monster has its own `think` and `nextthink` fields, permitting behavior sequences to progress independently in game time. The think-time offsets established during initialization can distribute their invocations across engine frames. Monsters do not require separate threads of execution to exhibit apparently simultaneous behaviors.
 
-![Two monsters with interleaved scheduled state-function invocations, each maintaining its own default continuation, against a common game-time axis.](figures/interleaved-thinking.svg)
+![Two monsters with interleaved scheduled state-function invocations, each maintaining its own default continuation, against a common game-time axis.](/figures/interleaved-thinking.svg)
 
 *Figure: Interleaved scheduled thinking for a Knight and a Grunt. Dashed arrows represent their default continuations. The execution order and relative offsets are illustrative, not measured; engine frame boundaries, other entity processing and interruptions are omitted.*
 

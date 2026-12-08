@@ -15,7 +15,7 @@ An entity is an object represented within the game world. An entity may have a v
 
 The world geometry represents the fixed structure of the map. It is associated with a special entity, `world`, which occupies entity slot zero in the server. Ordinary entities, including monsters and doors, exist within and interact with this environment. A moving door is an entity even though its model may resemble part of the surrounding architecture.
 
-![Overhead view of a room containing a player, monsters, a projectile, a door, an invisible trigger, and an invisible patrol point.](figures/entities-in-a-room.svg)
+![Overhead view of a room containing a player, monsters, a projectile, a door, an invisible trigger, and an invisible patrol point.](/figures/entities-in-a-room.svg)
 
 *Figure: Different kinds of entities within the world geometry. Dashed outlines identify invisible entities in this conceptual illustration; the room is not an actual Quake map.*
 
@@ -120,7 +120,7 @@ The `angles` field describes the entity's orientation in degrees. Its components
 
 A monster also has a `view_ofs` field, which specifies its view offset. Adding this vector to its origin gives its viewing position. For example, `walkmonster_start_go()` in `monsters.qc` assigns the view offset `'0 0 25'`. The resulting viewing position is used by shared monster AI in operations such as visibility and range tests, explored in *Finding an Enemy*.
 
-![Side and overhead views showing the monster origin, viewing position 25 units above it, horizontal facing direction, and yaw measured from the positive x-axis.](figures/entity-position.svg)
+![Side and overhead views showing the monster origin, viewing position 25 units above it, horizontal facing direction, and yaw measured from the positive x-axis.](/figures/entity-position.svg)
 
 *Figure: A monster's origin, orientation, and viewing position. The view offset is taken from walking monster initialization; the illustrated pose and yaw are conceptual.*
 
@@ -140,7 +140,7 @@ setsize (self, '-16 -16 -24', '16 16 40');
 
 The box measures 32 units along each horizontal axis and 64 units vertically. The origin is 24 units above the bottom of the box and 40 units below the top. The `size` field holds the difference between the maximum and minimum extents.
 
-![Front and top views of a Grunt's nominal bounding box, with horizontal extents minus 16 to plus 16, vertical extents minus 24 to plus 40, and the origin marked.](figures/entity-bounding-box.svg)
+![Front and top views of a Grunt's nominal bounding box, with horizontal extents minus 16 to plus 16, vertical extents minus 24 to plus 40, and the origin marked.](/figures/entity-bounding-box.svg)
 
 *Figure: The nominal bounding box established by `monster_army()`. The dimensions are derived from the source code; the silhouette is schematic and is not a measured model frame.*
 

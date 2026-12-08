@@ -88,7 +88,7 @@ Entity fields are declared using a leading dot before the type. The following ar
 
 Each entity has its own values for these fields. A field declaration is not specific to a particular kind of entity: players, monsters, projectiles, and triggers use the same set of declared fields, although they make use of different subsets of them.
 
-![Three groups of storage: shared globals, local values for one invocation of infront(), and separate field values for two Grunts.](figures/quakec-variable-storage.svg)
+![Three groups of storage: shared globals, local values for one invocation of infront(), and separate field values for two Grunts.](/figures/quakec-variable-storage.svg)
 
 *Figure: Three places in which QuakeC code stores information. Globals are shared, locals belong to a function invocation, and entity fields hold separate values for individual entities. Values are illustrative; the groups do not represent a physical memory layout.*
 
@@ -213,7 +213,7 @@ self.th_walk ();
 
 The function reference is read from the entity field and invoked immediately. Which function executes depends on the entity currently identified by `self` and the value of its `th_walk` field.
 
-![Two separate ai_stand invocations use the Grunt’s army_walk1 or the Ogre’s ogre_walk1 function reference stored in th_walk.](figures/quakec-walking-behavior-callbacks.svg)
+![Two separate ai_stand invocations use the Grunt’s army_walk1 or the Ogre’s ogre_walk1 function reference stored in th_walk.](/figures/quakec-walking-behavior-callbacks.svg)
 
 *Figure: Two separate invocations of shared monster AI. Each invokes the walking behavior callback registered for the current monster. The `th_walk` values are already registered; solid blue arrows denote immediate function calls.*
 
@@ -275,7 +275,7 @@ other = temp;
 
 On entry to the touch callback, `self` identifies the patrol point and `other` identifies the contacting monster in the case we are considering. Exchanging the references allows subsequent code to operate on the monster through `self`.
 
-![A four-row trace shows the references in self, other and temp before and after each of the three assignments, using P for the patrol point and M for the monster.](figures/quakec-entity-context-swap.svg)
+![A four-row trace shows the references in self, other and temp before and after each of the three assignments, using P for the patrol point and M for the monster.](/figures/quakec-entity-context-swap.svg)
 
 *Figure: The statements in `t_movetarget()` exchange the entity references held in `self` and `other`. Each row shows the values after the indicated assignment, or before the exchange. Neither entity is modified by the exchange.*
 
@@ -310,7 +310,7 @@ The `makevectors()` built-in function writes three direction vectors to the glob
 
 The `traceline()` built-in function operates similarly, exposing results through globals such as `trace_fraction`, `trace_endpos`, and `trace_ent`. These are shared results, not fields of the entity making the query.
 
-![Two snapshots of the same global variables show forward, right and up vectors for monster A and then monster B after successive calls to makevectors.](figures/quakec-shared-scratch-variables.svg)
+![Two snapshots of the same global variables show forward, right and up vectors for monster A and then monster B after successive calls to makevectors.](/figures/quakec-shared-scratch-variables.svg)
 
 *Figure: Illustrative successive calls to `makevectors()`, shown from top to bottom. Both calls write to the same global variables; the second replaces the first set of results. Gray arrows denote writes to shared storage, not function calls.*
 

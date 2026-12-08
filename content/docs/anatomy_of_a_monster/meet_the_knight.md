@@ -176,7 +176,7 @@ Understanding the Knight requires following calls between its monster-specific c
 
 The shared AI functions are ordinary QuakeC functions, not engine built-ins. They implement game logic and use built-in functions such as `movetogoal()`, `walkmove()` and `traceline()` to interact with the game world. The engine also executes the monster's scheduled functions and handles physics and collision-related operations. The distinction between monster-specific code, shared game logic and engine services gives us a conceptual map of the implementation.
 
-![The QuakeC game code contains knight.qc and shared game logic in monsters.qc, ai.qc, fight.qc and combat.qc. The game code interacts with the Quake engine, which executes game code and provides engine services.](figures/knight-implementation-map.svg)
+![The QuakeC game code contains knight.qc and shared game logic in monsters.qc, ai.qc, fight.qc and combat.qc. The game code interacts with the Quake engine, which executes game code and provides engine services.](/figures/knight-implementation-map.svg)
 
 *Figure: A conceptual map of the principal components involved in the Knight's implementation. Undirected lines indicate interactions between components rather than individual function calls, scheduled continuations or a strict hierarchy of dependencies.*
 

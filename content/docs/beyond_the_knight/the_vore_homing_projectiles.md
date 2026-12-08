@@ -58,7 +58,7 @@ The local variable `missile` refers to the new entity; `self` continues to repre
 
 The initial direction is calculated from the Vore's origin toward the enemy's origin offset upward by 10 game-world units. Multiplying the normalized direction by 400 establishes the initial velocity in game-world units per second. The projectile itself starts 10 units above the Vore's origin, rather than at the point from which the direction is calculated.
 
-![Side view showing the Vore origin, the launch position 10 units above it, the enemy origin and its 10-unit offset, and parallel direction and initial velocity vectors.](figures/vore-launch-geometry.svg)
+![Side view showing the Vore origin, the launch position 10 units above it, the enemy origin and its 10-unit offset, and parallel direction and initial velocity vectors.](/figures/vore-launch-geometry.svg)
 
 *Figure: The initial direction is calculated from the Vore's origin to the enemy's origin plus a vertical offset. The projectile starts 10 units above the Vore's origin. The geometry is illustrative.*
 
@@ -140,7 +140,7 @@ The last two statements assign `time + 0.2` to `nextthink` and `ShalHome` to `th
 
 As long as the projectile continues homing, it schedules a direction update every 0.2 seconds, a nominal rate of five updates per second. Between updates, the projectile continues to move using its most recently assigned velocity. On difficulties other than Nightmare, this corresponds to a nominal 50 units of unobstructed travel per interval; on Nightmare, 70 units.
 
-![Calculated overhead trajectory of a missile and a laterally moving enemy. The launch is followed by a 0.6-second delay, then successive 0.2-second direction updates, each aimed at the enemy's position at that time.](figures/vore-homing-trajectory.svg)
+![Calculated overhead trajectory of a missile and a laterally moving enemy. The launch is followed by a 0.6-second delay, then successive 0.2-second direction updates, each aimed at the enemy's position at that time.](/figures/vore-homing-trajectory.svg)
 
 *Figure: An idealized, calculated trajectory on a difficulty below Nightmare. The initial flight uses 400 units per second; subsequent segments use 250 units per second. Dashed lines indicate the enemy position sampled at each update. The enemy and projectile are assumed to be at the same effective height; the vertical offset, entity extents, collisions and engine-frame timing are omitted.*
 
@@ -154,7 +154,7 @@ The projectile pursues the position sampled at the most recent direction update,
 
 `SV_Physics_Toss()` invokes `SV_RunThink()` before attempting movement. On a frame in which `ShalHome()` executes, the new velocity is therefore available to the movement operation on that same frame. The engine does not wait until the next think time to move the projectile, nor does it necessarily split movement at the exact scheduled think time. If `ShalHome()` removes the projectile, movement is skipped.
 
-![Two lanes show scheduled homing updates at 0.2-second intervals and smaller engine movement operations using the latest velocity.](figures/vore-thinking-and-movement.svg)
+![Two lanes show scheduled homing updates at 0.2-second intervals and smaller engine movement operations using the latest velocity.](/figures/vore-thinking-and-movement.svg)
 
 *Figure: Scheduled direction updates and engine movement operate at different intervals. The example uses illustrative 0.05-second engine frames and assumes no collisions. Each arrow in the lower lane represents a movement operation, not a function call.*
 

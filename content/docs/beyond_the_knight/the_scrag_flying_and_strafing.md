@@ -82,7 +82,7 @@ Notice that the first attempt modifies the proposed vertical position when the m
 | 30 to 40 units above, inclusive | None |
 | More than 40 units above | −8 units |
 
-![Three side views of a Scrag moving horizontally and rising, remaining level or descending according to the difference between its origin and the enemy's origin.](figures/flying-vertical-adjustment.svg)
+![Three side views of a Scrag moving horizontally and rising, remaining level or descending according to the difference between its origin and the enemy's origin.](/figures/flying-vertical-adjustment.svg)
 
 *Figure: Vertical adjustment during the first flying movement attempt. The horizontal request is combined with an adjustment of up to eight units along the vertical axis. The diagrams are conceptual, not recorded trajectories.*
 
@@ -155,7 +155,7 @@ The first two statements establish the desired yaw toward the enemy and turn the
 
 The `lefty` entity field retains the preferred side: a nonzero value selects the positive offset and zero selects the negative offset. The distance is taken from `movedist`, a shared global assigned by `ai_run()` from its argument. This is ordinarily 8 units during the Scrag's strafing behavior sequence.
 
-![Top view showing an enemy ahead, the desired yaw toward the enemy, a different current yaw and perpendicular movement directions selected by lefty.](figures/facing-and-strafe-vectors.svg)
+![Top view showing an enemy ahead, the desired yaw toward the enemy, a different current yaw and perpendicular movement directions selected by lefty.](/figures/facing-and-strafe-vectors.svg)
 
 *Figure: Strafing separates orientation from movement direction. The two horizontal movement directions are perpendicular to enemy yaw, even if the Scrag has not yet turned to face its enemy.*
 
@@ -377,7 +377,7 @@ Despite the local variable name `missile`, neither of these entities is a projec
 
 The first entity is positioned using the Scrag's forward vector and right vector; the second is positioned on the opposite side. Both positions are offset 30 units upward in world coordinates and 14 units along the forward vector. The lateral offsets are 14 units in opposite directions.
 
-![Overhead geometry of two delayed firing entities offset fourteen units forward and fourteen units to either side, with a side view showing the thirty-unit vertical offset.](figures/delayed-firing-positions.svg)
+![Overhead geometry of two delayed firing entities offset fourteen units forward and fourteen units to either side, with a side view showing the thirty-unit vertical offset.](/figures/delayed-firing-positions.svg)
 
 *Figure: Positions of the two entities at attack initiation, illustrated for a level Scrag. The left-side entity is scheduled to fire first, at 0.3 seconds, and the right-side entity at 0.8 seconds.*
 
@@ -428,7 +428,7 @@ The destination of the shot is calculated at firing time as `self.enemy.origin -
 
 The destination is offset 13 units in the direction opposite the stored sideways direction. The normalized direction from the retained firing position to this destination is passed to `launch_spike()`. The code does not predict where the enemy will be when the projectile arrives. Although it invokes `makevectors(self.enemy.angles)`, none of the resulting orientation vectors is used in this direction calculation.
 
-![Top view of the two firing positions and the opposite lateral offsets from a stationary enemy's origin, producing crossing projectile directions.](figures/projectile-aiming.svg)
+![Top view of the two firing positions and the opposite lateral offsets from a stationary enemy's origin, producing crossing projectile directions.](/figures/projectile-aiming.svg)
 
 *Figure: The offset firing destinations for a stationary enemy directly ahead at both firing times. The arrows represent projectile directions, not simultaneous shots or guaranteed impacts. The vertical dimension is omitted.*
 

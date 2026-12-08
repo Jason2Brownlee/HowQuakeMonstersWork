@@ -103,7 +103,7 @@ Consider two Knights, Knight A and Knight B, and a player. Knight A can see the 
 
 Knight B cannot see the player directly, but it can see Knight A. If Knight B executes `FindTarget()` while the shared sight signal is sufficiently recent, it may select Knight A as its candidate entity. If the applicable detection tests succeed, Knight B follows Knight A's `enemy` reference to the player and establishes the player as its own enemy.
 
-![Three successive snapshots of the shared sight signal. Knight A acquires the player, Knight B tests A as its candidate, and Knight B acquires the player indirectly and publishes a replacement signal.](figures/knight-shared-sight-signal.svg)
+![Three successive snapshots of the shared sight signal. Knight A acquires the player, Knight B tests A as its candidate, and Knight B acquires the player indirectly and publishes a replacement signal.](/figures/knight-shared-sight-signal.svg)
 
 *Figure: Propagation of the shared sight signal through indirect enemy acquisition. Teal arrows represent entity references, and the dashed blue line represents Knight B's candidate test, not a scheduled continuation. Each panel shows a successive snapshot of the same entities and shared globals. The symbolic publication times `tA` and `tB` need not be different. Knight B replaces the signal when its call to `FoundTarget()` publishes it; the earlier enemy reference of Knight A remains unchanged. This is an illustrative successful sequence, not a measured execution trace.*
 

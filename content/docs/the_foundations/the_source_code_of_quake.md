@@ -40,7 +40,7 @@ Editable `.map` files are compiled into `.bsp` files containing information abou
 
 Assets provide the appearance and sounds of the game. They include models (`.mdl`), sounds (`.wav`), textures and sprites (`.spr`). A monster's model contains its animation frames. We examine how monsters make resources available to the engine in *Creating and Starting a Monster*.
 
-![Compiled game code, maps and assets feed into the Quake engine, which produces the running game.](figures/quake-components.svg)
+![Compiled game code, maps and assets feed into the Quake engine, which produces the running game.](/figures/quake-components.svg)
 
 *Figure: The components of Quake. The arrows represent how software and game data are used, rather than function calls.*
 
@@ -163,7 +163,7 @@ The names of the files do not always match the names of the monsters in the game
 
 We distinguish monster-specific code from shared monster AI and other shared game logic. The distinction describes the responsibilities of the code rather than strict boundaries between files. Both `ai.qc` and `fight.qc`, for example, contain logic particular to individual types of monsters.
 
-![QuakeC source files grouped into common definitions, monster-specific code, shared game logic and other game code, with representative filenames and responsibilities.](figures/quakec-source-organization.svg)
+![QuakeC source files grouped into common definitions, monster-specific code, shared game logic and other game code, with representative filenames and responsibilities.](/figures/quakec-source-organization.svg)
 
 *Figure: Conceptual organization of the QuakeC source files relevant to monsters. The groups represent principal responsibilities, not function calls or dependencies. Their boundaries are descriptive rather than enforced by the language.*
 
@@ -185,7 +185,7 @@ The game code can, in turn, request services provided by the engine through buil
 
 This separation makes it possible to modify a monster's behavior by changing its QuakeC implementation and compiling a compatible replacement `progs.dat`, without recompiling the engine or modifying the monster's model.
 
-![QuakeC source files and progs.src are compiled by QCC into progs.dat. At runtime, the engine loads the program and uses maps and assets. Within the engine, the VM calls built-in functions, other engine code invokes QuakeC functions, and both access shared globals and entity fields.](figures/quakec-compilation-runtime.svg)
+![QuakeC source files and progs.src are compiled by QCC into progs.dat. At runtime, the engine loads the program and uses maps and assets. Within the engine, the VM calls built-in functions, other engine code invokes QuakeC functions, and both access shared globals and entity fields.](/figures/quakec-compilation-runtime.svg)
 
 *Figure: The relationship between QuakeC source files, compilation and runtime execution. The VM is part of the engine. Gray arrows indicate compilation or data use, blue arrows indicate immediate function calls, and undirected lines indicate access to shared information. This is a conceptual architecture diagram, not an execution trace.*
 

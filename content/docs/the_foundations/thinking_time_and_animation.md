@@ -84,7 +84,7 @@ The implementation also explains why a scheduled time is not a precise wall-cloc
 
 Each monster has its own `think` and `nextthink` fields. Two monsters can perform the same activity but have different scheduled times. They need not advance their animation sequences together.
 
-![Two monsters following offset schedules for standing and a third following a running schedule, with invocations nominally spaced one tenth of a second apart.](figures/independent-thinking.svg)
+![Two monsters following offset schedules for standing and a third following a running schedule, with invocations nominally spaced one tenth of a second apart.](/figures/independent-thinking.svg)
 
 *Figure: Illustrative scheduled thinking for three monsters. Each dot represents a scheduled invocation, not continuous execution. The times are idealized game-time values, not measured engine execution times or CPU execution order.*
 
@@ -117,7 +117,7 @@ void()	army_stand1	=[	$stand1,	army_stand2	] {ai_stand();};
 
 This is a state function. In addition to the function body, its definition specifies an animation frame and a default continuation: the function to be scheduled for subsequent execution.
 
-![Annotated Grunt state function showing the function name, animation frame, default continuation, and function body.](figures/state-function-syntax.svg)
+![Annotated Grunt state function showing the function name, animation frame, default continuation, and function body.](/figures/state-function-syntax.svg)
 
 *Figure: The components of a QuakeC state function. The bracketed declaration selects a model frame and establishes a default continuation before the body executes. Whitespace and line breaks have been adjusted for the illustration.*
 

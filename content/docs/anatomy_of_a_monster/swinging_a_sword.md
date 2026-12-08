@@ -148,7 +148,7 @@ For a concrete example, consider a Knight at origin `(0, 0, 0)` and an enemy at 
 
 The distance condition describes a sphere of radius 60 centered on the Knight's origin. An overhead cross-section of that sphere is a circle. However, this is not an area-of-effect attack: the function checks only the entity referenced by `self.enemy`, rather than examining all nearby entities.
 
-![Overhead and side views of the melee reach distance test](figures/melee-reach.png)
+![Overhead and side views of the melee reach distance test](/figures/melee-reach.png)
 
 *Figure: The melee distance test shown from above and from the side. The enemy's origin must lie at most 60 units from the Knight's origin. The test is independent of the Knight's facing direction; vertical separation contributes to the measured distance. Bounding boxes are schematic.*
 
@@ -174,7 +174,7 @@ Each random value has an expected value of 0.5. The expected calculated damage i
 
 Adding three random values has a different effect from multiplying one random value by nine. Both expressions have the same nominal range and expected value, but the sum of three values is more likely to fall near the middle of its range. For example, obtaining a value close to nine requires all three values to be close to one.
 
-![Theoretical probability density of calculated melee damage](figures/damage-distribution.png)
+![Theoretical probability density of calculated melee damage](/figures/damage-distribution.png)
 
 *Figure: The theoretical distribution of the calculated damage from one eligible invocation of a melee helper, compared with a single uniformly distributed random value multiplied by nine. The curves assume independent continuous uniform random values and are not measured engine output.*
 
@@ -273,7 +273,7 @@ walkmove(heading, 20);
 
 Subtracting the Knight's origin from `dtemp` gives the displacement toward the offset position. The `vectoyaw()` built-in function converts this displacement into a horizontal direction. In our example, the displacement is `(-30, 80, 0)`, corresponding to an angle of approximately 110.6 degrees measured from positive x toward positive y. The engine's `PF_vectoyaw()` converts the calculated angle to an integer, giving a heading of 110 degrees in this example.
 
-![Top-down vector geometry of the running attack](figures/running-attack-geometry.png)
+![Top-down vector geometry of the running attack](/figures/running-attack-geometry.png)
 
 *Figure: One invocation of `ai_charge_side()` on level ground, assuming the Knight is already facing the enemy. Subtracting 30 times `v_right` from the enemy's origin yields the offset position `dtemp`. The direction to this position determines the requested 20-unit movement step, independently of the current yaw. Positions and arrows illustrate the calculation, not a recorded trajectory.*
 
@@ -430,7 +430,7 @@ For an ordinary entity, `CanDamage()` first traces from the inflictor's origin t
 
 The offset positions do not depend on the target's orientation or bounding box. All five traces start at the inflictor's origin, and a complete trace to any one of the candidate positions is sufficient.
 
-![Five candidate line traces used by CanDamage](figures/can-damage-traces.png)
+![Five candidate line traces used by CanDamage](/figures/can-damage-traces.png)
 
 *Figure: An overhead example of the five candidate positions examined by the ordinary-entity branch of `CanDamage()`. The first two traces encounter a wall, while the third reaches its endpoint. The fourth and fifth traces are not executed because the function has already returned true. Entity boxes are schematic.*
 
@@ -487,7 +487,7 @@ The following table brings together the principal properties of the Knight's att
 
 The timing assumes the ordinary 0.1-second scheduling interval and an uninterrupted sequence. Movement distances are requested distances, not actual displacement. The running attack's maximum total includes the movement requests inside all five calls to `ai_melee_side()`.
 
-![Stacked timelines comparing the standing and running attack](figures/attack-timelines.png)
+![Stacked timelines comparing the standing and running attack](/figures/attack-timelines.png)
 
 *Figure: Nominal timelines for the standing and running attacks, using common scales for time and requested movement distance. Diamonds indicate invocations of the damage helpers, not confirmed hits. The running attack's movement requests through `ai_melee_side()` assume that the enemy-reference check succeeds. Dashed vertical lines mark the scheduled return to `knight_run1()`.*
 

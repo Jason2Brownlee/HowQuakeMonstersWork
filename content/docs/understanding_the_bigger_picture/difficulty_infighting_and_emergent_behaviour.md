@@ -176,7 +176,7 @@ Consider an Ogre and a Knight both hunting the player. The Ogre launches a grena
 
 Here `self` is the grenade, while `self.owner` is the Ogre. For an ordinary Knight, `T_RadiusDamage()` calculates damage from the distance between the explosion and the center of the Knight's bounding box, checks that damage is positive, and calls `CanDamage()` before invoking `T_Damage()`.
 
-![Overhead view of an Ogre launching a grenade toward the player. The grenade explodes near a Knight whose bounding box center is 40 units from the explosion; a dashed circle shows the distance of 80 units at which the nominal damage becomes zero.](figures/ogre-grenade-infighting.svg)
+![Overhead view of an Ogre launching a grenade toward the player. The grenade explodes near a Knight whose bounding box center is 40 units from the explosion; a dashed circle shows the distance of 80 units at which the nominal damage becomes zero.](/figures/ogre-grenade-infighting.svg)
 
 *Figure: An illustrative grenade explosion near a Knight. The dashed circle marks the zero-damage distance for the unmodified 40-point radius-damage calculation, not an unconditional damage boundary. Candidate selection and `CanDamage()` still apply; the geometry is a horizontal slice assuming equal elevations.*
 
@@ -326,7 +326,7 @@ The relevant geometry is the geometry at the time of each test or collision, not
 
 Timing is equally important. Suppose a Knight already hunting an Ogre damages it during its grenade attack. If the hit initiates a pain behavior sequence before `ogre_nail4()` executes, the scheduled grenade launch can be interrupted. If the damage arrives after `OgreFireGrenade()` has executed, the grenade already exists as a separate entity. Its movement, touch callback and scheduled explosion do not depend on the Ogre completing the attack sequence.
 
-![Two timelines compare an Ogre attack interrupted by a pain response before ogre_nail4 with an interruption after ogre_nail4. Only in the second case does a grenade exist and continue toward its explosion.](figures/ogre-interruption-timing.svg)
+![Two timelines compare an Ogre attack interrupted by a pain response before ogre_nail4 with an interruption after ogre_nail4. Only in the second case does a grenade exist and continue toward its explosion.](/figures/ogre-interruption-timing.svg)
 
 *Figure: Two illustrative event orderings during an Ogre grenade attack. Both assume a nonfatal hit initiates a pain behavior sequence that replaces the attack's continuation. The horizontal axis represents relative event order, not measured time. In the second case, the grenade remains active independently of the Ogre's pain behavior.*
 

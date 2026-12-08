@@ -214,7 +214,7 @@ Consider three hits of 15 points each, assuming pain sequence A is selected, the
 
 The first hit, at relative time 0.0, begins an ordinary pain behavior. A second hit at 0.5 seconds establishes a pain deadline at 3.5 seconds, without restarting the sequence. At 1.2 seconds, `zombie_run1()` executes and clears `inpain`. A third hit at 2.0 seconds arrives when `inpain` is 0 but the pain deadline is still in the future, so it initiates knockdown.
 
-![Two timelines comparing three 15-point hits, with the third hit occurring before or after the pain deadline.](figures/zombie-repeated-damage.svg)
+![Two timelines comparing three 15-point hits, with the third hit occurring before or after the pain deadline.](/figures/zombie-repeated-damage.svg)
 
 *Figure: Repeated ordinary damage with different timing. In both illustrative sequences, the initial pain deadline has expired, each hit reaches the pain callback, and health is restored to 60. A third hit after ordinary pain ends but before the deadline causes knockdown; a third hit after the deadline selects another ordinary pain sequence instead. These are source-derived examples, not measured traces.*
 
@@ -235,7 +235,7 @@ self.solid = SOLID_NOT;
 
 The Zombie changes its solidity to `SOLID_NOT`. Its original bounding box extents remain unchanged, as do its movement type, behavior callbacks, and `takedamage` field. It is alive and can continue scheduled thinking, but it no longer acts as an ordinary solid obstruction.
 
-![Two side-view schematics comparing an upright solid Zombie and a non-solid downed Zombie, with identical nominal bounding box extents.](figures/zombie-solidity.svg)
+![Two side-view schematics comparing an upright solid Zombie and a non-solid downed Zombie, with identical nominal bounding box extents.](/figures/zombie-solidity.svg)
 
 *Figure: Changing solidity without changing bounding box extents. Both panels show the same 32-unit width and 64-unit height of the nominal bounding box; the model poses are schematic. The dashed boundary indicates extents that are retained but do not act as an ordinary solid obstruction.*
 
@@ -289,7 +289,7 @@ The state function selects the next animation frame and establishes `zombie_pain
 
 With a requested movement distance of zero, the Zombie reuses the engine's ordinary movement validation mechanism to test whether it can occupy the position as a solid walking monster. As examined in *Running and Chasing*, `walkmove()` uses `SV_movestep()` to perform collision and floor-support checks. A successful movement step may still adjust the origin vertically and relink the entity.
 
-![Two side views of a downed Zombie testing its existing bounding box, one clear and one blocked by another entity.](figures/zombie-recovery-clearance.svg)
+![Two side views of a downed Zombie testing its existing bounding box, one clear and one blocked by another entity.](/figures/zombie-recovery-clearance.svg)
 
 *Figure: Reusing a movement step to test recovery. The clear position permits the nominal solid bounding box to be restored; the obstructed example depicts an overlap that prevents the movement step from succeeding. This is a conceptual illustration under ordinary grounded conditions, not a literal depiction of all the engine's traces.*
 
@@ -326,7 +326,7 @@ flowchart TD
 
 *Figure: Knockdown and recovery behavior sequence. Dashed arrows represent scheduled continuations, including the replacement continuation after a failed movement step. Solid arrows represent immediate calls or control flow within a function. The intervening state functions are grouped, and interruptions from outside this sequence are omitted.*
 
-![Timeline showing the knockdown, non-solid interval, recovery, and inpain values over eight nominal seconds.](figures/zombie-knockdown-timeline.svg)
+![Timeline showing the knockdown, non-solid interval, recovery, and inpain values over eight nominal seconds.](/figures/zombie-knockdown-timeline.svg)
 
 *Figure: Nominal timing of an uninterrupted knockdown with a successful first recovery attempt. Solidity changes at 0.9 and 6.1 seconds, while `inpain` remains 2 until `zombie_run1()` executes at 8.0 seconds. Timing is derived from the standard 0.1-second state-function interval in the GPL engine source, not measured in the game.*
 
@@ -336,7 +336,7 @@ The Zombie normally has 60 health at the beginning of each damage event. Because
 
 The source comment preceding `zombie_pain()` refers to 60 points of damage in a single frame. More precisely, it is the amount applied in a single invocation of `T_Damage()` that matters, not the amount delivered within one engine frame. Two invocations applying 30 points each both allow health to be restored. One invocation applying 60 points does not.
 
-![Comparison of two separate 30-point damage invocations and one 60-point damage invocation, showing health before subtraction and after the pain callback or fatal test.](figures/zombie-fatal-damage.svg)
+![Comparison of two separate 30-point damage invocations and one 60-point damage invocation, showing health before subtraction and after the pain callback or fatal test.](/figures/zombie-fatal-damage.svg)
 
 *Figure: Separate damage invocations versus one accumulated damage invocation. The horizontal axis represents execution order rather than elapsed game time. The examples assume each invocation reaches the health subtraction and the Zombie initially has 60 health.*
 

@@ -317,7 +317,7 @@ The expression `self.enemy.origin - self.origin` subtracts the monster's positio
 
 For horizontal orientation, only the first two components matter. The `vectoyaw()` built-in converts those components into an angle. A direction along the positive x-axis is 0 degrees, and a direction along the positive y-axis is 90 degrees.
 
-![Top-down vector subtraction and turning geometry, showing current yaw, desired yaw and limited rotation.](figures/yaw-geometry.png)
+![Top-down vector subtraction and turning geometry, showing current yaw, desired yaw and limited rotation.](/figures/yaw-geometry.png)
 
 *Figure: Horizontal direction and turning. (A) Subtracting the monster's origin from the enemy's origin gives a displacement vector whose horizontal components determine enemy yaw. (B) Given a current yaw of 0 degrees and a desired yaw of 60 degrees, a 20-degree turning limit allows only part of the rotation in a single operation. The two panels are independent examples.*
 
@@ -414,7 +414,7 @@ The function obtains the current yaw, desired yaw and yaw speed from the entity.
 
 For example, consider a current yaw of 350 degrees and a desired yaw of 10 degrees. Simply subtracting the two angles produces a difference of -340 degrees. However, angles wrap around at 360 degrees, so the desired orientation can be reached by rotating 20 degrees in the positive direction instead.
 
-![Current yaw of 350 degrees and desired yaw of 10 degrees, with the short positive rotation crossing zero degrees.](figures/yaw-wraparound.png)
+![Current yaw of 350 degrees and desired yaw of 10 degrees, with the short positive rotation crossing zero degrees.](/figures/yaw-wraparound.png)
 
 *Figure: Angular wraparound. Turning from 350 degrees toward 10 degrees requires a nominal positive rotation of 20 degrees rather than a negative rotation of 340 degrees.*
 
@@ -507,7 +507,7 @@ qboolean SV_CloseEnough (edict_t *ent, edict_t *goal, float dist)
 
 The function examines the absolute bounding box extents along each of the three coordinate axes. Conceptually, it expands the moving entity's absolute bounds by the requested movement distance in every direction and checks whether the goal's absolute bounds overlap that expanded region on all three axes.
 
-![A top-down projection of the Knight's absolute bounds expanded by the requested distance and overlapping the goal's bounds.](figures/goal-proximity.png)
+![A top-down projection of the Knight's absolute bounds expanded by the requested distance and overlapping the goal's bounds.](/figures/goal-proximity.png)
 
 *Figure: Bounding-box proximity as evaluated by `SV_CloseEnough()`. The dashed rectangle represents the Knight's absolute bounds expanded by the requested movement distance. The engine performs the corresponding interval tests on all three axes, including the vertical axis.*
 
@@ -572,7 +572,7 @@ move.z = 0
 
 The C implementation converts the angle from degrees to radians before invoking the trigonometric functions. For example, at a proposed yaw of 90 degrees, a requested distance of 20 units produces a movement vector approximately equal to `(0, 20, 0)`. At 45 degrees, the same request produces approximately `(14.14, 14.14, 0)`. The length of the horizontal vector is still 20 units.
 
-![A horizontal movement vector at 45 degrees with x and y components of approximately 14.14 units and length 20 units.](figures/movement-vector.png)
+![A horizontal movement vector at 45 degrees with x and y components of approximately 14.14 units and length 20 units.](/figures/movement-vector.png)
 
 *Figure: Constructing a movement vector from a proposed yaw and requested movement distance. The horizontal components are projections of the 20-unit vector onto the coordinate axes.*
 
@@ -613,7 +613,7 @@ trace = SV_Move (neworg, ent->v.mins, ent->v.maxs, end, false, ent);
 
 The constant `STEPSIZE` is defined as 18. The start of the query is therefore 18 units above the proposed destination, and its end is 36 units below that raised position, or 18 units below the original height. The query includes the entity's bounding box extents (`mins` and `maxs`).
 
-![Side view of a grounded monster movement request, a destination raised by 18 units, a 36-unit downward query, and an accepted position on a step.](figures/grounded-step.png)
+![Side view of a grounded monster movement request, a destination raised by 18 units, a 36-unit downward query, and an accepted position on a step.](/figures/grounded-step.png)
 
 *Figure: Conceptual side view of a walking monster negotiating a step. The horizontal request establishes a destination, which is raised by 18 units before a 36-unit downward collision query is attempted. The query encounters the step and produces an adjusted position. The illustrated bounding boxes are schematic, not the exact dimensions of the Knight.*
 
@@ -654,7 +654,7 @@ The helper `SV_CheckBottom()` first calculates the world-space extents of the en
 
 Otherwise, the function performs downward point traces at the midpoint and the four corners of the bottom of the box. Each extends 36 units downward. The midpoint must find a surface, and every corner must also find a surface. A corner's surface must not be more than `STEPSIZE` (18 units) below the midpoint's surface. The code's actual threshold is 18, despite nearby comments referring to 16 units. The condition is directional: it rejects corners that are too far *below* the midpoint, not corners whose absolute height difference exceeds 18.
 
-![A top-down diagram of the five support sample locations under a bounding box, and a side view comparing the midpoint support height and a lower corner.](figures/floor-support.png)
+![A top-down diagram of the five support sample locations under a bounding box, and a side view comparing the midpoint support height and a lower corner.](/figures/floor-support.png)
 
 *Figure: Floor support checks. The inexpensive test uses the four bottom corners. If necessary, the more detailed test performs downward point traces at those corners and the midpoint, checking the relative support heights.*
 
@@ -724,7 +724,7 @@ If both cardinal candidates exist, the function attempts a diagonal direction fi
 	}
 ```
 
-![Eight standard compass directions at 45-degree intervals, with the special 215-degree southwest candidate distinguished.](figures/chase-directions.png)
+![Eight standard compass directions at 45-degree intervals, with the special 215-degree southwest candidate distinguished.](/figures/chase-directions.png)
 
 *Figure: The standard cardinal and diagonal movement directions used by the engine's local directional search. The dashed arrow indicates the literal 215-degree southwest candidate in the direct-route branch.*
 
@@ -829,7 +829,7 @@ Consider a Knight pursuing a player with a solid obstacle between them. The exis
 
 The engine can then select another direction. The goal-oriented candidates may still be obstructed, but another candidate could allow a step alongside the obstacle. On subsequent running state-function invocations, the engine may reuse that direction or select another one. Over time, a succession of such movements may take the Knight around the obstacle.
 
-![Three top-down panels showing an obstructed eastward movement, an alternative southward movement, and subsequent movement around the obstacle.](figures/blocked-pursuit.png)
+![Three top-down panels showing an obstructed eastward movement, an alternative southward movement, and subsequent movement around the obstacle.](/figures/blocked-pursuit.png)
 
 *Figure: An illustrative example of blocked pursuit followed by successful local obstacle avoidance. The dashed trajectory represents the cumulative result of several hypothetical movement requests, not a route planned in advance by the engine.*
 

@@ -170,7 +170,7 @@ With `nomonsters` set to true, non-BSP solid entities are skipped. With it set t
 
 Consider a Knight with another monster standing between it and its enemy. The visibility trace can pass through the intervening monster and reach the enemy's viewing position. The attack path trace, however, can hit the intervening monster before reaching the enemy.
 
-![Two line traces between the Knight and its enemy, with another monster between them](figures/visibility-and-attack-path.png)
+![Two line traces between the Knight and its enemy, with another monster between them](/figures/visibility-and-attack-path.png)
 
 *Figure: A conceptual top-down view of the visibility test and the attack path test. The intervening monster is ignored by the first trace but obstructs the second. The boxes represent solid entities schematically, and the dotted line represents the untraversed part of the requested trace.*
 
@@ -211,7 +211,7 @@ void() knight_attack =
 
 The function calculates the same viewing-position distance used by `range()` in *Finding an Enemy*. It must calculate the distance again because `enemy_range` contains only a range category, not the precise distance needed to distinguish between the two attacks.
 
-![Range categories and an expanded view of the melee interval showing the standing and running attack thresholds](figures/range-and-attack-selection.png)
+![Range categories and an expanded view of the melee interval showing the standing and running attack thresholds](/figures/range-and-attack-selection.png)
 
 *Figure: `range()` first classifies the distance between viewing positions. If the melee branch is reached, `knight_attack()` calculates that distance again and divides the melee interval into two parts. The far range category extends indefinitely to the right.*
 

@@ -334,7 +334,7 @@ The change in solidity is separate from the earlier change in damage eligibility
 
 The collision transition is associated with the third state function, not computed from the model's pose. The Knight ceases to act as an ordinary solid obstruction without changing its original bounding box dimensions.
 
-![Normal death timeline showing both sequences, damage handling, and solidity](figures/normal-death-timeline.png)
+![Normal death timeline showing both sequences, damage handling, and solidity](/figures/normal-death-timeline.png)
 
 *Figure: Nominal normal-death timeline. Numbers identify the state functions within each sequence. Damage is disabled immediately before the first state function, and solidity changes when the third executes. The final state functions continue to execute after their first invocation, indicated by arrows extending the final animation frames.*
 
@@ -499,7 +499,7 @@ It converts a value from `random()` to a value between -1 and 1. Consequently, t
 
 The conditional statements then scale the entire vector. Multiplying a vector by a positive scalar changes its length, and therefore the speed, without changing its direction. Suppose, for illustration, that the random operations produce the vector `(60, -40, 250)`. Multiplying by 0.7 produces `(42, -28, 175)`, whereas multiplying by 2 produces `(120, -80, 500)`.
 
-![Top-down and side views of an example gib velocity vector and its scaled alternatives](figures/gib-velocity-scaling.png)
+![Top-down and side views of an example gib velocity vector and its scaled alternatives](/figures/gib-velocity-scaling.png)
 
 *Figure: Scaling a single illustrative velocity vector. The top-down view shows its x and y components, and the side view shows the magnitude of its horizontal component and its z component. All three arrows in each view share a direction. Positive scalar multiplication changes speed, not direction. Actual body parts receive independently generated vectors.*
 

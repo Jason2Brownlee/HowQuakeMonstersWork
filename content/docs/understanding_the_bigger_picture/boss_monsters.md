@@ -81,7 +81,7 @@ void() boss_missile23	=[	$attack23, boss_missile1 ] {boss_face();};
 
 Most of the state functions invoke `boss_face()`. The ninth and twentieth instead launch a projectile. The last schedules the first state function again. There is no separate attack cooldown, range check or call to `CheckAnyAttack()` between repetitions.
 
-![A timeline of 23 attack state functions with projectile launches at positions 9 and 20, followed by a continuation to the first function.](figures/chthon-attack-timeline.svg)
+![A timeline of 23 attack state functions with projectile launches at positions 9 and 20, followed by a continuation to the first function.](/figures/chthon-attack-timeline.svg)
 
 *Figure: Chthon's repeating attack behavior sequence. Relative times follow the default 0.1-second scheduling interval, not measured game time. An immediate call to an idle or shock state function can replace a scheduled continuation.*
 
@@ -406,7 +406,7 @@ Taking this offset into account, the segment from `t20` to `t21` still passes th
 
 The route therefore supplies the spatial arrangement needed to defeat the boss. By entering the teleporter while its destination is sufficiently close to Shub-Niggurath, the player can cause a temporary teleport damage trigger to overlap the monster. The following illustration remains conceptual rather than a measured plan of END.
 
-![Two overhead views comparing a teleport destination outside Shub-Niggurath's bounding box with one inside it, showing the size and position of the teledeath trigger.](figures/shub-telefrag-geometry.svg)
+![Two overhead views comparing a teleport destination outside Shub-Niggurath's bounding box with one inside it, showing the size and position of the teledeath trigger.](/figures/shub-telefrag-geometry.svg)
 
 *Figure: The same teleporter can place its temporary damage trigger outside or inside the monster's bounding box as the destination moves. The nominal horizontal bounds use the QuakeC values; positions are illustrative, and vertical overlap is assumed. This is not a plan of END.*
 

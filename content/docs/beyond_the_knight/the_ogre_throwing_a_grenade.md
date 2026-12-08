@@ -142,7 +142,7 @@ The following lines from `SV_Physics_Toss()` calculate and attempt the displacem
 
 When a collision occurs and the grenade remains allocated, `SV_Physics_Toss()` can subsequently modify its velocity using `ClipVelocity()`. For `MOVETYPE_BOUNCE`, the bounce factor passed to this function is 1.5. Ignoring the rounding of small velocity components, the operation subtracts 1.5 times the component of the incoming velocity along the collision plane's normal. This reverses that component and reduces its magnitude by half, leaving the tangential component unchanged.
 
-![Side view of the initial grenade trajectory under gravity and the incoming and outgoing velocity vectors at a horizontal floor collision.](figures/grenade-trajectory.svg)
+![Side view of the initial grenade trajectory under gravity and the incoming and outgoing velocity vectors at a horizontal floor collision.](/figures/grenade-trajectory.svg)
 
 *Figure: Illustrative grenade trajectory for equal-elevation aiming and the response to a horizontal floor collision. The upper panel uses a continuous approximation of gravity with an illustrative floor 24 units below the launch origin; it is not an engine-frame trace. Arrows in both panels represent vectors.*
 
@@ -322,7 +322,7 @@ where $d$ is the distance from the grenade's origin to the center of the recipie
 
 If the recipient is the attacker, the calculated damage is halved. The Ogre can therefore damage itself with its grenade, although the calculated amount is reduced. Only positive values of `points` are considered further.
 
-![Graph of calculated grenade damage against distance, showing ordinary damage falling from 40 to zero and damage to the attacker falling from 20 to zero at 80 units.](figures/grenade-radius-damage.svg)
+![Graph of calculated grenade damage against distance, showing ordinary damage falling from 40 to zero and damage to the attacker falling from 20 to zero at 80 units.](/figures/grenade-radius-damage.svg)
 
 *Figure: Calculated radius damage for an Ogre grenade as a function of distance to the recipient's bounding-box center. The lines show values before obstruction testing, the Shambler-specific modifier, and subsequent processing by `T_Damage()`.*
 

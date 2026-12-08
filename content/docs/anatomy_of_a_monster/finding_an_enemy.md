@@ -192,7 +192,7 @@ On each call to `PF_checkclient()`, the engine identifies the leaf containing th
 
 Notice the direction of the test: the engine looks up the monster's current leaf in the cached PVS of the player's leaf at the time of selection. The player's PVS is not refreshed on every call, even if the player has moved.
 
-![A player and two Knights in conceptual BSP leaves, one inside the cached PVS and one outside it.](figures/pvs.svg)
+![A player and two Knights in conceptual BSP leaves, one inside the cached PVS and one outside it.](/figures/pvs.svg)
 
 *Figure: Potential visibility is a coarse rejection test. Teal shading identifies the cached PVS of the selected player's leaf. Knight A passes the PVS test, but a closed door can obstruct its actual line of sight (red line). Knight B is outside the cached PVS. The regions are illustrative, not a literal BSP decomposition of a map.*
 
@@ -251,7 +251,7 @@ Recall from *Creating and Starting a Monster* that `walkmonster_start_go()` assi
 
 We will call the sum of an origin and a view offset the *viewing position*. It is a point in the game world used in spatial computations. It need not coincide precisely with the location of the eyes depicted in the entity's model.
 
-![Side view of origins, view offsets, viewing positions and the two different displacement vectors.](figures/viewing-positions.svg)
+![Side view of origins, view offsets, viewing positions and the two different displacement vectors.](/figures/viewing-positions.svg)
 
 *Figure: Range and visibility use viewing positions (hollow circles), while the direction test uses entity origins (filled circles). Teal arrows represent view offsets; the blue and gray arrows show the respective displacements from the Knight to the player. Range uses the length of the viewing-position displacement, irrespective of its sign. Entity dimensions and relative positions are schematic.*
 
@@ -276,7 +276,7 @@ The result of `vlen()` is classified using three thresholds. The range constants
 
 The comparisons use strictly less-than operators. At exactly 120 units, the result is `RANGE_NEAR`. At exactly 500 units, it is `RANGE_MID`. At exactly 1,000 units, it is `RANGE_FAR`.
 
-![Four range bands around a Knight, with boundaries at 120, 500 and 1,000 units.](figures/range-bands.svg)
+![Four range bands around a Knight, with boundaries at 120, 500 and 1,000 units.](/figures/range-bands.svg)
 
 *Figure: A horizontal cross-section through the range bands centered on the Knight's viewing position. Threshold radii are drawn proportionally. In three dimensions the boundaries are spherical. The inequalities identify the category at each boundary; the far category extends beyond the drawing.*
 
@@ -334,7 +334,7 @@ The contents test is independent of the trace fraction. In `SV_RecursiveHullChec
 
 A trace reporting both flags is rejected even if its fraction is 1. For example, a clear line from open space into water can fail the visibility test, whereas a line entirely within water need not fail it. The function examines the contents encountered by the trace, not simply the contents at its endpoints. A line that enters and leaves a liquid volume can also report both flags.
 
-![Four visibility cases: clear line, solid obstruction, intervening monster, and a line crossing from open space into liquid.](figures/visibility-tests.svg)
+![Four visibility cases: clear line, solid obstruction, intervening monster, and a line crossing from open space into liquid.](/figures/visibility-tests.svg)
 
 *Figure: Illustrative results of the line-of-sight visibility test under ordinary map and entity conditions. Hollow circles represent viewing positions, blue arrows completed traces, and the red line a trace stopped by solid geometry; the dotted remainder is the uncompleted segment. An intervening ordinary monster is ignored by the visibility trace mode. A trace with both contents flags set is rejected even when no solid obstruction stops it.*
 
@@ -436,7 +436,7 @@ The table shows the remaining direction and hostility rules, assuming the candid
 | `RANGE_MID` | Pass | Pass | Fail | Fail |
 | `RANGE_FAR` | Fail | Fail | Fail | Fail |
 
-![Forward cone and two effective detection regions, with and without recent hostility.](figures/forward-and-detection.svg)
+![Forward cone and two effective detection regions, with and without recent hostility.](/figures/forward-and-detection.svg)
 
 *Figure: The forward cone used by `infront()` (A) and the effective range and direction rules for candidates with an expired hostility deadline (B) and a current deadline (C). Teal shading indicates directions or positions permitted by these particular rules; blue arrows indicate forward orientation and dashed lines indicate angular or range boundaries. The detection regions assume level geometry with negligible differences between origin-based and viewing-position-based displacement, and successful candidate eligibility and visibility checks. The circle in A is illustrative, not a distance limit imposed by `infront()`; the radii in B and C are proportional.*
 
@@ -478,7 +478,7 @@ If the candidate's classname is `"player"`, the assignment `self.enemy = client`
 
 If the candidate is another monster, its classname is not `"player"`. The assignment `self.enemy = self.enemy.enemy` follows the candidate's enemy reference. If that entity is a player, it becomes the detecting monster's enemy; otherwise, `self.enemy` is reset to `world` and the function returns `FALSE`. The implementation follows just one additional reference, not a recursive chain of enemies.
 
-![Direct and indirect enemy acquisition with a second monster and an obstructing wall.](figures/enemy-acquisition.svg)
+![Direct and indirect enemy acquisition with a second monster and an obstructing wall.](/figures/enemy-acquisition.svg)
 
 *Figure: Direct acquisition tests the player itself. Indirect acquisition tests another monster and resolves its enemy reference to a player. Dashed blue lines indicate the candidate detection relationship; solid teal arrows indicate entity references or their resulting assignment, not function calls. A dotted red line indicates the obstructed direct sight line. Entity positions are illustrative.*
 

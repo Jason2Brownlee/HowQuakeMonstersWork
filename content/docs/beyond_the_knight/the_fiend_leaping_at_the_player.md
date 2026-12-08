@@ -120,7 +120,7 @@ The bounding box measures 64 × 64 × 88 units. Its bottom is 24 units below the
 
 The jump test calculates two heights within the enemy's bounding box, one quarter and three quarters of the way from its bottom to its top. The Fiend's bottom must be no higher than the enemy's 75% height, and its top must be no lower than the enemy's 25% height. Equivalently, the Fiend's vertical bounding box interval must intersect the middle half of the enemy's vertical interval, including its boundaries.
 
-![Three side views of bounding boxes showing an enemy above, intersecting, and below the Fiend's vertical interval. The middle half of the enemy is shaded.](figures/leap-vertical-geometry.svg)
+![Three side views of bounding boxes showing an enemy above, intersecting, and below the Fiend's vertical interval. The middle half of the enemy is shaded.](/figures/leap-vertical-geometry.svg)
 
 *Figure: Vertical conditions tested by `CheckDemonJump()`. The shaded region represents the middle half of the enemy's bounding box height. Dots indicate origins. The horizontal separation and model shapes are not part of this test; the side views are schematic.*
 
@@ -268,7 +268,7 @@ The airborne branch precedes `SV_RunThink()`. When the launch state function exe
 
 With default gravity of 800 units/s² and the default entity gravity multiplier of 1, the Fiend's upward velocity gradually becomes negative. In unobstructed movement, gravity does not directly alter the horizontal velocity. The resulting idealized continuous-motion trajectory is parabolic, but the engine applies gravity before each discrete movement update, and collisions and differences in floor height affect the actual trajectory.
 
-![Velocity vector diagram showing forward and upward components and their resultant, followed by an idealized parabolic trajectory with its apex and return to launch height labeled.](figures/leap-launch-and-trajectory.svg)
+![Velocity vector diagram showing forward and upward components and their resultant, followed by an idealized parabolic trajectory with its apex and return to launch height labeled.](/figures/leap-launch-and-trajectory.svg)
 
 *Figure: Launch velocity and an idealized continuous-motion trajectory. The upper panel shows vector addition for zero pitch. The lower panel assumes default gravity, no obstructions, and constant horizontal velocity. It is a mathematical illustration, not a recorded engine trajectory.*
 
@@ -398,7 +398,7 @@ The query is distinct from `FL_ONGROUND`. During collision handling, `SV_FlyMove
 
 Conversely, `checkbottom()` can succeed with the bottom of the bounding box still above a supporting surface, because its downward traces can reach that surface. Success does not establish that `FL_ONGROUND` has been set.
 
-![Three side views showing a Fiend too far above the floor for its support traces to reach, contacting a platform edge with missing support, and slightly above a floor with sufficient support.](figures/leap-floor-support.svg)
+![Three side views showing a Fiend too far above the floor for its support traces to reach, contacting a platform edge with missing support, and slightly above a floor with sufficient support.](/figures/leap-floor-support.svg)
 
 *Figure: Illustrative floor-support arrangements. Dashed arrows represent downward support queries in side view, not movement. The actual engine checks all four corners and the midpoint in three dimensions; the figure simplifies these tests and does not depict a recorded collision.*
 
@@ -515,7 +515,7 @@ Consider an illustrative encounter in which the Fiend selects a leap against a v
 
 Suppose the Fiend contacts the player at sufficient speed while it lacks floor support and has not acquired the ground flag. The engine invokes `Demon_JumpTouch()`, which attempts damage and leaves the scheduled continuation unchanged. At a subsequent collision, the support check succeeds. The callback is replaced with `SUB_Null` and `demon1_jump11()` is scheduled. Two final leap state functions lead back to running.
 
-![Timeline with separate lanes for scheduled state functions, engine physics updates, two collision callbacks, and the registered touch callback, showing launch and a later support check scheduling the final two leap states.](figures/leap-execution-timeline.svg)
+![Timeline with separate lanes for scheduled state functions, engine physics updates, two collision callbacks, and the registered touch callback, showing launch and a later support check scheduling the final two leap states.](/figures/leap-execution-timeline.svg)
 
 *Figure: Illustrative execution timeline for a leap with separate damage and completion events. Dashed arrows indicate scheduled continuations; the dotted arrow from launch indicates subsequent physics processing. Solid downward arrows represent immediate callback execution on impact; the bottom arrow indicates time. The timing and number of physics updates are not measured, and external interruptions are omitted.*
 

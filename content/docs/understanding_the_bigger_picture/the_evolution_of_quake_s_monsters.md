@@ -151,8 +151,6 @@ In `triggers.qc`, `tdeath_touch()` includes the following call, which is also un
 
 The telefrag supplies 50,000 points of damage to `T_Damage()`, more than the boss's 40,000 health. Under the normal encounter conditions, the damage is fatal and `Killed()` invokes `finale_1()` before the health-restoring callback can execute.
 
-<!-- Static figure alternative: ![Fatal damage invokes the finale in all versions; nonfatal damage restores health only in v1.05 beta and v1.06](figures/shub-niggurath-damage-handling.svg) -->
-
 ```mermaid
 flowchart TB
     accTitle: Shub-Niggurath damage handling before and after v1.05 beta
