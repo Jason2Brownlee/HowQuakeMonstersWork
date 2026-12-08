@@ -1,9 +1,9 @@
 ---
-title: "Appendix C. Sources, Licence and Further Reading"
+title: "Appendix C. Sources, License and Further Reading"
 weight: 70
 ---
 
-# Appendix C. Sources, Licence and Further Reading
+# Appendix C. Sources, License and Further Reading
 
 This appendix lists the primary source code used in this book, historical archives for comparing releases, and resources for further study of QuakeC.
 
@@ -74,13 +74,13 @@ This appendix lists the primary source code used in this book, historical archiv
 
 Where documentation and implementation differ, the GPL source code is the primary reference for this book.
 
-## Licence
+## License
 
-The GPL QuakeC source and GPL engine source are copyright id Software and are distributed under the GNU General Public License (GPL). Their original copyright notices and applicable licence terms remain in effect for reproduced source code.
+The GPL QuakeC source and GPL engine source are copyright id Software and are distributed under the GNU General Public License (GPL). Their original copyright notices and applicable license terms remain in effect for reproduced source code.
 
 The original manuscript and game assets are subject to separate rights. The GPL release of the source code does not extend to Quake's models, sounds, textures, maps, or other game data. Refer to the book's copyright page for the terms applicable to the manuscript and illustrations.
 
-The Free Software Foundation’s FAQ discusses the reproduction of GPL-covered code in documentation.
+The Free Software Foundation's FAQ discusses the reproduction of GPL-covered code in documentation.
 
 - [GNU GPL FAQ: Source Code in Documentation](https://www.gnu.org/licenses/gpl-faq.html#SourceCodeInDocumentation)\
   <https://www.gnu.org/licenses/gpl-faq.html#SourceCodeInDocumentation>

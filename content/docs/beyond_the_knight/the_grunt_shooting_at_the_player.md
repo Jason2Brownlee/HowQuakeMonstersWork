@@ -407,7 +407,7 @@ If the shot hits more than one damageable entity, the behavior differs. The accu
 
 Entity A receives two damage calls, and entity B receives one. The implementation combines successive damageable hits on the same entity rather than guaranteeing a single damage call per entity per blast. When the hit entity changes, damage processing occurs during the pellet loop, so it can affect the game world before the remaining traces execute.
 
-The shared damage-processing logic in `combat.qc` then handles armor, health, pain, death and changes of enemy as described in *Taking Damage and Feeling Pain*. If another monster is hit, the attack can also provoke monster infighting. We examine the specific retaliation rules in *Difficulty, Infighting and Emergent Behaviour*.
+The shared damage-processing logic in `combat.qc` then handles armor, health, pain, death and changes of enemy as described in *Taking Damage and Feeling Pain*. If another monster is hit, the attack can also provoke monster infighting. We examine the specific retaliation rules in *Difficulty, Infighting and Emergent Behavior*.
 
 ### Damage and Weapon Reuse
 
@@ -486,7 +486,7 @@ The first shot occurs at a nominal 0.4 seconds, the successful refire check at 0
 
 A refire can therefore be scheduled when the enemy has moved to a range that would prevent a new attack from being selected, or when another monster obstructs the actual attack path. The second call to `army_fire()` still uses the enemy's position and velocity at the time of firing and calculates new pellet directions.
 
-The attack probabilities, pellet count, damage per pellet and spread are unchanged by these helpers. Nightmare changes the timing and repetition of the attack rather than directly increasing the weapon's nominal damage or accuracy. Difficulty also influences pain handling in shared damage-processing logic, which we examine comparatively in *Difficulty, Infighting and Emergent Behaviour*.
+The attack probabilities, pellet count, damage per pellet and spread are unchanged by these helpers. Nightmare changes the timing and repetition of the attack rather than directly increasing the weapon's nominal damage or accuracy. Difficulty also influences pain handling in shared damage-processing logic, which we examine comparatively in *Difficulty, Infighting and Emergent Behavior*.
 
 ## Dropping Ammunition
 

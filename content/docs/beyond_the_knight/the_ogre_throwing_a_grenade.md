@@ -357,7 +357,7 @@ The initial damage value of 40 is not a budget divided among the recipients. Eac
 
 ## Damaging Another Monster
 
-Because the grenade is the inflictor and the Ogre is the attacker, a monster damaged by the explosion may retaliate against the Ogre, even if both monsters were originally hunting the player. The change of enemy follows the ordinary damage-processing mechanism examined in *Taking Damage and Feeling Pain*. We examine monster infighting comparatively in *Difficulty, Infighting and Emergent Behaviour*.
+Because the grenade is the inflictor and the Ogre is the attacker, a monster damaged by the explosion may retaliate against the Ogre, even if both monsters were originally hunting the player. The change of enemy follows the ordinary damage-processing mechanism examined in *Taking Damage and Feeling Pain*. We examine monster infighting comparatively in *Difficulty, Infighting and Emergent Behavior*.
 
 ## Presenting the Explosion and Removing the Entity
 

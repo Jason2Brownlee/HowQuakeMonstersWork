@@ -167,7 +167,7 @@ Receiving damage does not necessarily initiate a pain sequence. `T_Damage()` may
 
 Such interruptions need not occur between separate invocations of the monster's scheduled functions. Movement can cause a touch callback to execute before the movement operation returns. Event-driven execution in this context does not imply concurrent QuakeC execution or the cancellation of the currently executing function. Once an immediately invoked handler returns, its caller can continue executing.
 
-Monsters also initiate events that affect other entities. Their attacks cause damage, movement can activate triggers, and death can activate map targets through `monster_death_use()`. Their behavior is consequently part of the interaction of many entities rather than an isolated sequence of decisions. We explore some of the resulting interactions in *Difficulty, Infighting and Emergent Behaviour*.
+Monsters also initiate events that affect other entities. Their attacks cause damage, movement can activate triggers, and death can activate map targets through `monster_death_use()`. Their behavior is consequently part of the interaction of many entities rather than an isolated sequence of decisions. We explore some of the resulting interactions in *Difficulty, Infighting and Emergent Behavior*.
 
 ## Familiar Programming and AI Patterns
 
@@ -260,7 +260,7 @@ The following table identifies the responsibilities and the relevant explanation
 | Damage and pain | `T_Damage()`, `th_pain` | *Taking Damage and Feeling Pain*, *The Zombie: Falling Down and Getting Up* |
 | Death | `Killed()`, `th_die` | *Dying* |
 | Alternative movement | Leap, flying and swimming implementations | *The Fiend: Leaping at the Player*, *The Scrag: Flying and Strafing*, *Unusual Monsters* |
-| Interactions and difficulty | Shared combat and monster AI | *Difficulty, Infighting and Emergent Behaviour* |
+| Interactions and difficulty | Shared combat and monster AI | *Difficulty, Infighting and Emergent Behavior* |
 
 A programmer who understands these responsibilities can decide which existing mechanisms to reuse, which behavior callbacks and sequences to implement, and where a new monster requires changes to the common architecture. Implementing a new monster need not involve implementing a new AI system.
 
@@ -280,7 +280,7 @@ flowchart TD
     ENTRY["Monster-specific code<br/>Behavior entry points, state functions<br/>Swinging a Sword"]
     AI["Shared monster AI<br/>Perception, pursuit, attack selection<br/>Running and Chasing<br/>Deciding to Attack"]
     EVENTS["Shared game logic and event handlers<br/>Taking Damage and Feeling Pain<br/>Dying"]
-    WORLD["Other entities and the game world<br/>Difficulty, Infighting and<br/>Emergent Behaviour"]
+    WORLD["Other entities and the game world<br/>Difficulty, Infighting and<br/>Emergent Behavior"]
 
     SPAWN -->|configures| ENTITY
     SPAWN -.->|schedules startup| ENTITY

@@ -1,9 +1,9 @@
 ---
-title: "Difficulty, Infighting and Emergent Behaviour"
+title: "Difficulty, Infighting and Emergent Behavior"
 weight: 50
 ---
 
-# Difficulty, Infighting and Emergent Behaviour
+# Difficulty, Infighting and Emergent Behavior
 
 On Nightmare difficulty, a Grunt can fire its shotgun twice in quick succession, and a Shambler can deliver an additional burst of lightning. Monsters can also turn against one another. An Ogre's grenade may injure a Knight, causing the Knight to abandon the player and attack the Ogre instead. The surviving monster may eventually resume hunting the player.
 

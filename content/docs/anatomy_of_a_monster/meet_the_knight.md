@@ -11,7 +11,7 @@ We will identify its observable behaviors, examine the structure of `knight.qc`,
 
 ## The Knight in the Game
 
-The Knight is an armored humanoid armed with a sword. Unlike the larger Hell Knight, which is implemented separately, the ordinary Knight has no ranged attack. The two monsters have different entity classnames: `monster_knight` and `monster_hell_knight`, respectively. Our investigation concerns only the ordinary Knight.
+The Knight is an armored humanoid armed with a sword. Unlike the larger Death Knight (aka Hell Knight), which is implemented separately, the ordinary Knight has no ranged attack. The two monsters have different entity classnames: `monster_knight` and `monster_hell_knight`, respectively. Our investigation concerns only the ordinary Knight.
 
 ![The Knight, represented by the model progs/knight.mdl in the original Quake.](/figures/knight/attackb_003_045.png)
 

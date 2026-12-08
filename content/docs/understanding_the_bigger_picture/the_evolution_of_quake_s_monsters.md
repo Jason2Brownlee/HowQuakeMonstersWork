@@ -73,7 +73,7 @@ The shared monster AI did not change across these releases. The source-token com
 
 *Table: Shared monster-related functions that remain unchanged in v1.01, v1.05 beta and v1.06.*
 
-The entire contents of these five files match at the source-token level. The difficulty-dependent checks in these files and in the monster-specific code are also unchanged. There are no revisions to the mechanisms examined in *Finding an Enemy*, *Running and Chasing*, *Deciding to Attack*, or *Difficulty, Infighting and Emergent Behaviour*.
+The entire contents of these five files match at the source-token level. The difficulty-dependent checks in these files and in the monster-specific code are also unchanged. There are no revisions to the mechanisms examined in *Finding an Enemy*, *Running and Chasing*, *Deciding to Attack*, or *Difficulty, Infighting and Emergent Behavior*.
 
 The comparison of monster-specific code yields much the same result.
 
