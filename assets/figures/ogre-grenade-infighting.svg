@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="410" viewBox="0 0 780 410" role="img">
+<title>Ogre grenade and Knight radius damage</title><desc>An illustrative horizontal slice showing 40-unit distance to a Knight, the zero-damage distance of 80 units, and a nominal 20-point hit.</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse"><path d="M0 0 L7 3.5 L0 7z" fill="#526579"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<rect x="23" y="24" width="734" height="330" rx="8" fill="#f7fafc" stroke="#b8c5d0" stroke-width="1.5"/>
+<circle cx="425" cy="180" r="144" fill="#fbeddc" stroke="#ad642a" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="45" y="49" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="start" fill="#ad642a">Zero nominal damage at 80 units</text>
+<path d="M331 45 L340 45 L350 59" stroke="#ad642a" stroke-width="1.4" fill="none"/>
+<rect x="66" y="163" width="48" height="34" rx="8" fill="#eaf1f7" stroke="#365e84" stroke-width="2"/>
+<circle cx="90" cy="180" r="8" fill="#365e84" stroke="none" stroke-width="1.5"/>
+<text x="90" y="214" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="600" text-anchor="middle" fill="#233447">Ogre</text>
+<rect x="651" y="163" width="48" height="34" rx="8" fill="#e8f5ee" stroke="#16745b" stroke-width="2"/>
+<circle cx="675" cy="180" r="8" fill="#16745b" stroke="none" stroke-width="1.5"/>
+<text x="675" y="214" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="600" text-anchor="middle" fill="#233447">Player</text>
+<rect x="401" y="235" width="48" height="34" rx="8" fill="#eaf1f7" stroke="#365e84" stroke-width="2"/>
+<circle cx="425" cy="252" r="8" fill="#365e84" stroke="none" stroke-width="1.5"/>
+<text x="425" y="286" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="600" text-anchor="middle" fill="#233447">Knight</text>
+<path d="M115 178 C210 96 327 109 409 171" stroke="#526579" stroke-width="2.5" fill="none" stroke-dasharray="8 5" marker-end="url(#arrow)"/>
+<text x="205" y="96" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="500" text-anchor="middle" fill="#526579">Illustrative grenade path</text>
+<path d="M439 180 L649 180" stroke="#526579" stroke-width="1.5" fill="none" stroke-dasharray="3 5" marker-end="url(#arrow)"/>
+<text x="657" y="145" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#526579">Intended enemy</text>
+<path d="M425 166 L430 174 L440 174 L434 182 L438 193 L427 188 L417 195 L419 184 L411 177 L421 176 Z" stroke="#ad642a" stroke-width="1.5" fill="#fbeddc"/>
+<text x="447" y="140" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="600" text-anchor="middle" fill="#ad642a">Explosion</text>
+<line x1="425" y1="196" x2="425" y2="235" stroke="#ad642a" stroke-width="1.5" stroke-dasharray="3 3"/>
+<line x1="444" y1="180" x2="476" y2="180" stroke="#ad642a" stroke-width="1.5"/>
+<line x1="444" y1="252" x2="476" y2="252" stroke="#ad642a" stroke-width="1.5"/>
+<line x1="470" y1="180" x2="470" y2="252" stroke="#ad642a" stroke-width="1.5"/>
+<path d="M466 186 L470 180 L474 186 M466 246 L470 252 L474 246" stroke="#ad642a" stroke-width="1.5" fill="none"/>
+<text x="480" y="215" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="start" fill="#ad642a">40 units</text>
+<rect x="503" y="257" width="221" height="56" rx="5" fill="white" stroke="#b8c5d0" stroke-width="1.5"/>
+<text x="514" y="278" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="start" fill="#233447">Nominal Knight damage</text>
+<text x="514" y="298" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="500" text-anchor="start" fill="#ad642a">40 − 0.5 × 40 = 20</text>
+<text x="25" y="382" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#526579">Horizontal slice; bounding box centers and explosion assumed at equal height.</text>
+</svg>

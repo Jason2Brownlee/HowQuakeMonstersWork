@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="460" viewBox="0 0 780 460" role="img">
+<title>Ogre interruption before and after grenade launch</title><desc>The earlier pain response prevents the scheduled launch; the later pain response cannot undo a grenade that has already been spawned.</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse"><path d="M0 0 L7 3.5 L0 7z" fill="#526579"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="25" y="32" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="600" text-anchor="start" fill="#233447">Damage before grenade launch</text>
+<text x="25" y="82" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="600" text-anchor="start" fill="#233447">Ogre</text>
+<text x="25" y="144" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="600" text-anchor="start" fill="#233447">Grenade</text>
+<rect x="132" y="60" width="162" height="34" rx="5" fill="#eaf1f7" stroke="#365e84" stroke-width="1.5"/>
+<text x="213.0" y="82" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="500" text-anchor="middle" fill="#365e84">Attack sequence</text>
+<rect x="294" y="60" width="441" height="34" rx="5" fill="#fbeddc" stroke="#ad642a" stroke-width="1.5"/>
+<text x="514.5" y="82" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="500" text-anchor="middle" fill="#ad642a">Pain sequence</text>
+<line x1="294" y1="50" x2="294" y2="109" stroke="#ad642a" stroke-width="2"/>
+<text x="294" y="44" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="600" text-anchor="middle" fill="#ad642a">Damage</text>
+<line x1="375" y1="97" x2="375" y2="133" stroke="#8a98a5" stroke-width="1.5" stroke-dasharray="4 4"/>
+<path d="M368 127 L382 141 M382 127 L368 141" stroke="#ad642a" stroke-width="2.4" fill="none"/>
+<text x="390" y="140" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526579">ogre_nail4() does not execute</text>
+<line x1="132" y1="199" x2="735" y2="199" stroke="#526579" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="735" y="219" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="end" fill="#526579">Relative event order</text>
+<line x1="25" y1="230" x2="755" y2="230" stroke="#b8c5d0" stroke-width="1.5"/>
+<text x="25" y="258" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="600" text-anchor="start" fill="#233447">Damage after grenade launch</text>
+<text x="25" y="308" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="600" text-anchor="start" fill="#233447">Ogre</text>
+<text x="25" y="370" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="600" text-anchor="start" fill="#233447">Grenade</text>
+<rect x="132" y="286" width="353" height="34" rx="5" fill="#eaf1f7" stroke="#365e84" stroke-width="1.5"/>
+<text x="308.5" y="308" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="500" text-anchor="middle" fill="#365e84">Attack sequence</text>
+<rect x="485" y="286" width="250" height="34" rx="5" fill="#fbeddc" stroke="#ad642a" stroke-width="1.5"/>
+<text x="610.0" y="308" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="500" text-anchor="middle" fill="#ad642a">Pain sequence</text>
+<line x1="485" y1="276" x2="485" y2="335" stroke="#ad642a" stroke-width="2"/>
+<text x="485" y="270" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="600" text-anchor="middle" fill="#ad642a">Damage</text>
+<line x1="375" y1="321" x2="375" y2="353" stroke="#526579" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="365" y="339" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="500" text-anchor="end" fill="#526579">ogre_nail4()</text>
+<rect x="375" y="353" width="315" height="30" rx="5" fill="#e8f5ee" stroke="#16745b" stroke-width="1.5"/>
+<text x="532.5" y="373" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="500" text-anchor="middle" fill="#16745b">Independent movement</text>
+<circle cx="690" cy="368" r="7" fill="#ad642a" stroke="none" stroke-width="1.5"/>
+<text x="690" y="404" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" font-weight="500" text-anchor="middle" fill="#ad642a">Explosion</text>
+<line x1="132" y1="425" x2="735" y2="425" stroke="#526579" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="735" y="445" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="end" fill="#526579">Relative event order</text>
+</svg>
