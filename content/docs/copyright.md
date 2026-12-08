@@ -10,30 +10,23 @@ weight: 20
 
 Copyright © 2026 Jason Brownlee.
 
-This work is licensed under the GNU General Public License, version 2 or (at your option) any later version.
+This book is licensed under the GNU General Public License, version 2 or later (GPL-2.0-or-later), and is distributed without warranty.
 
-You may copy, redistribute and modify this work under the terms of that licence. This work is distributed in the hope that it will be useful, but without any warranty.
-
-A copy of the licence is available at:
-
-https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-
-The original Markdown manuscript and accompanying project files are available at:
-
+The manuscript and accompanying files are available at:\
 https://github.com/Jason2Brownlee/HowQuakeMonstersWork
 
-## Source Code Attribution
+## Source Code and Game Assets
 
-This book is based primarily on the official GPL release of the QuakeC version 1.01 source code.
+This book draws on the official GPL releases of the QuakeC game code (version 1.01) and the Quake engine source code. The original source code is copyright id Software, Inc., and is licensed under the GNU General Public License, version 2 or later.
 
-Original Quake source code copyright © 1996–1997 id Software, Inc.
+Original Quake game assets, including models, textures, sounds, and artwork, and other third-party materials are excluded from this book's license unless explicitly stated otherwise.
 
-The original source code is licensed under the GNU General Public License, version 2 or later.
+Quake is a trademark of its respective owner. This book is independent and is not affiliated with or endorsed by id Software.
 
-## Third-Party Materials
+## Disclaimer
 
-Original Quake game assets, including models, textures, sounds and artwork, remain the property of their respective copyright holders. Such materials, together with other third-party content, are excluded from this book's licence unless explicitly stated otherwise.
+This book is provided for educational and informational purposes. While care has been taken to ensure accuracy, the content may contain errors or omissions. To the extent permitted by law, the author accepts no liability for loss or damage arising from its use.
 
-Quake is a trademark of its respective owner.
+## AI Disclosure
 
-This book is an independent technical study and is not affiliated with or endorsed by id Software.
+Artificial intelligence was used to assist with research, source code analysis, drafting, editing, and illustrations. The direction, editorial decisions, and responsibility for the final content are my own.
