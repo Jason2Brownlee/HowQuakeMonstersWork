@@ -8,8 +8,8 @@ theme = 'hugo-book'
     style = "github"   # light theme instead of a dark Chroma style
     noClasses = false  # lets CSS classes/overrides apply cleanly
   [markup.goldmark]
-    [markup.goldmark.renderer]
-      unsafe = true
+[markup.goldmark.renderer]
+  unsafe = true
 
 [caches]
   [caches.images]
@@ -56,4 +56,4 @@ theme = 'hugo-book'
   BookPortableLinks = 'warning'
 
   # cover
-  # BookLogo = 'cover_small.png'
+  BookLogo = 'figures/cover_small.png'
