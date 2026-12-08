@@ -248,4 +248,4 @@ The Knight's behavior emerges from the cooperation of monster-specific state fun
 
 Much of this implementation is shared by other monsters. We can now investigate those monsters by identifying the mechanisms they reuse, the mechanisms they extend, and the additional code responsible for their distinctive behaviors.
 
-This is the starting point for our investigation beyond the Knight.
+

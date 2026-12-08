@@ -552,5 +552,7 @@ flowchart TD
 
 The Scrag uses the ordinary monster movement interface with `FL_FLY` to move without floor support and adjust its height relative to an enemy. Shared monster AI implements strafing by turning toward enemy yaw while requesting movement perpendicular to it. The Scrag-specific attack selector coordinates these movement choices with its attack state and behavior sequences.
 
-Its missile attack demonstrates another use of the entity architecture: additional entities can retain information and perform independently scheduled operations without representing visible objects. In *The Vore: Homing Projectiles*, we will examine a projectile that uses its own scheduled thinking not merely to initiate an operation, but to repeatedly adjust its movement.
+Its missile attack demonstrates another use of the entity architecture: additional entities can retain information and perform independently scheduled operations without representing visible objects.
+
+In *The Shambler: Claws and Lightning*, we examine an attack that coordinates a temporary effect entity, visual effects, and repeated damage traces.
 

@@ -499,5 +499,5 @@ The maximum and expected total calculated damage values assume that every damage
 
 The sword animation does not itself inflict damage. The state functions determine when to select animation frames, request movement, and invoke shared melee helpers. Those helpers evaluate spatial conditions and calculate damage, passing each eligible request immediately to `T_Damage()`.
 
-Each successful damage attempt enters the shared damage-processing function `T_Damage()`, whose implementation is examined in *Taking Damage and Feeling Pain*.
+We examine the implementation of this shared damage-processing function in *Taking Damage and Feeling Pain*.
 

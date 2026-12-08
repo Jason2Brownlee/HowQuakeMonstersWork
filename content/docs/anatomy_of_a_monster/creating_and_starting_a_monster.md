@@ -19,7 +19,7 @@ The first two functions execute while the map is being loaded. The third execute
 
 ## From Map Entity to Monster
 
-A Knight begins as an entity defined in a map. Consider the following illustrative definition, which specifies its classname, initial position and horizontal orientation:
+Consider the following illustrative map entity definition, which specifies a Knight's classname, initial position, and horizontal orientation:
 
 ```text
 {
