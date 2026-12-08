@@ -117,7 +117,7 @@ The condition `sight_entity_time >= time - 0.1` makes the sight entity eligible 
 
 If `client.enemy == self.enemy`, the function terminates with a bare `return` rather than an explicit `return FALSE`. The two selection paths are mutually exclusive: if the sight entity is selected and rejected at this or any later test, `FindTarget()` does not fall back to `checkclient()` during the current invocation.
 
-> **🔴 EDITORIAL — SOURCE:** Inspect the original QuakeC compiler's code generation for a bare return in a value-returning function. The engine executes `OP_RETURN` using the operand encoded by the compiler, so the engine source alone does not establish what this particular statement returns. Verify before describing it as equivalent to `return FALSE`.
+The original QCC compiler emits an `OP_RETURN` instruction with its source operand set to zero for a bare `return;`. In the normal compiled program, global slot zero (`OFS_NULL`) contains zero. The engine copies that value into the return storage. For this float-valued function, the bare return therefore yields zero, equivalent to `FALSE`. This also explains the visibility guard in `CheckAnyAttack()`.
 
 ### Ambush Monsters
 
@@ -197,8 +197,6 @@ Notice the direction of the test: the engine looks up the monster's current leaf
 *Figure: Potential visibility is a coarse rejection test. Teal shading identifies the cached PVS of the selected player's leaf. Knight A passes the PVS test, but a closed door can obstruct its actual line of sight (red line). Knight B is outside the cached PVS. The regions are illustrative, not a literal BSP decomposition of a map.*
 
 A successful PVS test does not establish actual line-of-sight visibility or account for a closed door between the entities. Nor does it test either entity's orientation. Those questions are left to later tests in the game code.
-
-> **🔴 EDITORIAL — EXPERIMENT:** Instrument `PF_checkclient()` and `FindTarget()` with two clients and several idle Knights. Record candidate indices, selection times, PVS results and subsequent visibility results. Verify the effect of player movement between cache refreshes and of closing a door within a potentially visible region.
 
 ## Rejecting Unsuitable Candidates
 
@@ -448,8 +446,6 @@ At mid range, `infront()` is required regardless of hostility. The part of the c
 
 The effective detection region is not a single fixed field of view. Its geometry depends on range and, at near range, on the candidate's hostility deadline.
 
-> **🔴 EDITORIAL — EXPERIMENT:** Use a stationary Knight and a player at measured ranges and angles. Record the selected candidate, range category, visibility result, dot product and hostility deadline. Test both sides of each range boundary and the angular threshold, including an attack made outside the cone at near range and at mid range. Prevent unrelated sight entities from influencing the results.
-
 ## Resolving the Enemy
 
 If the candidate passes the preceding tests, `FindTarget()` reaches its final section:
@@ -490,8 +486,6 @@ We call this *indirect enemy acquisition*. A Knight that can detect an alerted m
 
 In either successful case, `FindTarget()` immediately calls `FoundTarget()` before returning `TRUE`. We will examine the response to acquisition, including publication of the shared sight signal, in *Waking Up and Hunting*.
 
-> **🔴 EDITORIAL — EXPERIMENT:** Construct a map in which Monster B can detect the player and Knight A can detect Monster B but not the player. Instrument `FindTarget()` to record the selected candidate and resulting `enemy`. Repeat with the ambush flag set on Knight A. Separately investigate whether indirect acquisition can bypass the player's invisibility, notarget or ordinary range limit under reproducible conditions.
-
 ## The Complete Detection Algorithm
 
 The following three diagrams show the control flow of `FindTarget()`, divided into candidate selection, candidate evaluation, and enemy resolution. Solid arrows represent control flow within the ordinary function, including immediate function calls, not scheduled continuations.
@@ -499,11 +493,11 @@ The following three diagrams show the control flow of `FindTarget()`, divided in
 ```mermaid
 flowchart TD
     accTitle: FindTarget candidate selection
-    accDescr: Select either the recent sight entity when both low spawn flag bits are clear, or a player via checkclient. A rejected selection does not fall back to the other branch. The sight-entity equality test uses a bare return.
+    accDescr: Select either the recent sight entity when both low spawn flag bits are clear, or a player via checkclient. A rejected selection does not fall back to the other branch. The sight-entity equality test returns zero through a bare return.
     A["FindTarget()"] --> B{"Recent sight entity and<br/>both low spawnflag bits clear?"}
     B -->|Yes| C["client = sight_entity"]
     C --> D{"client.enemy ==<br/>self.enemy?"}
-    D -->|Yes| E(["Bare return"])
+    D -->|Yes| E(["Return FALSE (bare return)"])
     B -->|No| F["client = checkclient()"]
     F --> G{"client is nonzero?"}
     G -->|No| R(["Return FALSE"])

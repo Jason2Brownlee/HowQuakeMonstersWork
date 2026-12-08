@@ -291,8 +291,6 @@ Immediately after the visibility test, if cooperative play is active and `self.s
 
 The five-second interval is therefore not a general pursuit timeout or a measure of how long the monster remembers the player. If the deadline expires in a single-player game, this branch does nothing.
 
-> **🔴 EDITORIAL — EXPERIMENT:** Compare single-player and cooperative pursuit with an enemy obscured for longer than five seconds. Trace `enemy_vis`, `search_time`, `enemy` and calls to `FindTarget()`.
-
 ### Describing the Current Enemy
 
 The next three statements update `enemy_infront`, `enemy_range` and `enemy_yaw` using `infront()`, `range()` and `vectoyaw()` respectively. Together with `enemy_vis`, these values are declared as shared globals in `fight.qc`:
@@ -664,7 +662,7 @@ For an ordinarily grounded monster, a failed support test restores its original 
 
 The `FL_PARTIALGROUND` entity flag provides special handling for an entity whose existing position may already have inadequate support, such as after a floor has been removed. Such an entity can be allowed to move without passing the usual support check. Successful ordinary support checks clear this flag and record the entity beneath the monster in `groundentity`.
 
-> **🔴 EDITORIAL — EXPERIMENT:** Test the Knight on slopes, stairs of varying height, narrow platforms and ledges. Compare the observed boundaries of successful movement with `STEPSIZE` and the support checks. The constant alone does not guarantee that every 18-unit stair is traversable in every configuration.
+The 18-unit step size is a parameter of the movement algorithm, not a guarantee that every stair of that height is traversable. The result also depends on collision geometry, the monster's bounding box, and the floor-support tests.
 
 ### Updating the Entity's Position
 

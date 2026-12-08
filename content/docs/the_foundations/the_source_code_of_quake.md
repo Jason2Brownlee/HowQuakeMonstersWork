@@ -62,6 +62,8 @@ The engine release dates from December 1999 and should not be mistaken for a mat
 
 ## Exploring the Source Files
 
+For map-specific encounters, we also consult the editable Quake map sources released by John Romero in October 2006. The archive's accompanying readme identifies these as the map sources as of Quake v1.06.[^map-sources] We distinguish these map definitions from the v1.01 game code and do not assume that they exactly match the compiled maps shipped with earlier releases.
+
 The `v101qc` directory contains 35 QuakeC (`.qc`) files. Of these, 31 are included in the compiled game program, comprising approximately 16,000 lines of source, including comments and blank lines. Only a subset of these files is central to understanding monsters.
 
 ### The Compilation Specification: `progs.src`
@@ -199,3 +201,5 @@ To understand a monster's behavior, we follow the implementation through its mon
 [^gpl]: GNU General Public License, version 2 — <https://www.gnu.org/licenses/old-licenses/gpl-2.0.html>.
 [^engine]: id Software, Quake engine source — <https://github.com/id-Software/Quake>.
 [^qcc]: John Carmack, QCC documentation (`qcc/readme.txt`) — <https://github.com/id-Software/Quake-Tools/blob/master/qcc/readme.txt>.
+[^map-sources]: John Romero, Quake Map Sources Released! - https://rome.ro/news/2016/2/14/quake-map-sources-released
+

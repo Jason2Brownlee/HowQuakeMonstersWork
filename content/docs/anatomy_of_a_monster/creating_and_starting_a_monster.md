@@ -139,6 +139,10 @@ void() walkmonster_start =
 
 The function assigns `walkmonster_start_go` to `think` and adds a random offset to `nextthink`. Rather than invoking `walkmonster_start_go()` immediately, it schedules the function for execution by the engine. Control returns to the spawn function, which then returns to the engine.
 
+The scheduling calculation adds a random offset to the existing value of `nextthink`, rather than calculating an absolute deadline from the current value of `time`. Consequently, the resulting deadline depends on the previous contents of the field and can already be in the past. With an initially zero `nextthink`, a zero result from `random()` would leave thinking disabled.
+
+This scheduling pattern was identified as problematic in historical community bug reports, which proposed establishing think times relative to `time` instead.[^startup-timing]
+
 ### Why Initialization Is Deferred
 
 The comments identify two reasons for the scheduling arrangement. First, the engine invokes spawn functions as it processes the map's entity definitions. Other entities may not have been initialized when a monster's spawn function executes. Deferring floor placement allows supporting entities, such as doors, to be spawned first. It also allows movement targets defined elsewhere in the map to be available when the monster looks for them.
@@ -471,3 +475,4 @@ A monster is initialized in two phases. Its spawn function configures an existin
 The invoked state functions establish the continuations that allow the monster to keep thinking. Its use callback provides a separate way to acquire an enemy and schedule a response. The behavior callbacks established during initialization provide the entry points for the standing and walking behaviors examined in the following chapters.
 
 
+[^startup-timing]: Maddes, [QuakeC Fixes](https://www.quake-info-pool.net/q1/qcfix.htm), section "Incorrect setting of nextthink fix," incorporating a fix attributed to Carl "Lord Sméagol" Lloyd-Parker.

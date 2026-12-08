@@ -47,7 +47,7 @@ float() CheckAnyAttack =
 
 The visibility guard examines `enemy_vis`, which was calculated by `ai_run()`. If the enemy is not visible, execution returns before any attack-selection function is called. The source uses a bare `return;` rather than `return FALSE;`.
 
-> **🔴 EDITORIAL — SOURCE:** Verify the compiled behavior of the bare `return;` in this float-valued function using the original QuakeC compiler or a disassembly of the compiled function. The decision diagrams in this chapter represent the intended no-attack path for this condition.
+As explained in *Finding an Enemy*, the original QCC compiler and virtual machine make this bare return yield zero. The result is equivalent to `FALSE`: no attack-selection function executes, and the caller can continue its movement logic.
 
 If the enemy is visible, the monster's classname determines which attack-selection function is invoked. The six explicit cases provide alternative attack-selection algorithms that we will investigate when studying those monsters. The Knight's classname, `monster_knight`, does not match any of them, so it uses the generic `CheckAttack()` function in `fight.qc`.
 
@@ -55,7 +55,7 @@ If the enemy is visible, the monster's classname determines which attack-selecti
 flowchart TD
     A["ai_run()"] --> B["CheckAnyAttack()"]
     B --> C{"enemy_vis?"}
-    C -->|No| N["Return; intended no-attack path"]
+    C -->|No| N["Return FALSE (bare return)"]
     C -->|Yes| D{"Monster classname matches<br/>an explicit case?"}
     D -->|Yes| E["Call the corresponding selector:<br/>SoldierCheckAttack()<br/>OgreCheckAttack()<br/>ShamCheckAttack()<br/>DemonCheckAttack()<br/>DogCheckAttack()<br/>WizardCheckAttack()"]
     D -->|No| F["CheckAttack()"]
@@ -178,8 +178,6 @@ In this situation, the Knight may remain aware of the enemy and continue its pur
 
 Notice that the attack path test does not trace the sword itself. It tests a line between viewing positions at the time of the attack decision. It is not a test of whether the sword will reach the enemy later.
 
-> **🔴 EDITORIAL — EXPERIMENT:** Reproduce the intervening-monster example in a controlled map. Record `trace_fraction` immediately after the visibility trace and `trace_ent` immediately after the attack path trace, before another trace overwrites the shared results. Record whether the Knight begins an attack.
-
 ## Checking Melee Range
 
 Once the attack path tests succeed, the melee branch requires `enemy_range == RANGE_MELEE` and a registered melee behavior callback in `self.th_melee`. As described in *Finding an Enemy*, this range category corresponds to a distance of less than 120 units between viewing positions.
@@ -187,8 +185,6 @@ Once the attack path tests succeed, the melee branch requires `enemy_range == RA
 This is an attack-selection range, not the monster's melee reach. The later damage attempts in `ai_melee()` and `ai_melee_side()` require a distance of no more than 60 units between entity origins. The entities may have moved between selection and the damage attempt, and satisfying the latter distance condition alone does not guarantee damage. We will examine those functions in *Swinging a Sword*.
 
 The generic melee branch does not test `enemy_infront`, so an ordinary Knight need not already be facing its enemy to begin an attack.
-
-> **🔴 EDITORIAL — EXPERIMENT:** Verify the rear-facing example with an already alerted Knight. Record its current yaw, `enemy_infront`, `enemy_range`, and the selected attack state function. Observe whether turning occurs during the entry function rather than as a prerequisite to selection.
 
 ### A Special Case for the Knight
 
@@ -319,8 +315,6 @@ The Knight does not register a missile behavior callback. If it reaches this bra
 The generic melee branch returns `TRUE` before execution can reach the test of `attack_finished` in the missile branch. Consequently, the attack cooldown does not restrict the ordinary melee decision in `CheckAttack()`.
 
 Recall that `HuntTarget()` calls `SUB_AttackFinished(1)` when a monster begins hunting. Despite the comment about waiting before the first attack, a Knight can begin its ordinary melee attack before the resulting cooldown expires (at difficulties where the helper assigns a cooldown). Subsequent attacks are paced in part by the execution of the attack sequence: under ordinary execution the Knight must return to its running behavior before `ai_run()` makes another such decision.
-
-> **🔴 EDITORIAL — EXPERIMENT:** At a difficulty other than Nightmare, arrange for an initially idle Knight to acquire an enemy within melee range. Record the time of `HuntTarget()`, the assigned `attack_finished` value, and the time the first attack state function executes. Verify that attack selection can succeed before the cooldown expires.
 
 ## Summary
 
