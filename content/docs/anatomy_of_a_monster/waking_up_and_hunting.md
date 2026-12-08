@@ -201,6 +201,8 @@ The function resets `cnt`, the refire count used on Nightmare difficulty. On all
 
 This deadline does not necessarily delay the monster's first attack. In particular, a Knight may begin an otherwise eligible melee attack during its first running state function. We will examine why in *Deciding to Attack*.
 
+Despite the source comment preceding `SUB_AttackFinished()`, the function does not explicitly set `attack_finished` to zero on Nightmare difficulty. It leaves the existing value unchanged. The refire count, however, is reset on every call. We examine the use of this count in *The Grunt: Shooting at the Player*.
+
 ## Leaving the Standing or Walking Sequence
 
 When `ai_stand()` or `ai_walk()` successfully acquires an enemy through `FindTarget()`, the call to `HuntTarget()` replaces the default continuation established by the current state function with the running behavior entry point. The shared standing or walking function then returns without performing its remaining logic. The monster need not complete its current behavior sequence before switching to running, and its selected animation frame remains unchanged until a subsequent operation selects another frame.

@@ -377,17 +377,7 @@ There is no ordinary death behavior sequence or additional gibbing threshold. Th
 
 The preceding traces assume the Zombie's scheduled continuation is not replaced by another mechanism. Two interactions with shared damage processing qualify this description.
 
-On Nightmare difficulty (`skill == 3`), `T_Damage()` assigns a new pain deadline after invoking the registered pain callback. From `combat.qc`:
-
-```c
-	if (self.th_pain)
-	{
-		self.th_pain (attacker, take);
-	// nightmare mode monsters don't go into pain frames often
-		if (skill == 3)
-			self.pain_finished = time + 5;
-	}
-```
+As examined in *Taking Damage and Feeling Pain*, `T_Damage()` establishes a five-second pain deadline on Nightmare difficulty after invoking the registered pain callback, even when that callback returns without initiating a pain behavior sequence.
 
 The five-second deadline replaces any three-second deadline established by `zombie_pain()`. It is also established when the pain callback returns without starting a new behavior. Thus, on Nightmare, an ordinary hit can establish a deadline without another hit arriving during ordinary pain. Even damage below 9 can establish it. A subsequent qualifying hit when `inpain` is 0 may therefore cause knockdown under different conditions than on other difficulties. The `FIXME` comment in `zombie.qc` acknowledges the interaction. We consider other difficulty-dependent behavior in *Difficulty, Infighting and Emergent Behaviour*.
 

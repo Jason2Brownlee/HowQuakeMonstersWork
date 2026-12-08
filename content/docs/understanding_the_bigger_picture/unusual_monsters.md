@@ -145,6 +145,8 @@ The nominal uninterrupted duration is 1.6 seconds, from the entry function to th
 
 The source also contains a `hknight_char_b*` sequence and `CheckContinueCharge()`. There is no entry into that sequence from the active charge or the registered behaviors in this source. The active charge is the finite A sequence described here.
 
+> **🔴 EDITORIAL — SOURCE:** Verify all references to hknight_char_b1() and the remaining B charge state functions in the v1.01 source. Establish whether CheckContinueCharge() has any ordinary execution path before describing its difficulty-dependent effect as observable monster behavior.
+
 ### Launching Magical Projectiles
 
 The missile behavior callback references `hknight_magicc1()`. The first five state functions call `ai_face()`; the remaining six call `hknight_shot()` with successive offsets. The firing states in `hknight.qc` are:
@@ -244,25 +246,11 @@ There is no `ai_swim()` function. The Rotfish uses the familiar shared monster A
 
 ### Moving Underwater
 
-The `movetogoal()` built-in function ultimately uses `SV_movestep()` in the GPL engine's `WinQuake/sv_move.c`. As described in *Running and Chasing*, ordinary grounded movement searches for a supported position. The branch selected by `FL_SWIM` or `FL_FLY` instead attempts movement directly, without the ordinary stair-stepping and floor-support checks.
+Swimming monsters use the same branch of `SV_movestep()` as flying monsters, examined in *The Scrag: Flying and Strafing*.
 
-When the entity has an enemy other than `world`, the first attempt includes a vertical adjustment determined by the difference between their origin heights. The following is an excerpt from that branch:
+The Rotfish can therefore adjust its vertical position relative to its enemy during an ordinary movement step, without requiring a separate calculation in its monster-specific code.
 
-```c
-				dz = ent->v.origin[2] - PROG_TO_EDICT(ent->v.enemy)->v.origin[2];
-				if (dz > 40)
-					neworg[2] -= 8;
-				if (dz < 30)
-					neworg[2] += 8;
-```
-
-If the monster is more than 40 units above its enemy, the proposed destination is lowered by 8 units. If it is less than 30 units above its enemy, the destination is raised by 8 units. Between those thresholds there is no adjustment. The calculation uses the enemy rather than the movement goal; a patrol point alone does not enable this vertical adjustment.
-
-![Side-view diagrams of three alternative fish positions relative to the enemy origin, showing descent, no vertical adjustment and ascent.](figures/rotfish-vertical-movement.svg)
-
-*Figure: Vertical adjustments in the first proposed movement step. Each panel represents an alternative starting position relative to the enemy's origin. The horizontal movement request and the 8-unit vertical adjustment are illustrative; accepted displacement depends on the collision query.*
-
-`SV_movestep()` tests the proposed displacement using the entity's bounding box. If the first trace is obstructed and an enemy is present, it attempts the same movement without the vertical adjustment. A successful trace is subject to an additional check for swimming monsters:
+The engine imposes an additional restriction when accepting a movement step for an entity with `FL_SWIM` set:
 
 ```c
 				if ( ((int)ent->v.flags & FL_SWIM) && SV_PointContents(trace.endpos) == CONTENTS_EMPTY )
@@ -341,15 +329,15 @@ The engine now moves the monster using its bouncing physics rather than ordinary
 
 ### Bouncing Through the World
 
-The GPL engine dispatches `MOVETYPE_BOUNCE` entities to `SV_Physics_Toss()` in `WinQuake/sv_phys.c`, the same physics function used for several projectile movement types. The function runs scheduled thinking, checks whether the entity is on ground, applies gravity where appropriate, and attempts movement based on velocity and engine frame time.
+The Spawn uses `MOVETYPE_BOUNCE`, the same movement type used by the Ogre's grenade.
 
-After a collision, it calls `ClipVelocity()` with a backoff of 1.5 for bouncing entities. For an ideal perpendicular collision this reverses the normal component of velocity at half its incident magnitude. The tangential component is retained, apart from the small-component clipping performed by the function. This allows the Spawn to rebound from floors and walls.
+Its movement is therefore governed by the bouncing physics implemented in `SV_Physics_Toss()`, examined in *The Ogre: Throwing a Grenade*. Gravity and collision responses are handled by the engine rather than by the Spawn's state functions.
+
+Unlike a grenade, the Spawn can repeatedly initiate new movement through its behavior functions. Even after it comes to rest, scheduled thinking allows another launch to restart its movement.
 
 ![Illustrative side-view trajectory showing a Spawn launching, bouncing off the floor, then rebounding from a wall.](figures/spawn-bouncing.svg)
 
 *Figure: Conceptual movement under bouncing physics. The trajectory is illustrative rather than simulated; scheduled launches, contact handling and additional collisions can change it.*
-
-For a collision plane with an upward normal component greater than 0.7, `SV_Physics_Toss()` stops a bouncing entity when the adjusted vertical velocity is less than 60 units per second. It sets `FL_ONGROUND` and zeros linear and angular velocity. Scheduled thinking still runs before the on-ground check on subsequent engine frames, so a new launch can restart movement.
 
 ### Responding to Contact
 

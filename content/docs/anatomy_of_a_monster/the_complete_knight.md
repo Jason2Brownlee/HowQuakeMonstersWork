@@ -236,43 +236,11 @@ Behavior is also interruptible. Events such as contact with a patrol point, acti
 
 These mechanisms cooperate without a centralized behavioral controller. Runtime state is distributed across entity fields, shared globals and the game world. The Knight's recognizable behaviors emerge from the repeated execution of state functions, decisions made by shared and monster-specific game logic, and responses to events.
 
-## What Would Another Melee Monster Require?
+## Beyond the Knight
 
-Our understanding of the Knight gives us a useful starting point for considering another ordinary walking melee monster.
+Many of the mechanisms we have examined are reusable across different types of monsters. Target acquisition, hunting, ordinary movement and damage processing need not be implemented separately for each monster.
 
-We would not necessarily need to implement target acquisition, general pursuit, damage processing or engine movement again. Much of that behavior is already available through shared monster AI and shared game logic.
-
-The monster-specific code would nevertheless need to establish the properties and behaviors that distinguish the new monster.
-
-| Component | What might differ from the Knight |
-|---|---|
-| Resources | Model, animation frames and sounds |
-| Physical properties | Bounding box, health and other entity properties |
-| Standing, walking and running | Behavior sequences and requested movement distances |
-| Melee attacks | Attack variants, movement, timing of damage attempts and damage calculation |
-| Pain response | Available sequences, selection conditions and pain deadline |
-| Death response | Death sequences, physical changes and effects |
-| Spawn function | Classname-specific setup and behavior callback registration |
-
-A new monster need not have the same number of state functions or the same attack variants. Its state functions can call appropriate shared helpers, or implement different operations when required.
-
-The following table identifies some of the operations that can potentially be reused by a conventional walking melee monster.
-
-| Shared operation | Representative functions |
-|---|---|
-| Two-phase initialization | `walkmonster_start()`, `walkmonster_start_go()` |
-| Standing and patrolling | `ai_stand()`, `ai_walk()` |
-| Enemy acquisition | `FindTarget()`, `FoundTarget()` |
-| Hunting | `HuntTarget()`, `ai_run()` |
-| Attack eligibility | `CheckAnyAttack()`, `CheckAttack()` |
-| Applicable melee helpers | `ai_charge()`, `ai_melee()`, `ai_melee_side()` |
-| Damage and death processing | `T_Damage()`, `Killed()` |
-
-There are also places where adding or customizing a monster may require changes to shared code. The Knight illustrates this directly. Its sight sound is selected by a classname test in `SightSound()`, and its special choice between standing and running attacks is reached through a classname test in `CheckAttack()`.
-
-A new monster using the generic melee branch may simply register its own `th_melee` callback, whereas one requiring a distinct selection policy may need additional logic. Registering a new monster's callbacks does not automatically supply all monster-specific decisions.
-
-This completes our study of the Knight and establishes a reference for the rest of the book. We can now investigate other monsters by identifying which of these mechanisms they reuse, which they extend, and which require a different approach. In the next part, we will concentrate on those differences rather than repeat the ordinary monster lifecycle.
+The next part of the book examines how other monsters reuse and extend these mechanisms. Rather than repeat the entire lifecycle, we will concentrate on the additional problems each monster solves and the code responsible for its distinctive behavior.
 
 ## Summary
 

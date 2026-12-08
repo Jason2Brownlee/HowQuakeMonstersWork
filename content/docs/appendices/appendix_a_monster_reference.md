@@ -181,8 +181,6 @@ void() monster_ogre_marksman =
 
 The entity receives the ordinary Ogre's callback assignments, but its classname remains `monster_ogre_marksman`. Consequently, `CheckAnyAttack()` selects the generic `CheckAttack()` rather than `OgreCheckAttack()` for this classname.
 
-> **🔴 EDITORIAL — SOURCE:** Examine the original map entity data to determine whether `monster_ogre_marksman` is instantiated in any base-game map.
-
 ### Crucified Zombie
 
 The `SPAWN_CRUCIFIED` spawn flag selects a variant of `monster_zombie`. The spawn function registers the ordinary Zombie's behavior callbacks, sets `movetype` to `MOVETYPE_NONE`, and invokes `zombie_cruc1()` instead of calling `walkmonster_start()`.

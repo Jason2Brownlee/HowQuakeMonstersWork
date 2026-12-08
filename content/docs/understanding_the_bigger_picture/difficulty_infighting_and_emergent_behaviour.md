@@ -87,20 +87,9 @@ There are no direct difficulty checks in `FindTarget()`, `visible()`, `infront()
 
 ### Attack Cooldowns
 
-The shared function `SUB_AttackFinished()` in `subs.qc` establishes an attack cooldown and resets the count used by the refire mechanism:
+The shared helper `SUB_AttackFinished()`, examined in *Waking Up and Hunting*, resets the refire count and establishes an attack cooldown outside Nightmare difficulty. On Nightmare it leaves any existing attack deadline unchanged.
 
-```c
-void(float normal) SUB_AttackFinished =
-{
-	self.cnt = 0;		// refire count for nightmare
-	if (skill != 3)
-		self.attack_finished = time + normal;
-};
-```
-
-Outside Nightmare, the function sets `attack_finished` to an absolute game-time value. On Nightmare it leaves the field unchanged. The distinction is important: although a comment preceding the function states that attack-finished times become zero, the function does not explicitly clear the field. In ordinary Nightmare initialization the field can remain at its initial zero value, but an existing deadline is not erased by this function.
-
-The callers supply different durations:
+The significance of this mechanism becomes apparent when we compare how different monsters use it.
 
 | Calling function | Purpose | Duration outside Nightmare (seconds) |
 |---|---|---:|
@@ -134,137 +123,54 @@ Outside Nightmare, the charge remains eligible to continue until the two-second 
 
 ### Refire
 
-Refire allows an attack behavior sequence to repeat without returning to ordinary attack selection. The implementation is shared between the Grunt and Enforcer. In `subs.qc`:
+Nightmare difficulty also permits selected attack behavior sequences to repeat without returning to ordinary attack selection.
 
-```c
-void (void() thinkst) SUB_CheckRefire =
-{
-	if (skill != 3)
-		return;
-	if (self.cnt == 1)
-		return;
-	if (!visible (self.enemy))
-		return;
-	self.cnt = 1;
-	self.think = thinkst;
-};
-```
-
-Only on Nightmare, with the refire count not already equal to one and the current enemy visible, does the function replace the scheduled continuation with `thinkst`. It leaves `nextthink` unchanged. The count prevents another refire until it is reset, normally by `SUB_AttackFinished()`.
+The implementation of `SUB_CheckRefire()` is examined in *The Grunt: Shooting at the Player*. Both the Grunt and the Enforcer use this shared function, but their attack behavior sequences differ in the number of firing operations they perform.
 
 | Monster | Refire check | Replacement continuation | Firing calls with successful refire |
 |---|---|---|---:|
 | Grunt | `army_atk7()` | `army_atk1()` | 2 instead of 1 |
 | Enforcer | `enf_atk14()` | `enf_atk1()` | 4 instead of 2 |
 
-These totals assume the original and repeated behavior sequences execute without interruption. Unlike ordinary attack selection, `SUB_CheckRefire()` does not explicitly test enemy health, range, attack-path clearance or an attack probability. Visibility is not equivalent to an unobstructed attack path. The additional shots may therefore miss or hit something other than the intended enemy.
+These totals assume that both the original and repeated behavior sequences execute without interruption.
 
-The distinction between refire and selecting another attack is important: a monster can benefit from both mechanisms on Nightmare. We trace the Grunt's scheduled continuations in *The Grunt: Shooting at the Player*.
+Together, the removal of ordinary attack cooldown assignments and the opportunity to refire can increase the frequency of attacks on Nightmare difficulty. These are separate mechanisms.
 
 ### Pain Deadlines
 
-The third shared difficulty mechanism occurs in `T_Damage()` in `combat.qc`, after nonfatal damage and any applicable change of enemy:
+On Nightmare difficulty, shared damage processing establishes a five-second pain deadline after each applicable invocation of a pain callback.
 
-```c
-	if (self.th_pain)
-	{
-		self.th_pain (attacker, take);
-	// nightmare mode monsters don't go into pain frames often
-		if (skill == 3)
-			self.pain_finished = time + 5;
-	}
-```
+As examined in *Taking Damage and Feeling Pain*, repeated damage can continually postpone the Knight's next eligible pain response. The monster continues to receive damage, but its behavior is less frequently interrupted by pain sequences.
 
-The pain callback executes before the Nightmare assignment. A monster can therefore initiate a pain behavior sequence on the first eligible hit. The subsequent assignment replaces whatever deadline the callback may have established. The condition is the presence of a pain callback, not an explicit `FL_MONSTER` check.
+The effect depends on how a particular monster uses `pain_finished`.
 
-Consider the Knight. Its `knight_pain()` callback returns if `pain_finished > time`; otherwise it initiates one of its pain behavior sequences and establishes a deadline one second in the future. On Nightmare, `T_Damage()` replaces that deadline with one five seconds in the future.
+| Monster | Effect of an Unexpired Pain Deadline |
+|---|---|
+| Knight | Suppresses the initiation of another pain behavior sequence. |
+| Shambler | Can suppress the pain behavior sequence after the pain sound has played. |
+| Zombie | Can cause a qualifying hit to initiate a knockdown. |
 
-The assignment occurs even when the pain callback returns without initiating a pain behavior sequence. Repeated nonfatal hits at intervals shorter than five seconds can continually postpone the deadline, preventing another ordinary Knight pain response for the duration of that series of hits.
+The Zombie is a particularly interesting exception. Nightmare's shared pain deadline can make it more susceptible to certain knockdowns rather than simply suppressing its pain behavior. We examine this interaction in *The Zombie: Falling Down and Getting Up*.
 
-![Two aligned timelines compare Knight pain deadlines for five nonfatal hits at half-second intervals. Normal deadlines last one second after an eligible response; Nightmare deadlines extend to five seconds after every hit.](figures/knight-pain-deadlines.svg)
-
-*Figure: Illustrative Knight pain deadlines under repeated damage. Time is relative to the first eligible hit; the initial pain deadline is assumed expired. Green markers indicate the initiation of a pain behavior sequence, and gray markers indicate damage without one. The Nightmare deadline is extended even when the callback returns early.*
-
-Damage still reduces health, can change the monster's enemy, and can kill it. What is suppressed is the initiation of particular pain behavior sequences. This reduces one source of interruption to an ongoing attack. The underlying damage and pain mechanisms are examined in *Taking Damage and Feeling Pain*.
-
-The effect depends on how a particular pain callback uses `pain_finished`. For example, `sham_pain()` plays a sound before checking the deadline. The Zombie uses the field differently still. In `zombie.qc`, one branch of `zombie_pain()` is:
-
-```c
-	if (self.pain_finished > time)
-	{
-// hit again, so drop down
-		self.inpain = 2;
-		zombie_paine1 ();
-		return;
-	}
-```
-
-Here an unexpired deadline causes a knockdown rather than suppressing a pain behavior sequence. To reach the branch, the Zombie must have received damage of at least 9 but less than 25 and have `inpain` equal to zero. On Nightmare, even an earlier hit below the threshold of 9 can establish the shared five-second deadline, making a subsequent qualifying hit cause a knockdown. A comment preceding `zombie_pain()` explicitly notes its interaction with the Nightmare mechanism.
-
-See *The Zombie: Falling Down and Getting Up* for the complete response to damage.
-
-> **🔴 EDITORIAL — EXPERIMENT:** Give a standing Zombie a nonfatal hit below 9 damage, followed by a hit between 9 and 24 damage within five seconds. Compare Hard and Nightmare with the initial pain deadline expired and `inpain` equal to zero. Log the damage received, `inpain`, and `pain_finished`.
+Nightmare therefore changes a shared timing mechanism, but its consequences depend on the monster-specific pain implementation.
 
 ### Monster-Specific Changes
 
-The remaining difficulty checks modify particular attacks or encounters.
+In addition to the shared mechanisms described above, a small number of monsters implement their own difficulty-dependent behavior.
 
-The Shambler's lightning behavior sequence invokes `CastLightning()` from `sham_magic6()`, `sham_magic9()` and `sham_magic10()`. The following state function in `shambler.qc` adds a fourth invocation on Nightmare:
+| Monster | Difficulty | Effect |
+|---|---|---|
+| Shambler | Nightmare | Four lightning discharges instead of three. |
+| Vore | Nightmare | Homing projectile speed increases from 250 to 350 units per second. |
+| Chthon | Hard and Nightmare | Projectile aiming incorporates the enemy's horizontal velocity. |
+| Chthon | Easy | Requires one qualifying lightning strike rather than three. |
 
-```c
-void() sham_magic11    =[      $magic11,      sham_magic12   ]
-{
-if (skill == 3)
-	CastLightning();
-};
-```
+The implementations are examined in *The Shambler: Claws and Lightning*, *The Vore: Homing Projectiles*, and *Boss Monsters*.
 
-Each invocation passes a damage value of 10 to `LightningDamage()`. The nominal damage to a single recipient successfully hit by each invocation increases from 30 to 40, before applicable adjustments by damage processing. No additional state function or animation frame is introduced. See *The Shambler: Claws and Lightning* for the damage traces.
+These changes affect particular attacks and encounters rather than establishing a general mechanism for scaling monster intelligence.
 
-The Vore's projectile changes speed on Nightmare. In `ShalHome()` in `shalrath.qc`, where `self` represents the projectile:
+Ordinary monster health, movement distances, perception rules and attack-selection probabilities are not generally scaled by difficulty. Most of the runtime differences arise from attack eligibility, refire, pain deadlines and the particular monster-specific changes summarized above.
 
-```c
-	if (skill == 3)
-		self.velocity = dir * 350;
-	else
-		self.velocity = dir * 250;
-	self.nextthink = time + 0.2;
-	self.think = ShalHome;
-```
-
-The speed established by a homing update is 250 units per second outside Nightmare and 350 on Nightmare, an increase of 40 percent. The initial launch speed of 400 units per second and the scheduled interval of 0.2 seconds between subsequent homing updates are unchanged. See *The Vore: Homing Projectiles*.
-
-Chthon has two difficulty checks in `boss.qc`. In `boss_missile()`, the destination of a projectile is calculated differently on Hard and Nightmare:
-
-```c
-// lead the player on hard mode
-	if (skill > 1)
-	{
-		t = vlen(self.enemy.origin - org) / 300;
-		vec = self.enemy.velocity;
-		vec_z = 0;
-		d = self.enemy.origin + t * vec;
-	}
-	else
-	{
-		d = self.enemy.origin;
-	}
-```
-
-The function estimates travel time from the distance to the enemy and the projectile speed of 300 units per second. It then offsets the destination using the enemy's horizontal velocity. On Easy and Normal it uses the enemy's current origin. The projectile speed itself is unchanged.
-
-Chthon's activation function, `boss_awake()`, also initializes `health` according to difficulty:
-
-```c
-	if (skill == 0)
-		self.health = 1;
-	else
-		self.health = 3;
-```
-
-As examined in *Boss Monsters*, `lightning_use()` decrements this field under the appropriate encounter conditions. One qualifying lightning strike is required on Easy and three on the remaining difficulty levels. This is not an ordinary monster health adjustment: Chthon is configured with `takedamage = DAMAGE_NO`.
-
-Difficulty therefore changes relatively little of the AI implementation. Ordinary monster health, movement distances, perception rules and attack-selection probabilities are not generally scaled by `skill`. The most substantial runtime changes are to attack eligibility, refire, pain deadlines and the particular attacks described above.
 
 ## Monster Infighting
 
@@ -296,39 +202,17 @@ The distinction between inflictor and attacker matters here. The grenade deliver
 
 ### Changing the Enemy
 
-Once `T_Damage()` has applied damage and handled the possibility of death, it changes the entity context so that `self` represents the damaged entity. In `combat.qc`, the following branch precedes the invocation of the pain callback:
+The enemy reassignment logic in `T_Damage()` was examined in *Taking Damage and Feeling Pain*.
 
-```c
-	if ( (self.flags & FL_MONSTER) && attacker != world)
-	{
-	// get mad unless of the same class (except for soldiers)
-		if (self != attacker && attacker != self.enemy)
-		{
-			if ( (self.classname != attacker.classname)
-			|| (self.classname == "monster_army" ) )
-			{
-				if (self.enemy.classname == "player")
-					self.oldenemy = self.enemy;
-				self.enemy = attacker;
-				FoundTarget ();
-			}
-		}
-	}
-```
+In this example, the Knight survives the explosion and the Ogre satisfies the conditions for becoming its new enemy. Because the Knight was previously hunting the player, the player is retained in `oldenemy`.
 
-The Knight must survive the damage to reach this branch. It must have `FL_MONSTER` set, and the attacker must be neither `world`, the Knight itself, nor its current enemy. The classname test must also permit the assignment.
-
-Because an Ogre and a Knight have different classnames, the Knight replaces its player enemy with the Ogre. It retains the player in `oldenemy`. No call to `FindTarget()` is necessary, nor does this branch test distance, line-of-sight visibility or the direction of the attacker. There is no random decision about whether to assign a new enemy once the conditions are met.
-
-The branch is more general than monster infighting: it does not require the attacker to have `FL_MONSTER` set.
-
-The assignment to `oldenemy` is conditional on the current enemy being a player. If a Shambler subsequently damages the Knight, the Knight can replace the Ogre with the Shambler while retaining the player as its previous enemy. The field is a single entity reference, not a history of opponents.
+The Knight now has the information necessary to pursue the Ogre using its ordinary monster AI. No separate infighting behavior or successful invocation of `FindTarget()` is required.
 
 ### Hunting the Attacker
 
-`T_Damage()` calls `FoundTarget()` immediately after assigning the new enemy. As described in *Waking Up and Hunting*, this function establishes a hostility deadline, calls `SightSound()`, and invokes `HuntTarget()`. Because the new enemy is not a player, `FoundTarget()` does not establish a new shared sight signal.
+The enemy reassignment causes `T_Damage()` to invoke `FoundTarget()`, initiating the hunting machinery examined in *Waking Up and Hunting*. Because the new enemy is not a player, no new shared sight signal is published.
 
-`HuntTarget()` assigns the Ogre as the Knight's movement goal, calculates the desired yaw toward it and schedules the Knight's running behavior callback for `time + 0.1`. It also invokes `SUB_AttackFinished(1)`, with the difficulty-dependent effect described earlier.
+The relevant changes to the Knight's entity fields are summarized below.
 
 | Knight entity field | Before the hit | After `HuntTarget()` |
 |---|---|---|
@@ -393,30 +277,11 @@ flowchart TB
 
 The monsters continue to use their ordinary attack-selection and damage mechanisms. There is no requirement that the Knight successfully reaches the Ogre or that either monster survives long enough for retaliation to become mutual.
 
-If the Knight eventually kills the Ogre, the Knight can recover its previous enemy. The opening branch of `ai_run()` in `ai.qc` performs this operation:
+If the Knight eventually kills the Ogre, it can resume hunting the player through the previous-enemy recovery mechanism in `ai_run()`, examined in *Running and Chasing*.
 
-```c
-	if (self.enemy.health <= 0)
-	{
-		self.enemy = world;
-	// FIXME: look all around for other targets
-		if (self.oldenemy.health > 0)
-		{
-			self.enemy = self.oldenemy;
-			HuntTarget ();
-		}
-		else
-		{
-			if (self.movetarget)
-				self.th_walk ();
-			else
-				self.th_stand ();
-			return;
-		}
-	}
-```
+This recovery occurs when the Knight subsequently executes its running logic, rather than at the instant the Ogre dies. The player must still be alive.
 
-Recovery occurs when the Knight subsequently executes its running logic, not at the instant the Ogre dies. If the player is alive, the Knight restores the player as its enemy and invokes `HuntTarget()`. This branch neither calls `FindTarget()` nor `FoundTarget()` and does not clear `oldenemy`. After `HuntTarget()` returns, the remainder of `ai_run()` can still execute and change the scheduled continuation. If no living previous enemy exists, the Knight invokes its walking or standing behavior callback instead. See *Running and Chasing* for the remaining running logic.
+From the player's perspective, the Knight has temporarily abandoned its pursuit to fight another monster before returning to its original opponent.
 
 The entire interaction can now be traced across the entities involved:
 

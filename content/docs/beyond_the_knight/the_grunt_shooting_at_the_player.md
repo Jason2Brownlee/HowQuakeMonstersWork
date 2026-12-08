@@ -433,24 +433,13 @@ The Grunt does not use the player's weapon-selection or ammunition-consumption f
 
 ### Establishing the Attack Cooldown
 
-After `SoldierCheckAttack()` invokes the missile behavior callback, it calls `SUB_AttackFinished(1 + random())`. The helper is defined in `subs.qc`:
+After invoking the missile behavior callback, `SoldierCheckAttack()` calls `SUB_AttackFinished(1 + random())`. As examined in *Waking Up and Hunting*, this shared helper resets the refire count and, outside Nightmare difficulty, establishes an attack cooldown.
 
-```c
-void(float normal) SUB_AttackFinished =
-{
-    self.cnt = 0;       // refire count for nightmare
-    if (skill != 3)
-        self.attack_finished = time + normal;
-};
-```
+For the Grunt, the interval is between one and two seconds. It begins when the attack is selected, rather than when the shot is fired or the shooting behavior sequence ends.
 
-It performs two distinct operations. It resets `cnt`, the entity field used to count refires, and on difficulty settings other than Nightmare (`skill != 3`), it assigns a future value to `attack_finished`. The argument supplied by the Grunt gives a normal interval of one to two seconds.
+When the Grunt returns to running after a nominal 0.9 seconds, the cooldown ordinarily still prevents another attack from being selected. Once it expires, the attack selector must still pass its other tests.
 
-The interval begins when the attack is selected, not when the shot is fired or when the behavior sequence ends. Consequently the cooldown overlaps the shooting behavior. When the Grunt returns to running after a nominal 0.9 seconds, the cooldown ordinarily still prevents another attack from being selected. Once it expires, the selector must still pass its other tests.
-
-The initial one-second cooldown established through `HuntTarget()` is described in *Waking Up and Hunting*.
-
-On Nightmare, `SUB_AttackFinished()` resets `cnt` but does not assign `attack_finished`. Despite the comment preceding the function stating that attack-finished times become zero, the code does not explicitly clear that field. An ordinary Grunt initialized and operated on Nightmare has no future attack cooldown imposed by these calls. The selector still checks the field, however, and the attack behavior sequence still consumes time.
+On Nightmare, this call does not establish a new cooldown, but the shooting behavior sequence still consumes time.
 
 ### Refiring on Nightmare
 

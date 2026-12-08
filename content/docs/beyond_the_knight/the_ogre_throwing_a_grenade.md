@@ -338,59 +338,15 @@ At exactly 80 units an entity may be returned by `findradius()` but receives no 
 
 ### Testing Whether Damage Can Reach an Entity
 
-An entity within the calculated damage distance may be separated from the grenade by a wall. Before applying damage, `T_RadiusDamage()` invokes `CanDamage(head, inflictor)`.
+Before applying radius damage, `T_RadiusDamage()` calls `CanDamage(head, inflictor)` to determine whether damage can reach the potential recipient.
 
-The shared function `CanDamage()` in `combat.qc` is also used by melee attacks. Here it determines whether there is a sufficiently unobstructed path from the explosion to a potential recipient:
+We examined the implementation of `CanDamage()` in *Swinging a Sword*. The same five-position obstruction test used by the Knight's running attack is used here to determine whether an explosion can damage an ordinary entity.
 
-```c
-float(entity targ, entity inflictor) CanDamage =
-{
-// bmodels need special checking because their origin is 0,0,0
-	if (targ.movetype == MOVETYPE_PUSH)
-	{
-		traceline(inflictor.origin, 0.5 * (targ.absmin + targ.absmax), TRUE, self);
-		if (trace_fraction == 1)
-			return TRUE;
-		if (trace_ent == targ)
-			return TRUE;
-		return FALSE;
-	}
+An important distinction is that the radius-damage calculation measures distance to the recipient's bounding-box center, whereas `CanDamage()` ordinarily traces toward its origin and positions offset from that origin.
 
-	traceline(inflictor.origin, targ.origin, TRUE, self);
-	if (trace_fraction == 1)
-		return TRUE;
-	traceline(inflictor.origin, targ.origin + '15 15 0', TRUE, self);
-	if (trace_fraction == 1)
-		return TRUE;
-	traceline(inflictor.origin, targ.origin + '-15 -15 0', TRUE, self);
-	if (trace_fraction == 1)
-		return TRUE;
-	traceline(inflictor.origin, targ.origin + '-15 15 0', TRUE, self);
-	if (trace_fraction == 1)
-		return TRUE;
-	traceline(inflictor.origin, targ.origin + '15 -15 0', TRUE, self);
-	if (trace_fraction == 1)
-		return TRUE;
+World geometry and solid brush-model entities can obstruct these traces, but an ordinary monster's bounding box does not shield another monster from the explosion.
 
-	return FALSE;
-};
-```
-
-For an ordinary entity, the function first traces from the inflictor's origin to the recipient's origin. If `trace_fraction` is 1, the trace reached its requested endpoint and the function returns `TRUE`.
-
-If that test fails, the function tries up to four additional line traces, toward positions offset from the recipient's origin by 15 units along both horizontal axes. These offsets are fixed; they are not calculated from the recipient's bounding box or rotated with its orientation. The first successful trace is sufficient to permit the calculated damage. If all five traces fail, the function returns `FALSE`.
-
-![Two overhead views of the five CanDamage sample positions: a partial wall leaves two possible traces clear, whereas a full wall obstructs all five.](figures/grenade-can-damage.svg)
-
-*Figure: Possible line traces performed by `CanDamage()` for an ordinary entity. Solid teal lines represent unobstructed traces; dashed rust lines terminate at obstructions. The dashed bounding box is illustrative. All five possible paths are shown for comparison; the actual function stops at the first successful trace.*
-
-Note that the damage calculation measures distance to the bounding-box center, whereas the ordinary obstruction test samples the recipient's origin and positions offset from it. These need not be the same positions.
-
-The third argument to `traceline()` is `TRUE`. In the GPL engine, `PF_traceline()` passes this value to `SV_Move()` as `MOVE_NOMONSTERS`. The engine checks world geometry but excludes linked entities whose solidity is not `SOLID_BSP` from ordinary movement clipping in this mode. Consequently, an ordinary monster's bounding box does not shield another monster from the explosion. World geometry and solid brush-model entities can obstruct the traces.
-
-The final argument to `traceline()` is `self`, which is the grenade in this invocation. This identifies the entity to exclude from the trace, rather than the recipient. The trace mode is different from the grenade's ordinary movement trace, which can collide with monster bounding boxes.
-
-For a recipient with `MOVETYPE_PUSH`, such as a moving brush-model entity, `CanDamage()` uses a separate branch. It traces to the midpoint of the entity's absolute bounding box extents rather than its origin. The test succeeds if the trace reaches that point or encounters the recipient itself. This accommodates brush-model entities for which the origin is not a useful position to test.
+In this invocation, the grenade is the inflictor and is also the entity identified by `self`.
 
 > **🔴 EDITORIAL — EXPERIMENT:** Compare explosion damage with a monster fully behind a wall, partially exposed around a corner, and behind another monster. Log the attempted traces and their results to confirm the examples.
 

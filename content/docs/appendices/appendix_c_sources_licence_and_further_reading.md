@@ -1,5 +1,5 @@
 ---
-title: "Appendix D. Sources, Licence and Further Reading"
+title: "Appendix C. Sources, Licence and Further Reading"
 weight: 70
 ---
 
