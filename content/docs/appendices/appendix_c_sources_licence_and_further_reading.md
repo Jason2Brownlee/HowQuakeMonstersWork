@@ -1,0 +1,63 @@
+---
+title: "Appendix D. Sources, Licence and Further Reading"
+weight: 70
+---
+
+# Appendix C. Sources, Licence and Further Reading
+
+This appendix lists the primary source code used in this book, historical archives for comparing releases, and resources for further study of QuakeC.
+
+## Primary Sources
+
+- [QuakeC v1.01 GPL Source](https://github.com/id-Software/Quake-Tools/tree/master/qcc/v101qc)\
+  `https://github.com/id-Software/Quake-Tools/tree/master/qcc/v101qc`
+
+  The original game code released under the GPL by id Software. This is the baseline implementation examined throughout the book.
+
+- [Quake GPL Engine Source](https://github.com/id-Software/Quake)\
+  `https://github.com/id-Software/Quake`
+
+  The engine implementation used to investigate QuakeC execution, thinking, movement, collision detection, and built-in functions.
+
+## Historical Sources
+
+- [Quake Rerelease QuakeC Source Code](https://github.com/id-Software/quake-rerelease-qc)\
+  `https://github.com/id-Software/quake-rerelease-qc`
+
+  The official game code for the 2021 rerelease, useful for examining subsequent changes to monster behavior.
+
+- [Quake Official Archive](https://github.com/Jason2Brownlee/QuakeOfficialArchive)\
+  `https://github.com/Jason2Brownlee/QuakeOfficialArchive`
+
+  A chronological archive of official Quake releases, updates, development tools, and accompanying documentation.
+
+- [QuakeC Releases](https://github.com/maddes-b/QuakeC-releases)\
+  `https://github.com/maddes-b/QuakeC-releases`
+
+  A historical collection of QuakeC releases organized in a Git repository, useful for comparing implementations across versions. Use the original-history branches for historical comparisons.
+
+## Further Reading
+
+- [QuakeC Manual](https://usdqc.github.io/quakec-resources/qcmanual.html)\
+  `https://usdqc.github.io/quakec-resources/qcmanual.html`
+
+  Historical documentation based on the work of Olivier Montanuy, covering the language, entity fields, globals, and built-in functions.
+
+- [QuakeC Resources](https://github.com/USDQC/quakec-resources)\
+  `https://github.com/USDQC/quakec-resources`
+
+  A community-maintained collection of QuakeC manuals and compiler documentation.
+
+Where documentation and implementation differ, the GPL source code is the primary reference for this book.
+
+## Licence
+
+The GPL QuakeC source and GPL engine source are copyright id Software and are distributed under the GNU General Public License (GPL). Their original copyright notices and applicable licence terms remain in effect for reproduced source code.
+
+The original manuscript and game assets are subject to separate rights. The GPL release of the source code does not extend to Quake's models, sounds, textures, maps, or other game data. Refer to the book's copyright page for the terms applicable to the manuscript and illustrations.
+
+The Free Software Foundation’s FAQ discusses the reproduction of GPL-covered code in documentation.
+
+- [GNU GPL FAQ: Source Code in Documentation](https://www.gnu.org/licenses/gpl-faq.html#SourceCodeInDocumentation)\
+  `https://www.gnu.org/licenses/gpl-faq.html#SourceCodeInDocumentation`
+
