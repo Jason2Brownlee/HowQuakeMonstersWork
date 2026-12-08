@@ -50,9 +50,9 @@ A QuakeC source archive contains the game logic, not a complete copy of Quake. T
 
 Throughout this book, we study the official GPL release of QuakeC version 1.01. It was distributed in the `q1tools_gpl.tgz` archive in May 2000 and subsequently published on GitHub in the [Quake Tools repository](https://github.com/id-Software/Quake-Tools)[^tools] in 2012.
 
-The game code is located in the `qcc/v101qc` directory[^qc]. This release provides a stable reference for examining an early implementation of the original game rather than a community-modified version. Changes between versions are examined separately in *The Evolution of Quake's Monsters*.
+The game code is located in the [`qcc/send/v101qc`](https://github.com/id-Software/Quake-Tools/tree/master/qcc/v101qc) directory[^qc]. This release provides a stable reference for examining an early implementation of the original game rather than a community-modified version. Changes between versions are examined separately in *The Evolution of Quake's Monsters*.
 
-The original GPL tools archive also contains the QuakeC compiler, QCC. We consult the compiler implementation where necessary to understand the relationship between the QuakeC source, the compiled game program and the engine.
+The original GPL tools archive also contains the QuakeC compiler, QCC. Its accompanying [documentation](https://github.com/id-Software/Quake-Tools/blob/master/qcc/readme.txt) describes the compiler and associated tools.[^qcc] We consult the compiler implementation where necessary to understand the relationship between the QuakeC source, the compiled game program, and the engine.
 
 The source code is copyright id Software and licensed under the GNU GPL version 2 or later[^gpl]. See the book's copyright and license information for details.
 
@@ -201,5 +201,5 @@ To understand a monster's behavior, we follow the implementation through its mon
 [^gpl]: GNU General Public License, version 2 — <https://www.gnu.org/licenses/old-licenses/gpl-2.0.html>.
 [^engine]: id Software, Quake engine source — <https://github.com/id-Software/Quake>.
 [^qcc]: John Carmack, QCC documentation (`qcc/readme.txt`) — <https://github.com/id-Software/Quake-Tools/blob/master/qcc/readme.txt>.
-[^map-sources]: John Romero, Quake Map Sources Released! - https://rome.ro/news/2016/2/14/quake-map-sources-released
+[^map-sources]: John Romero, *Quake Map Sources Released!*, October 11, 2006 — <https://rome.ro/news/2016/2/14/quake-map-sources-released>.
 

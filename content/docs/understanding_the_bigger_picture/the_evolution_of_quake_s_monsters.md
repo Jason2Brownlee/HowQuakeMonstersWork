@@ -13,11 +13,10 @@ We compare three releases of the QuakeC source, examining the shared monster AI 
 
 The original QuakeC source was publicly released on July 25, 1996, alongside the source for the QuakeC compiler. Updated game code followed in September and October. These three releases provide snapshots of the implementation over the first few months following the game's release.
 
-The release dates and filenames are documented in the [Quake Official Archive](https://github.com/Jason2Brownlee/QuakeOfficialArchive).[^archive] The v1.05 beta distribution included the updated game code alongside executable updates. The v1.06 date refers to the public release announcement; the update notes are dated October 1, and some archival records date the source archive to September 30.[^history][^notes][^releases]
+The release dates and filenames are documented in the [Quake Official Archive](https://github.com/Jason2Brownlee/QuakeOfficialArchive).^evolution-archive The v1.05 beta distribution included the updated game code alongside executable updates. The v1.06 date refers to the public release announcement; the update notes are dated October 1, and some archival records date the source archive to September 30.[^history][^notes][^releases]
 
 On May 9, 2000, id Software published the v1.01 QuakeC source under the GPL in `q1tools_gpl.tgz`. This is the origin of the baseline used throughout the book, not a fourth implementation in our comparison. See *The Source Code of Quake* for more on this release.
 
-<!-- Static figure alternative: ![The three 1996 QuakeC releases and separate GPL republication of v1.01 in 2000](figures/quakec-release-timeline.svg) -->
 
 ```mermaid
 flowchart TB
@@ -56,7 +55,7 @@ In the compared v1.05 beta snapshot, the corresponding directive uses a relative
 
 The contemporary QuakeC reference describes `$cd` as a model-generation directory directive. The directory change is not a change to a monster’s state functions or ordinary function bodies. The exact treatment of this directive by the original toolchain is outside the scope of this comparison.
 
-The historical comparison uses the source snapshots identified in the release references. Their original distribution archives have not been independently authenticated for this comparison. The [QuakeC Code Releases](https://github.com/maddes-b/QuakeC-releases) repository records archive hashes and provides normalized source snapshots, which are useful for comparison but do not substitute for a byte-for-byte check against the original distributions. The results below concern the compared source snapshots.
+The historical comparison uses the source snapshots identified in the release references. Their original distribution archives have not been independently authenticated for this comparison. The [QuakeC Code Releases](https://github.com/maddes-b/QuakeC-releases) repository records archive hashes and provides normalized source snapshots, which are useful for comparison but do not substitute for a byte-for-byte check against the original distributions[^releases]. The results below concern the compared source snapshots.
 
 ## The Stability of the Monster AI
 
@@ -216,7 +215,14 @@ The shared monster AI and the ordinary monster-specific implementations remain u
 
 The v1.01 source thus remains a useful foundation for studying the original monsters, including those in v1.06. The stability of the implementation, and the ability to correct an exceptional behavior using an existing callback, provide useful context for our synthesis in *How Quake Monsters Work*.
 
-[^archive]: [Quake Official Archive](https://github.com/Jason2Brownlee/QuakeOfficialArchive), https://github.com/Jason2Brownlee/QuakeOfficialArchive.
-[^history]: [History of Shareware Quake Releases](https://github.com/Jason2Brownlee/QuakeOfficialArchive/blob/main/research/history-shareware.md), https://github.com/Jason2Brownlee/QuakeOfficialArchive/blob/main/research/history-shareware.md.
-[^notes]: id Software, [Quake 1.06 Patch (`q101-106.txt`)](https://github.com/Jason2Brownlee/QuakeOfficialArchive/blob/main/bin/q101-106.txt), October 1, 1996. https://github.com/Jason2Brownlee/QuakeOfficialArchive/blob/main/bin/q101-106.txt.
-[^releases]: [QuakeC Code Releases](https://github.com/maddes-b/QuakeC-releases), historical release dates and archive hashes, https://github.com/maddes-b/QuakeC-releases.
+
+
+[^evolution-archive]: Quake Official Archive — <https://github.com/Jason2Brownlee/QuakeOfficialArchive>.
+
+[^history]: History of Shareware Quake Releases — <https://github.com/Jason2Brownlee/QuakeOfficialArchive/blob/main/research/history-shareware.md>.
+
+[^notes]: id Software, *Quake 1.06 Patch* (`q101-106.txt`), October 1, 1996 — <https://github.com/Jason2Brownlee/QuakeOfficialArchive/blob/main/bin/q101-106.txt>.
+
+[^releases]: QuakeC Code Releases, historical release dates and archive hashes — <https://github.com/maddes-b/QuakeC-releases>.
+
+

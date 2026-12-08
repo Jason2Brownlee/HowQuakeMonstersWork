@@ -166,8 +166,6 @@ The instruction obtains the entity identified by `self`, sets `nextthink`, chang
 
 The normal branch schedules execution 0.1 seconds in the future.[^fps-20]
 
-[^fps-20]: The engine source also contains an alternative compile-time `FPS_20` branch using 0.05 seconds. This chapter assumes the normal branch.
-
 An uninterrupted series of state functions retaining this schedule executes at a nominal rate of ten invocations per second. This does not mean that the engine renders ten frames per second, that physics runs at this rate, or even that every invocation selects a different model frame. It is the default interval established by a state function, and the game code can change it.
 
 ## Behavior Sequences
@@ -352,3 +350,8 @@ Behavior sequences and transitions can usefully be understood using a finite sta
 ## Summary
 
 Having established how the game code is organized, how monsters are represented, and how their functions execute, we are now ready to investigate the implementation of a complete monster. In the next part of the book, *Anatomy of a Monster*, we follow the Knight throughout its lifecycle, examining both its monster-specific code and the shared game logic that implements much of its behavior.
+
+
+[^fps-20]: The engine source also contains an alternative compile-time `FPS_20` branch using 0.05 seconds. This book assumes the normal branch.
+
+

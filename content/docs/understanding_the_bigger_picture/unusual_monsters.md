@@ -273,7 +273,7 @@ void() f_death21 =[      $death21,       f_death21       ] {self.solid = SOLID_N
 
 The nominal uninterrupted interval between the first and final death state functions is two seconds. Until the final function executes, the dying fish can continue to obstruct movement.
 
-Both the delayed change in solidity and the absence of gibbing were previously documented by the Quake modding community.[^fish-death]
+Both the delayed change in solidity and the absence of gibbing were [previously documented by the Quake modding community](https://www.quake-info-pool.net/q1/qcfix.htm).[^fish-death]
 
 ### Counting Swimming Monsters
 
@@ -304,7 +304,7 @@ The engine sends the current total and killed counts as `STAT_TOTALMONSTERS` and
 
 In the engine, `SV_SpawnServer()` in `sv_main.c` starts server time at 1.0 and runs two physics frames after loading map entities. With ordinary initial fields and a positive randomized think time, deferred swimming initialization is already due during the first of these frames. The second increment is therefore normally included in the total transmitted later by `Host_Spawn_f()`. For the illustrative one-Knight, one-Rotfish map, the expected client statistic after both are killed is two kills out of three, assuming both monsters completed startup and no other event changed the counters. This follows from the source, not from a recorded game session.
 
-This double counting is a known bug in the original game and was documented by the Quake modding community in the Quake Info Pool bug list for version 1.06.[^fish-count]
+This double counting is a known bug in the original game and was documented by the Quake modding community in the [Quake Info Pool bug list](https://www.quake-info-pool.net/q1/bugs.htm) for version 1.06.[^fish-count]
 
 ## The Spawn
 
@@ -563,5 +563,8 @@ These monsters reuse the same basic implementation while changing particular dec
 
 The distinctions arise from how ordinary functions, state functions, behavior callbacks, entity fields and engine services are combined, rather than from separate AI architectures. In *Boss Monsters*, we examine encounters whose implementations depend more heavily on activation, level logic and special death conditions.
 
-[^fish-death]: Maddes, [QuakeC Fixes](https://www.quake-info-pool.net/q1/qcfix.htm), section "Fish death fix."
-[^fish-count]: Maddes, [Quake Bugs & Suggestions](https://www.quake-info-pool.net/q1/bugs.htm), entry concerning fish being counted twice toward the total number of monsters. See also [Quake Map Bugs](https://www.quake-info-pool.net/q1/bugsmap.htm).
+
+[^fish-death]: Maddes, *QuakeC Fixes*, section "Fish death fix" — <https://www.quake-info-pool.net/q1/qcfix.htm>.
+
+[^fish-count]: Maddes, *Quake Bugs & Suggestions*, entry concerning fish being counted twice toward the total number of monsters — <https://www.quake-info-pool.net/q1/bugs.htm>. See also *Quake Map Bugs* — <https://www.quake-info-pool.net/q1/bugsmap.htm>.
+

@@ -411,7 +411,7 @@ The source does not establish an explicit requested movement distance for that c
 
 In the original QCC compiler, an empty argument list bypasses the parameter-count check and produces a zero-argument call without writing the first shared parameter slot. The engine nevertheless copies the number of parameters declared by the called QuakeC function into its local storage (`PR_EnterFunction()` in `pr_exec.c`). Consequently, `ai_charge()` receives whatever value remains in the first parameter slot from earlier execution. This is not a default argument of zero, and it need not equal the distance used by the preceding state function. Calls made by other entities or by shared game logic may have changed that slot. The movement distance is therefore not fixed by this state function.
 
-This omitted argument was previously identified by the Quake modding community and is documented in Maddes's Quake Info Pool bug list for version 1.06.[^omitted-argument] The historical explanation suggests that QCC supplies a zero argument. However, inspection of the original compiler and virtual machine indicates that the value is obtained from existing parameter storage rather than being explicitly initialized to zero.
+This omitted argument was previously identified by the Quake modding community and is documented in Maddes's [Quake Info Pool bug list](https://www.quake-info-pool.net/q1/bugs.htm) for version 1.06.[^omitted-argument] The historical explanation suggests that QCC supplies a zero argument. However, inspection of the original compiler and virtual machine indicates that the value is obtained from existing parameter storage rather than being explicitly initialized to zero.
 
 ## Summary
 
@@ -419,4 +419,8 @@ The Ogre separates attack selection from the initiation of an attack behavior se
 
 The two chainsaw behavior sequences illustrate how repeated movement requests and damage attempts implement a single attack. The missile branch uses the same shared mechanism to invoke `ogre_nail1()`. We follow that behavior sequence into `OgreFireGrenade()` in *The Ogre: Throwing a Grenade*.
 
-[^omitted-argument]: Maddes, [Quake Bugs & Suggestions](https://www.quake-info-pool.net/q1/bugs.htm), entry concerning missing function parameters, including the call to `ai_charge()` in `ogre.qc`.
+
+
+[^omitted-argument]: Maddes, *Quake Bugs & Suggestions*, entry concerning missing function parameters, including the call to `ai_charge()` in `ogre.qc` — <https://www.quake-info-pool.net/q1/bugs.htm>.
+
+

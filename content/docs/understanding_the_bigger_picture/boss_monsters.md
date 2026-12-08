@@ -25,7 +25,7 @@ The spawn function `monster_boss()` removes the entity in deathmatch and precach
 
 The monster is counted immediately, but the spawn function neither assigns its model nor schedules a think function. Instead, it registers `boss_awake()` as its use callback. Unlike the Knight's deferred initialization, described in *Creating and Starting a Monster*, further initialization depends on activation by another entity rather than a scheduled think time.
 
-In E1M7, Chthon is awakened when the player collects the episode's rune. The released map source contains an `item_sigil` entity whose `target` is `t4`, and a `monster_boss` entity whose `targetname` is `t4`.[^maps]
+In E1M7, Chthon is awakened when the player collects the episode's rune. The [released map source](https://rome.ro/news/2016/2/14/quake-map-sources-released) contains an `item_sigil` entity whose `target` is `t4`, and a `monster_boss` entity whose `targetname` is `t4`.[^maps]
 
 The rune's touch callback, `sigil_touch()` in `items.qc`, records the acquisition of the rune in `serverflags`, assigns the collecting player to the global variable `activator`, and invokes `SUB_UseTargets()`.
 
@@ -571,7 +571,7 @@ Although `monster_oldone()` increments `total_monsters`, it does not set `FL_MON
 
 The engine transmits the counters during client sign-on and increments the client’s killed-monster statistic on receipt of `svc_killedmonster`. The status bar and intermission statistic code read these client values. Shub-Niggurath’s death path sends no such kill notification, so it does not add a kill to the normal client statistic either. This does not imply that the ordinary monster-count display is visible during the special finale.
 
-This omission was previously reported by the Quake Done Quick Team and documented in the Quake Info Pool bug list. A community fix published in 1998 adds the monster counter increment and client notification to `finale_1()`, restoring the operations that are otherwise absent from the boss's death path.[^shub-count]
+This omission was previously reported by the Quake Done Quick Team and documented in the [Quake Info Pool bug list](https://www.quake-info-pool.net/q1/qcfix.htm). A community fix published in 1998 adds the monster counter increment and client notification to `finale_1()`, restoring the operations that are otherwise absent from the boss's death path.[^shub-count]
 
 ## Comparing the Boss Monsters
 
@@ -597,6 +597,7 @@ Quake's boss encounters derive much of their behavior from interactions between 
 Both encounters use the same entity fields, callbacks and scheduling mechanism examined in the ordinary monsters. Their distinctive behavior comes from how these mechanisms are combined with map-supplied relationships and shared game logic, rather than from more elaborate target acquisition, movement or attack-selection algorithms.
 
 
-[^maps]: John Romero, [Quake Map Sources Released!](https://rome.ro/news/2016/2/14/quake-map-sources-released). The archive released in October 2006 contains the original map sources.
+[^maps]: John Romero, *Quake Map Sources Released!*, October 11, 2006 — <https://rome.ro/news/2016/2/14/quake-map-sources-released>. The archive contains the map sources as of Quake v1.06. The map-derived relationships examined in this chapter have not been compared with the compiled BSP entity lumps or tested in the running game.
 
-[^shub-count]: Maddes, [Quake Bugs & Suggestions](https://www.quake-info-pool.net/q1/bugs.htm), and [QuakeC Fixes](https://www.quake-info-pool.net/q1/qcfix.htm), section "Shub kill count fix."
+[^shub-count]: Maddes, *Quake Bugs & Suggestions* — <https://www.quake-info-pool.net/q1/bugs.htm>. See also *QuakeC Fixes*, section "Shub kill count fix" — <https://www.quake-info-pool.net/q1/qcfix.htm>.
+

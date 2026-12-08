@@ -366,8 +366,10 @@ The argument `targetname` identifies the field to search, whereas `other.target`
 
 For a more comprehensive treatment of the language, see David “DarkGrue” Hesprich's [QuakeC Reference Manual](https://usdqc.github.io/quakec-resources/quakec.pdf), last revised February 4, 1998.[^quakec-reference] This contemporary third-party reference covers declarations, types, expressions, statements, functions, global variables, entities, and built-in functions. We will introduce the remaining features of QuakeC as they become relevant to the monster implementation.
 
-[^quakec-reference]: David “DarkGrue” Hesprich, *QuakeC Reference Manual*, February 4, 1998. <https://usdqc.github.io/quakec-resources/quakec.pdf>.
-
 ## Summary
 
 These language features allow shared game code to operate on individual monsters. In *Entities and the Game World*, we examine the fields used to represent monsters and other objects.
+
+
+[^quakec-reference]: David "DarkGrue" Hesprich, *QuakeC Reference Manual*, February 4, 1998 — <https://usdqc.github.io/quakec-resources/quakec.pdf>.
+

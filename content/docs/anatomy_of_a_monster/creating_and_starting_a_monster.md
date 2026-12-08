@@ -141,7 +141,7 @@ The function assigns `walkmonster_start_go` to `think` and adds a random offset 
 
 The scheduling calculation adds a random offset to the existing value of `nextthink`, rather than calculating an absolute deadline from the current value of `time`. Consequently, the resulting deadline depends on the previous contents of the field and can already be in the past. With an initially zero `nextthink`, a zero result from `random()` would leave thinking disabled.
 
-This scheduling pattern was identified as problematic in historical community bug reports, which proposed establishing think times relative to `time` instead.[^startup-timing]
+This scheduling pattern was identified as problematic in [historical community bug reports](https://www.quake-info-pool.net/q1/qcfix.htm), which proposed establishing think times relative to `time` instead.[^startup-timing]
 
 ### Why Initialization Is Deferred
 
@@ -475,4 +475,5 @@ A monster is initialized in two phases. Its spawn function configures an existin
 The invoked state functions establish the continuations that allow the monster to keep thinking. Its use callback provides a separate way to acquire an enemy and schedule a response. The behavior callbacks established during initialization provide the entry points for the standing and walking behaviors examined in the following chapters.
 
 
-[^startup-timing]: Maddes, [QuakeC Fixes](https://www.quake-info-pool.net/q1/qcfix.htm), section "Incorrect setting of nextthink fix," incorporating a fix attributed to Carl "Lord Sméagol" Lloyd-Parker.
+[^startup-timing]: Maddes, *QuakeC Fixes*, section "Incorrect setting of nextthink fix," incorporating a fix attributed to Carl "Lord Sméagol" Lloyd-Parker — <https://www.quake-info-pool.net/q1/qcfix.htm>.
+

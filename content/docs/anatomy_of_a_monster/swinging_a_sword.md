@@ -283,7 +283,7 @@ The next invocation of `ai_charge_side()` calculates the desired yaw, right vect
 
 ### Separating Facing From Movement
 
-Unlike `movetogoal()`, which attempts goal-directed movement, `walkmove()` accepts an explicit movement direction and requested movement distance. Its engine implementation is `PF_walkmove()` in [`WinQuake/pr_cmds.c`](https://github.com/id-Software/Quake/blob/master/WinQuake/pr_cmds.c).
+Unlike `movetogoal()`, which attempts goal-directed movement, `walkmove()` accepts an explicit movement direction and requested movement distance. Its engine implementation is `PF_walkmove()` in `WinQuake/pr_cmds.c`.
 
 ```c
 void PF_walkmove (void)
@@ -382,7 +382,7 @@ flowchart TD
 
 ## Checking Whether Damage Can Reach the Enemy
 
-The function `CanDamage()` is defined in [`combat.qc`](https://github.com/id-Software/Quake-Tools/blob/master/qcc/v101qc/combat.qc). It is shared game logic used by several forms of attack, including explosions. It takes two entity arguments, `targ` and `inflictor`. For the running attack, `CanDamage (self.enemy, self)` supplies the enemy as the intended recipient and the Knight as the inflictor.
+The function `CanDamage()` is defined in `combat.qc`. It is shared game logic used by several forms of attack, including explosions. It takes two entity arguments, `targ` and `inflictor`. For the running attack, `CanDamage (self.enemy, self)` supplies the enemy as the intended recipient and the Knight as the inflictor.
 
 The name can be misleading if interpreted as a complete test of whether an entity can receive damage. `CanDamage()` does not inspect the `takedamage` field. It performs a spatial test to determine whether damage can reach the intended recipient.
 
