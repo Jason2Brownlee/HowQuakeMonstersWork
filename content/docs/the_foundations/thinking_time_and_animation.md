@@ -336,7 +336,7 @@ The term *state* can refer to several different aspects of a monster. Quake does
 | Animation frame | `frame` | Currently selected model pose. |
 | Scheduled continuation | `think`, `nextthink` | Function scheduled for execution and its scheduled time. |
 | High-level behavior | Conceptual grouping | Activity such as standing, walking, or attacking. |
-| Attack mode | `attack_state` | Explicit value examined by applicable shared monster AI. |
+| Attack state | `attack_state` | Explicit value examined by applicable shared monster AI. |
 | Other runtime state | `health`, `enemy`, `origin`, `pausetime`, and other fields | Properties and conditions that influence execution. |
 
 A behavior callback such as `th_run` identifies a function that can initiate a behavior, not necessarily one that is currently active. Likewise, `think` identifies the scheduled function, not the function currently executing. Inside an immediate call chain, several state functions may execute before the next scheduled invocation.
