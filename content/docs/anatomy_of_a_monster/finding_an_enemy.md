@@ -370,7 +370,7 @@ The call to `makevectors()` supplies the monster's current orientation, represen
 
 Only `v_forward` is used here. It is a unit vector representing the forward direction associated with the monster's current orientation. This is different from the desired yaw, `self.ideal_yaw`, which specifies a direction toward which the monster may subsequently turn.
 
-The expression `targ.origin - self.origin` produces a displacement vector from the monster's origin to the candidate's origin. The `normalize()` built-in function converts a nonzero displacement vector into a unit vector pointing in the same direction. Normalization removes the distance component of the comparison: the vector now describes direction alone, whether the candidate is near or far. In the GPL engine source, normalizing the zero vector instead returns the zero vector.
+The expression `targ.origin - self.origin` produces a displacement vector from the monster's origin to the candidate's origin. The `normalize()` built-in function converts a nonzero displacement vector into a unit vector pointing in the same direction. Normalization removes the distance component of the comparison: the vector now describes direction alone, whether the candidate is near or far. In the engine source, normalizing the zero vector instead returns the zero vector.
 
 Notice that `infront()` uses the origins of the entities rather than their viewing positions. Although `range()`, `visible()` and `infront()` are all spatial tests, their geometric inputs are not identical.
 

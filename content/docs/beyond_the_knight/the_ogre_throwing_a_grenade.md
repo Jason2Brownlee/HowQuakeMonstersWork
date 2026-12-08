@@ -7,7 +7,7 @@ weight: 50
 
 An Ogre fires a grenade that travels through the air, bounces off surfaces, and explodes. The player can move away from it, and another monster can encounter it before it reaches the player.
 
-We examine how `OgreFireGrenade()` creates and configures a projectile entity, how engine physics and `OgreGrenadeTouch()` determine its movement and collision response, and how `OgreGrenadeExplode()` uses the shared functions `T_RadiusDamage()` and `CanDamage()` to damage nearby entities before the projectile is removed. The implementation examined is the GPL QuakeC v1.01 source and the original GPL engine's WinQuake implementation.
+We examine how `OgreFireGrenade()` creates and configures a projectile entity, how engine physics and `OgreGrenadeTouch()` determine its movement and collision response, and how `OgreGrenadeExplode()` uses the shared functions `T_RadiusDamage()` and `CanDamage()` to damage nearby entities before the projectile is removed.
 
 ## Firing a Projectile
 

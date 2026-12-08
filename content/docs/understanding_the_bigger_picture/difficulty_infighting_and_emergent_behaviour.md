@@ -7,7 +7,7 @@ weight: 50
 
 On Nightmare difficulty, a Grunt can fire its shotgun twice in quick succession, and a Shambler can deliver an additional burst of lightning. Monsters can also turn against one another. An Ogre's grenade may injure a Knight, causing the Knight to abandon the player and attack the Ogre instead. The surviving monster may eventually resume hunting the player.
 
-We examine how difficulty affects entity placement and the execution of monster behavior, how `T_Damage()` can change a monster's enemy, and how these mechanisms interact with target acquisition, movement, attacks and scheduled thinking to produce encounters that are not explicitly scripted as a whole. The implementation examined here is the GPL QuakeC v1.01 source, with a brief examination of the GPL engine source for map loading.
+We examine how difficulty affects entity placement and the execution of monster behavior, how `T_Damage()` can change a monster's enemy, and how these mechanisms interact with target acquisition, movement, attacks and scheduled thinking to produce encounters that are not explicitly scripted as a whole.
 
 ## How Difficulty Works
 
@@ -15,7 +15,7 @@ Quake distinguishes four difficulty levels, represented by the values 0 through 
 
 ### Map Entity Placement
 
-Map authors can specify which entities should be excluded at particular difficulty levels using the `spawnflags` entity field. The GPL engine source defines the relevant flags in `WinQuake/server.h`:
+Map authors can specify which entities should be excluded at particular difficulty levels using the `spawnflags` entity field. The engine source defines the relevant flags in `WinQuake/server.h`:
 
 ```c
 #define	SPAWNFLAG_NOT_EASY			256
@@ -69,7 +69,7 @@ Changing the console variable during play can influence subsequent decisions in 
 
 ## How Difficulty Changes Monster Behavior
 
-The direct difficulty checks affecting monsters in the GPL QuakeC source are listed below. Most occur only on Nightmare.
+The direct difficulty checks affecting monsters in the QuakeC source are listed below. Most occur only on Nightmare.
 
 | File | Function | Condition | Effect |
 |---|---|---|---|
@@ -81,7 +81,7 @@ The direct difficulty checks affecting monsters in the GPL QuakeC source are lis
 | `boss.qc` | `boss_missile()` | `skill > 1` | Aims ahead of the moving enemy. |
 | `boss.qc` | `boss_awake()` | `skill == 0` | Reduces the number of qualifying lightning strikes required. |
 
-*Table: All seven direct conditional checks of `skill` in the GPL QuakeC monster-related game logic. The declaration, assignment and console-variable setting operations are omitted.*
+*Table: All seven direct conditional checks of `skill` in the QuakeC monster-related game logic. The declaration, assignment and console-variable setting operations are omitted.*
 
 There are no direct difficulty checks in `FindTarget()`, `visible()`, `infront()`, `range()` or `ai_run()`, nor in the ordinary attack-selection probability calculations. These functions can nevertheless produce different results because the conditions under which they execute have changed.
 

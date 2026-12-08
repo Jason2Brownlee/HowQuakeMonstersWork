@@ -7,7 +7,7 @@ weight: 70
 
 A monster standing in a room may appear to be doing very little. Its model changes poses, it looks for an enemy, and it may suddenly begin walking or attacking. Other monsters perform their own activities at the same time. How does the game code arrange for all of this to happen?
 
-We examine how the engine invokes QuakeC functions, how entities schedule their own execution through `think` and `nextthink`, and how the special state-function syntax couples animation with game logic. The examples use the Grunt (`soldier.qc`) in the original QuakeC v1.01 source and the `WinQuake` implementation in the GPL engine source.
+We examine how the engine invokes QuakeC functions, how entities schedule their own execution through `think` and `nextthink`, and how the special state-function syntax couples animation with game logic. The examples use the Grunt (`soldier.qc`) in the original QuakeC v1.01 source and the `WinQuake` implementation in the engine source.
 
 ## Executing Game Code
 
@@ -166,7 +166,7 @@ The instruction obtains the entity identified by `self`, sets `nextthink`, chang
 
 The normal branch schedules execution 0.1 seconds in the future.[^fps-20]
 
-[^fps-20]: The GPL engine source also contains an alternative compile-time `FPS_20` branch using 0.05 seconds. This chapter assumes the normal branch.
+[^fps-20]: The engine source also contains an alternative compile-time `FPS_20` branch using 0.05 seconds. This chapter assumes the normal branch.
 
 An uninterrupted series of state functions retaining this schedule executes at a nominal rate of ten invocations per second. This does not mean that the engine renders ten frames per second, that physics runs at this rate, or even that every invocation selects a different model frame. It is the default interval established by a state function, and the game code can change it.
 

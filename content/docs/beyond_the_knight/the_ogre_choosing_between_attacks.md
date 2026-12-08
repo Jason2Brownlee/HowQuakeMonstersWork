@@ -160,7 +160,7 @@ float	AS_MELEE		= 3;float	AS_MISSILE		= 4;
 | `AS_MELEE` | A selected melee attack awaiting initiation |
 | `AS_MISSILE` | A selected missile attack awaiting initiation |
 
-The Ogre does not explicitly initialize `attack_state` to `AS_STRAIGHT`. The GPL engine source clears the QuakeC field storage of newly allocated entities in `ED_ClearEdict()` in `WinQuake/pr_edict.c`. An Ogre with an otherwise unassigned attack state therefore initially has zero in this field. Zero also permits the ordinary attack-selection and movement path through `ai_run()`.
+The Ogre does not explicitly initialize `attack_state` to `AS_STRAIGHT`. The engine source clears the QuakeC field storage of newly allocated entities in `ED_ClearEdict()` in `WinQuake/pr_edict.c`. An Ogre with an otherwise unassigned attack state therefore initially has zero in this field. Zero also permits the ordinary attack-selection and movement path through `ai_run()`.
 
 The field is not a complete representation of the Ogre's high-level behavior. In particular, `AS_MELEE` and `AS_MISSILE` identify an attack that has been selected, not an attack behavior sequence that is currently executing.
 

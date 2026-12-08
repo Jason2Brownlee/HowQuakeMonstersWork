@@ -150,7 +150,7 @@ The projectile pursues the position sampled at the most recent direction update,
 
 ## Movement Between Direction Updates
 
-`ShalHome()` changes the projectile's velocity but does not move it. As with the Ogre's grenade, movement is performed by `SV_Physics_Toss()` in the GPL engine source (`WinQuake/sv_phys.c`). Unlike the grenade, the projectile bypasses gravity because its movement type is `MOVETYPE_FLYMISSILE`. Between direction updates, the engine moves the projectile using its most recently assigned velocity.
+`ShalHome()` changes the projectile's velocity but does not move it. As with the Ogre's grenade, movement is performed by `SV_Physics_Toss()` in the engine source (`WinQuake/sv_phys.c`). Unlike the grenade, the projectile bypasses gravity because its movement type is `MOVETYPE_FLYMISSILE`. Between direction updates, the engine moves the projectile using its most recently assigned velocity.
 
 `SV_Physics_Toss()` invokes `SV_RunThink()` before attempting movement. On a frame in which `ShalHome()` executes, the new velocity is therefore available to the movement operation on that same frame. The engine does not wait until the next think time to move the projectile, nor does it necessarily split movement at the exact scheduled think time. If `ShalHome()` removes the projectile, movement is skipped.
 

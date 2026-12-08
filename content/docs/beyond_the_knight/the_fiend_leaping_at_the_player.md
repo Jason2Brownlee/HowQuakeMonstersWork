@@ -11,7 +11,7 @@ The implementation in `demon.qc` combines attack selection in `DemonCheckAttack(
 
 ## A Missile Attack Without a Projectile
 
-The Fiend is implemented as a walking monster with the classname `monster_demon1`. Its spawn function in the GPL QuakeC source (v1.01), `monster_demon1()`, establishes the familiar movement type and solidity:
+The Fiend is implemented as a walking monster with the classname `monster_demon1`. Its spawn function in the QuakeC source, `monster_demon1()`, establishes the familiar movement type and solidity:
 
 ```c
 self.solid = SOLID_SLIDEBOX;
@@ -222,7 +222,7 @@ During ordinary grounded movement, shared monster AI requests movement steps thr
 
 ### Stepping Physics
 
-In the GPL engine source, `WinQuake/sv_phys.c` contains `SV_Physics()`, which dispatches entities according to their movement type. Entities configured with `MOVETYPE_STEP` are processed by `SV_Physics_Step()`.
+In the engine source, `WinQuake/sv_phys.c` contains `SV_Physics()`, which dispatches entities according to their movement type. Entities configured with `MOVETYPE_STEP` are processed by `SV_Physics_Step()`.
 
 The standard Quake implementation (the non-`QUAKE2` branch) is:
 
@@ -372,7 +372,7 @@ The Fiend must be alive, the contacted entity must have a nonzero `takedamage` v
 
 The timing of the callback is significant. `SV_FlyMove()` invokes `SV_Impact()` before clipping velocity against the current collision plane. Consequently, the damage test examines the incoming velocity for this impact. Gravity and earlier collisions may already have modified that velocity; it is not necessarily the launch velocity.
 
-The speed threshold determines whether damage is attempted, not how much damage is inflicted. Once the threshold is exceeded, the expression `40 + 10*random()` produces base damage of 40–50 points, regardless of the actual speed. The GPL engine implementation of `random()` can return both zero and one.
+The speed threshold determines whether damage is attempted, not how much damage is inflicted. Once the threshold is exceeded, the expression `40 + 10*random()` produces base damage of 40–50 points, regardless of the actual speed. The engine implementation of `random()` can return both zero and one.
 
 In the call to `T_Damage()`, the Fiend is both the inflictor and the attacker. Unlike an Ogre's grenade, there is no separate projectile responsible for delivering damage. The existing shared damage-processing logic can also impart velocity to a player; it does not calculate a physical transfer of the Fiend's momentum.
 

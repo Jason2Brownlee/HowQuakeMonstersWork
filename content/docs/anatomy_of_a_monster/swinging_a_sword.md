@@ -271,7 +271,7 @@ heading = vectoyaw(dtemp - self.origin);
 walkmove(heading, 20);
 ```
 
-Subtracting the Knight's origin from `dtemp` gives the displacement toward the offset position. The `vectoyaw()` built-in function converts this displacement into a horizontal direction. In our example, the displacement is `(-30, 80, 0)`, corresponding to an angle of approximately 110.6 degrees measured from positive x toward positive y. The GPL engine's `PF_vectoyaw()` converts the calculated angle to an integer, giving a heading of 110 degrees in this example.
+Subtracting the Knight's origin from `dtemp` gives the displacement toward the offset position. The `vectoyaw()` built-in function converts this displacement into a horizontal direction. In our example, the displacement is `(-30, 80, 0)`, corresponding to an angle of approximately 110.6 degrees measured from positive x toward positive y. The engine's `PF_vectoyaw()` converts the calculated angle to an integer, giving a heading of 110 degrees in this example.
 
 ![Top-down vector geometry of the running attack](figures/running-attack-geometry.png)
 

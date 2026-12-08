@@ -77,7 +77,7 @@ The state functions in `knight.qc` are organized into groups that generally shar
 
 In addition to these 97 state functions, the file defines three ordinary functions: `monster_knight()` initializes the Knight, `knight_pain()` handles nonfatal damage and `knight_die()` handles death.
 
-The ten bowing state functions have no ordinary entry path in the version 1.01 game code and are excluded from our investigation.
+The ten bowing state functions have no ordinary entry path in the game code and are excluded from our investigation.
 
 ### Repeating and Non-Repeating Sequences
 

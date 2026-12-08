@@ -11,7 +11,7 @@ We examine how `ShamCheckAttack()` chooses between melee and missile behavior, h
 
 ## Choosing Between Claws and Lightning
 
-The Shambler is a walking monster implemented in `shambler.qc` in the GPL QuakeC source (v1.01). Its spawn function, `monster_shambler()`, establishes an initial health of 600 and registers two attack behavior callbacks. The following excerpt shows their assignments:
+The Shambler is a walking monster implemented in `shambler.qc` in the QuakeC source. Its spawn function, `monster_shambler()`, establishes an initial health of 600 and registers two attack behavior callbacks. The following excerpt shows their assignments:
 
 ```c
 	self.th_melee = sham_melee;
@@ -376,7 +376,7 @@ The initial line trace begins at `org` and requests an endpoint of `self.origin 
 
 *Figure: Geometry of the initial line trace before clipping against the game world. The dashed line extends the calculated direction from `org`; the solid blue line connects `org` to the actual requested endpoint. Entity outlines are illustrative.*
 
-The third argument to `traceline()` is `TRUE`. As implemented in `PF_traceline()` in `pr_cmds.c` and `SV_ClipToLinks()` in `world.c` of the GPL engine source, this excludes non-BSP entities from the collision query. Ordinary players and monsters therefore do not terminate this initial trace, but world geometry and solid brush entities can. The resulting `trace_endpos` is used for both the visual message and the subsequent damage function.
+The third argument to `traceline()` is `TRUE`. As implemented in `PF_traceline()` in `pr_cmds.c` and `SV_ClipToLinks()` in `world.c` of the engine source, this excludes non-BSP entities from the collision query. Ordinary players and monsters therefore do not terminate this initial trace, but world geometry and solid brush entities can. The resulting `trace_endpos` is used for both the visual message and the subsequent damage function.
 
 Contrast this with the line trace in `ShamCheckAttack()`. That earlier query uses viewing positions and includes ordinary solid entities. Its purpose is to establish a clear attack path before beginning the attack. The trace in `CastLightning()` defines a lightning segment at the time of discharge. It does not repeat the earlier range, water or enemy-hit tests.
 
@@ -384,7 +384,7 @@ Contrast this with the line trace in `ShamCheckAttack()`. That earlier query use
 
 The calls to `WriteByte()`, `WriteEntity()` and `WriteCoord()` construct a `TE_LIGHTNING1` temporary entity message. The message contains an entity identifier for the Shambler and the two endpoints of the lightning segment. `MSG_BROADCAST` places the message in the server's unreliable datagram for transmission to clients.
 
-Unlike the preparation effect created with `spawn()`, the lightning beam is not a separate server-side entity. The client constructs the visible effect from the message. A short examination of the GPL engine source explains why repeated discharges appear as continuous lightning.
+Unlike the preparation effect created with `spawn()`, the lightning beam is not a separate server-side entity. The client constructs the visible effect from the message. A short examination of the engine source explains why repeated discharges appear as continuous lightning.
 
 In `WinQuake/cl_tent.c`, `CL_ParseTEnt()` handles this message using the lightning bolt model:
 
@@ -478,7 +478,7 @@ The three traces are parallel, but their separation deserves closer examination.
 	f = f*16;
 ```
 
-The call to `normalize(f)` does not modify `f`. In the GPL engine source, `PF_normalize()` in `pr_cmds.c` calculates a new vector and copies it into the QuakeC return-value storage:
+The call to `normalize(f)` does not modify `f`. In the engine source, `PF_normalize()` in `pr_cmds.c` calculates a new vector and copies it into the QuakeC return-value storage:
 
 ```c
 	VectorCopy (newvalue, G_VECTOR(OFS_RETURN));

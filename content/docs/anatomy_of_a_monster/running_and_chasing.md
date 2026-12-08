@@ -436,7 +436,7 @@ The `movetogoal()` built-in function was introduced when we examined walking and
 void(float step) movetogoal				= #67;
 ```
 
-Built-in function number 67 maps to `SV_MoveToGoal()` in the engine's `WinQuake/sv_move.c`. We will follow the ordinary Quake compilation branch of the GPL engine source, rather than the conditional Quake II code or the QuakeWorld implementation.
+Built-in function number 67 maps to `SV_MoveToGoal()` in the engine's `WinQuake/sv_move.c`. We will follow the ordinary Quake compilation branch of the engine source, rather than the conditional Quake II code or the QuakeWorld implementation.
 
 The game code decides whether to request movement, which entity is the movement goal and how far movement is requested. The engine decides how to attempt that movement. We will examine only the parts of the engine needed to understand the behavior of the ordinary grounded Knight.
 

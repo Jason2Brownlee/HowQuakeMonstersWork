@@ -5,7 +5,7 @@ weight: 10
 
 # Appendix A. Monster Reference
 
-This appendix lists the 15 monster types implemented in the GPL QuakeC source. It identifies their classnames, source files, movement types, behavior callbacks, attack selectors, and distinguishing implementation mechanisms.
+This appendix lists the 15 monster types implemented in the QuakeC source. It identifies their classnames, source files, movement types, behavior callbacks, attack selectors, and distinguishing implementation mechanisms.
 
 The tables describe the ordinary initialization of each monster unless otherwise noted. A dash indicates that a callback is not registered or that a shared mechanism is not used. Function names identify behavior entry points or other functions, not necessarily individual state functions.
 
@@ -187,7 +187,7 @@ The `SPAWN_CRUCIFIED` spawn flag selects a variant of `monster_zombie`. The spaw
 
 ### Unimplemented Monsters
 
-The classnames `monster_dragon` and `monster_vomit` appear in `ai.qc` and `client.qc`, but neither has a corresponding spawn function in the GPL QuakeC source. They are not included in the monster inventory.
+The classnames `monster_dragon` and `monster_vomit` appear in `ai.qc` and `client.qc`, but neither has a corresponding spawn function in the QuakeC source. They are not included in the monster inventory.
 
 ## Summary
 

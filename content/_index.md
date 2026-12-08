@@ -24,8 +24,9 @@ Written by Jason Brownlee, December 2026.
 
 ### Resources
 
-* QuakeC Source Code v1.01 (gpl): [v101qc.zip](/v101qc.zip)
-* Quake Engine Source Code (gpl): [q1source.zip](/q1source.zip)
+* Quake Tools and QuakeC v1.01 Source Code (GPL): [q1tools_gpl.tgz](/q1tools_gpl.tgz)
+* Quake Engine Source Code (GPL): [q1source.zip](/q1source.zip)
+* Quake Map Source: [quake_map_source.zip](/quake_map_source.zip)
 
 ### Table of Contents
 

@@ -7,7 +7,7 @@ weight: 90
 
 A Knight runs toward its enemy and swings its sword. An Ogre alternates between pursuing its enemy, attacking with its chainsaw and throwing grenades. A Fiend can leave the ground and inflict damage through contact with another entity. Despite these differences, the monsters share much of the same implementation.
 
-The architecture of an ordinary Quake monster brings together monster-specific behavior callbacks and state functions, shared monster AI, shared game logic and the engine. This chapter examines how these parts cooperate, where runtime state resides, how decisions become actions, and how the resulting architecture supports the design of other monsters. The discussion concerns the GPL QuakeC v1.01 source and, where relevant, the WinQuake implementation in the GPL engine source. The unusual monsters and bosses illustrate departures from this architecture rather than defining it.
+The architecture of an ordinary Quake monster brings together monster-specific behavior callbacks and state functions, shared monster AI, shared game logic and the engine. This chapter examines how these parts cooperate, where runtime state resides, how decisions become actions, and how the resulting architecture supports the design of other monsters. The unusual monsters and bosses illustrate departures from this architecture rather than defining it.
 
 ## The Organization of Monster Code
 

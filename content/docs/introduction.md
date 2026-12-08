@@ -65,7 +65,9 @@ For example, we might begin by observing a Knight walking along a corridor. We c
 
 The visible behavior provides the question. The source code provides the explanation.
 
-The primary subject of our investigation is the original QuakeC game code, using id Software's GPL release of version 1.01 as our reference. Where necessary, we will also examine the corresponding mechanisms in the Quake engine, which provides the services upon which the game code depends.
+Throughout this book, we refer to the official GPL releases of QuakeC version 1.01 and the Quake engine source code, primarily the `WinQuake` implementation. Unless otherwise stated, all implementation details refer to these releases.
+
+We introduce both sources and explain how to obtain them in *The Source Code of Quake*. They are also listed in *Appendix C. Sources, License and Further Reading*.
 
 The early chapters introduce the programming language, the representation of entities, and the mechanisms through which game code is executed. These foundations provide the vocabulary and concepts needed to understand the monster implementation.
 

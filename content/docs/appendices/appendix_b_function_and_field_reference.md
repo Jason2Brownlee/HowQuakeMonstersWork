@@ -7,7 +7,7 @@ weight: 30
 
 This appendix provides a reference to the shared monster AI, other shared game logic, engine built-in functions, and runtime state examined in the book. Individual monster callbacks and behavior sequences belong to *Monster Reference* and the monster chapters.
 
-Source locations refer to the GPL QuakeC v1.01 source and the `WinQuake/` directory of the GPL engine source. Callers and field users are representative.
+Source locations refer to the QuakeC source and the engine source. Callers and field users are representative.
 
 ## Shared QuakeC Functions
 

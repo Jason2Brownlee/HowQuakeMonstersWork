@@ -7,7 +7,7 @@ weight: 90
 
 A Scrag can hover above the floor, descend toward a player and move sideways while facing them. It pauses to attack, launching two projectiles in succession, before resuming its movement. These activities require neither a separate flying AI nor a new engine scheduling mechanism.
 
-The GPL QuakeC v1.01 implementation in `wizard.qc` combines flying movement provided by the engine, strafing implemented by `ai_run_slide()`, and movement and attack decisions made by `WizardCheckAttack()` and `WizardAttackFinished()`. Its attack also demonstrates how `Wiz_StartFast()` and `Wiz_FastFire()` use additional entities to perform independently scheduled operations.
+The QuakeC implementation in `wizard.qc` combines flying movement provided by the engine, strafing implemented by `ai_run_slide()`, and movement and attack decisions made by `WizardCheckAttack()` and `WizardAttackFinished()`. Its attack also demonstrates how `Wiz_StartFast()` and `Wiz_FastFire()` use additional entities to perform independently scheduled operations.
 
 ## Creating a Flying Monster
 
@@ -21,7 +21,7 @@ The remaining initialization selects the standing or walking behavior using the 
 
 ### Remaining Above the Floor
 
-The `FL_FLY` flag affects both engine physics and movement steps. In the Quake implementation of `SV_Physics_Step()` in the GPL engine source (`WinQuake/sv_phys.c`, the non-`QUAKE2` branch), the freefall operations are guarded by the following condition:
+The `FL_FLY` flag affects both engine physics and movement steps. In the Quake implementation of `SV_Physics_Step()` in the engine source (`WinQuake/sv_phys.c`, the non-`QUAKE2` branch), the freefall operations are guarded by the following condition:
 
 ```c
 if ( ! ((int)ent->v.flags & (FL_ONGROUND | FL_FLY | FL_SWIM) ) )

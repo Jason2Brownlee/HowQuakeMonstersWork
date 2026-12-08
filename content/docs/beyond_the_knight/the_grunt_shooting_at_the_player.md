@@ -259,11 +259,11 @@ The choice of orientation is significant. The first statement, `makevectors(self
 
 The Grunt's ordinary behavior does not assign `v_angle`. For a Grunt whose `v_angle` remains zero, the horizontal offset of ten units is therefore along positive world X, regardless of the Grunt's current yaw. The right and up vectors used to perturb the pellet directions are likewise not necessarily aligned with the base direction.
 
-The calculated firing height is 19.8 units above the Grunt's origin, rather than the viewing height of 25 units. This follows from the nominal bounding-box height of 64 units and the one-unit expansion of the absolute bounds in the GPL engine's `SV_LinkEdict()` in `world.c`: the lower bound is 25 units below the origin, and 70% of 64 is 44.8.
+The calculated firing height is 19.8 units above the Grunt's origin, rather than the viewing height of 25 units. This follows from the nominal bounding-box height of 64 units and the one-unit expansion of the absolute bounds in the engine's `SV_LinkEdict()` in `world.c`: the lower bound is 25 units below the origin, and 70% of 64 is 44.8.
 
 ![Side view of the Grunt bounding box with its origin, viewing position, absolute lower bound and calculated firing origin, plus an overhead view showing the world X offset independent of the Grunt's yaw.](figures/grunt-firing-origin.svg)
 
-*Figure: The calculated firing origin for an ordinary Grunt with zero `v_angle` and the GPL engine's expanded absolute bounds. The bounding boxes are schematic; the field values and offsets are derived from the source.*
+*Figure: The calculated firing origin for an ordinary Grunt with zero `v_angle` and the engine's expanded absolute bounds. The bounding boxes are schematic; the field values and offsets are derived from the source.*
 
 These are consequences of the actual implementation of `FireBullets()`, which is shared with player weapons. They should not be taken as evidence that the developers intended a particular world-axis-dependent firing pattern.
 
@@ -278,7 +278,7 @@ float() crandom =
 };
 ```
 
-It transforms the result of `random()` into a value between -1 and 1 (inclusive in the GPL engine's `PF_random()` implementation). For the Grunt, the direction calculation is equivalent to
+It transforms the result of `random()` into a value between -1 and 1 (inclusive in the engine's `PF_random()` implementation). For the Grunt, the direction calculation is equivalent to
 
 $$
 D_i = D + 0.1r_iR + 0.1u_iU,
@@ -292,7 +292,7 @@ The offsets are vector components, not angles in degrees. The third component of
 
 The line trace requests a segment from `src` to `src + direction*2048`. A unit direction would give a segment of 2,048 game-world units, but the actual requested length varies because of the directional offsets. The `FALSE` argument allows collisions with intervening solid entities, and `self` identifies the firing entity to exclude from the query.
 
-The GPL engine implements the built-in through `PF_traceline()` in `pr_cmds.c`. It calls `SV_Move()` with zero-sized extents and returns the result through the shared trace globals. We examined those globals in *Finding an Enemy*. Here, `trace_fraction != 1.0` indicates that the trace encountered an obstruction before completing its requested segment, and `trace_ent` identifies the entity involved. The function invokes `TraceAttack(4, direction)` for such an impact.
+The engine implements the built-in through `PF_traceline()` in `pr_cmds.c`. It calls `SV_Move()` with zero-sized extents and returns the result through the shared trace globals. We examined those globals in *Finding an Enemy*. Here, `trace_fraction != 1.0` indicates that the trace encountered an obstruction before completing its requested segment, and `trace_ent` identifies the entity involved. The function invokes `TraceAttack(4, direction)` for such an impact.
 
 The attack selector tested a line between viewing positions before the shooting sequence began. The actual pellet traces start at a different position, follow individually perturbed directions and occur later. They can hit the enemy, another entity or a surface, or encounter no obstruction before the requested endpoint. The enemy need not be the entity that receives damage.
 

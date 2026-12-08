@@ -7,7 +7,7 @@ weight: 10
 
 A Death Knight alternates sword attacks with volleys of magical projectiles. A Rotfish pursues its enemy underwater, while a Spawn leaps and ricochets around a room before exploding on death. The Enforcer fires moving laser projectiles, and the Rottweiler attacks by biting and leaping.
 
-These monsters extend the familiar implementation of standing, walking, hunting and attacking in different ways. We examine the additional attack decisions in `hknight.qc`, swimming movement in `fish.qc` and the engine, bouncing movement in `tarbaby.qc`, laser projectiles in `enforcer.qc`, and leap recovery in `dog.qc`. The examples use the GPL QuakeC v1.01 source and, where necessary, the GPL WinQuake engine source.
+These monsters extend the familiar implementation of standing, walking, hunting and attacking in different ways. We examine the additional attack decisions in `hknight.qc`, swimming movement in `fish.qc` and the engine, bouncing movement in `tarbaby.qc`, laser projectiles in `enforcer.qc`, and leap recovery in `dog.qc`.
 
 ## The Death Knight
 
@@ -141,7 +141,7 @@ The nominal uninterrupted duration is 1.6 seconds, from the entry function to th
 
 The source also contains a `hknight_char_b*` sequence and `CheckContinueCharge()`. There is no entry into that sequence from the active charge or the registered behaviors in this source. The active charge is the finite A sequence described here.
 
-The six B charge state functions form a closed loop: `hknight_char_b6()` schedules `hknight_char_b1()`, and no function outside that sequence invokes or schedules any of its members. `CheckContinueCharge()` is called only from `hknight_char_b1()`. Neither the sequence nor its continuation test has an ordinary entry path in the supplied game code. The active A charge returns to running after its sixteenth state function regardless of the attack cooldown, unless another operation interrupts it.
+The six B charge state functions form a closed loop: `hknight_char_b6()` schedules `hknight_char_b1()`, and no function outside that sequence invokes or schedules any of its members. `CheckContinueCharge()` is called only from `hknight_char_b1()`. Neither the sequence nor its continuation test has an ordinary entry path in the game code. The active A charge returns to running after its sixteenth state function regardless of the attack cooldown, unless another operation interrupts it.
 
 ### Launching Magical Projectiles
 
@@ -188,7 +188,7 @@ void(float offset) hknight_shot =
 
 The initial yaw comes from `vectoangles(self.enemy.origin - self.origin)`. Adding `offset * 6` produces six yaw offsets of −12, −6, 0, +6, +12 and +18 degrees. This spread is asymmetric around the calculated aiming direction. The aiming direction is recalculated for each shot, so movement by either entity can change the overall spread.
 
-The launch position is the center of the Death Knight's bounding box plus 20 units along the calculated forward vector. The vertical component of the firing vector is then negated and perturbed by `(random() - 0.5)*0.1`. In the GPL engine, `PF_vectoangles()` in `pr_cmds.c` calculates pitch from the vertical displacement, while `AngleVectors()` in `mathlib.c` negates its sine when calculating the forward vector. The negation in `hknight_shot()` thus restores the vertical sign for ordinary aiming, before adding the random variation. It occurs after calculation of the launch position.
+The launch position is the center of the Death Knight's bounding box plus 20 units along the calculated forward vector. The vertical component of the firing vector is then negated and perturbed by `(random() - 0.5)*0.1`. In the engine, `PF_vectoangles()` in `pr_cmds.c` calculates pitch from the vertical displacement, while `AngleVectors()` in `mathlib.c` negates its sine when calculating the forward vector. The negation in `hknight_shot()` thus restores the vertical sign for ordinary aiming, before adding the random variation. It occurs after calculation of the launch position.
 
 ![Overhead geometry of six projectile rays with yaw offsets from minus twelve to plus eighteen degrees, beginning twenty units along their respective forward vectors.](figures/death-knight-spread.svg)
 
@@ -300,9 +300,9 @@ A Rotfish that completes initialization consequently contributes two increments 
 
 For a map containing one Knight and one Rotfish, with both fully initialized and subsequently killed, the two monsters contribute three to the total counter and two to the killed counter. The discrepancy is in the game code, not the swimming physics.
 
-The GPL engine sends the current total and killed counts as `STAT_TOTALMONSTERS` and `STAT_MONSTERS` during `Host_Spawn_f()` in `WinQuake/host_cmd.c`. The client also increments its killed count when processing `svc_killedmonster` in `cl_parse.c`. The displayed statistics therefore depend on the server values at sign-on and the subsequent messages received.
+The engine sends the current total and killed counts as `STAT_TOTALMONSTERS` and `STAT_MONSTERS` during `Host_Spawn_f()` in `WinQuake/host_cmd.c`. The client also increments its killed count when processing `svc_killedmonster` in `cl_parse.c`. The displayed statistics therefore depend on the server values at sign-on and the subsequent messages received.
 
-In the GPL engine, `SV_SpawnServer()` in `sv_main.c` starts server time at 1.0 and runs two physics frames after loading map entities. With ordinary initial fields and a positive randomized think time, deferred swimming initialization is already due during the first of these frames. The second increment is therefore normally included in the total transmitted later by `Host_Spawn_f()`. For the illustrative one-Knight, one-Rotfish map, the expected client statistic after both are killed is two kills out of three, assuming both monsters completed startup and no other event changed the counters. This follows from the source, not from a recorded game session.
+In the engine, `SV_SpawnServer()` in `sv_main.c` starts server time at 1.0 and runs two physics frames after loading map entities. With ordinary initial fields and a positive randomized think time, deferred swimming initialization is already due during the first of these frames. The second increment is therefore normally included in the total transmitted later by `Host_Spawn_f()`. For the illustrative one-Knight, one-Rotfish map, the expected client statistic after both are killed is two kills out of three, assuming both monsters completed startup and no other event changed the counters. This follows from the source, not from a recorded game session.
 
 This double counting is a known bug in the original game and was documented by the Quake modding community in the Quake Info Pool bug list for version 1.06.[^fish-count]
 
@@ -502,7 +502,7 @@ The launch position is 30 units forward, 8.5 units right and 16 units upward rel
 
 ### Flying Versus Missile Movement
 
-The laser uses `MOVETYPE_FLY`, rather than the `MOVETYPE_FLYMISSILE` assigned to an ordinary spike. Both are handled by `SV_Physics_Toss()` without gravity in the GPL engine. However, `SV_PushEntity()` selects `MOVE_MISSILE` for `MOVETYPE_FLYMISSILE` and `MOVE_NORMAL` for the solid laser.
+The laser uses `MOVETYPE_FLY`, rather than the `MOVETYPE_FLYMISSILE` assigned to an ordinary spike. Both are handled by `SV_Physics_Toss()` without gravity in the engine. However, `SV_PushEntity()` selects `MOVE_MISSILE` for `MOVETYPE_FLYMISSILE` and `MOVE_NORMAL` for the solid laser.
 
 In `WinQuake/world.c`, `SV_Move()` sets alternate collision extents for a missile query:
 

@@ -7,8 +7,6 @@ weight: 190
 
 This glossary defines terms used throughout the book to describe how monsters in the original Quake work. Some come from QuakeC and the game code; others are descriptive terms adopted in this book rather than explicit constructs in the implementation.
 
-Unless otherwise stated, implementation details refer to QuakeC version 1.01.
-
 ## Activator
 
 The entity identified as responsible for activating another entity. The global variable `activator` communicates this relationship when game code fires targets and invokes use callbacks. It need not identify the entity whose code directly invokes the callback.

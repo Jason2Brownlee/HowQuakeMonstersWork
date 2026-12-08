@@ -43,7 +43,7 @@ flowchart TD
     F -.-> G["boss_missile1()"]
 ```
 
-*Figure: Activation of Chthon in E1M7, reconstructed from the v1.06 map source and v1.01 QuakeC implementation. Solid arrows represent immediate calls and dashed arrows represent scheduled continuations.*
+*Figure: Activation of Chthon in E1M7, reconstructed from the map source and QuakeC implementation. Solid arrows represent immediate calls and dashed arrows represent scheduled continuations.*
 
 The `boss_awake()` function in `boss.qc` completes initialization. Its first statements establish the monster's physical properties, health and enemy:
 
@@ -400,7 +400,7 @@ One segment of this circuit passes through Shub-Niggurath's nominal bounding box
 | `t21` | `'-728 1816 136'` |
 | `monster_oldone` | `'-752 2032 80'` |
 
-The train functions position the entity at each route point's origin minus the train's minimum bounds. In the GPL engine, the default bounds assigned to alias models have minimum components of -16, producing an offset of `'16 16 16'` from the route coordinates.
+The train functions position the entity at each route point's origin minus the train's minimum bounds. In the engine, the default bounds assigned to alias models have minimum components of -16, producing an offset of `'16 16 16'` from the route coordinates.
 
 Taking this offset into account, the segment from `t20` to `t21` still passes through the monster's nominal bounding box in all three dimensions.
 
@@ -408,7 +408,7 @@ The route therefore supplies the spatial arrangement needed to defeat the boss. 
 
 ![Two overhead views comparing a teleport destination outside Shub-Niggurath's bounding box with one inside it, showing the size and position of the teledeath trigger.](figures/shub-telefrag-geometry.svg)
 
-*Figure: The same teleporter can place its temporary damage trigger outside or inside the monster's bounding box as the destination moves. The nominal horizontal bounds use the GPL QuakeC values; positions are illustrative, and vertical overlap is assumed. This is not a plan of END.*
+*Figure: The same teleporter can place its temporary damage trigger outside or inside the monster's bounding box as the destination moves. The nominal horizontal bounds use the QuakeC values; positions are illustrative, and vertical overlap is assumed. This is not a plan of END.*
 
 ### Killing Shub-Niggurath by Teleportation
 
@@ -447,9 +447,9 @@ This entity is a trigger, not a projectile. It does not travel toward the boss. 
 
 #### Detecting Contact
 
-The final assignment, `force_retouch = 2`, is important because the destination may already be occupied by a stationary entity. Merely creating the trigger does not immediately invoke its touch callback: the GPL engine's `PF_setorigin()` in `pr_cmds.c` relinks an entity with trigger contact testing disabled.
+The final assignment, `force_retouch = 2`, is important because the destination may already be occupied by a stationary entity. Merely creating the trigger does not immediately invoke its touch callback: the engine's `PF_setorigin()` in `pr_cmds.c` relinks an entity with trigger contact testing disabled.
 
-In the GPL engine source, `SV_Physics()` in `sv_phys.c` checks `force_retouch` while iterating through the entities:
+In the engine source, `SV_Physics()` in `sv_phys.c` checks `force_retouch` while iterating through the entities:
 
 ```c
 		if (pr_global_struct->force_retouch)
@@ -502,7 +502,7 @@ Shub-Niggurath's death callback initiates a sequence involving the monster, the 
 
 The first function, `finale_1()`, establishes an intermission and sets `intermission_exittime` to `time + 10000000`, effectively preventing normal exit. It locates an `info_intermission` entity, removes the `misc_teleporttrain`, and sends a `SVC_FINALE` message with an empty string to the clients.
 
-The function moves each player to the intermission position, establishes their viewing orientation, hides their model, and disables damage, solidity and movement. `PlayerPreThink()` in `client.qc` now invokes `IntermissionThink()` and returns; `PlayerPostThink()` returns because the view offset is zero. The client handles `svc_finale` in the GPL engine's `cl_parse.c` by entering its finale presentation mode and displaying the supplied string.
+The function moves each player to the intermission position, establishes their viewing orientation, hides their model, and disables damage, solidity and movement. `PlayerPreThink()` in `client.qc` now invokes `IntermissionThink()` and returns; `PlayerPostThink()` returns because the view offset is zero. The client handles `svc_finale` in the engine's `cl_parse.c` by entering its finale presentation mode and displaying the supplied string.
 
 At the end of `finale_1()`, the function creates a separate entity to schedule the next operation. The following statements are from `oldone.qc`:
 
@@ -569,7 +569,7 @@ The function sends another `SVC_FINALE` message, this time containing the conclu
 
 Although `monster_oldone()` increments `total_monsters`, it does not set `FL_MONSTER`. The shared `Killed()` function increments `killed_monsters` only for entities with this flag, and none of the four finale functions explicitly increments the counter. Consequently, in the traced death path with the normal initialization fields, Shub-Niggurath contributes to the total monster count without a corresponding kill increment. Chthon, by comparison, counts his own death explicitly in `boss_death10()`.
 
-The GPL engine transmits the counters during client sign-on and increments the client’s killed-monster statistic on receipt of `svc_killedmonster`. The status bar and intermission statistic code read these client values. Shub-Niggurath’s death path sends no such kill notification, so it does not add a kill to the normal client statistic either. This does not imply that the ordinary monster-count display is visible during the special finale.
+The engine transmits the counters during client sign-on and increments the client’s killed-monster statistic on receipt of `svc_killedmonster`. The status bar and intermission statistic code read these client values. Shub-Niggurath’s death path sends no such kill notification, so it does not add a kill to the normal client statistic either. This does not imply that the ordinary monster-count display is visible during the special finale.
 
 This omission was previously reported by the Quake Done Quick Team and documented in the Quake Info Pool bug list. A community fix published in 1998 adds the monster counter increment and client notification to `finale_1()`, restoring the operations that are otherwise absent from the boss's death path.[^shub-count]
 
@@ -597,6 +597,6 @@ Quake's boss encounters derive much of their behavior from interactions between 
 Both encounters use the same entity fields, callbacks and scheduling mechanism examined in the ordinary monsters. Their distinctive behavior comes from how these mechanisms are combined with map-supplied relationships and shared game logic, rather than from more elaborate target acquisition, movement or attack-selection algorithms.
 
 
-[^maps]: John Romero, [Quake Map Sources Released!](https://rome.ro/news/2016/2/14/quake-map-sources-released). The archive released in October 2006 contains the original map sources as of Quake v1.06. The game logic examined here is the GPL release of QuakeC v1.01, interpreted using the GPL engine source. The map-derived relationships have not been compared with the compiled BSP entity lumps or tested in the running game.
+[^maps]: John Romero, [Quake Map Sources Released!](https://rome.ro/news/2016/2/14/quake-map-sources-released). The archive released in October 2006 contains the original map sources.
 
 [^shub-count]: Maddes, [Quake Bugs & Suggestions](https://www.quake-info-pool.net/q1/bugs.htm), and [QuakeC Fixes](https://www.quake-info-pool.net/q1/qcfix.htm), section "Shub kill count fix."
