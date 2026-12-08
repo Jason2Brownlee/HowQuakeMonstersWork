@@ -92,10 +92,6 @@ The call to `setmodel()` assigns the precached Knight model to the entity, makin
 
 The vectors `'-16 -16 -24'` and `'16 16 40'` specify the minimum and maximum extents of an axis-aligned bounding box relative to the entity's origin. Subtracting the minimum from the maximum along each axis gives a bounding box measuring 32 × 32 × 64 Quake units. The origin is not at its geometric center: the box extends 24 units below it and 40 units above it.
 
-![Vertical and horizontal cross-sections of the Knight bounding box, showing minimum and maximum extents relative to origin and dimensions 32 by 32 by 64 units.](figures/knight-bounding-box.svg)
-
-*Figure: Orthogonal cross-sections of the Knight's axis-aligned bounding box relative to its origin. Both horizontal dimensions are 32 units and the height is 64 units. Dashed lines indicate coordinate axes; dimension lines have arrowheads at both ends.*
-
 The bounding box is used in movement and collision-related operations and is distinct from the visible model. Selecting a different animation frame does not, by itself, change the bounding box. We will examine monster movement in more detail in *Running and Chasing*.
 
 ### Assigning Initial Health
@@ -242,10 +238,6 @@ The remaining assignments establish common monster properties:
 The `angles` field is a vector containing pitch, yaw and roll. Multiplying two vectors in QuakeC calculates their dot product. The expression `self.angles * '0 1 0'` therefore calculates pitch × 0 + yaw × 1 + roll × 0, extracting the yaw component. Assigning this value to `ideal_yaw` makes the initial desired yaw match the current yaw without changing the entity's orientation.
 
 The view offset establishes a viewing position 25 units above the monster's origin. Shared monster AI uses `self.origin + self.view_ofs` when calculating the starting position of a visibility trace in `visible()` in `ai.qc`.
-
-![Vertical cross-section showing origin, viewing position 25 units above it, top 15 units above the viewing position, and bottom 49 units below it.](figures/knight-viewing-position.svg)
-
-*Figure: The Knight's viewing position is 25 units above its origin, 49 units above the bottom of its bounding box and 15 units below the top. The blue arrow represents `view_ofs`, not movement; the dashed line marks the vertical axis. It need not correspond exactly to the eyes represented in the model.*
 
 The `FL_MONSTER` flag allows shared game logic to recognize the entity as a monster independently of its classname. With these common properties established, the function proceeds to select the initial behavior.
 
