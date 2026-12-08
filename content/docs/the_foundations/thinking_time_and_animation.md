@@ -147,19 +147,19 @@ Importantly, the default continuation is established *before* the body executes.
 The special syntax is supported by a virtual machine instruction, `OP_STATE`. Its implementation in `PR_ExecuteProgram()` in `pr_exec.c` establishes the fields directly:
 
 ```c
-	case OP_STATE:
-		ed = PROG_TO_EDICT(pr_global_struct->self);
+case OP_STATE:
+	ed = PROG_TO_EDICT(pr_global_struct->self);
 #ifdef FPS_20
-		ed->v.nextthink = pr_global_struct->time + 0.05;
+	ed->v.nextthink = pr_global_struct->time + 0.05;
 #else
-		ed->v.nextthink = pr_global_struct->time + 0.1;
+	ed->v.nextthink = pr_global_struct->time + 0.1;
 #endif
-		if (a->_float != ed->v.frame)
-		{
-			ed->v.frame = a->_float;
-		}
-		ed->v.think = b->function;
-		break;
+	if (a->_float != ed->v.frame)
+	{
+		ed->v.frame = a->_float;
+	}
+	ed->v.think = b->function;
+	break;
 ```
 
 The instruction obtains the entity identified by `self`, sets `nextthink`, changes `frame` if necessary, and assigns the function reference to `think`. Execution then proceeds into the function body. The conceptual expansion above omits the redundant-assignment check for `frame`.
@@ -222,9 +222,9 @@ Suppose `army_stand3()` has just executed its state declaration. Its selected fr
 When `FindTarget()` successfully acquires an enemy, it calls `FoundTarget()`, which calls `HuntTarget()`. The following excerpt from `HuntTarget()` in `ai.qc` shows how the schedule is changed:
 
 ```c
-	self.think = self.th_run;
-	self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-	self.nextthink = time + 0.1;
+self.think = self.th_run;
+self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
+self.nextthink = time + 0.1;
 ```
 
 The Grunt's spawn function registers `army_run1` as its running behavior callback. Consequently, the assignment to `think` replaces the default continuation with `army_run1`. The assignment to `nextthink` establishes its execution time. Neither assignment invokes `army_run1()` or changes the selected animation frame.
@@ -254,11 +254,11 @@ We examine the enemy acquisition and hunting logic itself in *Finding an Enemy* 
 A different way of changing behavior is to call another state function during the current execution. In `ai_stand()` in `ai.qc`, the following branch can execute when `FindTarget()` has not succeeded:
 
 ```c
-	if (time > self.pausetime)
-	{
-		self.th_walk ();
-		return;
-	}
+if (time > self.pausetime)
+{
+	self.th_walk ();
+	return;
+}
 ```
 
 The Grunt's walking behavior callback, `th_walk`, references `army_walk1`. Its definition in `soldier.qc` is:
@@ -318,7 +318,7 @@ self.nextthink = time + 0.5;
 Conversely, `SUB_CheckRefire()` in `subs.qc` contains the following assignment, where `thinkst` is a function supplied as an argument:
 
 ```c
-	self.think = thinkst;
+self.think = thinkst;
 ```
 
 When the conditions for this assignment are met, the function replaces the scheduled function without changing `nextthink`. We examine refiring in *The Grunt: Shooting at the Player*.

@@ -109,17 +109,17 @@ Both sequences invoke `ai_run()`. The animation frames differ, as does the reque
 The field was introduced in *The Ogre: Choosing Between Attacks* as a means of retaining a selected attack while turning toward an enemy. For the Scrag, it also distinguishes ordinary goal-directed movement (`AS_STRAIGHT`) from strafing (`AS_SLIDING`). The relevant part of `ai_run()` in `ai.qc`, after pending attack handling, is:
 
 ```c
-	if (CheckAnyAttack ())
-		return;					// beginning an attack
+if (CheckAnyAttack ())
+	return;					// beginning an attack
 
-	if (self.attack_state == AS_SLIDING)
-	{
-		ai_run_slide ();
-		return;
-	}
+if (self.attack_state == AS_SLIDING)
+{
+	ai_run_slide ();
+	return;
+}
 
 // head straight in
-	movetogoal (dist);		// done in C code...
+movetogoal (dist);		// done in C code...
 ```
 
 The shared monster AI first considers selecting an attack. If `CheckAnyAttack()` returns false, it invokes `ai_run_slide()` when `attack_state` is `AS_SLIDING`. Otherwise it invokes `movetogoal()`.

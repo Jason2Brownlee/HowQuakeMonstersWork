@@ -100,10 +100,10 @@ The shared monster AI functions provide recurring opportunities to make decision
 Behavior callbacks connect these shared decisions with monster-specific implementations. Consider the following excerpt from `HuntTarget()` in `ai.qc`:
 
 ```c
-	self.goalentity = self.enemy;
-	self.think = self.th_run;
-	self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-	self.nextthink = time + 0.1;
+self.goalentity = self.enemy;
+self.think = self.th_run;
+self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
+self.nextthink = time + 0.1;
 ```
 
 The shared function establishes the enemy as the movement goal, sets the desired yaw and schedules the registered running behavior callback. It need not know which running sequence belongs to the monster. The corresponding spawn functions establish that information.

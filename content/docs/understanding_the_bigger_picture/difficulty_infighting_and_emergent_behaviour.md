@@ -27,14 +27,14 @@ Map authors can specify which entities should be excluded at particular difficul
 When a server starts a map, `SV_SpawnServer()` in `sv_main.c` rounds and clamps the difficulty to an integer between 0 and 3, stores it in `current_skill`, and updates the `skill` console variable. In `pr_edict.c`, `ED_LoadFromFile()` parses the map entities and, outside deathmatch, applies the following exclusion test before looking up and invoking their spawn functions:
 
 ```c
-		else if ((current_skill == 0 && ((int)ent->v.spawnflags & SPAWNFLAG_NOT_EASY))
-				|| (current_skill == 1 && ((int)ent->v.spawnflags & SPAWNFLAG_NOT_MEDIUM))
-				|| (current_skill >= 2 && ((int)ent->v.spawnflags & SPAWNFLAG_NOT_HARD)) )
-		{
-			ED_Free (ent);
-			inhibit++;
-			continue;
-		}
+else if ((current_skill == 0 && ((int)ent->v.spawnflags & SPAWNFLAG_NOT_EASY))
+		|| (current_skill == 1 && ((int)ent->v.spawnflags & SPAWNFLAG_NOT_MEDIUM))
+		|| (current_skill >= 2 && ((int)ent->v.spawnflags & SPAWNFLAG_NOT_HARD)) )
+{
+	ED_Free (ent);
+	inhibit++;
+	continue;
+}
 ```
 
 An excluded entity does not execute its spawn function. The flags specify when an entity should be absent, not when it should be present.
@@ -171,7 +171,7 @@ Several monster attacks can damage entities other than the intended enemy. A Gru
 Consider an Ogre and a Knight both hunting the player. The Ogre launches a grenade toward the player, but the explosion damages the Knight. In `OgreGrenadeExplode()` in `ogre.qc`, the following call applies radius damage:
 
 ```c
-	T_RadiusDamage (self, self.owner, 40, world);
+T_RadiusDamage (self, self.owner, 40, world);
 ```
 
 Here `self` is the grenade, while `self.owner` is the Ogre. For an ordinary Knight, `T_RadiusDamage()` calculates damage from the distance between the explosion and the center of the Knight's bounding box, checks that damage is positive, and calls `CanDamage()` before invoking `T_Damage()`.

@@ -95,18 +95,18 @@ float() FindTarget =
 The first decision in `FindTarget()` is whether to use the shared sight entity or obtain a player candidate from the `checkclient()` built-in function:
 
 ```c
-	if (sight_entity_time >= time - 0.1 && !(self.spawnflags & 3) )
-	{
-		client = sight_entity;
-		if (client.enemy == self.enemy)
-			return;
-	}
-	else
-	{
-		client = checkclient ();
-		if (!client)
-			return FALSE;	// current check entity isn't in PVS
-	}
+if (sight_entity_time >= time - 0.1 && !(self.spawnflags & 3) )
+{
+	client = sight_entity;
+	if (client.enemy == self.enemy)
+		return;
+}
+else
+{
+	client = checkclient ();
+	if (!client)
+		return FALSE;	// current check entity isn't in PVS
+}
 ```
 
 ### The Shared Sight Entity
@@ -151,11 +151,11 @@ The engine implementation of `checkclient()` is `PF_checkclient()` in `WinQuake/
 The engine does not search through the players separately for every monster. The beginning of `PF_checkclient()` after its local declarations shows when the shared candidate is refreshed:
 
 ```c
-	if (sv.time - sv.lastchecktime >= 0.1)
-	{
-		sv.lastcheck = PF_newcheckclient (sv.lastcheck);
-		sv.lastchecktime = sv.time;
-	}
+if (sv.time - sv.lastchecktime >= 0.1)
+{
+	sv.lastcheck = PF_newcheckclient (sv.lastcheck);
+	sv.lastchecktime = sv.time;
+}
 ```
 
 When at least 0.1 seconds have elapsed since the previous selection, the engine calls `PF_newcheckclient()` and records the current server time. Otherwise, it retains the existing candidate. The refresh occurs on a call to `checkclient()`, not through an independent timer.
@@ -215,9 +215,9 @@ Each guard explicitly returns `FALSE`. All three examine the candidate entity it
 The first geometric operation in `FindTarget()` is a call to `range()`:
 
 ```c
-	r = range (client);
-	if (r == RANGE_FAR)
-		return FALSE;
+r = range (client);
+if (r == RANGE_FAR)
+	return FALSE;
 ```
 
 The function `range()` is an ordinary QuakeC function defined earlier in `ai.qc`. Its complete implementation is:
@@ -399,16 +399,16 @@ However, this is not the monster's complete field of view. As we will now see, `
 The following portion of `FindTarget()` combines the geometric tests with a time-dependent condition:
 
 ```c
-	if (r == RANGE_NEAR)
-	{
-		if (client.show_hostile < time && !infront (client))
-			return FALSE;
-	}
-	else if (r == RANGE_MID)
-	{
-		if ( /* client.show_hostile < time || */ !infront (client))
-			return FALSE;
-	}
+if (r == RANGE_NEAR)
+{
+	if (client.show_hostile < time && !infront (client))
+		return FALSE;
+}
+else if (r == RANGE_MID)
+{
+	if ( /* client.show_hostile < time || */ !infront (client))
+		return FALSE;
+}
 ```
 
 At this point, the candidate has passed the eligibility, range and visibility checks. Whether it must also pass `infront()` depends on its range category and hostility deadline.
@@ -418,7 +418,7 @@ At this point, the candidate has passed the eligibility, range and visibility ch
 The candidate's `show_hostile` entity field is an absolute game-time value, which we call the *hostility deadline*. In `weapons.qc`, the player attack function `W_Attack()` establishes this deadline after checking that the player can use the weapon:
 
 ```c
-	self.show_hostile = time + 1;	// wake monsters up
+self.show_hostile = time + 1;	// wake monsters up
 ```
 
 Here, `self` represents the player. The assignment establishes a deadline one second in the future. In `FindTarget()`, the deadline is expired when `client.show_hostile < time`; equality is sufficient for the deadline to remain current. The player does not need to be attacking at the moment of detection.
@@ -454,20 +454,20 @@ If the candidate passes the preceding tests, `FindTarget()` reaches its final se
 //
 // got one
 //
-	self.enemy = client;
+self.enemy = client;
+if (self.enemy.classname != "player")
+{
+	self.enemy = self.enemy.enemy;
 	if (self.enemy.classname != "player")
 	{
-		self.enemy = self.enemy.enemy;
-		if (self.enemy.classname != "player")
-		{
-			self.enemy = world;
-			return FALSE;
-		}
+		self.enemy = world;
+		return FALSE;
 	}
+}
 
-	FoundTarget ();
+FoundTarget ();
 
-	return TRUE;
+return TRUE;
 ```
 
 ### Direct Enemy Acquisition

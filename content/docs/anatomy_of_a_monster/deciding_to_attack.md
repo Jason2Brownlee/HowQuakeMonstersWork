@@ -138,13 +138,13 @@ Why perform another line trace when the enemy has already passed the visibility 
 Recall the call to `traceline()` in `visible()` in `ai.qc`:
 
 ```c
-	traceline (spot1, spot2, TRUE, self);	// see through other monsters
+traceline (spot1, spot2, TRUE, self);	// see through other monsters
 ```
 
 Compare it with the call in `CheckAttack()`:
 
 ```c
-	traceline (spot1, spot2, FALSE, self);
+traceline (spot1, spot2, FALSE, self);
 ```
 
 The two calls use viewing positions as endpoints but differ in their third argument, named `nomonsters` in the declaration of the built-in function in `defs.qc`.
@@ -154,8 +154,8 @@ The engine implements the distinction. In `WinQuake/pr_cmds.c`, `PF_traceline()`
 In `WinQuake/world.c`, `SV_ClipToLinks()` contains the following condition when examining potentially obstructing solid entities:
 
 ```c
-		if (clip->type == MOVE_NOMONSTERS && touch->v.solid != SOLID_BSP)
-			continue;
+if (clip->type == MOVE_NOMONSTERS && touch->v.solid != SOLID_BSP)
+	continue;
 ```
 
 With `nomonsters` set to true, non-BSP solid entities are skipped. With it set to false, they can participate in the collision query, subject to the other collision rules. Both forms can be obstructed by world geometry and solid BSP entities.
@@ -235,46 +235,45 @@ The following listing is the remainder of `CheckAttack()`:
 
 ```c
 // missile attack
-	if (!self.th_missile)
-		return FALSE;
-
-	if (time < self.attack_finished)
-		return FALSE;
-
-	if (enemy_range == RANGE_FAR)
-		return FALSE;
-
-	if (enemy_range == RANGE_MELEE)
-	{
-		chance = 0.9;
-		self.attack_finished = 0;
-	}
-	else if (enemy_range == RANGE_NEAR)
-	{
-		if (self.th_melee)
-			chance = 0.2;
-		else
-			chance = 0.4;
-	}
-	else if (enemy_range == RANGE_MID)
-	{
-		if (self.th_melee)
-			chance = 0.05;
-		else
-			chance = 0.1;
-	}
-	else
-		chance = 0;
-
-	if (random () < chance)
-	{
-		self.th_missile ();
-		SUB_AttackFinished (2*random());
-		return TRUE;
-	}
-
+if (!self.th_missile)
 	return FALSE;
-};
+
+if (time < self.attack_finished)
+	return FALSE;
+
+if (enemy_range == RANGE_FAR)
+	return FALSE;
+
+if (enemy_range == RANGE_MELEE)
+{
+	chance = 0.9;
+	self.attack_finished = 0;
+}
+else if (enemy_range == RANGE_NEAR)
+{
+	if (self.th_melee)
+		chance = 0.2;
+	else
+		chance = 0.4;
+}
+else if (enemy_range == RANGE_MID)
+{
+	if (self.th_melee)
+		chance = 0.05;
+	else
+		chance = 0.1;
+}
+else
+	chance = 0;
+
+if (random () < chance)
+{
+	self.th_missile ();
+	SUB_AttackFinished (2*random());
+	return TRUE;
+}
+
+return FALSE;
 ```
 
 Three guards require a registered missile behavior callback, an expired attack cooldown (`time >= self.attack_finished`), and a range category other than `RANGE_FAR`. After these guards pass, the function assigns a probability threshold to `chance` based on `enemy_range` and, for the near and mid categories, the presence of a melee behavior callback.

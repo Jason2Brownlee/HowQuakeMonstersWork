@@ -14,8 +14,8 @@ We examine how `ShamCheckAttack()` chooses between melee and missile behavior, h
 The Shambler is a walking monster implemented in `shambler.qc` in the QuakeC source. Its spawn function, `monster_shambler()`, establishes an initial health of 600 and registers two attack behavior callbacks. The following excerpt shows their assignments:
 
 ```c
-	self.th_melee = sham_melee;
-	self.th_missile = sham_magic1;
+self.th_melee = sham_melee;
+self.th_missile = sham_magic1;
 ```
 
 The melee callback references an ordinary function that selects one of three behavior sequences. The missile callback references the first state function of the lightning behavior sequence.
@@ -23,8 +23,8 @@ The melee callback references an ordinary function that selects one of three beh
 When the Shambler is hunting, its running state functions invoke `ai_run()`. If no attack is pending and its enemy is visible, the shared `CheckAnyAttack()` function dispatches to `ShamCheckAttack()` through a classname check in `ai.qc`:
 
 ```c
-	if (self.classname == "monster_shambler")
-		return ShamCheckAttack ();
+if (self.classname == "monster_shambler")
+	return ShamCheckAttack ();
 ```
 
 The implementation of `ShamCheckAttack()` in `fight.qc` is similar to that of `OgreCheckAttack()`. It considers melee attacks before missile attacks, but imposes an additional distance restriction on lightning:
@@ -389,17 +389,17 @@ Unlike the preparation effect created with `spawn()`, the lightning beam is not 
 In `WinQuake/cl_tent.c`, `CL_ParseTEnt()` handles this message using the lightning bolt model:
 
 ```c
-	case TE_LIGHTNING1:				// lightning bolts
-		CL_ParseBeam (Mod_ForName("progs/bolt.mdl", true));
-		break;
+case TE_LIGHTNING1:				// lightning bolts
+	CL_ParseBeam (Mod_ForName("progs/bolt.mdl", true));
+	break;
 ```
 
 `CL_ParseBeam()` searches for an existing beam associated with the supplied entity identifier. When it finds one, it updates the beam's model, endpoints and expiration time. The following excerpt shows the timing and position updates:
 
 ```c
-			b->endtime = cl.time + 0.2;
-			VectorCopy (start, b->start);
-			VectorCopy (end, b->end);
+b->endtime = cl.time + 0.2;
+VectorCopy (start, b->start);
+VectorCopy (end, b->end);
 ```
 
 A new beam is also initialized with a lifetime of 0.2 seconds. While the beam remains active, `CL_UpdateTEnts()` constructs temporary client-side model segments along the line. Successive Shambler discharges occur nominally 0.1 seconds apart, so timely receipt of their messages can keep the visible beam active across multiple updates. The beam may remain visible briefly after the final damage attempt.
@@ -470,18 +470,18 @@ The function is not restricted to the Shambler's enemy. Another monster in a dam
 The three traces are parallel, but their separation deserves closer examination. The original code is not equivalent to calculating a perpendicular unit vector and multiplying it by 16:
 
 ```c
-	f = p2 - p1;
-	normalize (f);
-	f_x = 0 - f_y;
-	f_y = f_x;
-	f_z = 0;
-	f = f*16;
+f = p2 - p1;
+normalize (f);
+f_x = 0 - f_y;
+f_y = f_x;
+f_z = 0;
+f = f*16;
 ```
 
 The call to `normalize(f)` does not modify `f`. In the engine source, `PF_normalize()` in `pr_cmds.c` calculates a new vector and copies it into the QuakeC return-value storage:
 
 ```c
-	VectorCopy (newvalue, G_VECTOR(OFS_RETURN));
+VectorCopy (newvalue, G_VECTOR(OFS_RETURN));
 ```
 
 The return value is discarded in `LightningDamage()`. Furthermore, the assignments to `f_x` and `f_y` are sequential. The second assignment reads the newly assigned x component, not the original one.
@@ -535,10 +535,10 @@ The Shambler's initial health of 600 is not its only protection against damage. 
 The principal exception occurs in `T_RadiusDamage()` in `combat.qc`. After computing the damage appropriate to a candidate entity and checking `CanDamage()`, the function executes the following branch:
 
 ```c
-						if (head.classname == "monster_shambler")
-							T_Damage (head, inflictor, attacker, points*0.5);
-						else
-							T_Damage (head, inflictor, attacker, points);
+if (head.classname == "monster_shambler")
+	T_Damage (head, inflictor, attacker, points*0.5);
+else
+	T_Damage (head, inflictor, attacker, points);
 ```
 
 A Shambler receives half the calculated damage. The reduction does not alter the radius of the explosion or the obstruction tests. For example, if the radius damage calculation produces 80 points for an eligible Shambler, the requested damage supplied to `T_Damage()` is 40. The general radius damage mechanism is examined in *The Ogre: Throwing a Grenade*.
@@ -546,18 +546,18 @@ A Shambler receives half the calculated damage. The reduction does not alter the
 A rocket also attempts direct impact damage. The impacted entity is excluded from the subsequent radius damage call, so the resistance must be implemented separately in this path. The relevant excerpt from `T_MissileTouch()` in `weapons.qc` is:
 
 ```c
-	damg = 100 + random()*20;
+damg = 100 + random()*20;
 
-	if (other.health)
-	{
-		if (other.classname == "monster_shambler")
-			damg = damg * 0.5;	// mostly immune
-		T_Damage (other, self, self.owner, damg );
-	}
+if (other.health)
+{
+	if (other.classname == "monster_shambler")
+		damg = damg * 0.5;	// mostly immune
+	T_Damage (other, self, self.owner, damg );
+}
 
-	// don't do radius damage to the other, because all the damage
-	// was done in the impact
-	T_RadiusDamage (self, self.owner, 120, other);
+// don't do radius damage to the other, because all the damage
+// was done in the impact
+T_RadiusDamage (self, self.owner, 120, other);
 ```
 
 The nominal direct impact damage is 100–120, reduced to 50–60 if `other` is a Shambler and the direct damage branch executes. The subsequent call to `T_RadiusDamage()` excludes `other`. A Shambler struck directly does not receive both direct and radius damage from this rocket impact.

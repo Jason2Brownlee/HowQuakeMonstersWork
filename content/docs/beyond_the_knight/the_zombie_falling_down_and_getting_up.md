@@ -24,19 +24,19 @@ The Zombie uses the generic `CheckAttack()` function in `fight.qc`, examined in 
 The Zombie uses the same damage-processing function as other monsters. As examined in *Taking Damage and Feeling Pain*, `T_Damage()` in `combat.qc` calculates `take`, the damage remaining after applicable adjustments, rounded upward. If damage processing proceeds, it reduces the recipient's health and tests whether the damage is fatal:
 
 ```c
-	targ.health = targ.health - take;
+targ.health = targ.health - take;
 
-	if (targ.health <= 0)
-	{
-		Killed (targ, attacker);
-		return;
-	}
+if (targ.health <= 0)
+{
+	Killed (targ, attacker);
+	return;
+}
 ```
 
 If the monster survives, `T_Damage()` processes any applicable change of enemy and invokes the registered pain callback, with `self` representing the damaged monster. The first executable statement of `zombie_pain()` in `zombie.qc` is:
 
 ```c
-	self.health = 60;		// allways reset health
+self.health = 60;		// allways reset health
 ```
 
 Every invocation restores the Zombie's health to 60 before deciding whether to initiate a pain behavior. For example, a Zombie with 60 health that receives 20 points of effective damage temporarily has 40 health. Its pain callback immediately restores health to 60, regardless of whether it changes behavior.
@@ -246,8 +246,8 @@ Although `T_Damage()` does not test solidity, most attacks depend on collision-r
 This excludes the downed Zombie from ordinary hitscan traces and projectile collisions. It also excludes the Zombie from radius damage: `PF_findradius()` in `WinQuake/pr_cmds.c` contains the following test when examining entities:
 
 ```c
-		if (ent->v.solid == SOLID_NOT)
-			continue;
+if (ent->v.solid == SOLID_NOT)
+	continue;
 ```
 
 Consequently, `T_RadiusDamage()` cannot discover the downed Zombie using its ordinary `findradius()` search. It is not simply immune to damage. An attack that retains a direct enemy reference, such as a Shambler’s claw swipe or a Knight’s standing melee damage attempt, can invoke `T_Damage()` without first finding the enemy through a collision query. If the damage is applied, the usual health test still determines whether the Zombie dies. We return to the implications for knockdown recovery under *Interactions With Shared Game Logic*.

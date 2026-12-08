@@ -18,9 +18,9 @@ Chthon is the boss encountered at the end of the first episode, in E1M7. His imp
 The spawn function `monster_boss()` removes the entity in deathmatch and precaches its resources. It concludes with these statements in `boss.qc`:
 
 ```c
-	total_monsters = total_monsters + 1;
+total_monsters = total_monsters + 1;
 
-	self.use = boss_awake;
+self.use = boss_awake;
 ```
 
 The monster is counted immediately, but the spawn function neither assigns its model nor schedules a think function. Instead, it registers `boss_awake()` as its use callback. Unlike the Knight's deferred initialization, described in *Creating and Starting a Monster*, further initialization depends on activation by another entity rather than a scheduled think time.
@@ -48,19 +48,19 @@ flowchart TD
 The `boss_awake()` function in `boss.qc` completes initialization. Its first statements establish the monster's physical properties, health and enemy:
 
 ```c
-	self.solid = SOLID_SLIDEBOX;
-	self.movetype = MOVETYPE_STEP;
-	self.takedamage = DAMAGE_NO;
+self.solid = SOLID_SLIDEBOX;
+self.movetype = MOVETYPE_STEP;
+self.takedamage = DAMAGE_NO;
 
-	setmodel (self, "progs/boss.mdl");
-	setsize (self, '-128 -128 -24', '128 128 256');
+setmodel (self, "progs/boss.mdl");
+setsize (self, '-128 -128 -24', '128 128 256');
 
-	if (skill == 0)
-		self.health = 1;
-	else
-		self.health = 3;
+if (skill == 0)
+	self.health = 1;
+else
+	self.health = 3;
 
-	self.enemy = activator;
+self.enemy = activator;
 ```
 
 The assignment to `takedamage` prevents ordinary attacks from reducing Chthon's health. The values of one and three instead determine how many successful lightning events are required to kill him.
@@ -107,10 +107,10 @@ If the current enemy has nonpositive health, or a random test succeeds with prob
 The `boss_missile()` function calculates a launch position using vectors derived from the direction toward the enemy. The relevant statements in `boss.qc` are:
 
 ```c
-	offang = vectoangles (self.enemy.origin - self.origin);
-	makevectors (offang);
+offang = vectoangles (self.enemy.origin - self.origin);
+makevectors (offang);
 
-	org = self.origin + p_x*v_forward + p_y*v_right + p_z*'0 0 1';
+org = self.origin + p_x*v_forward + p_y*v_right + p_z*'0 0 1';
 ```
 
 The argument `p` is either `'100 100 200'` or `'100 -100 200'`. The two launches therefore use opposite lateral offsets. The forward and right vectors are derived from the enemy direction rather than Chthon's current yaw; the vertical offset of 200 units is along the world z-axis.
@@ -118,19 +118,19 @@ The argument `p` is either `'100 100 200'` or `'100 -100 200'`. The two launches
 The function also predicts the enemy's movement on hard and nightmare difficulty:
 
 ```c
-	if (skill > 1)
-	{
-		t = vlen(self.enemy.origin - org) / 300;
-		vec = self.enemy.velocity;
-		vec_z = 0;
-		d = self.enemy.origin + t * vec;
-	}
-	else
-	{
-		d = self.enemy.origin;
-	}
+if (skill > 1)
+{
+	t = vlen(self.enemy.origin - org) / 300;
+	vec = self.enemy.velocity;
+	vec_z = 0;
+	d = self.enemy.origin + t * vec;
+}
+else
+{
+	d = self.enemy.origin;
+}
 
-	vec = normalize (d - org);
+vec = normalize (d - org);
 ```
 
 The calculation estimates travel time from the current distance to the enemy and the projectile speed of 300 units per second. It extrapolates the enemy's horizontal position over that interval, then calculates a direction toward the predicted position. This is an approximation rather than an exact interception calculation. The Grunt uses a different velocity-dependent aiming calculation, examined in *The Grunt: Shooting at the Player*.
@@ -138,12 +138,12 @@ The calculation estimates travel time from the current distance to the enemy and
 Rather than implementing a new projectile from scratch, `boss_missile()` calls `launch_spike()` in `weapons.qc` and reconfigures the resulting entity. The following statements are from `boss.qc`:
 
 ```c
-	launch_spike (org, vec);
-	setmodel (newmis, "progs/lavaball.mdl");
-	newmis.avelocity = '200 100 300';
-	setsize (newmis, VEC_ORIGIN, VEC_ORIGIN);
-	newmis.velocity = vec*300;
-	newmis.touch = T_MissileTouch; // rocket explosion
+launch_spike (org, vec);
+setmodel (newmis, "progs/lavaball.mdl");
+newmis.avelocity = '200 100 300';
+setsize (newmis, VEC_ORIGIN, VEC_ORIGIN);
+newmis.velocity = vec*300;
+newmis.touch = T_MissileTouch; // rocket explosion
 ```
 
 The projectile retains its owner, `MOVETYPE_FLYMISSILE`, `SOLID_BBOX` and the six-second scheduled removal established by `launch_spike()`. Its new touch callback, `T_MissileTouch()`, is the one used by rockets. It calculates impact damage from `100 + random()*20` (with applicable exceptions), applies radius damage with a base argument of 120, and produces an explosion. See *The Ogre: Throwing a Grenade* for the shared projectile damage mechanisms.
@@ -170,13 +170,13 @@ Like Chthon before awakening, the entity waits for activation. A button can fire
 The first test in `lightning_use()` rejects activation if `lightning_end >= time + 1`. This is not a test for the entire duration of an existing discharge. The function then searches for the electrodes using the following code in `boss.qc`:
 
 ```c
-	le1 = find( world, target, "lightning");
-	le2 = find( le1, target, "lightning");
-	if (!le1 || !le2)
-	{
-		dprint ("missing lightning targets\n");
-		return;
-	}
+le1 = find( world, target, "lightning");
+le2 = find( le1, target, "lightning");
+if (!le1 || !le2)
+{
+	dprint ("missing lightning targets\n");
+	return;
+}
 ```
 
 Notice that the search examines `target`, not `targetname`. It expects two entities whose `target` field contains the string `lightning` and stores their entity references in the globals `le1` and `le2`.
@@ -184,14 +184,14 @@ Notice that the search examines `target`, not `targetname`. It expects two entit
 The following condition establishes whether a discharge is allowed:
 
 ```c
-	if (
-	 (le1.state != STATE_TOP && le1.state != STATE_BOTTOM)
-	|| (le2.state != STATE_TOP && le2.state != STATE_BOTTOM)
-	|| (le1.state != le2.state) )
-	{
+if (
+ (le1.state != STATE_TOP && le1.state != STATE_BOTTOM)
+|| (le2.state != STATE_TOP && le2.state != STATE_BOTTOM)
+|| (le1.state != le2.state) )
+{
 //		dprint ("not aligned\n");
-		return;
-	}
+	return;
+}
 ```
 
 Both electrodes must be at the same endpoint, either `STATE_TOP` or `STATE_BOTTOM`. If either is moving (`STATE_UP` or `STATE_DOWN`), or the endpoints differ, the function returns. These constants describe the movement states used by `doors.qc`, not necessarily the physical heights of the electrodes. In that file, `door_go_up()` moves toward `pos2`, while `door_go_down()` moves toward `pos1`.
@@ -226,17 +226,17 @@ The visible bolt is not a damaging projectile. There is no line trace or contact
 After initiating the lightning effect, `lightning_use()` locates the first entity with classname `monster_boss`. If found, it changes `self` to that entity and assigns `activator` as the boss's enemy. It then executes the following code from `boss.qc`:
 
 ```c
-	if (le1.state == STATE_TOP && self.health > 0)
-	{
-		sound (self, CHAN_VOICE, "boss1/pain.wav", 1, ATTN_NORM);
-		self.health = self.health - 1;
-		if (self.health >= 2)
-			boss_shocka1();
-		else if (self.health == 1)
-			boss_shockb1();
-		else if (self.health == 0)
-			boss_shockc1();
-	}
+if (le1.state == STATE_TOP && self.health > 0)
+{
+	sound (self, CHAN_VOICE, "boss1/pain.wav", 1, ATTN_NORM);
+	self.health = self.health - 1;
+	if (self.health >= 2)
+		boss_shocka1();
+	else if (self.health == 1)
+		boss_shockb1();
+	else if (self.health == 0)
+		boss_shockc1();
+}
 ```
 
 Only `STATE_TOP` permits a health reduction. The map configuration explains why: this is the physically lowered configuration of both electrodes. A discharge with both electrodes raised (`STATE_BOTTOM`) is permitted by the alignment test and produces the lightning effect, but does not injure Chthon. The function reduces health directly, bypassing `T_Damage()` and `Killed()`.
@@ -319,14 +319,14 @@ Shub-Niggurath is the monster in the final level, END. In contrast to Chthon, sh
 The spawn function `monster_oldone()` in `oldone.qc` removes the entity in deathmatch, precaches resources, assigns `SOLID_SLIDEBOX` and `MOVETYPE_STEP`, and establishes a large bounding box. It concludes with the following statements:
 
 ```c
-	self.health = 40000;		// kill by telefrag
-	self.think = old_idle1;
-	self.nextthink = time + 0.1;
-	self.takedamage = DAMAGE_YES;
-	self.th_die = finale_1;
-	shub = self;
+self.health = 40000;		// kill by telefrag
+self.think = old_idle1;
+self.nextthink = time + 0.1;
+self.takedamage = DAMAGE_YES;
+self.th_die = finale_1;
+shub = self;
 
-	total_monsters = total_monsters + 1;
+total_monsters = total_monsters + 1;
 ```
 
 The monster begins with 40,000 health and can receive damage. The function directly schedules the first idle state function instead of invoking the shared monster startup logic. It registers `finale_1()` as its death callback and stores an entity reference to the monster in the global `shub`, allowing the finale to access the monster from another entity's context.
@@ -348,8 +348,8 @@ The moving object in the final chamber is implemented by `misc_teleporttrain()` 
 The function concludes by scheduling `func_train_find()` in the context of the moving entity:
 
 ```c
-	self.nextthink = self.ltime + 0.1;
-	self.think = func_train_find;
+self.nextthink = self.ltime + 0.1;
+self.think = func_train_find;
 ```
 
 The train functions use the entity's local time, `ltime`, which the engine advances as part of pusher physics. `func_train_find()` locates the initial route entity by target name, places the train at that entity's origin minus the train's `mins`, and assigns its next `target`. A train without a target name automatically schedules `train_next()`; a named train waits for activation through `train_use()` after initialization.
@@ -379,9 +379,9 @@ void() train_next =
 The player's teleporter is a `trigger_teleport` entity. Its touch callback, `teleport_touch()` in `triggers.qc`, resolves the destination using these statements:
 
 ```c
-	t = find (world, targetname, self.target);
-	if (!t)
-		objerror ("couldn't find target");
+t = find (world, targetname, self.target);
+if (!t)
+	objerror ("couldn't find target");
 ```
 
 The lookup does not require the destination to have the classname `info_teleport_destination`. The moving train can therefore be identified through its target name and used as the destination. The destination's current origin determines where teleportation takes place, so entering the same teleporter at different times can produce different results. As we will see, teleportation creates a temporary trigger at that position to damage overlapping entities.
@@ -452,10 +452,10 @@ The final assignment, `force_retouch = 2`, is important because the destination 
 In the engine source, `SV_Physics()` in `sv_phys.c` checks `force_retouch` while iterating through the entities:
 
 ```c
-		if (pr_global_struct->force_retouch)
-		{
-			SV_LinkEdict (ent, true);	// force retouch even for stationary
-		}
+if (pr_global_struct->force_retouch)
+{
+	SV_LinkEdict (ent, true);	// force retouch even for stationary
+}
 ```
 
 `SV_LinkEdict()` in `world.c` updates the entity's spatial links and, with trigger testing enabled, calls `SV_TouchLinks()` to examine overlapping triggers. The latter function checks absolute bounding box extents and invokes the trigger's touch callback, with `self` identifying the trigger and `other` identifying the contacting entity. The engine expands ordinary absolute bounds by an additional unit in each direction, so actual contact testing uses slightly larger bounds than the nominal volumes shown in the illustration. `SV_Physics()` decrements `force_retouch` at the end of a physics pass.
@@ -467,10 +467,10 @@ This allows the temporary trigger to detect Shub-Niggurath even if she does not 
 The first condition in `tdeath_touch()` prevents the trigger from damaging its own owner. There are additional branches for contact with players, but Shub-Niggurath is handled by the final condition in the function, shown here from `triggers.qc`:
 
 ```c
-	if (other.health)
-	{
-		T_Damage (other, self, self, 50000);
-	}
+if (other.health)
+{
+	T_Damage (other, self, self, 50000);
+}
 ```
 
 Both the attacker and inflictor arguments identify the temporary trigger, not the teleporting player. The requested damage of 50,000 exceeds the boss's initial health of 40,000. Under the ordinary initialization conditions, the shared damage-processing function therefore invokes `Killed()`.
@@ -507,9 +507,9 @@ The function moves each player to the intermission position, establishes their v
 At the end of `finale_1()`, the function creates a separate entity to schedule the next operation. The following statements are from `oldone.qc`:
 
 ```c
-	timer = spawn();
-	timer.nextthink = time + 1;
-	timer.think = finale_2;
+timer = spawn();
+timer.nextthink = time + 1;
+timer.think = finale_2;
 ```
 
 One second later, the engine invokes `finale_2()` with the timer as `self`. The function uses `shub.origin` to position a teleportation effect, plays a sound on the monster, and schedules `finale_3()` on the timer two seconds later. This is a presentation effect, not a second teleportation of the player.

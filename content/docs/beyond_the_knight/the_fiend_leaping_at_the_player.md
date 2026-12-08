@@ -407,27 +407,26 @@ Conversely, `checkbottom()` can succeed with the bottom of the bounding box stil
 The remainder of the same function handles floor support and scheduling:
 
 ```c
-	if (!checkbottom(self))
-	{
-		if (self.flags & FL_ONGROUND)
-		{	// jump randomly to not get hung up
+if (!checkbottom(self))
+{
+	if (self.flags & FL_ONGROUND)
+	{	// jump randomly to not get hung up
 //dprint ("popjump\n");
-	self.touch = SUB_Null;
-	self.think = demon1_jump1;
-	self.nextthink = time + 0.1;
+self.touch = SUB_Null;
+self.think = demon1_jump1;
+self.nextthink = time + 0.1;
 
 //			self.velocity_x = (random() - 0.5) * 600;
 //			self.velocity_y = (random() - 0.5) * 600;
 //			self.velocity_z = 200;
 //			self.flags = self.flags - FL_ONGROUND;
-		}
-		return;	// not on ground yet
 	}
+	return;	// not on ground yet
+}
 
-	self.touch = SUB_Null;
-	self.think = demon1_jump11;
-	self.nextthink = time + 0.1;
-};
+self.touch = SUB_Null;
+self.think = demon1_jump11;
+self.nextthink = time + 0.1;
 ```
 
 The callback can take three paths:

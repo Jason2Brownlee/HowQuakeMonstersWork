@@ -11,7 +11,6 @@ We will examine the Knight's running behavior sequence, the shared function `ai_
 
 ## From Hunting to Running
 
-<!-- shorten? -->
 In `ai.qc`, `HuntTarget()` prepares a monster to hunt by assigning its enemy as its movement goal, calculating a desired yaw toward the enemy and scheduling its registered running behavior callback. For the Knight, this callback is `knight_run1()`. When the scheduled function executes, the running behavior sequence begins, repeatedly invoking the shared monster AI function `ai_run()` to make pursuit and attack decisions. Hunting is the high-level behavior; the running behavior sequence is the principal means by which the Knight performs it.
 
 ## The Running Behavior Sequence
@@ -712,16 +711,16 @@ If both cardinal candidates exist, the function attempts a diagonal direction fi
 
 ```c
 // try direct route
-	if (d[1] != DI_NODIR && d[2] != DI_NODIR)
-	{
-		if (d[1] == 0)
-			tdir = d[2] == 90 ? 45 : 315;
-		else
-			tdir = d[2] == 90 ? 135 : 215;
+if (d[1] != DI_NODIR && d[2] != DI_NODIR)
+{
+	if (d[1] == 0)
+		tdir = d[2] == 90 ? 45 : 315;
+	else
+		tdir = d[2] == 90 ? 135 : 215;
 
-		if (tdir != turnaround && SV_StepDirection(actor, tdir, dist))
-			return;
-	}
+	if (tdir != turnaround && SV_StepDirection(actor, tdir, dist))
+		return;
+}
 ```
 
 ![Eight standard compass directions at 45-degree intervals, with the special 215-degree southwest candidate distinguished.](/figures/chase-directions.png)
@@ -736,49 +735,49 @@ If the initial diagonal attempt fails or is unavailable, the engine attempts oth
 
 ```c
 // try other directions
-	if ( ((rand()&3) & 1) ||  abs(deltay)>abs(deltax))
-	{
-		tdir=d[1];
-		d[1]=d[2];
-		d[2]=tdir;
-	}
+if ( ((rand()&3) & 1) ||  abs(deltay)>abs(deltax))
+{
+	tdir=d[1];
+	d[1]=d[2];
+	d[2]=tdir;
+}
 
-	if (d[1]!=DI_NODIR && d[1]!=turnaround
-	&& SV_StepDirection(actor, d[1], dist))
-			return;
+if (d[1]!=DI_NODIR && d[1]!=turnaround
+&& SV_StepDirection(actor, d[1], dist))
+		return;
 
-	if (d[2]!=DI_NODIR && d[2]!=turnaround
-	&& SV_StepDirection(actor, d[2], dist))
-			return;
+if (d[2]!=DI_NODIR && d[2]!=turnaround
+&& SV_StepDirection(actor, d[2], dist))
+		return;
 
 /* there is no direct path to the player, so pick another direction */
 
-	if (olddir!=DI_NODIR && SV_StepDirection(actor, olddir, dist))
-			return;
+if (olddir!=DI_NODIR && SV_StepDirection(actor, olddir, dist))
+		return;
 
-	if (rand()&1) 	/*randomly determine direction of search*/
-	{
-		for (tdir=0 ; tdir<=315 ; tdir += 45)
-			if (tdir!=turnaround && SV_StepDirection(actor, tdir, dist) )
-					return;
-	}
-	else
-	{
-		for (tdir=315 ; tdir >=0 ; tdir -= 45)
-			if (tdir!=turnaround && SV_StepDirection(actor, tdir, dist) )
-					return;
-	}
+if (rand()&1) 	/*randomly determine direction of search*/
+{
+	for (tdir=0 ; tdir<=315 ; tdir += 45)
+		if (tdir!=turnaround && SV_StepDirection(actor, tdir, dist) )
+				return;
+}
+else
+{
+	for (tdir=315 ; tdir >=0 ; tdir -= 45)
+		if (tdir!=turnaround && SV_StepDirection(actor, tdir, dist) )
+				return;
+}
 
-	if (turnaround != DI_NODIR && SV_StepDirection(actor, turnaround, dist) )
-			return;
+if (turnaround != DI_NODIR && SV_StepDirection(actor, turnaround, dist) )
+		return;
 
-	actor->v.ideal_yaw = olddir;		// can't move
+actor->v.ideal_yaw = olddir;		// can't move
 
 // if a bridge was pulled out from underneath a monster, it may not have
 // a valid standing position at all
 
-	if (!SV_CheckBottom (actor))
-		SV_FixCheckBottom (actor);
+if (!SV_CheckBottom (actor))
+	SV_FixCheckBottom (actor);
 ```
 
 The complete selection order can be summarized as follows:

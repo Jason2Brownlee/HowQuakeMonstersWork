@@ -15,13 +15,13 @@ In `combat.qc`, `T_Damage()` subtracts the calculated damage, `take`, from the r
 
 ```c
 // do the damage
-	targ.health = targ.health - take;
+targ.health = targ.health - take;
 
-	if (targ.health <= 0)
-	{
-		Killed (targ, attacker);
-		return;
-	}
+if (targ.health <= 0)
+{
+	Killed (targ, attacker);
+	return;
+}
 ```
 
 If the resulting health is zero or negative, `T_Damage()` immediately calls `Killed()` and returns. The remaining damage-processing logic for changing enemies and invoking the pain callback is bypassed. Death can therefore interrupt any living behavior without waiting for its scheduled continuation.
@@ -98,7 +98,7 @@ flowchart TD
 The Knight's spawn function in `knight.qc` registers its death callback as follows.
 
 ```c
-	self.th_die = knight_die;
+self.th_die = knight_die;
 ```
 
 The assignment establishes the function reference that `Killed()` invokes after shared death processing.
@@ -109,11 +109,11 @@ The assignment establishes the function reference that `Killed()` invokes after 
 
 ```c
 // bump the monster counter
-	if (self.flags & FL_MONSTER)
-	{
-		killed_monsters = killed_monsters + 1;
-		WriteByte (MSG_ALL, SVC_KILLEDMONSTER);
-	}
+if (self.flags & FL_MONSTER)
+{
+	killed_monsters = killed_monsters + 1;
+	WriteByte (MSG_ALL, SVC_KILLEDMONSTER);
+}
 ```
 
 For an initialized Knight, the test succeeds and increments the global `killed_monsters` counter. The `WriteByte()` built-in function sends the `SVC_KILLEDMONSTER` notification to all clients. The kill is recorded before any death animation begins, regardless of whether the attacker is a player or another monster.
@@ -123,8 +123,8 @@ For an initialized Knight, the test succeeds and increments the global `killed_m
 Two assignments in `Killed()` change how the dying entity responds to subsequent interactions.
 
 ```c
-	self.takedamage = DAMAGE_NO;
-	self.touch = SUB_Null;
+self.takedamage = DAMAGE_NO;
+self.touch = SUB_Null;
 ```
 
 Setting `takedamage` to `DAMAGE_NO` prevents subsequent calls to `T_Damage()` from applying further damage. A normal Knight corpse cannot later be gibbed through this function.
@@ -169,31 +169,31 @@ The relevant portion of `SUB_UseTargets()` in `subs.qc` locates entities by targ
 ```c
 // fire targets
 //
-	if (self.target)
+if (self.target)
+{
+	act = activator;
+	t = world;
+	do
 	{
-		act = activator;
-		t = world;
-		do
+		t = find (t, targetname, self.target);
+		if (!t)
 		{
-			t = find (t, targetname, self.target);
-			if (!t)
-			{
-				return;
-			}
-			stemp = self;
-			otemp = other;
-			self = t;
-			other = stemp;
-			if (self.use != SUB_Null)
-			{
-				if (self.use)
-					self.use ();
-			}
-			self = stemp;
-			other = otemp;
-			activator = act;
-		} while ( 1 );
-	}
+			return;
+		}
+		stemp = self;
+		otemp = other;
+		self = t;
+		other = stemp;
+		if (self.use != SUB_Null)
+		{
+			if (self.use)
+				self.use ();
+		}
+		self = stemp;
+		other = otemp;
+		activator = act;
+	} while ( 1 );
+}
 ```
 
 Starting with `world`, the `find()` built-in function searches for each entity whose `targetname` matches the dying monster's `target`. The loop can activate multiple entities with the same name. During each use callback, `self` identifies the entity being activated, `other` identifies the entity firing the target, and `activator` initially identifies the attacker. The entity context and activator are restored after each callback.
@@ -541,13 +541,13 @@ Scheduled thinking is processed separately from movement. `SV_RunThink()` execut
 The combination of `MOVETYPE_BOUNCE` and `SOLID_NOT` may seem contradictory. The relevant movement-trace selection in `SV_PushEntity()` is:
 
 ```c
-	if (ent->v.movetype == MOVETYPE_FLYMISSILE)
-		trace = SV_Move (ent->v.origin, ent->v.mins, ent->v.maxs, end, MOVE_MISSILE, ent);
-	else if (ent->v.solid == SOLID_TRIGGER || ent->v.solid == SOLID_NOT)
-	// only clip against bmodels
-		trace = SV_Move (ent->v.origin, ent->v.mins, ent->v.maxs, end, MOVE_NOMONSTERS, ent);
-	else
-		trace = SV_Move (ent->v.origin, ent->v.mins, ent->v.maxs, end, MOVE_NORMAL, ent);
+if (ent->v.movetype == MOVETYPE_FLYMISSILE)
+	trace = SV_Move (ent->v.origin, ent->v.mins, ent->v.maxs, end, MOVE_MISSILE, ent);
+else if (ent->v.solid == SOLID_TRIGGER || ent->v.solid == SOLID_NOT)
+// only clip against bmodels
+	trace = SV_Move (ent->v.origin, ent->v.mins, ent->v.maxs, end, MOVE_NOMONSTERS, ent);
+else
+	trace = SV_Move (ent->v.origin, ent->v.mins, ent->v.maxs, end, MOVE_NORMAL, ent);
 ```
 
 For the head and gibs, the engine uses `MOVE_NOMONSTERS` to test their own movement. `SV_ClipToLinks()` in `WinQuake/world.c` excludes linked entities whose solidity is not `SOLID_BSP` from this type of trace, while the trace still considers world geometry.

@@ -14,8 +14,8 @@ We examine `OgreCheckAttack()` in `fight.qc`, the `attack_state` entity field an
 The Ogre is a walking monster implemented in `ogre.qc`. Unlike monsters with only one type of attack, its spawn function, `monster_ogre()`, registers both attack behavior callbacks:
 
 ```c
-	self.th_melee = ogre_melee;
-	self.th_missile = ogre_nail1;
+self.th_melee = ogre_melee;
+self.th_missile = ogre_nail1;
 ```
 
 The melee behavior entry point, `ogre_melee()`, chooses between two chainsaw behavior sequences. The missile behavior entry point, `ogre_nail1()`, begins the grenade attack sequence despite its name.
@@ -169,21 +169,21 @@ The field is not a complete representation of the Ogre's high-level behavior. In
 The relevant portion of `ai_run()` in `ai.qc` handles previously selected attacks before considering a new one:
 
 ```c
-	if (self.attack_state == AS_MISSILE)
-	{
+if (self.attack_state == AS_MISSILE)
+{
 //dprint ("ai_run_missile\n");
-		ai_run_missile ();
-		return;
-	}
-	if (self.attack_state == AS_MELEE)
-	{
+	ai_run_missile ();
+	return;
+}
+if (self.attack_state == AS_MELEE)
+{
 //dprint ("ai_run_melee\n");
-		ai_run_melee ();
-		return;
-	}
+	ai_run_melee ();
+	return;
+}
 
-	if (CheckAnyAttack ())
-		return;					// beginning an attack
+if (CheckAnyAttack ())
+	return;					// beginning an attack
 ```
 
 When `OgreCheckAttack()` returns `TRUE`, execution returns through `CheckAnyAttack()` and `ai_run()`. No attack callback is invoked and the default continuation established by the running state function remains scheduled. The ordinary movement request at the end of `ai_run()` is also skipped.

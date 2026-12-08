@@ -110,11 +110,11 @@ The final encounter is intended to end when the player telefrags Shub-Niggurath.
 In v1.01, the spawn function `monster_oldone()` in `oldone.qc` initializes the following fields:
 
 ```c
-	self.health = 40000;		// kill by telefrag
-	self.think = old_idle1;
-	self.nextthink = time + 0.1;
-	self.takedamage = DAMAGE_YES;
-	self.th_die = finale_1;
+self.health = 40000;		// kill by telefrag
+self.think = old_idle1;
+self.nextthink = time + 0.1;
+self.takedamage = DAMAGE_YES;
+self.th_die = finale_1;
 ```
 
 The boss has 40,000 health and can receive damage. Its death callback is `finale_1()`, and no pain callback is registered. Nothing in this initialization restricts death to a telefrag. Ordinary damage can accumulate until the boss's health reaches zero and `Killed()` invokes the death callback.
@@ -132,13 +132,13 @@ The boss remains damageable, but the pain callback restores its health to 40,000
 The effect of the new callback depends on the ordering of operations in `T_Damage()`, in `combat.qc`. As discussed in *Taking Damage and Feeling Pain* and *Dying*, fatal damage is handled before the pain callback can be invoked. The following excerpt is unchanged across all three versions:
 
 ```c
-	targ.health = targ.health - take;
+targ.health = targ.health - take;
 
-	if (targ.health <= 0)
-	{
-		Killed (targ, attacker);
-		return;
-	}
+if (targ.health <= 0)
+{
+	Killed (targ, attacker);
+	return;
+}
 ```
 
 If the damage is fatal, execution returns without reaching the pain callback. Otherwise, the function can invoke the registered pain callback with the damaged entity as `self`.
@@ -146,7 +146,7 @@ If the damage is fatal, execution returns without reaching the pain callback. Ot
 In `triggers.qc`, `tdeath_touch()` includes the following call, which is also unchanged:
 
 ```c
-		T_Damage (other, self, self, 50000);
+T_Damage (other, self, self, 50000);
 ```
 
 The telefrag supplies 50,000 points of damage to `T_Damage()`, more than the boss's 40,000 health. Under the normal encounter conditions, the damage is fatal and `Killed()` invokes `finale_1()` before the health-restoring callback can execute.

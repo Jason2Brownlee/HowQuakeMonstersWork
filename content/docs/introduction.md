@@ -83,7 +83,7 @@ Source code is central to this book.
 
 We will examine original QuakeC functions, identify the source files in which they appear, and trace execution across those files. You are encouraged to keep a copy of the source code available as you read.
 
-Some source code excerpts will be reproduced verbatim. Others may omit unrelated statements or include explanatory annotations. Where a mechanism is easier to understand through simplified code or pseudocode, this will be identified explicitly.
+Source code excerpts preserve the original implementation, although whitespace and indentation may be adjusted for readability. Where excerpts omit unrelated statements or include explanatory annotations, this is indicated in the surrounding text or listing. Simplified code and pseudocode are identified explicitly.
 
 Particular attention will be paid to when functions execute. An immediate function call, a function scheduled to execute later, and a callback invoked by the engine represent different mechanisms. Understanding these distinctions is essential to understanding how monster behavior progresses over time.
 

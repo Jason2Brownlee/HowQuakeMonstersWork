@@ -104,9 +104,9 @@ The initial position is established by `setorigin(missile, self.origin)`. The gr
 Three statements in `OgreFireGrenade()` calculate the grenade's initial velocity:
 
 ```c
-	missile.velocity = normalize(self.enemy.origin - self.origin);
-	missile.velocity = missile.velocity * 600;
-	missile.velocity_z = 200;
+missile.velocity = normalize(self.enemy.origin - self.origin);
+missile.velocity = missile.velocity * 600;
+missile.velocity_z = 200;
 ```
 
 The displacement from the Ogre's origin to its enemy's origin is normalized and scaled by 600. The vertical component is then replaced with 200. This replacement is important: 600 is the magnitude of the intermediate vector, not necessarily the magnitude of the final velocity.
@@ -126,7 +126,7 @@ The engine first calls `SV_RunThink()` to execute the entity's scheduled functio
 The relevant gravity operation in `SV_AddGravity()` is:
 
 ```c
-	ent->v.velocity[2] -= ent_gravity * sv_gravity.value * host_frametime;
+ent->v.velocity[2] -= ent_gravity * sv_gravity.value * host_frametime;
 ```
 
 For the grenade's default gravity multiplier of 1 and the default `sv_gravity` of 800, the engine decreases the vertical velocity by 800 times the engine frame duration. The grenade initially rises, then descends if unobstructed.
@@ -134,8 +134,8 @@ For the grenade's default gravity multiplier of 1 and the default `sv_gravity` o
 The following lines from `SV_Physics_Toss()` calculate and attempt the displacement for the current engine frame:
 
 ```c
-	VectorScale (ent->v.velocity, host_frametime, move);
-	trace = SV_PushEntity (ent, move);
+VectorScale (ent->v.velocity, host_frametime, move);
+trace = SV_PushEntity (ent, move);
 ```
 
 `SV_PushEntity()` performs a movement trace using `SV_Move()`, updates the entity's origin to the trace endpoint, and updates its spatial links. If the trace encounters an entity, it invokes `SV_Impact()`, which can execute the registered touch callbacks. Thus the actual displacement may be shorter than the requested displacement.
@@ -175,8 +175,8 @@ void() OgreGrenadeTouch =
 The callback first excludes the grenade's owner. This is complemented by collision filtering in `SV_ClipToLinks()` in `world.c`:
 
 ```c
-			if (PROG_TO_EDICT(clip->passedict->v.owner) == touch)
-				continue;	// don't clip against owner
+if (PROG_TO_EDICT(clip->passedict->v.owner) == touch)
+	continue;	// don't clip against owner
 ```
 
 Ordinary movement traces exclude the moving entity's owner and, through the preceding condition in the engine function, entities owned by the moving entity. The grenade's owner check in the touch callback is therefore not its only protection against contact with the Ogre. Neither mechanism grants the Ogre immunity to explosion damage.
@@ -198,8 +198,8 @@ For other contacts, including ordinary walls and floors, the callback requests a
 The grenade can explode without contacting a damageable entity. The firing function establishes the timeout using its `think` and `nextthink` fields:
 
 ```c
-	missile.nextthink = time + 2.5;
-	missile.think = OgreGrenadeExplode;
+missile.nextthink = time + 2.5;
+missile.think = OgreGrenadeExplode;
 ```
 
 The same ordinary function is invoked either immediately by the touch callback or through deferred execution when the scheduled think time is due. The grenade can still be airborne or already resting when the latter occurs.
@@ -307,7 +307,7 @@ flowchart TD
 For each eligible entity, `T_RadiusDamage()` calculates the center of its bounding box:
 
 ```c
-				org = head.origin + (head.mins + head.maxs)*0.5;
+org = head.origin + (head.mins + head.maxs)*0.5;
 ```
 
 The average of `mins` and `maxs` is the offset from the entity's origin to the bounding-box center. The resulting position is not necessarily the entity's origin, viewing position, or nearest point to the explosion.
@@ -366,11 +366,11 @@ After `T_RadiusDamage()` returns, `OgreGrenadeExplode()` requests an explosion s
 The remaining statements transform the grenade itself:
 
 ```c
-	self.velocity = '0 0 0';
-	self.touch = SUB_Null;
-	setmodel (self, "progs/s_explod.spr");
-	self.solid = SOLID_NOT;
-	s_explode1 ();
+self.velocity = '0 0 0';
+self.touch = SUB_Null;
+setmodel (self, "progs/s_explod.spr");
+self.solid = SOLID_NOT;
+s_explode1 ();
 ```
 
 The function clears linear velocity, replaces the touch callback with `SUB_Null()`, assigns the explosion sprite model, changes solidity to `SOLID_NOT`, and immediately invokes `s_explode1()`. The entity is reused rather than replaced with another QuakeC entity.

@@ -207,8 +207,8 @@ The Rotfish (`monster_fish`) is the ordinary swimming monster in Quake. Its spaw
 The function schedules `swimmonster_start_go()` in `monsters.qc`. The latter establishes the usual damage reception, use callback and monster flag, but also sets `FL_SWIM`:
 
 ```c
-	self.flags = self.flags | FL_SWIM;
-	self.flags = self.flags | FL_MONSTER;
+self.flags = self.flags | FL_SWIM;
+self.flags = self.flags | FL_MONSTER;
 ```
 
 There is no separate swimming movement type. The entity flag changes how the engine handles movement requests. The table compares the differences in startup with the walking and flying monsters described in *Creating and Starting a Monster* and *The Scrag: Flying and Strafing*.
@@ -247,8 +247,8 @@ The Rotfish can therefore adjust its vertical position relative to its enemy dur
 The engine imposes an additional restriction when accepting a movement step for an entity with `FL_SWIM` set:
 
 ```c
-				if ( ((int)ent->v.flags & FL_SWIM) && SV_PointContents(trace.endpos) == CONTENTS_EMPTY )
-					return false;	// swim monster left water
+if ( ((int)ent->v.flags & FL_SWIM) && SV_PointContents(trace.endpos) == CONTENTS_EMPTY )
+	return false;	// swim monster left water
 ```
 
 The check rejects a destination in `CONTENTS_EMPTY`. It does not require `CONTENTS_WATER`, nor does it verify that the entire bounding box is submerged. The test examines the contents at the destination origin. If it rejects the proposed destination, the function returns immediately rather than trying the second movement step.
@@ -292,8 +292,8 @@ void() swimmonster_start =
 The second occurs in `swimmonster_start_go()` after the deathmatch check:
 
 ```c
-	self.takedamage = DAMAGE_AIM;
-	total_monsters = total_monsters + 1;
+self.takedamage = DAMAGE_AIM;
+total_monsters = total_monsters + 1;
 ```
 
 A Rotfish that completes initialization consequently contributes two increments to `total_monsters`. A walking or flying monster contributes one. On death, `Killed()` in `combat.qc` increments `killed_monsters` once for an entity marked with `FL_MONSTER`, including the Rotfish.
@@ -354,17 +354,17 @@ The engine invokes `Tar_JumpTouch()` when the Spawn makes contact. This function
 The damage portion of `Tar_JumpTouch()` in `tarbaby.qc` reads:
 
 ```c
-	if (other.takedamage && other.classname != self.classname)
+if (other.takedamage && other.classname != self.classname)
+{
+	if ( vlen(self.velocity) > 400 )
 	{
-		if ( vlen(self.velocity) > 400 )
-		{
-			ldmg = 10 + 10*random();
-			T_Damage (other, self, self, ldmg);
-			sound (self, CHAN_WEAPON, "blob/hit1.wav", 1, ATTN_NORM);
-		}
+		ldmg = 10 + 10*random();
+		T_Damage (other, self, self, ldmg);
+		sound (self, CHAN_WEAPON, "blob/hit1.wav", 1, ATTN_NORM);
 	}
-	else
-		sound (self, CHAN_WEAPON, "blob/land1.wav", 1, ATTN_NORM);
+}
+else
+	sound (self, CHAN_WEAPON, "blob/land1.wav", 1, ATTN_NORM);
 ```
 
 The contacted entity must be damageable, have a different classname, and be struck while the Spawn's speed exceeds 400 units per second. The damage argument is `10 + 10*random()`. Contact is evaluated against `other`, not necessarily against the current enemy. The landing sound is selected by the outer `else`, not by a failed speed test.
@@ -507,14 +507,14 @@ The laser uses `MOVETYPE_FLY`, rather than the `MOVETYPE_FLYMISSILE` assigned to
 In `WinQuake/world.c`, `SV_Move()` sets alternate collision extents for a missile query:
 
 ```c
-	if (type == MOVE_MISSILE)
+if (type == MOVE_MISSILE)
+{
+	for (i=0 ; i<3 ; i++)
 	{
-		for (i=0 ; i<3 ; i++)
-		{
-			clip.mins2[i] = -15;
-			clip.maxs2[i] = 15;
-		}
+		clip.mins2[i] = -15;
+		clip.maxs2[i] = 15;
 	}
+}
 ```
 
 `SV_ClipToLinks()` uses these alternate extents when testing against entities marked with `FL_MONSTER`. The effective extents of a point-sized flying missile are therefore −15 to +15 units along each axis for these collision tests. A point-sized laser instead uses its nominal extents. This distinction does not change the stored bounding box or expand the missile in the same way for collisions against the world.

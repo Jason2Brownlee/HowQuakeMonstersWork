@@ -246,32 +246,31 @@ The `FL_MONSTER` flag allows shared game logic to recognize the entity as a mons
 The remainder of `walkmonster_start_go()` resolves the monster's movement target, invokes behavior callbacks and adjusts the scheduled think time:
 
 ```c
-	if (self.target)
+if (self.target)
+{
+	self.goalentity = self.movetarget = find(world, targetname, self.target);
+	self.ideal_yaw = vectoyaw(self.goalentity.origin - self.origin);
+	if (!self.movetarget)
 	{
-		self.goalentity = self.movetarget = find(world, targetname, self.target);
-		self.ideal_yaw = vectoyaw(self.goalentity.origin - self.origin);
-		if (!self.movetarget)
-		{
-			dprint ("Monster can't find target at ");
-			dprint (vtos(self.origin));
-			dprint ("\n");
-		}
-// this used to be an objerror
-		if (self.movetarget.classname == "path_corner")
-			self.th_walk ();
-		else
-			self.pausetime = 99999999;
-			self.th_stand ();
+		dprint ("Monster can't find target at ");
+		dprint (vtos(self.origin));
+		dprint ("\n");
 	}
+// this used to be an objerror
+	if (self.movetarget.classname == "path_corner")
+		self.th_walk ();
 	else
-	{
 		self.pausetime = 99999999;
 		self.th_stand ();
-	}
+}
+else
+{
+	self.pausetime = 99999999;
+	self.th_stand ();
+}
 
 // spread think times so they don't all happen at same time
-	self.nextthink = self.nextthink + random()*0.5;
-};
+self.nextthink = self.nextthink + random()*0.5;
 ```
 
 ```mermaid

@@ -136,39 +136,38 @@ Monster-specific functions normally operate on `self`, but the entity invoking `
 
 ```c
 // react to the damage
-    oldself = self;
-    self = targ;
+oldself = self;
+self = targ;
 
-    if ( (self.flags & FL_MONSTER) && attacker != world)
+if ( (self.flags & FL_MONSTER) && attacker != world)
+{
+// get mad unless of the same class (except for soldiers)
+    if (self != attacker && attacker != self.enemy)
     {
-    // get mad unless of the same class (except for soldiers)
-        if (self != attacker && attacker != self.enemy)
+        if ( (self.classname != attacker.classname)
+        || (self.classname == "monster_army" ) )
         {
-            if ( (self.classname != attacker.classname)
-            || (self.classname == "monster_army" ) )
-            {
-                if (self.enemy.classname == "player")
-                    self.oldenemy = self.enemy;
-                self.enemy = attacker;
-                FoundTarget ();
-            }
+            if (self.enemy.classname == "player")
+                self.oldenemy = self.enemy;
+            self.enemy = attacker;
+            FoundTarget ();
         }
     }
+}
 ```
 
 The final portion invokes the registered pain callback when one is present, applies a difficulty-dependent restriction, and restores the original entity context:
 
 ```c
-    if (self.th_pain)
-    {
-        self.th_pain (attacker, take);
-    // nightmare mode monsters don't go into pain frames often
-        if (skill == 3)
-            self.pain_finished = time + 5;
-    }
+if (self.th_pain)
+{
+    self.th_pain (attacker, take);
+// nightmare mode monsters don't go into pain frames often
+    if (skill == 3)
+        self.pain_finished = time + 5;
+}
 
-    self = oldself;
-};
+self = oldself;
 ```
 
 Recall the registration of the Knight's pain callback in `monster_knight()`:
