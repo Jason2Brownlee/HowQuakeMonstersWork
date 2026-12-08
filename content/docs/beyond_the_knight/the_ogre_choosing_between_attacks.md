@@ -309,8 +309,6 @@ An enemy that moves beyond melee range while the Ogre turns may therefore still 
 
 Other paths through `ai_run()`, such as dead-enemy handling or successful cooperative target acquisition, and external interruptions may alter the execution. The selected attack is not guaranteed to begin on the originally anticipated enemy or at a particular time.
 
-> **🔴 EDITORIAL — EXPERIMENT:** In a controlled encounter, move the enemy out of melee range or behind an obstruction after attack selection but before `FacingIdeal()` succeeds. Log `attack_state`, `enemy_range`, `enemy_vis`, `frame` and `think` to confirm the behavior and its visible presentation.
-
 ## Choosing a Chainsaw Behavior Sequence
 
 Once the Ogre is sufficiently aligned for a melee attack, its registered callback invokes `ogre_melee()` in `ogre.qc`:
@@ -338,10 +336,6 @@ The swing invokes `chainsaw()` in `ogre_swing5()` through `ogre_swing11()`, whil
 ![Two vertically stacked chainsaw behavior timelines showing the fourteen swing and smash state functions, explicit movement requests, damage attempts, meat spray arguments, yaw changes and the extra smash delay.](figures/chainsaw-timelines.svg)
 
 *Figure: Operations associated with the Ogre's swing and smash behavior sequences. Columns correspond to state functions and their associated animation frames, not engine frames. Values in the `ai_charge()` row show only explicit requests in the state-function body; each `chainsaw()` call can request another 10 units. Damage markers identify attempts, not confirmed hits. The added delay after smash state function 11 is shown symbolically, not to scale.*
-
-> **🔴 EDITORIAL — EXPERIMENT:** Generate contact sheets of the original Ogre model's swing and smash animation frames, aligned with the state-function timeline. Verify the physical motions in-game and confirm the asset publication permissions before including the contact sheets.
-
-*Figure: Selected animation frames from the Ogre's swing and smash sequences, aligned with their movement requests and damage attempts.*
 
 ## Chainsaw Damage Attempts
 
@@ -415,10 +409,14 @@ void() ogre_smash12	=[	$smash12,		ogre_smash13 ] {ai_charge();};
 
 The source does not establish an explicit requested movement distance for that call.
 
-> **🔴 EDITORIAL — SOURCE:** Inspect the GPL QuakeC compiler and generated instructions for the argument omitted in `ogre_smash12()`. Verify the resulting argument in the virtual machine before assigning a movement distance to this state function. Do not treat the omitted argument as zero.
+In the original QCC compiler, an empty argument list bypasses the parameter-count check and produces a zero-argument call without writing the first shared parameter slot. The engine nevertheless copies the number of parameters declared by the called QuakeC function into its local storage (`PR_EnterFunction()` in `pr_exec.c`). Consequently, `ai_charge()` receives whatever value remains in the first parameter slot from earlier execution. This is not a default argument of zero, and it need not equal the distance used by the preceding state function. Calls made by other entities or by shared game logic may have changed that slot. The movement distance is therefore not fixed by this state function.
+
+This omitted argument was previously identified by the Quake modding community and is documented in Maddes's Quake Info Pool bug list for version 1.06.[^omitted-argument] The historical explanation suggests that QCC supplies a zero argument. However, inspection of the original compiler and virtual machine indicates that the value is obtained from existing parameter storage rather than being explicitly initialized to zero.
 
 ## Summary
 
 The Ogre separates attack selection from the initiation of an attack behavior sequence. `OgreCheckAttack()` gives melee attacks priority and uses the attack cooldown and spatial checks to determine missile eligibility. It records the selected attack in `attack_state`. Subsequent executions of `ai_run_melee()` or `ai_run_missile()` turn the Ogre toward its enemy and invoke the appropriate behavior callback when `FacingIdeal()` succeeds. At that point, the scheduled state functions maintain the attack behavior sequence and `attack_state` is reset.
 
 The two chainsaw behavior sequences illustrate how repeated movement requests and damage attempts implement a single attack. The missile branch uses the same shared mechanism to invoke `ogre_nail1()`. We follow that behavior sequence into `OgreFireGrenade()` in *The Ogre: Throwing a Grenade*.
+
+[^omitted-argument]: Maddes, [Quake Bugs & Suggestions](https://www.quake-info-pool.net/q1/bugs.htm), entry concerning missing function parameters, including the call to `ai_charge()` in `ogre.qc`.

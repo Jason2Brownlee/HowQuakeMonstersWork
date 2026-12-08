@@ -44,7 +44,7 @@ Exceptions:
 
 - Chthon receives its movement type and health in `boss_awake()`. Health is 1 on easy difficulty and 3 otherwise.
 - Spawn changes its movement type to `MOVETYPE_BOUNCE` during its jumping behavior.
-- Vore schedules `walkmonster_start()` instead of calling it immediately.
+- Vore schedules `walkmonster_start()` instead of calling it immediately, introducing an additional stage of deferred initialization. This discrepancy was also identified in the Quake Info Pool bug list for version 1.06.[^vore-start]
 - Crucified Zombies use `MOVETYPE_NONE` and bypass shared monster initialization.
 
 The shared initialization functions are examined in *Creating and Starting a Monster*, *The Scrag: Flying and Strafing*, and *Unusual Monsters*.
@@ -194,3 +194,6 @@ The classnames `monster_dragon` and `monster_vomit` appear in `ai.qc` and `clien
 The 15 monster types share much of their initialization, movement, and combat logic. Their registered behavior callbacks, attack-selection logic, and monster-specific behavior sequences account for many of their differences. The bosses use separate encounter logic rather than the ordinary monster lifecycle.
 
 For a reference organized by shared functions and entity fields rather than by individual monsters, see *Function and Field Reference*.
+
+
+[^vore-start]: Maddes, [Quake Bugs & Suggestions](https://www.quake-info-pool.net/q1/bugs.htm), entry concerning the Shalrath spawn function's indirect invocation of `walkmonster_start()`.

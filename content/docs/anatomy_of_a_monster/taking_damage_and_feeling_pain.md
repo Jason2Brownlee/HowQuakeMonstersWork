@@ -395,8 +395,6 @@ Suppose a Knight has just executed `knight_atk5()` during its standing attack. I
 
 The immediate call to `knight_pain1()` changes the Knight's `frame` to `$pain1`, its `think` to `knight_pain2`, and its `nextthink` to `time + 0.1`. The previously scheduled `knight_atk6()` is replaced. The remaining damage attempts do not occur in this attack; the pain sequence instead leads back to `knight_run1()`.
 
-> **🔴 EDITORIAL — EXPERIMENT:** Apply a controlled nonfatal hit between `knight_atk5()` and `knight_atk6()`. Record `time`, `think`, `nextthink`, and damage attempts to confirm this illustrative interruption under actual engine scheduling.
-
 ## Reconciling Hunting and Pain
 
 Damage-induced enemy reassignment and pain handling can both change the scheduled continuation. They occur in that order within `T_Damage()`.
@@ -435,8 +433,6 @@ Assuming no other event changes the scheduling during these operations, suppress
 The pain deadline and the duration of a pain behavior sequence are independent. On difficulties other than Nightmare, the pain callback establishes a one-second deadline for either sequence.
 
 If uninterrupted, the short sequence returns to running after approximately 0.3 seconds. Further hits can reduce health during the remaining 0.7 seconds without initiating another pain sequence. The long sequence has a nominal duration of 1.1 seconds, so the deadline may expire before the sequence completes. A further hit may then initiate another pain sequence, replacing the existing continuation.
-
-> **🔴 EDITORIAL — EXPERIMENT:** Force selection of the long pain sequence and apply a second nonfatal hit near its one-second deadline. Record `frame`, `think`, `nextthink`, and `pain_finished` to verify when a pain sequence can interrupt another pain sequence.
 
 ### Pain on Nightmare Difficulty
 

@@ -200,10 +200,6 @@ The four ordinary pain behavior sequences are named `zombie_paina*` through `zom
 
 The durations assume uninterrupted execution at the default 0.1-second scheduling interval. None of these sequences changes the monster's solidity or establishes the additional delay of the extended knockdown sequence.
 
-> **🔴 EDITORIAL — EXPERIMENT:** Inspect representative animation frames of the ordinary pain sequences, particularly sequence B, and confirm which poses depict falling or lying on the ground. If useful, include a small contact sheet using publication-cleared model assets.
->
-> *Figure: Representative animation frames from the four ordinary pain sequences, contrasting their appearance with the extended knockdown sequence.*
-
 Each sequence ends by scheduling `zombie_run1()`. This state function in `zombie.qc` is significant:
 
 ```c
@@ -254,7 +250,7 @@ This excludes the downed Zombie from ordinary hitscan traces and projectile coll
 			continue;
 ```
 
-Consequently, `T_RadiusDamage()` cannot discover the downed Zombie using its ordinary `findradius()` search. It is not simply immune to damage. If a game mechanism supplies its entity reference directly to `T_Damage()` and the damage is applied, the usual health test still determines whether it dies.
+Consequently, `T_RadiusDamage()` cannot discover the downed Zombie using its ordinary `findradius()` search. It is not simply immune to damage. An attack that retains a direct enemy reference, such as a Shambler’s claw swipe or a Knight’s standing melee damage attempt, can invoke `T_Damage()` without first finding the enemy through a collision query. If the damage is applied, the usual health test still determines whether the Zombie dies. We return to the implications for knockdown recovery under *Interactions With Shared Game Logic*.
 
 ### Waiting on the Ground
 
@@ -334,8 +330,6 @@ flowchart TD
 
 *Figure: Nominal timing of an uninterrupted knockdown with a successful first recovery attempt. Solidity changes at 0.9 and 6.1 seconds, while `inpain` remains 2 until `zombie_run1()` executes at 8.0 seconds. Timing is derived from the standard 0.1-second state-function interval in the GPL engine source, not measured in the game.*
 
-> **🔴 EDITORIAL — EXPERIMENT:** Instrument `zombie_paine10()`, `zombie_paine11()`, `zombie_paine12()`, and `zombie_run1()` to record time, origin, solidity, `inpain`, and the result of `walkmove()`. Compare an unobstructed recovery with one where a player occupies the Zombie's position and later moves away.
-
 ## Killing a Zombie
 
 The Zombie normally has 60 health at the beginning of each damage event. Because `T_Damage()` tests for death before invoking the pain callback, a single invocation that applies at least 60 points of effective damage is fatal. The general condition is `take >= health`, where `health` is the value before subtraction. Damage must first reach the Zombie and pass the applicable checks in `T_Damage()`.
@@ -381,9 +375,9 @@ As examined in *Taking Damage and Feeling Pain*, `T_Damage()` establishes a five
 
 The five-second deadline replaces any three-second deadline established by `zombie_pain()`. It is also established when the pain callback returns without starting a new behavior. Thus, on Nightmare, an ordinary hit can establish a deadline without another hit arriving during ordinary pain. Even damage below 9 can establish it. A subsequent qualifying hit when `inpain` is 0 may therefore cause knockdown under different conditions than on other difficulties. The `FIXME` comment in `zombie.qc` acknowledges the interaction. We consider other difficulty-dependent behavior in *Difficulty, Infighting and Emergent Behaviour*.
 
-A change of enemy can also affect the pain behavior. `T_Damage()` may invoke `FoundTarget()` before invoking the pain callback. `FoundTarget()` calls `HuntTarget()`, which schedules `self.th_run`, replacing the current continuation. If the Zombie's pain callback then returns without invoking a state function, the running continuation can remain scheduled. In particular, the callback's `inpain == 2` test does not protect the previously scheduled continuation against this change. If this occurs while non-solid, `zombie_run1()` clears `inpain` but does not explicitly restore solidity. Whether this combination occurs through ordinary gameplay requires verification, since ordinary attacks cannot discover a non-solid Zombie.
+A change of enemy can also affect the pain behavior. `T_Damage()` may invoke `FoundTarget()` before invoking the pain callback. `FoundTarget()` calls `HuntTarget()`, which schedules `self.th_run`, replacing the current continuation. If the Zombie’s pain callback then returns without invoking a state function, the running continuation can remain scheduled. In particular, the callback’s `inpain == 2` test does not protect the previously scheduled continuation against this change. If this occurs while non-solid, `zombie_run1()` clears `inpain` but does not explicitly restore solidity.
 
-> **🔴 EDITORIAL — EXPERIMENT:** Cause an eligible change of enemy during the falling, waiting, or recovery portions of the extended pain sequence. Trace `enemy`, `think`, `nextthink`, `solid`, and `inpain`. Distinguish interruption possible through a direct diagnostic call to `T_Damage()` from interruption achievable through ordinary gameplay.
+This possibility is not limited to diagnostic calls to `T_Damage()`. An existing enemy reference can allow an attack to bypass collision-based target discovery. For example, a Shambler already performing successive claw swipes against a Zombie can call `ShamClaw()` after the Zombie has become non-solid. If a different attacker caused the knockdown and became the Zombie’s enemy, the Shambler’s next nonfatal swipe within melee reach can change the Zombie’s enemy again. `HuntTarget()` then schedules running, and the `inpain == 2` guard prevents the pain callback from restoring the knockdown continuation. The source permits this ordering; it does not establish how often it occurs in ordinary play.
 
 ## Summary
 

@@ -90,8 +90,6 @@ If the first attempt fails and the monster has an enemy, the engine attempts the
 
 The adjustment is based on `enemy`, not `goalentity`, and applies even when the horizontal movement request is sideways. It is a fixed displacement per movement attempt, not a vertical velocity or a calculation of an exact flight path. The monster-specific code need not calculate how to rise or descend toward the enemy.
 
-> **🔴 EDITORIAL — EXPERIMENT:** Record the requested and actual displacement of a Scrag with an enemy at different heights. Repeat near a ceiling to demonstrate the second, unadjusted movement attempt.
-
 ## Pursuing and Strafing
 
 The Scrag has two movement behavior sequences used while hunting. The following representative state functions from `wizard.qc` use the forward-flight and hovering animation frames, respectively:
@@ -166,8 +164,6 @@ As examined in *Running and Chasing*, `walkmove()` accepts a movement yaw withou
 If the first `walkmove()` succeeds, `ai_run_slide()` returns. Otherwise it reverses `lefty` and attempts movement in the opposite direction. The new preference is retained even if the second attempt fails. There is no random choice of side in this function.
 
 Because enemy yaw is recalculated during `ai_run()`, successive sideways movement requests can produce approximately circling movement around a stationary enemy. However, the code does not maintain an exact radius. An unobstructed finite perpendicular step increases horizontal distance from a stationary enemy, and both collision checks and movement of the enemy can change the resulting trajectory.
-
-> **🔴 EDITORIAL — EXPERIMENT:** Trace the Scrag's origins, enemy yaw and `lefty` during strafing in an open area, then repeat beside a wall. Plot the actual trajectory and compare it with the conceptual movement directions.
 
 ## Deciding Whether to Pursue, Strafe or Attack
 
@@ -307,8 +303,6 @@ flowchart TD
 *Figure: Illustrative immediate call chain during a transition to strafing. The solid arrows denote immediate calls; the dashed arrow denotes the default scheduled continuation of `wiz_side1()`, which further logic can replace.*
 
 The nested invocation may perform another attack-selection evaluation and movement attempt before the original invocation returns. It also overwrites the shared global `movedist`. When the original invocation resumes, it can make another movement request according to the now-current attack state. This is another reason not to equate one invocation of a state function with one movement step.
-
-> **🔴 EDITORIAL — EXPERIMENT:** Trace nested invocations of `ai_run()` during movement behavior changes and record the resulting movement attempts. Determine when multiple attempts occur in a single think invocation.
 
 ## Beginning a Missile Attack
 
@@ -503,8 +497,6 @@ sequenceDiagram
 
 The monster does not count animation frames to decide when to fire. The additional entities retain their own scheduled functions even if the monster's continuation is replaced. For example, if a pain callback interrupts the attack behavior sequence, an already scheduled shot can still be fired provided the owner remains alive. If the owner is killed, the health check ordinarily prevents any remaining scheduled shots from being fired.
 
-> **🔴 EDITORIAL — EXPERIMENT:** Interrupt an attack between the firing times with nonfatal damage that invokes the pain behavior, and again with fatal damage. Record which scheduled functions execute and whether they create projectiles. Confirm the nominal timing against actual engine processing.
-
 ## Finishing the Attack
 
 The final state function, `wiz_fast10()`, invokes `SUB_AttackFinished(2)`. As examined in *The Grunt: Shooting at the Player*, this shared function establishes the ordinary attack cooldown, here two seconds after the final state function executes (except on Nightmare difficulty, when it does not update `attack_finished`).
@@ -530,8 +522,6 @@ float()	WizardAttackFinished =
 The function selects ordinary pursuit when the range category is mid or far, or when the enemy is not visible. Otherwise it selects strafing. Unlike `WizardCheckAttack()`, it does not immediately invoke the movement behavior entry point. It establishes the attack state and assigns the continuation to `think`, retaining the scheduled time established by `wiz_fast10()`.
 
 There is an important qualification: `enemy_range` and `enemy_vis` are shared globals ordinarily calculated by `ai_run()`. The attack state functions call `ai_face()`, which does not update those globals. `WizardAttackFinished()` therefore uses values that may no longer describe this Scrag's enemy, including values established by another monster. This is a source-level limitation, not evidence by itself of a particular observed gameplay problem.
-
-> **🔴 EDITORIAL — EXPERIMENT:** Record `enemy_range` and `enemy_vis` at attack completion and compare them with fresh calculations for the Scrag. Repeat with other active monsters to determine how often their AI changes the selected continuation.
 
 ## Attack and Movement Behaviors
 

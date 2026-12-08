@@ -37,10 +37,6 @@ flowchart TD
 
 *Figure: The Ogre's firing behavior sequence and the independently scheduled grenade explosion. Solid arrows indicate immediate operations; dashed arrows indicate scheduled execution, with groups of successive state functions abbreviated. Timing assumes ordinary 0.1-second scheduling and no interruptions or earlier explosion.*
 
-> **🔴 EDITORIAL — EXPERIMENT:** Capture the firing animation and the grenade remaining in flight as the Ogre resumes running. Verify the model pose at the invocation of `OgreFireGrenade()`.
-
-*Figure: Intended gameplay capture showing the Ogre firing a grenade and returning to its running animation while the grenade remains in flight.*
-
 ## Creating the Grenade
 
 The function `OgreFireGrenade()` in `ogre.qc` creates and configures the projectile:
@@ -154,8 +150,6 @@ After clipping the velocity, the engine tests whether the collision plane has a 
 
 The grenade can therefore come to rest without exploding. Because thinking is performed before the ground-state check in `SV_Physics_Toss()`, its scheduled explosion remains eligible to execute. Movement and thinking are independent engine responsibilities.
 
-> **🔴 EDITORIAL — EXPERIMENT:** Record grenade origin and velocity on successive engine frames in an unobstructed test area, including the first bounce and transition to rest. Compare the recorded path with the illustrative trajectory.
-
 ## Responding to Contact
 
 The grenade registers `OgreGrenadeTouch()` as its touch callback. When the engine invokes this function through `SV_Impact()`, `self` represents the grenade and `other` represents the contacted entity.
@@ -198,8 +192,6 @@ For other contacts, including ordinary walls and floors, the callback requests a
 | Owner | Return without exploding |
 | Entity with `DAMAGE_AIM`, other than owner | Invoke `OgreGrenadeExplode()` immediately |
 | Other entity or world surface | Request bounce sound; clear angular velocity if velocity is zero |
-
-> **🔴 EDITORIAL — EXPERIMENT:** Verify these contact responses using ordinary world geometry, a player, another monster, and a shootable entity configured with `DAMAGE_YES`.
 
 ## Exploding the Grenade
 
@@ -347,8 +339,6 @@ An important distinction is that the radius-damage calculation measures distance
 World geometry and solid brush-model entities can obstruct these traces, but an ordinary monster's bounding box does not shield another monster from the explosion.
 
 In this invocation, the grenade is the inflictor and is also the entity identified by `self`.
-
-> **🔴 EDITORIAL — EXPERIMENT:** Compare explosion damage with a monster fully behind a wall, partially exposed around a corner, and behind another monster. Log the attempted traces and their results to confirm the examples.
 
 ### Damaging Each Eligible Entity
 

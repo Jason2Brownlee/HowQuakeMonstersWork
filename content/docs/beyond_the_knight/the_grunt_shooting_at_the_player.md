@@ -155,8 +155,6 @@ The first state function executes as an immediate function call from the attack 
 
 The combined timeline in *Shooting Again* shows the timing of these state functions alongside the cooldown and refire mechanism.
 
-> **🔴 EDITORIAL — EXPERIMENT:** Inspect `progs/soldier.mdl` and capture selected frames (`$shoot1`, `$shoot5`, `$shoot7`, `$shoot9`) in a controlled encounter. Verify the visual poses and muzzle flash before adding an animation contact sheet. Intended caption: *Figure: Selected Grunt shooting animation frames aligned with the corresponding state functions and the weapon-firing operation.*
-
 The distinction between deciding to shoot and firing matters. During the intervening time, the player can move, another entity can obstruct the shot, or the Grunt can receive damage. A pain or death behavior that replaces the scheduled continuation before `army_atk5()` may prevent the weapon from firing, even though the attack cooldown has already been established. The interruption mechanism is the same as that examined in *Taking Damage and Feeling Pain*.
 
 ## Aiming the Weapon
@@ -215,8 +213,6 @@ The function does not store or retrieve an earlier enemy position. The calculate
 
 Sideways movement can cause this calculation to direct the shot away from the enemy's current bounding box. Movement toward or away from the Grunt along the same line has a different effect: it changes the extrapolated position but may leave the normalized direction unchanged. The calculation is not a guarantee that a moving enemy will be missed; the actual hit depends on the firing origin, the individual pellet directions and the collision geometry at the time of firing.
 
-> **🔴 EDITORIAL — EXPERIMENT:** Record `en.origin`, `en.velocity` and `dir` while firing at stationary and laterally moving players. Compare the calculated directions and actual pellet traces to verify the observable effect of dodging.
-
 ## Firing the Shotgun
 
 ### Hitscan Attacks
@@ -270,8 +266,6 @@ The calculated firing height is 19.8 units above the Grunt's origin, rather than
 *Figure: The calculated firing origin for an ordinary Grunt with zero `v_angle` and the GPL engine's expanded absolute bounds. The bounding boxes are schematic; the field values and offsets are derived from the source.*
 
 These are consequences of the actual implementation of `FireBullets()`, which is shared with player weapons. They should not be taken as evidence that the developers intended a particular world-axis-dependent firing pattern.
-
-> **🔴 EDITORIAL — EXPERIMENT:** Instrument `FireBullets()` to record the Grunt's `angles`, `v_angle`, `absmin`, `size`, `src` and orientation vectors in encounters at different yaws. Confirm the predicted firing origin and initial spread basis in the running game.
 
 ### Shot Spread
 
@@ -493,8 +487,6 @@ The first shot occurs at a nominal 0.4 seconds, the successful refire check at 0
 A refire can therefore be scheduled when the enemy has moved to a range that would prevent a new attack from being selected, or when another monster obstructs the actual attack path. The second call to `army_fire()` still uses the enemy's position and velocity at the time of firing and calculates new pellet directions.
 
 The attack probabilities, pellet count, damage per pellet and spread are unchanged by these helpers. Nightmare changes the timing and repetition of the attack rather than directly increasing the weapon's nominal damage or accuracy. Difficulty also influences pain handling in shared damage-processing logic, which we examine comparatively in *Difficulty, Infighting and Emergent Behaviour*.
-
-> **🔴 EDITORIAL — EXPERIMENT:** Compare a controlled Normal encounter with a Nightmare encounter. Log `time`, `attack_finished`, `cnt`, `think` and `nextthink` at attack selection, firing and refire checks. Verify the nominal timelines, including a refire rejected because the enemy is no longer visible.
 
 ## Dropping Ammunition
 

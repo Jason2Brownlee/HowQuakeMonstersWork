@@ -15,10 +15,6 @@ The Vore is identified as `monster_shalrath` in the game code. Its spawn functio
 
 The attack behavior sequence consists of eleven state functions. The ninth, `shal_attack9()`, invokes `ShalMissile()` immediately. The Vore then completes its attack behavior sequence and returns to running.
 
-> **🔴 EDITORIAL — EXPERIMENT:** Capture an in-game screenshot of a Vore launching its projectile and a second showing it in flight. Identify the two entities. Confirm that the visible launch corresponds to the execution of `shal_attack9()`.
-
-*Figure: The Vore launching a projectile, followed by the projectile in flight as the monster completes its attack.*
-
 The Ogre's grenade and the Vore's projectile are both separate entities created using `spawn()`. The difference is in how they are configured. In `shalrath.qc`, `ShalMissile()` establishes the projectile's initial movement and the information needed for subsequent homing:
 
 ```c
@@ -152,8 +148,6 @@ The projectile pursues the position sampled at the most recent direction update,
 
 `ShalHome()` is an ordinary function, not a state function. It explicitly schedules subsequent thinking without selecting an animation frame. The projectile's homing mechanism illustrates that thinking is independent of model animation.
 
-> **🔴 EDITORIAL — EXPERIMENT:** Record the time, projectile origin, enemy origin and velocity at launch and at each invocation of `ShalHome()`. Compare the measured trajectory with the idealized calculation and check the first-update timing and the interval between subsequent updates.
-
 ## Movement Between Direction Updates
 
 `ShalHome()` changes the projectile's velocity but does not move it. As with the Ogre's grenade, movement is performed by `SV_Physics_Toss()` in the GPL engine source (`WinQuake/sv_phys.c`). Unlike the grenade, the projectile bypasses gravity because its movement type is `MOVETYPE_FLYMISSILE`. Between direction updates, the engine moves the projectile using its most recently assigned velocity.
@@ -171,8 +165,6 @@ The first conditional in `ShalHome()` checks whether `self.enemy.health` is less
 The owner is treated differently. `ShalHome()` does not examine `self.owner.health`, and the Vore's death callback, `shalrath_die()`, does not cancel its outstanding projectiles. Killing the Vore does not, by itself, stop a projectile from pursuing its retained enemy.
 
 The projectile does not perform target acquisition, check line-of-sight visibility, predict the enemy's movement, or calculate a route around an obstacle. There is no explicit flight timeout. The mechanism simply repeats its direction calculation until interrupted by contact or the health check (assuming the referenced entities remain valid).
-
-> **🔴 EDITORIAL — EXPERIMENT:** Kill a Vore after it launches a projectile and observe whether the projectile continues pursuing its original enemy. Separately, kill the pursued entity during initial flight and during homing. Record when the projectile is removed, distinguishing removal by `ShalHome()` from intervening contact.
 
 ## Contact, Damage and Explosion
 

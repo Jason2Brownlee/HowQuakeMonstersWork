@@ -60,8 +60,6 @@ flowchart TD
 
 *Figure: Both Death Knights access the same global counter. Undirected lines represent shared access; directed arrows represent selection, not function calls or scheduled continuations.*
 
-> **🔴 EDITORIAL — EXPERIMENT:** Place two Death Knights in a test map and log their entity identities, the counter and selected behavior at each invocation of `hknight_melee()`. Verify the shared progression under interleaved attacks.
-
 ### Selecting a Charge
 
 The Death Knight supplements the generic attack selector with a decision in its running behavior. The first state function in `hknight.qc` calls `CheckForCharge()` after `ai_run()`.
@@ -122,8 +120,6 @@ The order of calls in `hknight_run1()` matters. As described in *Running and Cha
 
 On ordinary difficulty, a newly selected missile attack establishes an attack cooldown that can prevent the charge. On Nightmare, that protection is not necessarily present. An early return from `ai_run()` can also leave `enemy_vis` unchanged; it is a shared global, not a visibility field belonging to the Death Knight.
 
-> **🔴 EDITORIAL — EXPERIMENT:** Log `enemy_vis`, `enemy`, `attack_finished`, `frame` and `think` before and after each call in `hknight_run1()`. Test ordinary and Nightmare difficulty, and enemy death, to establish when charge selection replaces another behavior or uses an unchanged visibility value.
-
 ### Performing the Charge
 
 The active charging behavior consists of 16 state functions, `hknight_char_a1()` through `hknight_char_a16()`. All invoke `ai_charge()`; states 6 through 11 additionally invoke `ai_melee()`. The last state schedules `hknight_run1()`.
@@ -145,7 +141,7 @@ The nominal uninterrupted duration is 1.6 seconds, from the entry function to th
 
 The source also contains a `hknight_char_b*` sequence and `CheckContinueCharge()`. There is no entry into that sequence from the active charge or the registered behaviors in this source. The active charge is the finite A sequence described here.
 
-> **🔴 EDITORIAL — SOURCE:** Verify all references to hknight_char_b1() and the remaining B charge state functions in the v1.01 source. Establish whether CheckContinueCharge() has any ordinary execution path before describing its difficulty-dependent effect as observable monster behavior.
+The six B charge state functions form a closed loop: `hknight_char_b6()` schedules `hknight_char_b1()`, and no function outside that sequence invokes or schedules any of its members. `CheckContinueCharge()` is called only from `hknight_char_b1()`. Neither the sequence nor its continuation test has an ordinary entry path in the supplied game code. The active A charge returns to running after its sixteenth state function regardless of the attack cooldown, unless another operation interrupts it.
 
 ### Launching Magical Projectiles
 
@@ -201,8 +197,6 @@ The launch position is the center of the Death Knight's bounding box plus 20 uni
 `launch_spike()` in `weapons.qc` creates an entity with `MOVETYPE_FLYMISSILE`, a point-sized nominal bounding box, `spike_touch()` as the touch callback, and removal scheduled six seconds later. The Death Knight replaces its classname, model and velocity, using `vec*300` instead of the ordinary spike velocity. Because the vertical perturbation follows normalization, the velocity magnitude need not be exactly 300 units per second.
 
 The retained touch callback supplies a damage argument of 9 to `T_Damage()` on contact with a damageable entity, crediting the projectile's owner as the attacker. The `knightspike` classname selects the `TE_KNIGHTSPIKE` effect for a non-damageable impact. No steering function is scheduled. The projectile lifecycle is the same general arrangement examined in *The Ogre: Throwing a Grenade*, but without the grenade's gravity or timed explosion.
-
-> **🔴 EDITORIAL — EXPERIMENT:** Record each projectile's launch origin, velocity and time against stationary and moving enemies, including enemies at different heights. Verify the visible spread and the vertical adjustment against the source-derived geometry.
 
 ## The Rotfish
 
@@ -267,7 +261,19 @@ The water restrictions in `visible()` and `CheckAttack()` are separate tests on 
 
 The Rotfish uses the generic attack selector. Its `fish_melee()` function checks the same 60-unit origin-to-origin melee reach as `ai_melee()`, but plays a bite sound and calculates damage as `(random() + random()) * 3`. Three states in the attack sequence attempt this damage. The rest of the sequence uses `ai_charge()`, so the same movement rules apply when closing in to bite.
 
-> **🔴 EDITORIAL — EXPERIMENT:** Use a pool with shallow and deep regions and a player moving across the surface. Log the movement trace, destination contents and enemy origin. Confirm the effects of the water-boundary test independently of visibility and attack selection.
+### Dying
+
+The Rotfish registers `f_death1` directly as its death callback. It does not implement a separate gibbing decision based on its remaining health.
+
+The death behavior sequence contains 21 state functions. Unlike the Knight, which becomes non-solid relatively early in its death behavior, the Rotfish changes its solidity only in the final state function in `fish.qc`:
+
+```c
+void() f_death21 =[      $death21,       f_death21       ] {self.solid = SOLID_NOT;};
+```
+
+The nominal uninterrupted interval between the first and final death state functions is two seconds. Until the final function executes, the dying fish can continue to obstruct movement.
+
+Both the delayed change in solidity and the absence of gibbing were previously documented by the Quake modding community.[^fish-death]
 
 ### Counting Swimming Monsters
 
@@ -296,7 +302,9 @@ For a map containing one Knight and one Rotfish, with both fully initialized and
 
 The GPL engine sends the current total and killed counts as `STAT_TOTALMONSTERS` and `STAT_MONSTERS` during `Host_Spawn_f()` in `WinQuake/host_cmd.c`. The client also increments its killed count when processing `svc_killedmonster` in `cl_parse.c`. The displayed statistics therefore depend on the server values at sign-on and the subsequent messages received.
 
-> **🔴 EDITORIAL — EXPERIMENT:** Run a map containing only one Knight and one Rotfish. Record both server counters after initialization and after each death, together with the corresponding client statistics. Verify whether the second swimming initialization increment is included in the transmitted total.
+In the GPL engine, `SV_SpawnServer()` in `sv_main.c` starts server time at 1.0 and runs two physics frames after loading map entities. With ordinary initial fields and a positive randomized think time, deferred swimming initialization is already due during the first of these frames. The second increment is therefore normally included in the total transmitted later by `Host_Spawn_f()`. For the illustrative one-Knight, one-Rotfish map, the expected client statistic after both are killed is two kills out of three, assuming both monsters completed startup and no other event changed the counters. This follows from the source, not from a recorded game session.
+
+This double counting is a known bug in the original game and was documented by the Quake modding community in the Quake Info Pool bug list for version 1.06.[^fish-count]
 
 ## The Spawn
 
@@ -407,8 +415,6 @@ flowchart TD
 *Figure: Grouped default continuations of the jumping and flying behavior sequences and selected alternatives. Dashed arrows indicate scheduled continuations; the solid arrow is an immediate call. Engine invocation of the touch callback and other interruptions are omitted.*
 
 The flying behavior can renew the launch without a landing event. Alternatively, the touch callback can schedule a return through the facing states or restore ordinary running. This combination of scheduled thinking, collision events and engine physics distinguishes the Spawn from the Fiend's leap in *The Fiend: Leaping at the Player*.
-
-> **🔴 EDITORIAL — EXPERIMENT:** Instrument `Tar_JumpTouch()`, `tbaby_jump5()` and `tbaby_fly4()` in an enclosed test room. Record velocity, `flags`, `movetype`, `cnt`, `touch` and `think` to identify the different continuation paths and the circumstances in which ordinary running resumes.
 
 ### Exploding on Death
 
@@ -551,10 +557,11 @@ The corresponding Fiend state, `demon1_jump10()`, schedules another leap after t
 
 The biting attack differs from the Knight's shared melee implementation as well. `dog_bite()` calls `ai_charge(10)` before checking `CanDamage()` and an origin-to-origin melee reach of 100 units.
 
-> **🔴 EDITORIAL — EXPERIMENT:** Compare the Rottweiler and Fiend when leaping into an obstruction or onto an unsuitable surface. Trace whether the different airborne continuations produce different recovery behavior.
-
 ## Summary
 
 These monsters reuse the same basic implementation while changing particular decisions, behavior sequences or movement properties. The Death Knight supplements shared attack selection and uses a global counter to select melee attacks. The Rotfish delegates swimming movement to the engine, while the Spawn combines scheduled thinking with bouncing physics and contact events. The Enforcer and Rottweiler illustrate smaller variations in projectile collision handling and leap recovery.
 
 The distinctions arise from how ordinary functions, state functions, behavior callbacks, entity fields and engine services are combined, rather than from separate AI architectures. In *Boss Monsters*, we examine encounters whose implementations depend more heavily on activation, level logic and special death conditions.
+
+[^fish-death]: Maddes, [QuakeC Fixes](https://www.quake-info-pool.net/q1/qcfix.htm), section "Fish death fix."
+[^fish-count]: Maddes, [Quake Bugs & Suggestions](https://www.quake-info-pool.net/q1/bugs.htm), entry concerning fish being counted twice toward the total number of monsters. See also [Quake Map Bugs](https://www.quake-info-pool.net/q1/bugsmap.htm).

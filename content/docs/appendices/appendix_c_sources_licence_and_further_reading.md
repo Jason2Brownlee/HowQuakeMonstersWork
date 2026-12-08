@@ -21,6 +21,11 @@ This appendix lists the primary source code used in this book, historical archiv
 
 ## Historical Sources
 
+- [Quake Map Sources](https://rome.ro/news/2016/2/14/quake-map-sources-released)\
+  `https://rome.ro/news/2016/2/14/quake-map-sources-released`
+
+  The original editable Quake map sources released by John Romero in October 2006 to commemorate the game's tenth anniversary. The archive contains the maps as of Quake v1.06, allowing the investigation of entity placement, spawn flags, target relationships, brush geometry, and map-specific monster encounters.
+
 - [Quake Rerelease QuakeC Source Code](https://github.com/id-Software/quake-rerelease-qc)\
   `https://github.com/id-Software/quake-rerelease-qc`
 
@@ -37,6 +42,11 @@ This appendix lists the primary source code used in this book, historical archiv
   A historical collection of QuakeC releases organized in a Git repository, useful for comparing implementations across versions. Use the original-history branches for historical comparisons.
 
 ## Further Reading
+
+- [Quake Info Pool](https://www.quake-info-pool.net/)\
+  `https://www.quake-info-pool.net/`
+
+  A historical collection of Quake implementation notes, documented bugs, community fixes, and engine and game code investigations maintained by Maddes. Its [bug list](https://www.quake-info-pool.net/q1/bugs.htm) and [QuakeC fixes](https://www.quake-info-pool.net/q1/qcfix.htm) provide historical context for several implementation peculiarities examined in this book.
 
 - [QuakeC Manual](https://usdqc.github.io/quakec-resources/qcmanual.html)\
   `https://usdqc.github.io/quakec-resources/qcmanual.html`

@@ -100,26 +100,14 @@ The significance of this mechanism becomes apparent when we compare how differen
 | `ShamCheckAttack()` | Shambler missile attack | `2 + 2*random()` |
 | `wiz_fast10()` | Scrag, end of missile sequence | `2` |
 | `CheckForCharge()` | Death Knight, beginning a charge | `2` |
-| `CheckContinueCharge()` | Death Knight, ending a charge | `3` |
 
 On Nightmare, omitting the assignment generally allows applicable attacks to become eligible sooner, including the first attack after `HuntTarget()`. It does not guarantee an attack. Range, visibility, attack paths, turning requirements and random choices still apply where the particular attack-selection function uses them. A cooldown can also elapse during an attack behavior sequence; it is not necessarily an additional wait after that sequence ends.
 
 Nor does every attack consult the field. The Knight's generic melee branch in `CheckAttack()` is evaluated before the cooldown check, and the Knight has no missile behavior callback. Removing the assignment therefore does not directly accelerate the Knight's ordinary melee attack selection. See *Deciding to Attack* for the ordering of these tests.
 
-The Death Knight provides a less obvious example. In `hknight.qc`, `CheckForCharge()` checks `attack_finished` before calling `SUB_AttackFinished(2)` and initiating a charge. `CheckContinueCharge()` uses the same field to determine when to leave the charge:
+The Death Knight illustrates the difference between attack eligibility and attack duration. In `hknight.qc`, `CheckForCharge()` checks `attack_finished`, calls `SUB_AttackFinished(2)`, and immediately invokes `hknight_char_a1()`. Outside Nightmare, the deadline can prevent another charge from being selected until it expires. On Nightmare, the helper leaves the existing deadline unchanged, which can allow another charge to be selected sooner.
 
-```c
-	if (time > self.attack_finished)
-	{
-		SUB_AttackFinished (3);
-		hknight_run1 ();
-		return;		// done charging
-	}
-```
-
-Outside Nightmare, the charge remains eligible to continue until the two-second deadline expires, subject to when the continuation test executes. On Nightmare, with an already expired deadline, the first execution of `CheckContinueCharge()` for which `time > self.attack_finished` can end the charge. The omitted assignment affects charge duration, not just attack eligibility. We examine the charge behavior itself in *Unusual Monsters*.
-
-> **🔴 EDITORIAL — EXPERIMENT:** Compare Death Knight charge durations on Hard and Nightmare, logging `attack_finished` and the execution of `CheckContinueCharge()`. In particular, inspect the movement and melee operations that follow this call in `hknight_char_b1()` even when the helper initiates running.
+The active A charge comprises sixteen state functions with a nominal uninterrupted duration of 1.6 seconds. Its last state function schedules running; none of its states invokes `CheckContinueCharge()`. The latter function is used only by the separate, unentered B charge sequence. It therefore provides no evidence of a difficulty-dependent duration for the active charge. See *Unusual Monsters* for the charge sequence and the ordering of the selection calls.
 
 ### Refire
 
@@ -366,10 +354,6 @@ We can extend the Ogre–Knight interaction with the Grunt's initial target acqu
 | Knight resumes hunting | `ai_run()` | Player restored as enemy. |
 
 On Nightmare, the map can have precisely the same entity placement. The Grunt may attack sooner and refire, the Ogre can become eligible to launch its grenade sooner, and either participant's pain response may be suppressed. A grenade may then explode in a different position or at a different time. The Knight may receive damage earlier, later, or not at all. The sequence of enemy assignments can change even though the rules governing those assignments have not changed.
-
-> **🔴 EDITORIAL — EXPERIMENT:** Construct a small test room with a Grunt, Knight and Ogre. Use identical placement and a repeatable player route on Hard and Nightmare. Log game time, entity identity, `enemy`, `oldenemy`, attack selection, launch, damage, pain responses and recovery. Repeat runs to distinguish systematic difficulty effects from random variation. The trace above is illustrative, not an observed execution trace.
->
-> Intended caption: *Figure: Recorded encounter traces on Hard and Nightmare, showing how changes to attack eligibility and pain deadlines affect the order of damage events and enemy assignments.*
 
 The larger pattern of behavior is a consequence of the shared sight signal, scheduled thinking, movement and collision, attack selection, damage processing and recovery of a previous enemy. There is no dedicated function directing the group of monsters through this sequence. This differs from the explicitly scripted elements of Chthon's encounter examined in *Boss Monsters*, although scripted and emergent behavior can coexist within a map.
 

@@ -13,10 +13,6 @@ We examine `monster_boss()` and the lightning event in `boss.qc`, then `monster_
 
 Chthon is the boss encountered at the end of the first episode, in E1M7. His implementation divides naturally into two parts: the monster's own behavior and the machinery that the player uses to defeat him. Both are implemented in `boss.qc`, although the machinery also depends on shared game logic and map entities.
 
-> **🔴 EDITORIAL — EXPERIMENT:** Capture Chthon rising from the lava in E1M7 using the original game assets, subject to publication permissions.
-
-*Figure: Chthon rising from the lava after activation. The boss is initially unconfigured for combat until another entity invokes its use callback.*
-
 ### Creating and Awakening Chthon
 
 The spawn function `monster_boss()` removes the entity in deathmatch and precaches its resources. It concludes with these statements in `boss.qc`:
@@ -29,22 +25,25 @@ The spawn function `monster_boss()` removes the entity in deathmatch and precach
 
 The monster is counted immediately, but the spawn function neither assigns its model nor schedules a think function. Instead, it registers `boss_awake()` as its use callback. Unlike the Knight's deferred initialization, described in *Creating and Starting a Monster*, further initialization depends on activation by another entity rather than a scheduled think time.
 
-An activating map entity can invoke `SUB_UseTargets()` in `subs.qc`, which locates entities with matching target names and invokes their use callbacks. For example, a player touching a `trigger_once` can cause `multi_trigger()` in `triggers.qc` to set `activator` and fire its targets. If one of those targets is Chthon, `boss_awake()` executes with Chthon as `self`. A map-supplied delay can defer target firing; the following diagram shows the immediate case.
+In E1M7, Chthon is awakened when the player collects the episode's rune. The released map source contains an `item_sigil` entity whose `target` is `t4`, and a `monster_boss` entity whose `targetname` is `t4`.[^maps]
+
+The rune's touch callback, `sigil_touch()` in `items.qc`, records the acquisition of the rune in `serverflags`, assigns the collecting player to the global variable `activator`, and invokes `SUB_UseTargets()`.
+
+The shared target-firing function locates Chthon through the matching target name and invokes his registered use callback, `boss_awake()`. Collecting the rune therefore both records its acquisition and initiates the boss encounter.
 
 ```mermaid
 flowchart TD
-    accTitle: Activation of Chthon
-    accDescr: An example player-initiated trigger fires targets, invoking Chthon's use callback. Rising state functions then lead to the attack sequence.
-    A["multi_trigger() — triggers.qc"] --> B["SUB_UseTargets() — subs.qc"]
-    B -->|use callback| C["boss_awake() — boss.qc"]
-    C --> D["boss_rise1()"]
-    D -.-> E["boss_rise2() … boss_rise17()"]
-    E -.-> F["boss_missile1()"]
+    accTitle: Activation of Chthon in E1M7
+    accDescr: Collecting the rune invokes sigil_touch, which fires target t4 and invokes Chthon's use callback. The rising behavior leads to the attack sequence.
+    A["Player collects rune<br/>item_sigil — target: t4"] --> B["sigil_touch() — items.qc"]
+    B --> C["SUB_UseTargets() — subs.qc"]
+    C -->|"targetname: t4"| D["boss_awake() — boss.qc"]
+    D --> E["boss_rise1()"]
+    E -.-> F["boss_rise2() … boss_rise17()"]
+    F -.-> G["boss_missile1()"]
 ```
 
-*Figure: One possible activation path into Chthon's attack behavior. Solid arrows represent immediate calls; dashed arrows represent scheduled continuations. The actual activating entity in E1M7 requires map verification.*
-
-> **🔴 EDITORIAL — SOURCE:** Extract the entity data from `e1m7.bsp` and trace the actual activating entity, its `target`, any intervening entities or delays, and the boss's `targetname`. Replace the illustrative `trigger_once` path with the verified map relationships.
+*Figure: Activation of Chthon in E1M7, reconstructed from the v1.06 map source and v1.01 QuakeC implementation. Solid arrows represent immediate calls and dashed arrows represent scheduled continuations.*
 
 The `boss_awake()` function in `boss.qc` completes initialization. Its first statements establish the monster's physical properties, health and enemy:
 
@@ -166,10 +165,6 @@ void() event_lightning =
 
 Like Chthon before awakening, the entity waits for activation. A button can fire the event through `SUB_UseTargets()`: `button_fire()` in `buttons.qc` initiates movement, and `button_wait()` runs when that movement completes, assigns `activator` from the button's `enemy` and fires its targets. The exact arrangement of buttons and other entities is supplied by the map.
 
-> **🔴 EDITORIAL — EXPERIMENT:** Capture and annotate the lightning apparatus in E1M7, identifying both electrodes and the activating controls. Verify their relationship to Chthon's position in the encounter.
-
-*Figure: The lightning apparatus in Chthon's chamber. The player positions the electrodes and activates the discharge; the corresponding game code directly modifies the boss's health.*
-
 #### Finding and Positioning the Electrodes
 
 The first test in `lightning_use()` rejects activation if `lightning_end >= time + 1`. This is not a test for the entire duration of an existing discharge. The function then searches for the electrodes using the following code in `boss.qc`:
@@ -201,7 +196,22 @@ The following condition establishes whether a discharge is allowed:
 
 Both electrodes must be at the same endpoint, either `STATE_TOP` or `STATE_BOTTOM`. If either is moving (`STATE_UP` or `STATE_DOWN`), or the endpoints differ, the function returns. These constants describe the movement states used by `doors.qc`, not necessarily the physical heights of the electrodes. In that file, `door_go_up()` moves toward `pos2`, while `door_go_down()` moves toward `pos1`.
 
-> **🔴 EDITORIAL — SOURCE:** Inspect E1M7's entity data to verify the electrode classnames, movement directions, spawn flags, endpoint positions, target fields and button relationships. Do not infer physical height solely from the names `STATE_TOP` and `STATE_BOTTOM`.
+The two electrodes in the released E1M7 map source are `func_door` brush entities with target names `t12` and `t13`. Both have their `target` set to `lightning`, allowing `lightning_use()` to locate them.
+
+Both electrodes specify an angle of -1, which `SetMovedir()` in `subs.qc` interprets as upward movement. However, both also specify the `DOOR_START_OPEN` spawn flag. During initialization, `func_door()` moves each electrode upward and exchanges its two endpoint positions.
+
+Consequently, the logical endpoint states have the opposite physical interpretation from their names:
+
+| State | Physical position |
+| --- | --- |
+| `STATE_BOTTOM` | Raised electrode at its initial position. |
+| `STATE_TOP` | Lowered electrode after activation. |
+
+Each electrode has a nominal brush height of 336 units and a lip of 64 units, giving a nominal travel distance of 272 units before accounting for padding of the compiled model bounds. Both use the default door speed of 100 units per second and specify a wait of 20 seconds.
+
+The map provides separate buttons that fire targets `t12` and `t13`, with alternative button placements selected by the difficulty setting. A third control fires target `t14`, identifying the `event_lightning` entity.
+
+The player must lower both electrodes and activate the discharge before either electrode returns to its raised position. The logical endpoint checks in `lightning_use()` coordinate these independently moving entities.
 
 #### Producing the Lightning
 
@@ -229,7 +239,9 @@ After initiating the lightning effect, `lightning_use()` locates the first entit
 	}
 ```
 
-Only `STATE_TOP` permits a health reduction. Thus both electrodes at `STATE_BOTTOM` can satisfy the alignment test and produce lightning without injuring Chthon. The function reduces health directly, bypassing `T_Damage()` and `Killed()`.
+Only `STATE_TOP` permits a health reduction. The map configuration explains why: this is the physically lowered configuration of both electrodes. A discharge with both electrodes raised (`STATE_BOTTOM`) is permitted by the alignment test and produces the lightning effect, but does not injure Chthon. The function reduces health directly, bypassing `T_Damage()` and `Killed()`.
+
+The game code does not determine whether the visible bolt intersects the monster. The map establishes the spatial arrangement of the apparatus, and the logical states of the electrodes determine whether the discharge is effective.
 
 Each health value selects a different shock behavior sequence. Each sequence contains ten state functions, although the second reuses some of its six animation frames. The first two sequences return to `boss_missile1()`; the third continues to `boss_death1()`.
 
@@ -261,8 +273,6 @@ flowchart TD
 
 *Figure: A permitted lightning activation schedules a visual effect on the event entity and can initiate a shock behavior on the monster. Solid arrows within an ordinary function show control flow; call and return edges are labeled or identify a function. Dashed arrows show scheduled execution. The initial time guard and missing-electrode check are omitted.*
 
-> **🔴 EDITORIAL — EXPERIMENT:** Instrument `lightning_use()` and `lightning_fire()` in E1M7. Verify the physical electrode positions corresponding to the two endpoint states and demonstrate that the permitted `STATE_BOTTOM` discharge does not reduce health.
-
 ### Dying
 
 The final shock sequence continues into `boss_death1()`. The death behavior sequence plays a death sound, advances the animation and produces another lava splash. Its last state function is `boss_death10()` in `boss.qc`:
@@ -281,15 +291,28 @@ Since the monster does not use the ordinary fatal-damage path, this function exp
 
 The function then removes the entity. Although its default continuation references itself, that continuation never executes once the entity has been removed. There is no persistent corpse.
 
-> **🔴 EDITORIAL — SOURCE:** Trace Chthon's `target` and any subsequent entity relationships in E1M7 to establish exactly how his death permits progression through the level. The source establishes target firing, but not its map-specific consequences.
+The released E1M7 map source establishes what happens when Chthon's targets are fired. The `monster_boss` entity specifies `t10` as its target. A `trigger_relay` entity has `t10` as its target name and `t9` as its own target.
+
+The spawn function `trigger_relay()` in `triggers.qc` registers `SUB_UseTargets()` as its use callback. The relay therefore forwards the activation to the entities named `t9`.
+
+Three `func_door` entities share this target name. Two are horizontally moving doors, while the third moves downward. All three specify a wait of -1, preventing the ordinary automatic return to their previous positions.
+
+```mermaid
+flowchart TD
+    A["boss_death10()"] --> B["SUB_UseTargets()"]
+    B -->|"t10"| C["trigger_relay<br/>target: t9"]
+    C --> D["SUB_UseTargets()"]
+    D -->|"t9"| E["Door use callbacks"]
+    E --> F["Initiate exit-door movement"]
+```
+
+*Figure: Chthon's death activates the exit doors through a map-defined relay. Solid arrows indicate immediate calls and target activation; the resulting door movement takes place over time.*
+
+The boss implementation does not contain explicit instructions for opening the exit or ending the episode. Instead, it fires its targets, and the map defines the consequences of that event. The monster's death and the level's progression mechanism are connected through ordinary target relationships.
 
 ## Shub-Niggurath
 
 Shub-Niggurath is the monster in the final level, END. In contrast to Chthon, she can receive ordinary damage but begins with an exceptionally large amount of health. The encounter makes use of a moving teleport destination and the damage mechanism that handles entities occupying a teleport destination.
-
-> **🔴 EDITORIAL — EXPERIMENT:** Capture the original END encounter with Shub-Niggurath and the moving teleport entity visible. Verify asset publication permissions.
-
-*Figure: Shub-Niggurath in the final chamber. The moving teleport destination is an independent entity, not part of the monster's own behavior.*
 
 ### Creating and Animating Shub-Niggurath
 
@@ -363,7 +386,25 @@ The player's teleporter is a `trigger_teleport` entity. Its touch callback, `tel
 
 The lookup does not require the destination to have the classname `info_teleport_destination`. The moving train can therefore be identified through its target name and used as the destination. The destination's current origin determines where teleportation takes place, so entering the same teleporter at different times can produce different results. As we will see, teleportation creates a temporary trigger at that position to damage overlapping entities.
 
-> **🔴 EDITORIAL — SOURCE:** Extract the entity data from `end.bsp` to verify the teleporter's `target`, the train's `targetname`, its activation, actual speed, route entities and positions. Verify the path through the boss's bounding box; the following illustration uses hypothetical positions rather than measured map geometry.
+The released END map source contains a `misc_teleporttrain` entity with target name `t33`, initial target `t32` and a speed of 200 units per second.
+
+A `trigger_once` entity targets `t33`, allowing the player to initiate the train's movement. A separate `trigger_teleport` entity also targets `t33`, but uses the train as its teleport destination.
+
+The train follows a route defined by `path_corner` entities. It begins at `t32`, proceeds through `t3` to `t12`, and then enters a repeating circuit from `t13` through `t31`. The final route point, `t31`, targets `t13`.
+
+One segment of this circuit passes through Shub-Niggurath's nominal bounding box:
+
+| Entity | Map origin |
+| --- | --- |
+| `t20` | `'-784 2344 136'` |
+| `t21` | `'-728 1816 136'` |
+| `monster_oldone` | `'-752 2032 80'` |
+
+The train functions position the entity at each route point's origin minus the train's minimum bounds. In the GPL engine, the default bounds assigned to alias models have minimum components of -16, producing an offset of `'16 16 16'` from the route coordinates.
+
+Taking this offset into account, the segment from `t20` to `t21` still passes through the monster's nominal bounding box in all three dimensions.
+
+The route therefore supplies the spatial arrangement needed to defeat the boss. By entering the teleporter while its destination is sufficiently close to Shub-Niggurath, the player can cause a temporary teleport damage trigger to overlap the monster. The following illustration remains conceptual rather than a measured plan of END.
 
 ![Two overhead views comparing a teleport destination outside Shub-Niggurath's bounding box with one inside it, showing the size and position of the teledeath trigger.](figures/shub-telefrag-geometry.svg)
 
@@ -453,8 +494,6 @@ flowchart TD
 
 There is no condition in `T_Damage()` or `finale_1()` requiring a telefrag. Sufficient ordinary damage would enter the same fatal-damage path. The encounter uses an existing mechanism with a damage value large enough to kill the monster in one operation.
 
-> **🔴 EDITORIAL — EXPERIMENT:** Instrument `spawn_tdeath()`, `tdeath_touch()`, `T_Damage()`, `Killed()` and `finale_1()` in END. Record game time, entity context and health to confirm the actual contact and execution order, including the effect of `force_retouch`.
-
 ### The Finale
 
 Shub-Niggurath's death callback initiates a sequence involving the monster, the player entities and a newly created timer entity. Four ordinary functions in `oldone.qc` coordinate the finale: `finale_1()` through `finale_4()`.
@@ -526,15 +565,13 @@ The last function, `finale_4()`, plays the final death sound and produces a larg
 
 The function sends another `SVC_FINALE` message, this time containing the concluding game text. It creates a separate entity using the player model, positions it relative to the saved boss origin, removes Shub-Niggurath, changes the music track and restores the normal light style. The visible player model is not a player-controlled entity.
 
-> **🔴 EDITORIAL — EXPERIMENT:** Record the finale and confirm the timing of the timer's two scheduled functions, the change to `shub.think`, the repetition controlled by `cnt`, and the final removal. Capture representative screenshots of the thrashing, lighting changes and concluding presentation.
-
-*Figure: Stages of Shub-Niggurath's finale, from the intermission view through the teleportation effect, thrashing and gibbing to the final presentation. The effects are coordinated through separate scheduled functions rather than a single animation sequence.*
-
 ### Monster Kill Accounting
 
 Although `monster_oldone()` increments `total_monsters`, it does not set `FL_MONSTER`. The shared `Killed()` function increments `killed_monsters` only for entities with this flag, and none of the four finale functions explicitly increments the counter. Consequently, in the traced death path with the normal initialization fields, Shub-Niggurath contributes to the total monster count without a corresponding kill increment. Chthon, by comparison, counts his own death explicitly in `boss_death10()`.
 
-> **🔴 EDITORIAL — EXPERIMENT:** Inspect `total_monsters` and `killed_monsters` before and after Shub-Niggurath's death in the original encounter. Confirm the source-derived expectation and whether it is visible to the player.
+The GPL engine transmits the counters during client sign-on and increments the client’s killed-monster statistic on receipt of `svc_killedmonster`. The status bar and intermission statistic code read these client values. Shub-Niggurath’s death path sends no such kill notification, so it does not add a kill to the normal client statistic either. This does not imply that the ordinary monster-count display is visible during the special finale.
+
+This omission was previously reported by the Quake Done Quick Team and documented in the Quake Info Pool bug list. A community fix published in 1998 adds the monster counter increment and client notification to `finale_1()`, restoring the operations that are otherwise absent from the boss's death path.[^shub-count]
 
 ## Comparing the Boss Monsters
 
@@ -558,3 +595,8 @@ Neither boss sets `FL_MONSTER` or registers the ordinary collection of behavior 
 Quake's boss encounters derive much of their behavior from interactions between entities rather than from the shared monster AI. Chthon's repeating attack behavior is interrupted by the lightning event, which directly modifies his health and initiates shock and death behavior sequences. Shub-Niggurath's simple idle behavior is interrupted by a finale that begins when a temporary teleport trigger inflicts fatal damage.
 
 Both encounters use the same entity fields, callbacks and scheduling mechanism examined in the ordinary monsters. Their distinctive behavior comes from how these mechanisms are combined with map-supplied relationships and shared game logic, rather than from more elaborate target acquisition, movement or attack-selection algorithms.
+
+
+[^maps]: John Romero, [Quake Map Sources Released!](https://rome.ro/news/2016/2/14/quake-map-sources-released). The archive released in October 2006 contains the original map sources as of Quake v1.06. The game logic examined here is the GPL release of QuakeC v1.01, interpreted using the GPL engine source. The map-derived relationships have not been compared with the compiled BSP entity lumps or tested in the running game.
+
+[^shub-count]: Maddes, [Quake Bugs & Suggestions](https://www.quake-info-pool.net/q1/bugs.htm), and [QuakeC Fixes](https://www.quake-info-pool.net/q1/qcfix.htm), section "Shub kill count fix."

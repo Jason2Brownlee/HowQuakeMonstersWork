@@ -229,8 +229,6 @@ When invoked, `DelayThink()` restores the saved activator, calls `SUB_UseTargets
 
 Thus, immediate target activation occurs before the death callback, whereas deferred activation with a positive delay occurs afterward. The death behavior does not wait for the delayed event. This assumes the map event does not itself remove or reconfigure the dying monster.
 
-> **🔴 EDITORIAL — EXPERIMENT:** Build a controlled map containing a Knight with a named door target. Verify activation on normal and gibbing deaths, and repeat with a positive delay. Trace `self`, `other`, and `activator` inside the door's use callback. The example above describes the source-derived mechanism, not an observed game session.
-
 ## Choosing How to Die
 
 After `monster_death_use()` returns, `Killed()` invokes the registered death callback. For the Knight, this is `knight_die()` in `knight.qc`.
@@ -339,8 +337,6 @@ The collision transition is associated with the third state function, not comput
 ![Normal death timeline showing both sequences, damage handling, and solidity](figures/normal-death-timeline.png)
 
 *Figure: Nominal normal-death timeline. Numbers identify the state functions within each sequence. Damage is disabled immediately before the first state function, and solidity changes when the third executes. The final state functions continue to execute after their first invocation, indicated by arrows extending the final animation frames.*
-
-> **🔴 EDITORIAL — EXPERIMENT:** Verify the collision transition in a controlled map. Instrument the first and third death state functions with their execution times, `solid` values, and animation frames. Compare the visible pose at the transition and test whether the player can move through the dying Knight before and after it. Do not assume the third frame coincides with the body reaching the floor until the animation has been examined.
 
 ## Remaining as a Corpse
 

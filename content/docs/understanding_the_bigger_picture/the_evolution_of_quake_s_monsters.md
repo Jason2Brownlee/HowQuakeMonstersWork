@@ -42,9 +42,9 @@ This investigation concerns the original base game's QuakeC source. The v1.05a b
 
 ## Comparing the Source Code
 
-The compilation list in `progs.src` contains the same 31 QuakeC files in all three versions. We compare these files successively between v1.01 and v1.05 beta, then between v1.05 beta and v1.06. Files outside this list are also checked for relevance to the monster implementation.
+The historical source comparison underlying this chapter used the 31 files listed in `progs.src` in each snapshot, comparing v1.01 with v1.05 beta and then v1.05 beta with v1.06. Files outside this list were also checked for relevance to the monster implementation.
 
-We match filenames without regard to capitalization and compare source tokens after excluding comments and whitespace, including the GPL headers added to v1.01. Remaining differences are inspected to distinguish executable game logic from other changes.
+The comparison matched filenames without regard to capitalization and compared source tokens after excluding comments and whitespace, including the GPL headers added to v1.01. Remaining differences were inspected to distinguish executable game logic from other changes.
 
 For example, `knight.qc` in v1.01 contains the following model-generation directory directive:
 
@@ -52,17 +52,11 @@ For example, `knight.qc` in v1.01 contains the following model-generation direct
 $cd /raid/quake/id1/models/knight
 ```
 
-In v1.05 beta, the directory is relative:
+In the compared v1.05 beta snapshot, the corresponding directive uses a relative path rather than the absolute development path. Similar directory changes occur in the other monster files. The Knight’s frame declarations, state functions and ordinary functions remain unchanged.
 
-```c
-$cd id1/models/knight
-```
+The contemporary QuakeC reference describes `$cd` as a model-generation directory directive. The directory change is not a change to a monster’s state functions or ordinary function bodies. The exact treatment of this directive by the original toolchain is outside the scope of this comparison.
 
-Similar directory changes occur in the other monster files. The Knight's frame declarations, state functions and ordinary functions remain unchanged.
-
-> **🔴 EDITORIAL — SOURCE:** Verify the treatment of `$cd` by the original model-generation and QuakeC compiler tools before describing its precise effect on compilation.
-
-> **🔴 EDITORIAL — HISTORY:** Cross-check the extracted source against the original distributions, including the GPL v1.01 release. Record the archival hashes and any differences in the research repository. Dates and filenames are corroborated by the historical archives; exact archive provenance has not been independently established.
+The historical comparison uses the source snapshots identified in the release references. Their original distribution archives have not been independently authenticated for this comparison. The [QuakeC Code Releases](https://github.com/maddes-b/QuakeC-releases) repository records archive hashes and provides normalized source snapshots, which are useful for comparison but do not substitute for a byte-for-byte check against the original distributions. The results below concern the compared source snapshots.
 
 ## The Stability of the Monster AI
 
@@ -128,26 +122,9 @@ The boss has 40,000 health and can receive damage. Its death callback is `finale
 
 The official [Quake v1.06 update notes](https://github.com/Jason2Brownlee/QuakeOfficialArchive/blob/main/bin/q101-106.txt) identify killing Shub-Niggurath in an unintended way as a cause of a game crash.[^notes] The source establishes that accumulated damage can initiate the finale; the notes establish that an unintended death could crash the game. The exact circumstances of the crash are not established by the damage code alone.
 
-> **🔴 EDITORIAL — EXPERIMENT:** Reproduce the unintended death using v1.01 and the corresponding final map. Trace `finale_1()` and its subsequent scheduled functions to identify the cause of the reported crash. Repeat with v1.05 beta and v1.06 to verify the changed behavior.
-
 ### The Added Pain Callback
 
-The correction is already present in v1.05 beta. A new ordinary function, `nopain()`, appears in `oldone.qc`:
-
-```c
-void () nopain =
-{
-	self.health = 40000;
-};
-```
-
-The spawn function `monster_oldone()` also registers it as the pain callback:
-
-```c
-	self.th_pain = nopain;
-```
-
-These are the only executable additions to the file. They are retained in v1.06, where the fix is documented in the update notes.
+In the compared v1.05 beta snapshot, `oldone.qc` adds an ordinary function named `nopain()` that restores the boss’s health to 40,000. The spawn function `monster_oldone()` registers this function as its pain callback. The same change is reported in v1.06.
 
 The boss remains damageable, but the pain callback restores its health to 40,000 after each nonfatal damage event that reaches the callback. Ordinary damage therefore cannot accumulate toward its death. The callback does not select an animation frame or initiate a new behavior sequence.
 
@@ -201,8 +178,6 @@ For example, after two damage events that each subtract 100 health, the original
 
 The fix does not explicitly require a telefrag. Any individual damage event sufficient to reduce the boss's health to zero can still kill it. Rather than modifying shared damage processing, the developers use the existing pain callback to prevent nonfatal damage from accumulating. The Zombie uses the same callback mechanism to implement its own distinct damage response, as examined in *The Zombie: Falling Down and Getting Up*.
 
-> **🔴 EDITORIAL — HISTORY:** Confirm the permissions for reproducing the short excerpts unique to v1.05 beta and v1.06. The later releases do not carry the GPL headers of the v1.01 baseline; if necessary, replace these excerpts with descriptions of the changes.
-
 ## Other Changes Affecting Monster Encounters
 
 Changes to other parts of the game code can affect a monster encounter without changing the monster implementation. Three examples illustrate this distinction.
@@ -220,8 +195,6 @@ The Grunt, Enforcer and Ogre can drop ammunition backpacks during their death be
 In v1.01, collecting a backpack can cause the player to select a better weapon. In v1.05 beta, a new branch for games without deathmatch instead assigns the backpack's weapon value to the player's `weapon` field. An ordinary monster's ammunition-only backpack has no weapon value, so this can assign zero.
 
 In v1.06, the function checks for a zero weapon value and substitutes the player's current weapon. The notes document changes to weapon selection and backpack pickup messages, but do not specifically identify the zero-value case. We can establish the correction to the assignment from the source, not its precise effect during play.
-
-> **🔴 EDITORIAL — EXPERIMENT:** Collect an Ogre's ammunition-only backpack in each version. Record `weapon`, `currentammo` and `weaponmodel` before and after `BackpackTouch()` and subsequent player thinking. Determine the observable effect of the v1.05 beta assignment.
 
 ### Death Messages
 

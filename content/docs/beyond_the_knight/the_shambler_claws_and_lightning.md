@@ -219,8 +219,6 @@ The following table compares the damage attempts in several melee implementation
 
 A swipe can therefore call `T_Damage()` when a smash at the same positions would fail its `CanDamage()` test.
 
-> **🔴 EDITORIAL — EXPERIMENT:** Arrange a thin obstruction between the Shambler and its enemy after melee selection, with their origins still within 100 units. Compare swipe and smash damage attempts; record the results of `CanDamage()` and the calls to `T_Damage()`.
-
 ### Alternating Claw Swipes
 
 The last state function of each swipe sequence establishes `sham_run1()` as its default continuation. The function body may replace that continuation with the opposite swipe. In `shambler.qc`:
@@ -335,10 +333,6 @@ The sequence skips `$magic7` and `$magic8` and invokes `CastLightning()` three t
 ![Vertical timeline showing ten lightning state functions, the extended preparation interval, the preparation effect's lifetime and three discharges plus a fourth on Nightmare.](figures/lightning-timeline.svg)
 
 *Figure: Nominal execution of the lightning behavior sequence, relative to entry into `sham_magic1()`. The preparation effect is normally removed at 0.7 seconds; its independently scheduled removal would occur at 0.9 seconds if not already removed. The timeline assumes uninterrupted execution and is not a measured runtime trace.*
-
-> **🔴 EDITORIAL — EXPERIMENT:** Capture the preparation effect and lightning sequence in a controlled encounter. Add an optional contact sheet showing `$magic1`, `$magic3`, `$magic4`, `$magic5`, `$magic6`, `$magic9`, `$magic10`, `$magic11` and `$magic12`, with the preparation model frames distinguished from the Shambler's frames. Verify asset permissions before publication.
->
-> *Figure: Selected animation frames from the Shambler's lightning attack, showing the preparation effect, discharge and recovery.*
 
 ## Casting Lightning
 
@@ -506,7 +500,7 @@ The offset lies in the horizontal plane and depends on the y component of the ce
 
 This implementation permits additional line traces far from the central lightning segment. Whether these traces reach damageable entities depends on the map geometry and the collision queries. The calculation itself is established by the source; its practical consequences are not established merely by the arithmetic.
 
-> **🔴 EDITORIAL — EXPERIMENT:** Instrument `LightningDamage()` to record `p1`, `p2`, `f`, each trace's endpoints and hit entity, and each call to `T_Damage()`. Vary the central displacement and position damageable entities along the calculated offset segments. Also record `trace_ent` immediately before and after `T_Damage()` when damage invokes other game logic. Determine which cases produce distant hits or altered duplicate-hit results.
+The offset arithmetic and the reuse of `trace_ent` are separate issues. The calculated segments can be far from the visible bolt, and damage processing can replace the shared trace results before the function records a previous hit entity. The source establishes these possibilities, but not their frequency or practical effect in ordinary encounters.
 
 ### Damage Across the Sequence
 

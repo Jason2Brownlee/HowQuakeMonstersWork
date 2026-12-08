@@ -272,8 +272,6 @@ With default gravity of 800 units/s² and the default entity gravity multiplier 
 
 *Figure: Launch velocity and an idealized continuous-motion trajectory. The upper panel shows vector addition for zero pitch. The lower panel assumes default gravity, no obstructions, and constant horizontal velocity. It is a mathematical illustration, not a recorded engine trajectory.*
 
-> **🔴 EDITORIAL — EXPERIMENT:** Record the Fiend's origin, velocity and engine frame times during an unobstructed leap on level ground. Compare the observed trajectory with the continuous-motion approximation.
-
 ### Advancing the Animation
 
 The next five state functions after launch have empty bodies. Here are two consecutive examples from `demon.qc`:
@@ -382,8 +380,6 @@ The damage recipient is `other`, not `self.enemy`. A leap can therefore damage a
 
 There is no additional melee reach test, `CanDamage()` call, or record of entities already hit. More than one qualifying invocation of the touch callback can attempt damage during a leap. Whether that happens against the same entity in a particular encounter depends on collision processing and the resulting movement.
 
-> **🔴 EDITORIAL — EXPERIMENT:** Place another monster between a Fiend and its enemy. Log `other`, velocity, damage attempts and callback replacement to establish whether incidental and repeated contacts cause damage in a controlled run.
-
 ## Landing and Resuming Running
 
 The remainder of `Demon_JumpTouch()` determines whether the leap behavior should continue. It can execute even when no damage was attempted. Its decision is based on floor support and the ground flag rather than on which entity the Fiend contacted.
@@ -472,8 +468,6 @@ flowchart TD
 
 *Figure: Control flow of the complete leap touch callback. Arrows represent control flow. Damage and behavior completion are separate decisions: a collision can cause damage without ending the leap, end the leap without causing damage, do both, or do neither.*
 
-> **🔴 EDITORIAL — EXPERIMENT:** Instrument `FL_ONGROUND`, `checkbottom()` and `think` when the Fiend contacts a platform edge. Confirm that a failed floor-support check with the ground flag set schedules another leap. Also test whether contact shortly above a floor can schedule completion before the ground flag is set.
-
 ### Finishing the Behavior Sequence
 
 A successful support check provides the missing transition to the final two state functions in `demon.qc`:
@@ -501,8 +495,6 @@ self.nextthink = time + 3;
 The default continuation is `demon1_jump1()`, but the body postpones execution until three seconds after this state function executes. The tenth animation frame remains selected in the meantime, unless another operation changes it. If the touch callback subsequently schedules the completion sequence or an earlier restart, that scheduling replaces the fallback.
 
 There is no explicit stuck test here. If the timeout expires without an interruption, the Fiend enters the leap preparation sequence again, regardless of its physical position. The touch callback is not removed by `demon1_jump10()` and may remain registered during the restarted preparation sequence.
-
-> **🔴 EDITORIAL — EXPERIMENT:** Construct an obstruction scenario in which the Fiend reaches `demon1_jump10()` without completing the leap. Log the registered touch callback and scheduled functions to confirm the delayed restart.
 
 ## Interrupting the Leap
 
