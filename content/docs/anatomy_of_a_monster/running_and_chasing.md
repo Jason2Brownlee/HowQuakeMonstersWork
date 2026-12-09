@@ -564,11 +564,11 @@ qboolean SV_StepDirection (edict_t *ent, float yaw, float dist)
 
 The function assigns the proposed yaw to the entity's desired yaw and calls `PF_changeyaw()`. It then constructs a horizontal movement vector from the proposed yaw and requested movement distance.
 
-For a requested distance `d` and a proposed yaw `θ`, the vector is conceptually:
+For a requested distance `d` and a proposed yaw `theta`, the vector is conceptually:
 
 ```text
-move.x = d * cos(θ)
-move.y = d * sin(θ)
+move.x = d * cos(theta)
+move.y = d * sin(theta)
 move.z = 0
 ```
 
