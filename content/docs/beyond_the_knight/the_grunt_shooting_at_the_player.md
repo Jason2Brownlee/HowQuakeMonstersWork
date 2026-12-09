@@ -151,6 +151,14 @@ Every state function calls `ai_face()`, which recalculates the desired yaw from 
 
 The significant operation occurs in `army_atk5()`. It invokes `army_fire()` and sets the `EF_MUZZLEFLASH` effect flag. The fifth state function is the only one in this sequence that fires the weapon. The seventh, `army_atk7()`, invokes `SUB_CheckRefire()` to determine whether the sequence should repeat. If the default continuations are followed, `army_atk9()` schedules `army_run1()` and the Grunt resumes hunting.
 
+![The nine animation frames of the Grunt's shooting animation sequence.](/figures/soldier/shoot_sheet.png)
+
+*Figure: The nine animation frames of the Grunt's shooting animation sequence, `$shoot1` through `$shoot9`. The corresponding fifth state function fires the shotgun, while the seventh checks whether to schedule another shooting sequence.*
+
+![Animated preview of the Grunt's shooting animation sequence.](/figures/soldier/shoot.gif)
+
+*Figure: Animated preview of the Grunt's shooting animation sequence, showing the preparation, firing and recovery poses.*
+
 The first state function executes as an immediate function call from the attack selector. Under the ordinary 0.1-second state-function scheduling interval, four intervals elapse before `army_atk5()` executes. The shot therefore occurs nominally 0.4 seconds after the decision to attack, and running resumes at 0.9 seconds if the sequence completes without refiring or interruption.
 
 The combined timeline in *Shooting Again* shows the timing of these state functions alongside the cooldown and refire mechanism.

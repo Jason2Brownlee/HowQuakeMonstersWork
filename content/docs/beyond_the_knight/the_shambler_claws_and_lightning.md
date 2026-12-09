@@ -330,6 +330,14 @@ void() sham_magic12    =[      $magic12,      sham_run1       ] {};
 
 The sequence skips `$magic7` and `$magic8` and invokes `CastLightning()` three times, or four on Nightmare (`skill == 3`). The timeline shows the timing of the preparation effect, discharges and return to running.
 
+![The twelve animation frames of the Shambler's lightning attack animation sequence.](/figures/shambler/magic_sheet.png)
+
+*Figure: The twelve animation frames of the Shambler's lightning attack animation sequence, `$magic1` through `$magic12`. The behavior sequence skips `$magic7` and `$magic8`, demonstrating that the game code need not select every frame in a model's animation sequence.*
+
+![Animated preview of the Shambler's complete lightning attack animation sequence.](/figures/shambler/magic.gif)
+
+*Figure: Animated preview of the Shambler's complete lightning attack animation sequence. This preview includes all twelve model frames and does not reproduce the extended preparation interval, skipped frames, or separate visual effects of the implemented behavior.*
+
 ![Vertical timeline showing ten lightning state functions, the extended preparation interval, the preparation effect's lifetime and three discharges plus a fourth on Nightmare.](/figures/lightning-timeline.svg)
 
 *Figure: Nominal execution of the lightning behavior sequence, relative to entry into `sham_magic1()`. The preparation effect is normally removed at 0.7 seconds; its independently scheduled removal would occur at 0.9 seconds if not already removed. The timeline assumes uninterrupted execution and is not a measured runtime trace.*

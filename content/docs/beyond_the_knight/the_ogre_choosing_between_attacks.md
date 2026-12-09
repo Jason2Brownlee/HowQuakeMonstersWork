@@ -331,6 +331,22 @@ The decision is followed by an immediate call to the first state function of the
 
 Both chainsaw behavior sequences contain 14 state functions. They request movement, play a chainsaw sound, make repeated damage attempts and eventually schedule a return to running. The associated animation sequences are named `$swing1` through `$swing14` and `$smash1` through `$smash14`.
 
+![The fourteen animation frames of the Ogre's chainsaw swing animation sequence.](/figures/ogre/swing_sheet.png)
+
+*Figure: The fourteen animation frames of the Ogre's chainsaw swing animation sequence, `$swing1` through `$swing14`. The corresponding behavior sequence makes seven chainsaw damage attempts.*
+
+![Animated preview of the Ogre's chainsaw swing animation sequence.](/figures/ogre/swing.gif)
+
+*Figure: Animated preview of the Ogre's chainsaw swing animation sequence.*
+
+![The fourteen animation frames of the Ogre's chainsaw smash animation sequence.](/figures/ogre/smash_sheet.png)
+
+*Figure: The fourteen animation frames of the Ogre's chainsaw smash animation sequence, `$smash1` through `$smash14`. The corresponding behavior sequence makes six chainsaw damage attempts and introduces an additional scheduling delay.*
+
+![Animated preview of the Ogre's chainsaw smash animation sequence.](/figures/ogre/smash.gif)
+
+*Figure: Animated preview of the Ogre's chainsaw smash animation sequence.*
+
 The swing invokes `chainsaw()` in `ogre_swing5()` through `ogre_swing11()`, while the smash invokes it in `ogre_smash6()` through `ogre_smash11()`, one fewer damage attempt than the swing. Several smash state functions explicitly invoke `ai_charge()` before calling `chainsaw()`. The timeline compares these operations, the direct yaw changes in the swing and the extra scheduling delay in the smash.
 
 ![Two vertically stacked chainsaw behavior timelines showing the fourteen swing and smash state functions, explicit movement requests, damage attempts, meat spray arguments, yaw changes and the extra smash delay.](/figures/chainsaw-timelines.svg)

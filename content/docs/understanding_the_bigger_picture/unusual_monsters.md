@@ -236,6 +236,14 @@ void() f_run2  =[      $swim3, f_run3 ] {ai_run(12);};
 
 The standing and walking behaviors each use all 18 swimming animation frames. Standing invokes `ai_stand()`; walking invokes `ai_walk(8)`. Running uses only the nine odd-numbered swimming animation frames, with each state requesting `ai_run(12)`.
 
+![The eighteen animation frames of the Rotfish's swimming animation sequence.](/figures/fish/swim_sheet.png)
+
+*Figure: The eighteen animation frames of the Rotfish's swimming animation sequence, `$swim1` through `$swim18`. The standing and walking behavior sequences select all eighteen frames, whereas the running behavior sequence selects only the nine odd-numbered frames.*
+
+![Animated preview of the Rotfish's complete swimming animation sequence.](/figures/fish/swim.gif)
+
+*Figure: Animated preview of the Rotfish's complete swimming animation sequence. The same model animation frames are reused by three different behavior sequences.*
+
 There is no `ai_swim()` function. The Rotfish uses the familiar shared monster AI even though it moves underwater. The engine interprets those movement requests differently.
 
 ### Moving Underwater

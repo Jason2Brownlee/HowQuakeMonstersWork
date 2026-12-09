@@ -222,6 +222,14 @@ If the second hit had arrived after the first pain sequence completed, it would 
 
 ## Falling Down
 
+![The thirty animation frames of the Zombie's knockdown and recovery animation sequence.](/figures/zombie/paine_sheet.png)
+
+*Figure: The thirty animation frames of the Zombie's knockdown and recovery animation sequence, `$paine1` through `$paine30`. The corresponding behavior sequence disables solidity at frame 10 and attempts to restore it at frame 12.*
+
+![Animated preview of the Zombie's knockdown and recovery animation sequence.](/figures/zombie/paine.gif)
+
+*Figure: Animated preview of the Zombie's knockdown and recovery animation sequence. During ordinary game execution, the pose at `$paine11` is retained for a nominal 5.1 seconds before a recovery attempt.*
+
 The extended knockdown and recovery behavior is implemented by `zombie_paine1()` through `zombie_paine30()`. It begins with `inpain` already set to 2.
 
 The important change occurs in `zombie_paine10()`, in `zombie.qc`:

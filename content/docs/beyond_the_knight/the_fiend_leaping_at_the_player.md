@@ -167,6 +167,14 @@ The claw behavior sequence uses `ai_charge()` to request movement and includes t
 
 The leap behavior sequence contains twelve state functions, named `demon1_jump1()` through `demon1_jump12()`. Their default continuations do not form a single uninterrupted sequence. The tenth state function schedules a return to the first, while the eleventh and twelfth form a separate path back to running.
 
+![The twelve animation frames of the Fiend's leap animation sequence.](/figures/demon/leap_sheet.png)
+
+*Figure: The twelve animation frames of the Fiend's leap animation sequence, `$leap1` through `$leap12`. The corresponding fourth state function assigns the launch velocity, while entry into the final two state functions depends on the leap touch callback.*
+
+![Animated preview of the Fiend's leap animation sequence.](/figures/demon/leap.gif)
+
+*Figure: Animated preview of the Fiend's leap animation sequence. The animation shows the changing model poses independently of the airborne movement and collision handling performed by the engine.*
+
 ```mermaid
 flowchart TD
     accTitle: Default leap continuations
