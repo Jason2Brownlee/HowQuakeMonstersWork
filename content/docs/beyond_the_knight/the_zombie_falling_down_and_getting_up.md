@@ -13,13 +13,7 @@ We examine how `zombie_pain()` restores health and selects a pain behavior, how 
 
 The Zombie is implemented in `zombie.qc`. Its spawn function, `monster_zombie()`, configures an ordinary walking monster with `MOVETYPE_STEP`, `SOLID_SLIDEBOX`, and an initial health of 60. Its distinctive behavior is implemented primarily by `zombie_pain()`, which the spawn function registers as the pain callback (`self.th_pain = zombie_pain`).
 
-## Throwing Pieces of Flesh
-
-The Zombie uses the generic `CheckAttack()` function in `fight.qc`, examined in [*Deciding to Attack*](../anatomy_of_a_monster/deciding_to_attack.md). Without a melee behavior callback, it can select a missile attack even in the melee range category. Its missile behavior callback randomly selects one of three attack behavior sequences, each of which invokes `ZombieFireGrenade()` in its final state function before returning to running.
-
-`ZombieFireGrenade()` creates a bouncing projectile much like the grenade in [*The Ogre: Throwing a Grenade*](the_ogre_throwing_a_grenade.md). The principal difference is the response to contact. Its touch callback, `ZombieGrenadeTouch()`, ignores contact with its owner and invokes `T_Damage()` with a damage argument of 10 on contact with a damageable entity, then removes the projectile. Unlike the Ogre's grenade, the Zombie's projectile does not explode or cause radius damage.
-
-## Taking Damage Without Losing Health
+## Why Nonfatal Damage Does Not Accumulate
 
 The Zombie uses the same damage-processing function as other monsters. As examined in [*Taking Damage and Feeling Pain*](../anatomy_of_a_monster/taking_damage_and_feeling_pain.md), `T_Damage()` in `combat.qc` calculates `take`, the damage remaining after applicable adjustments, rounded upward. If damage processing proceeds, it reduces the recipient's health and tests whether the damage is fatal:
 
@@ -374,6 +368,12 @@ void() zombie_die =
 ```
 
 There is no ordinary death behavior sequence or additional gibbing threshold. The Zombie's death callback always invokes the shared functions to create a head and gibs. Falling down, by contrast, does not invoke `Killed()` or the death callback, and does not increase the killed-monster counter. Getting back up is not resurrection.
+
+## Throwing Pieces of Flesh
+
+The Zombie uses the generic `CheckAttack()` function in `fight.qc`, examined in [*Deciding to Attack*](../anatomy_of_a_monster/deciding_to_attack.md). Without a melee behavior callback, it can select a missile attack even in the melee range category. Its missile behavior callback randomly selects one of three attack behavior sequences, each of which invokes `ZombieFireGrenade()` in its final state function before returning to running.
+
+`ZombieFireGrenade()` creates a bouncing projectile much like the grenade in [*The Ogre: Throwing a Grenade*](the_ogre_throwing_a_grenade.md). The principal difference is the response to contact. Its touch callback, `ZombieGrenadeTouch()`, ignores contact with its owner and invokes `T_Damage()` with a damage argument of 10 on contact with a damageable entity, then removes the projectile. Unlike the Ogre's grenade, the Zombie's projectile does not explode or cause radius damage.
 
 ## Interactions With Shared Game Logic
 

@@ -96,6 +96,68 @@ The dot operator accesses a field through an entity reference. In the Grunt exam
 
 Field accesses can be chained. For example, `ai_run()` in `ai.qc` tests `self.enemy.health <= 0`. The expression reads the `enemy` field of `self`, then the `health` field of the entity identified by that reference. It does not change `self` or the entity context.
 
+## Entity Context
+
+Many functions in the monster implementation operate on an entity without accepting that entity as an argument. They make use of the following global variables declared in `defs.qc`:
+
+```c
+entity      self;
+entity      other;
+entity      world;
+```
+
+`self` identifies the entity on which a function generally operates. For example, `ai_stand()` has no parameters but reads `self.pausetime` and may invoke `self.th_walk()`. The same function can operate on different monsters because `self` can identify a different entity on each invocation.
+
+`other` may identify another entity participating in an interaction. When the engine invokes a patrol point's touch callback, for example, `self` identifies the patrol point and `other` identifies the contacting entity. The meaning of `other` depends on the callback and how it is invoked.
+
+`world` identifies the world entity. Its entity reference is zero, so it is also commonly used to represent the absence of a relevant entity. For example, `ai_run()` in `ai.qc` clears the enemy relationship when it executes:
+
+```c
+self.enemy = world;
+```
+
+A condition can test whether an entity reference is nonzero. The touch callback `t_movetarget()` in `ai.qc`, for example, contains this test:
+
+```c
+if (other.enemy)
+    return;     // fighting, not following a path
+```
+
+This tests whether the contacting entity has an enemy other than `world`. The world entity is an actual entity, not an invalid memory address.
+
+### Changing the Entity Context
+
+Unlike `this` in an object-oriented language, `self` is a global variable that can be reassigned. An ordinary function call does not automatically establish a new `self`, even when the function reference is obtained from an entity field.
+
+Consider the following statements in `t_movetarget()` in `ai.qc`:
+
+```c
+temp = self;
+self = other;
+other = temp;
+```
+
+On entry to the touch callback, `self` identifies the patrol point and `other` identifies the contacting monster in the case we are considering. Exchanging the references allows subsequent code to operate on the monster through `self`.
+
+![A four-row trace shows the references in self, other and temp before and after each of the three assignments, using P for the patrol point and M for the monster.](/figures/quakec-entity-context-swap.svg)
+
+*Figure: The statements in `t_movetarget()` exchange the entity references held in `self` and `other`. Each row shows the values after the indicated assignment, or before the exchange. Neither entity is modified by the exchange.*
+
+Game code may also save and restore the entity context. For example, `Killed()` in `combat.qc` begins by saving `self` before assigning the entity being killed to it:
+
+```c
+local entity oself;
+
+oself = self;
+self = targ;
+```
+
+Before returning, the function restores the original reference using `self = oself;`. Returning from an ordinary function does not otherwise restore the previous value of `self`.
+
+The engine establishes the entity context when invoking various callbacks and restores it at some callback boundaries, as we examine in [*Walking and Patrolling*](../anatomy_of_a_monster/walking_and_patrolling.md).
+
+When reading a function that uses `self` or `other`, identify which entities those variables refer to at that point in the execution.
+
 ## Vectors and Operators
 
 A `vector` is a built-in type containing three floating-point components, conventionally x, y, and z. Vector literals use single quotes and space-separated components, as in `'16 16 40'`. Individual components can be accessed using the suffixes `_x`, `_y`, and `_z`.
@@ -233,68 +295,6 @@ The distinction is worth keeping in mind when reading monster code. The followin
 | `self.think = self.th_run` | Copy a function reference |
 
 Monster code also uses a special syntax for state functions. We introduce that syntax in [*Thinking, Time and Animation*](thinking_time_and_animation.md), where we can explain its relationship to animation frames and scheduled continuations.
-
-## Entity Context
-
-Many functions in the monster implementation operate on an entity without accepting that entity as an argument. They make use of the following global variables declared in `defs.qc`:
-
-```c
-entity      self;
-entity      other;
-entity      world;
-```
-
-`self` identifies the entity on which a function generally operates. For example, `ai_stand()` has no parameters but reads `self.pausetime` and may invoke `self.th_walk()`. The same function can operate on different monsters because `self` can identify a different entity on each invocation.
-
-`other` may identify another entity participating in an interaction. When the engine invokes a patrol point's touch callback, for example, `self` identifies the patrol point and `other` identifies the contacting entity. The meaning of `other` depends on the callback and how it is invoked.
-
-`world` identifies the world entity. Its entity reference is zero, so it is also commonly used to represent the absence of a relevant entity. For example, `ai_run()` in `ai.qc` clears the enemy relationship when it executes:
-
-```c
-self.enemy = world;
-```
-
-A condition can test whether an entity reference is nonzero. The touch callback `t_movetarget()` in `ai.qc`, for example, contains this test:
-
-```c
-if (other.enemy)
-    return;     // fighting, not following a path
-```
-
-This tests whether the contacting entity has an enemy other than `world`. The world entity is an actual entity, not an invalid memory address.
-
-### Changing the Entity Context
-
-Unlike `this` in an object-oriented language, `self` is a global variable that can be reassigned. An ordinary function call does not automatically establish a new `self`, even when the function reference is obtained from an entity field.
-
-Consider the following statements in `t_movetarget()` in `ai.qc`:
-
-```c
-temp = self;
-self = other;
-other = temp;
-```
-
-On entry to the touch callback, `self` identifies the patrol point and `other` identifies the contacting monster in the case we are considering. Exchanging the references allows subsequent code to operate on the monster through `self`.
-
-![A four-row trace shows the references in self, other and temp before and after each of the three assignments, using P for the patrol point and M for the monster.](/figures/quakec-entity-context-swap.svg)
-
-*Figure: The statements in `t_movetarget()` exchange the entity references held in `self` and `other`. Each row shows the values after the indicated assignment, or before the exchange. Neither entity is modified by the exchange.*
-
-Game code may also save and restore the entity context. For example, `Killed()` in `combat.qc` begins by saving `self` before assigning the entity being killed to it:
-
-```c
-local entity oself;
-
-oself = self;
-self = targ;
-```
-
-Before returning, the function restores the original reference using `self = oself;`. Returning from an ordinary function does not otherwise restore the previous value of `self`.
-
-The engine establishes the entity context when invoking various callbacks and restores it at some callback boundaries, as we examine in [*Walking and Patrolling*](../anatomy_of_a_monster/walking_and_patrolling.md).
-
-When reading a function that uses `self` or `other`, identify which entities those variables refer to at that point in the execution.
 
 ## Shared Scratch Variables
 

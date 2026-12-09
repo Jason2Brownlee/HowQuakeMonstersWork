@@ -154,32 +154,6 @@ This is an explanatory expansion, not the original source or a description of th
 
 Importantly, the default continuation is established *before* the body executes. Any function called from the body can therefore replace it.
 
-### State Functions in the Virtual Machine
-
-The special syntax is supported by a virtual machine instruction, `OP_STATE`. Its implementation in `PR_ExecuteProgram()` in `pr_exec.c` establishes the fields directly:
-
-```c
-case OP_STATE:
-    ed = PROG_TO_EDICT(pr_global_struct->self);
-#ifdef FPS_20
-    ed->v.nextthink = pr_global_struct->time + 0.05;
-#else
-    ed->v.nextthink = pr_global_struct->time + 0.1;
-#endif
-    if (a->_float != ed->v.frame)
-    {
-        ed->v.frame = a->_float;
-    }
-    ed->v.think = b->function;
-    break;
-```
-
-The instruction obtains the entity identified by `self`, sets `nextthink`, changes `frame` if necessary, and assigns the function reference to `think`. Execution then proceeds into the function body. The conceptual expansion above omits the redundant-assignment check for `frame`.
-
-The normal branch schedules execution 0.1 seconds in the future.[^fps-20]
-
-An uninterrupted series of state functions retaining this schedule executes at a nominal rate of ten invocations per second. This does not mean that the engine renders ten frames per second, that physics runs at this rate, or even that every invocation selects a different model frame. It is the default interval established by a state function, and the game code can change it.
-
 ## Behavior Sequences
 
 Related state functions are organized into behavior sequences. For example, the Grunt's standing sequence consists of eight functions in `soldier.qc`:
@@ -358,6 +332,32 @@ Some aspects of behavior do have an explicit representation, such as the `attack
 The complete runtime state also includes ordinary entity fields such as the current enemy, position, health, and timing-related fields. These values influence the decisions made by state functions and the shared monster AI they invoke.
 
 Behavior sequences and transitions can usefully be understood using a finite state machine model. The literal implementation, however, combines function references, scheduled execution, immediate calls, event handlers, and entity fields. The diagrams in this book distinguish default continuations from possible runtime state transitions rather than assuming a centralized state-dispatch function.
+
+## How the Virtual Machine Implements State Functions
+
+Having examined how state functions cooperate to implement monster behavior, we can now look at how the engine implements the special state-function syntax.
+
+```c
+case OP_STATE:
+    ed = PROG_TO_EDICT(pr_global_struct->self);
+#ifdef FPS_20
+    ed->v.nextthink = pr_global_struct->time + 0.05;
+#else
+    ed->v.nextthink = pr_global_struct->time + 0.1;
+#endif
+    if (a->_float != ed->v.frame)
+    {
+        ed->v.frame = a->_float;
+    }
+    ed->v.think = b->function;
+    break;
+```
+
+The instruction obtains the entity identified by `self`, sets `nextthink`, changes `frame` if necessary, and assigns the function reference to `think`. Execution then proceeds into the function body. The conceptual expansion above omits the redundant-assignment check for `frame`.
+
+The normal branch schedules execution 0.1 seconds in the future.[^fps-20]
+
+An uninterrupted series of state functions retaining this schedule executes at a nominal rate of ten invocations per second. This does not mean that the engine renders ten frames per second, that physics runs at this rate, or even that every invocation selects a different model frame. It is the default interval established by a state function, and the game code can change it.
 
 ## Summary
 

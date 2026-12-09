@@ -37,34 +37,6 @@ Each state function selects one of the eight running animation frames, establish
 
 The first state function additionally has an approximately 20 percent chance of requesting playback of `knight/idle.wav`. This is the same sound resource used in the walking behavior sequence. It is distinct from the sight sound played when an enemy is acquired.
 
-```mermaid
-flowchart TD
-    accTitle: Default continuations of the Knight's running sequence
-    accDescr: Eight running state functions select frames runb1 through runb8. Each schedules the next function by default, and the eighth schedules the first. Interruptions are omitted.
-    R1["knight_run1()<br/>$runb1"]
-    R2["knight_run2()<br/>$runb2"]
-    R3["knight_run3()<br/>$runb3"]
-    R4["knight_run4()<br/>$runb4"]
-    R5["knight_run5()<br/>$runb5"]
-    R6["knight_run6()<br/>$runb6"]
-    R7["knight_run7()<br/>$runb7"]
-    R8["knight_run8()<br/>$runb8"]
-
-    R1 -.-> R2
-    R2 -.-> R3
-    R3 -.-> R4
-    R4 -.-> R5
-    R5 -.-> R6
-    R6 -.-> R7
-    R7 -.-> R8
-    R8 -.-> R1
-
-    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
-    linkStyle default stroke:#4c606e,stroke-width:1.5px;
-```
-
-*Figure: The Knight's running behavior sequence. Each node identifies a state function and its associated animation frame. Dashed arrows represent default continuations. Each state function immediately invokes `ai_run()`. Possible interruptions are omitted.*
-
 Each running state function invokes `ai_run()`, giving the Knight approximately ten opportunities per second to reconsider its actions at the default 0.1-second scheduling interval.
 
 ### Requested Movement Distances
@@ -160,7 +132,7 @@ The function begins by copying its argument `dist` into the shared global variab
 
 Most of the function is concerned with deciding whether that movement request should be made at all. It checks the enemy, updates information about the enemy, and processes attack-related decisions before reaching the final call.
 
-The following three diagrams follow the successive stages of `ai_run()`. A return ends the current invocation; proceeding to the next stage does not schedule another function.
+## Checking the Enemy
 
 ```mermaid
 flowchart TD
@@ -188,6 +160,18 @@ flowchart TD
 ```
 
 *Figure: Stage 1 of `ai_run()`: checking, restoring or abandoning the current enemy. Solid arrows represent control flow and immediate calls. Restoring a previous enemy through `HuntTarget()` does not end the current invocation.*
+
+If `self.enemy.health <= 0`, `ai_run()` clears the monster's enemy reference by assigning `world` to `self.enemy`. It then checks `oldenemy`, an entity field in which `T_Damage()` in `combat.qc` can retain a previous player enemy before assigning another enemy. If the previous enemy has positive health, the monster restores it to `enemy` and immediately calls `HuntTarget()`. The `oldenemy` field is not cleared. The call reestablishes the movement goal and desired yaw, schedules the running behavior callback and invokes `SUB_AttackFinished(1)`.
+
+Importantly, there is no return statement after `HuntTarget()`. The current invocation of `ai_run()` continues with the restored enemy, and subsequent operations can replace the newly scheduled continuation. We will examine how `oldenemy` is established in [*Taking Damage and Feeling Pain*](taking_damage_and_feeling_pain.md).
+
+If the current enemy has died and there is no living previous enemy, the function immediately invokes `self.th_walk()` when a movement target exists, or `self.th_stand()` otherwise, and then returns. For the Knight, these behavior callbacks invoke `knight_walk1()` or `knight_stand1()`, selecting a new animation frame and default continuation without waiting for the running sequence to finish. Both `ai_walk()` and `ai_stand()` also invoke `FindTarget()`, allowing another enemy to be acquired during the transition.
+
+### Returning to a Patrol
+
+When the current enemy dies, the presence of a retained `movetarget` causes `ai_run()` to invoke the walking callback if no living previous enemy is available. However, neither this branch nor `ai_walk()` restores `goalentity` from `movetarget`. The monster therefore resumes its walking behavior without necessarily restoring its previous patrol destination.
+
+## Keeping Track of an Enemy
 
 ```mermaid
 flowchart TD
@@ -217,53 +201,6 @@ flowchart TD
 
 *Figure: Stage 2 of `ai_run()`: updating information about the enemy and, in cooperative play, possibly acquiring another enemy. Gray operation rectangles identify writes to shared enemy-information globals. Solid arrows represent control flow and immediate calls.*
 
-```mermaid
-flowchart TD
-    accTitle: ai_run stage 3: attack or movement decisions
-    accDescr: Pending missile and melee attacks take precedence over CheckAnyAttack. If no attack is selected, sliding is checked before the ordinary movement request. Gray helper nodes identify branches not ordinarily used by the Knight. The final movement call is an engine built-in.
-    A["Stage 3"] --> B{"attack_state<br/>is AS_MISSILE?"}
-    B -->|Yes| C["ai_run_missile()"]
-    B -->|No| D{"attack_state<br/>is AS_MELEE?"}
-    D -->|Yes| E["ai_run_melee()"]
-    D -->|No| F["CheckAnyAttack()"]
-    F --> Q{"Attack selected?"}
-    Q -->|No| H{"attack_state<br/>is AS_SLIDING?"}
-    H -->|Yes| I["ai_run_slide()"]
-    H -->|No| J["movetogoal(dist)"]
-    C --> R["Return"]
-    E --> R
-    Q -->|Yes| R
-    I --> R
-    J --> Z["End of function"]
-
-    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
-    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
-    class B,D,Q,H decision;
-    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
-    class A,R,Z terminal;
-    classDef other fill:#f3f5f6,stroke:#8799a5,color:#4c606e,stroke-width:1.3px;
-    class C,E,I other;
-    classDef engine fill:#eaf4f0,stroke:#28665e,color:#20313d,stroke-width:1.3px;
-    class J engine;
-    linkStyle default stroke:#4c606e,stroke-width:1.5px;
-```
-
-*Figure: Stage 3 of `ai_run()`: selecting an attack or continuing movement. Solid arrows represent control flow and immediate calls. Muted gray helper nodes identify branches not ordinarily used by the Knight; these branches are explained in the surrounding text. The teal node identifies an engine built-in call.*
-
-## Checking the Enemy
-
-If `self.enemy.health <= 0`, `ai_run()` clears the monster's enemy reference by assigning `world` to `self.enemy`. It then checks `oldenemy`, an entity field in which `T_Damage()` in `combat.qc` can retain a previous player enemy before assigning another enemy. If the previous enemy has positive health, the monster restores it to `enemy` and immediately calls `HuntTarget()`. The `oldenemy` field is not cleared. The call reestablishes the movement goal and desired yaw, schedules the running behavior callback and invokes `SUB_AttackFinished(1)`.
-
-Importantly, there is no return statement after `HuntTarget()`. The current invocation of `ai_run()` continues with the restored enemy, and subsequent operations can replace the newly scheduled continuation. We will examine how `oldenemy` is established in [*Taking Damage and Feeling Pain*](taking_damage_and_feeling_pain.md).
-
-If the current enemy has died and there is no living previous enemy, the function immediately invokes `self.th_walk()` when a movement target exists, or `self.th_stand()` otherwise, and then returns. For the Knight, these behavior callbacks invoke `knight_walk1()` or `knight_stand1()`, selecting a new animation frame and default continuation without waiting for the running sequence to finish. Both `ai_walk()` and `ai_stand()` also invoke `FindTarget()`, allowing another enemy to be acquired during the transition.
-
-### Returning to a Patrol
-
-When the current enemy dies, the presence of a retained `movetarget` causes `ai_run()` to invoke the walking callback if no living previous enemy is available. However, neither this branch nor `ai_walk()` restores `goalentity` from `movetarget`. The monster therefore resumes its walking behavior without necessarily restoring its previous patrol destination.
-
-## Keeping Track of an Enemy
-
 If the monster still has a living enemy, or has restored a previous enemy, `ai_run()` refreshes its hostility deadline:
 
 ```c
@@ -274,7 +211,7 @@ This makes the hunting monster continue to exhibit recent hostility for the purp
 
 The function then evaluates `visible(self.enemy)` and stores the result in the shared global `enemy_vis`. Unlike the visibility test during target acquisition, this test concerns an established enemy. A successful test sets the entity's search deadline, `self.search_time`, to `time + 5`; an unsuccessful test leaves the deadline unchanged.
 
-### Losing Sight of an Enemy
+### Why Monsters Can Pursue Enemies They Cannot See
 
 What happens if the player runs around a corner and is no longer visible to the Knight?
 
@@ -326,11 +263,77 @@ Calculating `enemy_yaw` does not rotate the monster. Nor does it automatically e
 
 ## Interrupting Pursuit to Attack
 
+```mermaid
+flowchart TD
+    accTitle: ai_run stage 3: attack or movement decisions
+    accDescr: Pending missile and melee attacks take precedence over CheckAnyAttack. If no attack is selected, sliding is checked before the ordinary movement request. Gray helper nodes identify branches not ordinarily used by the Knight. The final movement call is an engine built-in.
+    A["Stage 3"] --> B{"attack_state<br/>is AS_MISSILE?"}
+    B -->|Yes| C["ai_run_missile()"]
+    B -->|No| D{"attack_state<br/>is AS_MELEE?"}
+    D -->|Yes| E["ai_run_melee()"]
+    D -->|No| F["CheckAnyAttack()"]
+    F --> Q{"Attack selected?"}
+    Q -->|No| H{"attack_state<br/>is AS_SLIDING?"}
+    H -->|Yes| I["ai_run_slide()"]
+    H -->|No| J["movetogoal(dist)"]
+    C --> R["Return"]
+    E --> R
+    Q -->|Yes| R
+    I --> R
+    J --> Z["End of function"]
+
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    class B,D,Q,H decision;
+    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    class A,R,Z terminal;
+    classDef other fill:#f3f5f6,stroke:#8799a5,color:#4c606e,stroke-width:1.3px;
+    class C,E,I other;
+    classDef engine fill:#eaf4f0,stroke:#28665e,color:#20313d,stroke-width:1.3px;
+    class J engine;
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
+```
+
+*Figure: Stage 3 of `ai_run()`: selecting an attack or continuing movement. Solid arrows represent control flow and immediate calls. Muted gray helper nodes identify branches not ordinarily used by the Knight; these branches are explained in the surrounding text. The teal node identifies an engine built-in call.*
+
 Before requesting ordinary pursuit movement, `ai_run()` checks the monster's `attack_state` for a pending missile attack (`AS_MISSILE`) or melee attack (`AS_MELEE`). The respective helpers, `ai_run_missile()` and `ai_run_melee()`, turn the monster toward its enemy and invoke the appropriate behavior callback when its orientation permits. Both branches return without requesting ordinary goal-directed movement. The Knight does not ordinarily use these pending attack states; we will examine them in [*The Ogre: Choosing Between Attacks*](../beyond_the_knight/the_ogre_choosing_between_attacks.md).
 
 Next, `CheckAnyAttack()` in `ai.qc` checks visibility and dispatches attack-selection logic according to the monster's classname. For the Knight, the generic `CheckAttack()` function in `fight.qc` can immediately invoke `knight_attack()`. The resulting attack state function can replace the running animation frame and default continuation before `ai_run()` returns. When `CheckAnyAttack()` reports success, no ordinary pursuit movement is requested. We will examine this decision in [*Deciding to Attack*](deciding_to_attack.md).
 
 If no attack is selected, `ai_run()` checks for `AS_SLIDING`, which invokes `ai_run_slide()` and returns. This supports strafing behavior, examined in [*The Scrag: Flying and Strafing*](../beyond_the_knight/the_scrag_flying_and_strafing.md). The Knight ordinarily reaches the final call to `movetogoal(dist)`, handing the movement request to the engine.
+
+## A Map of the Movement Implementation
+
+Before following the individual movement operations into the engine, it is useful to see how they fit together. The following diagram identifies the principal functions involved in ordinary pursuit. We will examine their responsibilities and interactions in the sections that follow.
+
+```mermaid
+flowchart TD
+    accTitle: Selected calls from QuakeC running behavior into the engine
+    accDescr: A running state function calls ai_run. Ordinary pursuit calls the movetogoal built-in, implemented by SV_MoveToGoal. The engine may call SV_StepDirection directly or through SV_NewChaseDir. SV_StepDirection calls SV_movestep. Other calls are omitted.
+    subgraph QC["QuakeC game code"]
+        direction TB
+        A["Running state function"] --> B["ai_run(dist)"]
+        B --> C["movetogoal(dist)<br/>Built-in #67"]
+    end
+    subgraph ENG["Quake engine"]
+        direction TB
+        D["SV_MoveToGoal()"] --> E["SV_StepDirection()"]
+        D --> F["SV_NewChaseDir()"]
+        F --> E
+        E --> G["SV_movestep()"]
+    end
+    C -->|Built-in dispatch| D
+
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    classDef engine fill:#eaf4f0,stroke:#28665e,color:#20313d,stroke-width:1.3px;
+    class D,E,F,G engine;
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    style QC fill:#ffffff,stroke:#b2c0c9,color:#20313d;
+    style ENG fill:#ffffff,stroke:#b2c0c9,color:#20313d;
+```
+
+*Figure: Selected immediate function calls connecting a running state function to the engine's movement implementation. Blue nodes represent QuakeC functions and the built-in interface; teal nodes represent engine functions. Solid arrows represent immediate calls, including built-in dispatch. Not all calls occur on every invocation; turning, collision, floor-support and relinking helpers are omitted.*
+
 
 ## Turning Toward a Direction
 
@@ -839,38 +842,6 @@ Nothing in `SV_NewChaseDir()` constructs the trajectory shown in the final panel
 Ordinary pursuit in Quake does not use a navigation mesh or a global route-planning algorithm. Instead, it uses *local directional search*, a descriptive term for examining candidate movement directions near the monster. The engine uses the current positions of the monster and its movement goal, the previous desired yaw, random choices and the results of individual movement attempts. It does not construct a route or search graph. Patrol points are predefined destinations, not a navigation structure searched during pursuit.
 
 This approach allows monsters to negotiate terrain and sometimes move around obstacles, but it does not establish whether a movement goal is globally reachable. A concave barrier, a passage too narrow for the bounding box or an inaccessible enemy on another floor can cause repeated unsuccessful movement attempts. Random choices may help the monster escape some configurations, but there is no guarantee of finding a route. Ordinary `ai_run()` does not count movement failures as a reason to abandon a living enemy.
-
-## Putting It All Together
-
-The relationship between the running behavior sequence, shared monster AI and the engine's movement functions can be summarized in a single function-call diagram:
-
-```mermaid
-flowchart TD
-    accTitle: Selected calls from QuakeC running behavior into the engine
-    accDescr: A running state function calls ai_run. Ordinary pursuit calls the movetogoal built-in, implemented by SV_MoveToGoal. The engine may call SV_StepDirection directly or through SV_NewChaseDir. SV_StepDirection calls SV_movestep. Other calls are omitted.
-    subgraph QC["QuakeC game code"]
-        direction TB
-        A["Running state function"] --> B["ai_run(dist)"]
-        B --> C["movetogoal(dist)<br/>Built-in #67"]
-    end
-    subgraph ENG["Quake engine"]
-        direction TB
-        D["SV_MoveToGoal()"] --> E["SV_StepDirection()"]
-        D --> F["SV_NewChaseDir()"]
-        F --> E
-        E --> G["SV_movestep()"]
-    end
-    C -->|Built-in dispatch| D
-
-    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
-    classDef engine fill:#eaf4f0,stroke:#28665e,color:#20313d,stroke-width:1.3px;
-    class D,E,F,G engine;
-    linkStyle default stroke:#4c606e,stroke-width:1.5px;
-    style QC fill:#ffffff,stroke:#b2c0c9,color:#20313d;
-    style ENG fill:#ffffff,stroke:#b2c0c9,color:#20313d;
-```
-
-*Figure: Selected immediate function calls connecting a running state function to the engine's movement implementation. Blue nodes represent QuakeC functions and the built-in interface; teal nodes represent engine functions. Solid arrows represent immediate calls, including built-in dispatch. Not all calls occur on every invocation; turning, collision, floor-support and relinking helpers are omitted.*
 
 ## Summary
 

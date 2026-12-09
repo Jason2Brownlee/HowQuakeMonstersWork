@@ -33,36 +33,6 @@ void()  knight_stand9   =[  $stand9,    knight_stand1   ] {ai_stand();};
 
 Each state function selects an animation frame and establishes a default continuation before invoking `ai_stand()`. The final state function, `knight_stand9()`, schedules `knight_stand1()`, forming a repeating behavior sequence. The animation sequence is specific to the Knight, but the standing logic is shared among monsters.
 
-```mermaid
-flowchart TD
-    accTitle: Default continuations of the Knight's standing sequence
-    accDescr: Nine state functions select frames stand1 through stand9. Each schedules the next function by default, and the ninth schedules the first. Interruptions are omitted.
-    S1["knight_stand1()<br/>$stand1"]
-    S2["knight_stand2()<br/>$stand2"]
-    S3["knight_stand3()<br/>$stand3"]
-    S4["knight_stand4()<br/>$stand4"]
-    S5["knight_stand5()<br/>$stand5"]
-    S6["knight_stand6()<br/>$stand6"]
-    S7["knight_stand7()<br/>$stand7"]
-    S8["knight_stand8()<br/>$stand8"]
-    S9["knight_stand9()<br/>$stand9"]
-
-    S1 -.-> S2
-    S2 -.-> S3
-    S3 -.-> S4
-    S4 -.-> S5
-    S5 -.-> S6
-    S6 -.-> S7
-    S7 -.-> S8
-    S8 -.-> S9
-    S9 -.-> S1
-
-    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
-    linkStyle default stroke:#4c606e,stroke-width:1.5px;
-```
-
-*Figure: The Knight's standing behavior sequence. Each node identifies a state function and its associated animation frame. Dashed arrows represent default continuations. Possible interruptions are omitted.*
-
 ![Figure: The nine animation frames of the Knight's standing animation sequence, $stand1 through $stand9.](/figures/knight/stand_sheet.png)
 
 *Figure: The nine animation frames of the Knight's standing animation sequence, `$stand1` through `$stand9`.*

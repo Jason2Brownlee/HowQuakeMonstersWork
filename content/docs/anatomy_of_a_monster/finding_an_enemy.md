@@ -90,6 +90,32 @@ float() FindTarget =
 };
 ```
 
+```mermaid
+flowchart TD
+    accTitle: FindTarget candidate selection
+    accDescr: Select either the recent sight entity when both low spawn flag bits are clear, or a player via checkclient. A rejected selection does not fall back to the other branch. The sight-entity equality test returns zero through a bare return.
+    A["FindTarget()"] --> B{"Recent sight entity and<br/>both low spawnflag bits clear?"}
+    B -->|Yes| C["client = sight_entity"]
+    C --> D{"client.enemy ==<br/>self.enemy?"}
+    D -->|Yes| E(["Return FALSE (bare return)"])
+    B -->|No| F["client = checkclient()"]
+    F --> G{"client is nonzero?"}
+    G -->|No| R(["Return FALSE"])
+    D -->|No| H(["Continue to<br/>candidate evaluation"])
+    G -->|Yes| H
+
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef engine fill:#eaf4f0,stroke:#28665e,color:#20313d,stroke-width:1.3px;
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    class B,D,G decision;
+    class E,R,H terminal;
+    class F engine;
+```
+
+*Figure: Candidate selection. Neither branch falls back to the other if its candidate is rejected.*
+
 ## Selecting a Candidate Entity
 
 The first decision in `FindTarget()` is whether to use the shared sight entity or obtain a player candidate from the `checkclient()` built-in function:
@@ -197,6 +223,41 @@ Notice the direction of the test: the engine looks up the monster's current leaf
 *Figure: Potential visibility is a coarse rejection test. Teal shading identifies the cached PVS of the selected player's leaf. Knight A passes the PVS test, but a closed door can obstruct its actual line of sight (red line). Knight B is outside the cached PVS. The regions are illustrative, not a literal BSP decomposition of a map.*
 
 A successful PVS test does not establish actual line-of-sight visibility or account for a closed door between the entities. Nor does it test either entity's orientation. Those questions are left to later tests in the game code.
+
+```mermaid
+flowchart TD
+    accTitle: FindTarget candidate evaluation
+    accDescr: The candidate must pass the enemy, notarget, invisibility, range, and visibility checks. Melee needs no directional test. Near evaluates both the hostility deadline and infront, rejecting the candidate only if the deadline has expired and the candidate is outside the forward cone. Mid requires infront. Far has already been rejected.
+    A(["From candidate selection"]) --> B{"client == self.enemy?"}
+    B -->|Yes| R(["Return FALSE"])
+    B -->|No| C{"client.flags & FL_NOTARGET?"}
+    C -->|Yes| R
+    C -->|No| D{"client.items & IT_INVISIBILITY?"}
+    D -->|Yes| R
+    D -->|No| E["r = range(client)"]
+    E --> F{"r == RANGE_FAR?"}
+    F -->|Yes| R
+    F -->|No| G{"visible(client)?"}
+    G -->|No| R
+    G -->|Yes| H{"Range category?"}
+    H -->|Melee| N(["Continue to<br/>enemy resolution"])
+    H -->|Near| I{"client.show_hostile &lt; time<br/>and !infront(client)?"}
+    I -->|Yes| R
+    I -->|No| N
+    H -->|Mid| J{"infront(client)?"}
+    J -->|No| R
+    J -->|Yes| N
+
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef engine fill:#eaf4f0,stroke:#28665e,color:#20313d,stroke-width:1.3px;
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    class B,C,D,F,G,H,I,J decision;
+    class A,R,N terminal;
+```
+
+*Figure: Candidate evaluation. At near range, both the hostility deadline and the direction test are evaluated. The candidate is rejected only if the deadline has expired and the direction test fails. The far range is rejected before visibility is tested.*
 
 ## Rejecting Unsuitable Candidates
 
@@ -446,6 +507,31 @@ At mid range, `infront()` is required regardless of hostility. The part of the c
 
 The effective detection region is not a single fixed field of view. Its geometry depends on range and, at near range, on the candidate's hostility deadline.
 
+```mermaid
+flowchart TD
+    accTitle: FindTarget enemy resolution
+    accDescr: Assign client to enemy. If it is not a player, follow exactly one enemy reference. Clear enemy and return false if that entity is not a player. On success call FoundTarget immediately and return true.
+    A(["From candidate evaluation"]) --> B["self.enemy = client"]
+    B --> C{"Enemy is a player?"}
+    C -->|No| D["self.enemy = self.enemy.enemy"]
+    D --> E{"Enemy is a player?"}
+    E -->|No| F["self.enemy = world"]
+    F --> R(["Return FALSE"])
+    C -->|Yes| G["FoundTarget()"]
+    E -->|Yes| G
+    G --> H(["Return TRUE"])
+
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef engine fill:#eaf4f0,stroke:#28665e,color:#20313d,stroke-width:1.3px;
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    class C,E decision;
+    class A,R,H terminal;
+```
+
+*Figure: Enemy resolution and the immediate call to `FoundTarget()`.*
+
 ## Resolving the Enemy
 
 If the candidate passes the preceding tests, `FindTarget()` reaches its final section:
@@ -485,96 +571,6 @@ If the candidate is another monster, its classname is not `"player"`. The assign
 We call this *indirect enemy acquisition*. A Knight that can detect an alerted monster may acquire a player it cannot directly see. The eligibility, range and visibility tests, along with any applicable direction and hostility tests, concern the candidate, not its enemy. They are not repeated against the player during resolution. Nor is the player's health checked at this point. Consequently, the resolved player need not be visible, within the ordinary detection range, or have passed notarget and invisibility checks itself. These are consequences of the control flow, not claims that every such combination occurs readily in ordinary gameplay.
 
 In either successful case, `FindTarget()` immediately calls `FoundTarget()` before returning `TRUE`.
-
-## The Complete Detection Algorithm
-
-The following three diagrams show the control flow of `FindTarget()`, divided into candidate selection, candidate evaluation, and enemy resolution. Solid arrows represent control flow within the ordinary function, including immediate function calls, not scheduled continuations.
-
-```mermaid
-flowchart TD
-    accTitle: FindTarget candidate selection
-    accDescr: Select either the recent sight entity when both low spawn flag bits are clear, or a player via checkclient. A rejected selection does not fall back to the other branch. The sight-entity equality test returns zero through a bare return.
-    A["FindTarget()"] --> B{"Recent sight entity and<br/>both low spawnflag bits clear?"}
-    B -->|Yes| C["client = sight_entity"]
-    C --> D{"client.enemy ==<br/>self.enemy?"}
-    D -->|Yes| E(["Return FALSE (bare return)"])
-    B -->|No| F["client = checkclient()"]
-    F --> G{"client is nonzero?"}
-    G -->|No| R(["Return FALSE"])
-    D -->|No| H(["Continue to<br/>candidate evaluation"])
-    G -->|Yes| H
-
-    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
-    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
-    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
-    classDef engine fill:#eaf4f0,stroke:#28665e,color:#20313d,stroke-width:1.3px;
-    linkStyle default stroke:#4c606e,stroke-width:1.5px;
-    class B,D,G decision;
-    class E,R,H terminal;
-    class F engine;
-```
-
-*Figure: Candidate selection. Neither branch falls back to the other if its candidate is rejected.*
-
-```mermaid
-flowchart TD
-    accTitle: FindTarget candidate evaluation
-    accDescr: The candidate must pass the enemy, notarget, invisibility, range, and visibility checks. Melee needs no directional test. Near evaluates both the hostility deadline and infront, rejecting the candidate only if the deadline has expired and the candidate is outside the forward cone. Mid requires infront. Far has already been rejected.
-    A(["From candidate selection"]) --> B{"client == self.enemy?"}
-    B -->|Yes| R(["Return FALSE"])
-    B -->|No| C{"client.flags & FL_NOTARGET?"}
-    C -->|Yes| R
-    C -->|No| D{"client.items & IT_INVISIBILITY?"}
-    D -->|Yes| R
-    D -->|No| E["r = range(client)"]
-    E --> F{"r == RANGE_FAR?"}
-    F -->|Yes| R
-    F -->|No| G{"visible(client)?"}
-    G -->|No| R
-    G -->|Yes| H{"Range category?"}
-    H -->|Melee| N(["Continue to<br/>enemy resolution"])
-    H -->|Near| I{"client.show_hostile &lt; time<br/>and !infront(client)?"}
-    I -->|Yes| R
-    I -->|No| N
-    H -->|Mid| J{"infront(client)?"}
-    J -->|No| R
-    J -->|Yes| N
-
-    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
-    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
-    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
-    classDef engine fill:#eaf4f0,stroke:#28665e,color:#20313d,stroke-width:1.3px;
-    linkStyle default stroke:#4c606e,stroke-width:1.5px;
-    class B,C,D,F,G,H,I,J decision;
-    class A,R,N terminal;
-```
-
-*Figure: Candidate evaluation. At near range, both the hostility deadline and the direction test are evaluated. The candidate is rejected only if the deadline has expired and the direction test fails. The far range is rejected before visibility is tested.*
-
-```mermaid
-flowchart TD
-    accTitle: FindTarget enemy resolution
-    accDescr: Assign client to enemy. If it is not a player, follow exactly one enemy reference. Clear enemy and return false if that entity is not a player. On success call FoundTarget immediately and return true.
-    A(["From candidate evaluation"]) --> B["self.enemy = client"]
-    B --> C{"Enemy is a player?"}
-    C -->|No| D["self.enemy = self.enemy.enemy"]
-    D --> E{"Enemy is a player?"}
-    E -->|No| F["self.enemy = world"]
-    F --> R(["Return FALSE"])
-    C -->|Yes| G["FoundTarget()"]
-    E -->|Yes| G
-    G --> H(["Return TRUE"])
-
-    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
-    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
-    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
-    classDef engine fill:#eaf4f0,stroke:#28665e,color:#20313d,stroke-width:1.3px;
-    linkStyle default stroke:#4c606e,stroke-width:1.5px;
-    class C,E decision;
-    class A,R,H terminal;
-```
-
-*Figure: Enemy resolution and the immediate call to `FoundTarget()`.*
 
 ## Summary
 

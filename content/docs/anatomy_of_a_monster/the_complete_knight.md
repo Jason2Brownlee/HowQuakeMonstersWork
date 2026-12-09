@@ -228,17 +228,33 @@ Not every function in a shared source file is reusable across monsters. For exam
 
 The table lists QuakeC functions, not engine built-in functions. Operations such as `checkclient()`, `traceline()`, `ChangeYaw()`, `walkmove()` and `movetogoal()` are provided by the engine; their roles are examined in [*Finding an Enemy*](finding_an_enemy.md), [*Walking and Patrolling*](walking_and_patrolling.md), and [*Running and Chasing*](running_and_chasing.md). The engine's execution of state functions and scheduled thinking is covered in [*Thinking, Time and Animation*](../the_foundations/thinking_time_and_animation.md).
 
-## What Makes the Knight a Monster?
+## Tracing an Encounter
 
-The Knight's implementation combines animation, game logic and physical operations. Its model provides the animation frames, but it is the state functions that coordinate their selection with the execution of game logic. Each state function selects an animation frame, establishes a default continuation and performs any associated operations. A running state function, for example, may request movement, while an attack state function may attempt to damage an enemy.
+Consider a Knight standing in a room when the player approaches, enters melee range, and eventually kills it. The following trace illustrates one possible execution path, assuming successful target acquisition, a standing attack, a nonfatal hit that initiates a short pain sequence, and a subsequent fatal hit that selects the first normal death sequence.
 
-Shared monster AI allows these operations to depend on the condition of the game world. Functions such as `FindTarget()`, `ai_run()` and `CheckAttack()` examine available information and determine whether to acquire an enemy, continue pursuit or initiate an attack. Registered behavior callbacks allow shared logic to initiate monster-specific behaviors. The same running state function can therefore produce different outcomes on successive invocations.
+| Function or Event | Consequence |
+|---|---|
+| `monster_knight()` | Configures the entity and registers its behavior callbacks. |
+| `walkmonster_start()` | Schedules deferred initialization. |
+| `walkmonster_start_go()` | Completes initialization and invokes the standing behavior callback. |
+| `knight_stand1()` | Selects a standing frame and schedules another standing state function. |
+| `ai_stand()` → `FindTarget()` | Acquires the player as the enemy. |
+| `FoundTarget()` → `HuntTarget()` | Establishes the movement goal and schedules `knight_run1`. |
+| `knight_run1()` | Begins the running behavior. |
+| `ai_run()` → `movetogoal()` | Requests movement toward the enemy when pursuit continues. |
+| `CheckAnyAttack()` → `CheckAttack()` → `knight_attack()` | Selects and initiates an attack when its conditions are satisfied. |
+| `knight_atk1()` | Begins the standing attack sequence. |
+| `ai_melee()` | Attempts to inflict damage during the attack. |
+| Incoming nonfatal damage | Causes `T_Damage()` to invoke the Knight's pain callback. |
+| `knight_pain()` → `knight_pain1()` | Interrupts the attack and begins the short pain sequence. |
+| `knight_run1()` | Resumes running after the pain sequence completes. |
+| Incoming fatal damage | Causes `T_Damage()` to invoke `Killed()`. |
+| `knight_die()` → `knight_die1()` | Begins the first normal death sequence. |
+| `knight_die10()` | Retains the final death pose and schedules itself again. |
 
-The engine supplies the execution environment and physical services. It invokes scheduled functions and event callbacks, and implements built-in functions for movement, collision-related queries and other operations requested by the game code. The decisions about when to pursue or attack reside in QuakeC.
+This is an illustrative execution trace, not a recording obtained from the running game. Repeated state functions, intermediate calls, unsuccessful decisions, and unrelated engine operations are omitted.
 
-Behavior is also interruptible. Events such as contact with a patrol point, activation or damage can change the entity's runtime state and replace its scheduled continuation. An attack need not finish before a pain response or death begins.
-
-These mechanisms cooperate without a centralized behavioral controller. Runtime state is distributed across entity fields, shared globals and the game world. The Knight's recognizable behaviors emerge from the repeated execution of state functions, decisions made by shared and monster-specific game logic, and responses to events.
+The encounter is not implemented as a single procedure. It emerges from scheduled execution, immediate function calls, decisions made by shared monster AI, and events that interrupt existing behavior sequences.
 
 ## Beyond the Knight
 

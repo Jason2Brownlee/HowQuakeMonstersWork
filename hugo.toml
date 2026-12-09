@@ -58,3 +58,5 @@ theme = 'hugo-book'
 
   # cover
   BookLogo = 'figures/cover_small.png'
+
+  BookMermaid = true

@@ -13,7 +13,7 @@ We compare three releases of the QuakeC source, examining the shared monster AI 
 
 The original QuakeC source was publicly released on July 25, 1996, alongside the source for the QuakeC compiler. Updated game code followed in September and October. These three releases provide snapshots of the implementation over the first few months following the game's release.
 
-The release dates and filenames are documented in the [Quake Official Archive](https://github.com/Jason2Brownlee/QuakeOfficialArchive).^evolution-archive The v1.05 beta distribution included the updated game code alongside executable updates. The v1.06 date refers to the public release announcement; the update notes are dated October 1, and some archival records date the source archive to September 30.[^history][^notes][^releases]
+The release dates and filenames are documented in the [Quake Official Archive](https://github.com/Jason2Brownlee/QuakeOfficialArchive).[^evolution-archive] The v1.05 beta distribution included the updated game code alongside executable updates. The v1.06 date refers to the public release announcement; the update notes are dated October 1, and some archival records date the source archive to September 30.[^history][^notes][^releases]
 
 On May 9, 2000, id Software published the v1.01 QuakeC source under the GPL in `q1tools_gpl.tgz`. This is the origin of the baseline used throughout the book, not a fourth implementation in our comparison. See [*The Source Code of Quake*](../the_foundations/the_source_code_of_quake.md) for more on this release.
 

@@ -464,6 +464,12 @@ The final state function of each attack sequence specifies `knight_run1()` as it
 
 ## Comparing the Two Attacks
 
+The differences between the two attacks are most apparent when their behavior sequences are placed on a common timeline. The running attack requests substantially more movement and provides more opportunities to inflict damage, but it also performs additional obstruction checks.
+
+![Stacked timelines comparing the standing and running attack](/figures/attack-timelines.png)
+
+*Figure: Nominal timelines for the standing and running attacks, using common scales for time and requested movement distance. Diamonds indicate invocations of the damage helpers, not confirmed hits. The running attack's movement requests through `ai_melee_side()` assume that the enemy-reference check succeeds. Dashed vertical lines mark the scheduled return to `knight_run1()`.*
+
 The following table brings together the principal properties of the Knight's attacks established in this chapter.
 
 | Property | Standing attack | Running attack |
@@ -486,10 +492,6 @@ The following table brings together the principal properties of the Knight's att
 | Final default continuation | `knight_run1()` | `knight_run1()` |
 
 The timing assumes the ordinary 0.1-second scheduling interval and an uninterrupted sequence. Movement distances are requested distances, not actual displacement. The running attack's maximum total includes the movement requests inside all five calls to `ai_melee_side()`.
-
-![Stacked timelines comparing the standing and running attack](/figures/attack-timelines.png)
-
-*Figure: Nominal timelines for the standing and running attacks, using common scales for time and requested movement distance. Diamonds indicate invocations of the damage helpers, not confirmed hits. The running attack's movement requests through `ai_melee_side()` assume that the enemy-reference check succeeds. Dashed vertical lines mark the scheduled return to `knight_run1()`.*
 
 Both attacks are ordinarily preceded by the attack path test in `CheckAttack()`. During the sequences, only the running attack repeats an obstruction test, and it uses `CanDamage()` rather than `CheckAttack()`.
 
