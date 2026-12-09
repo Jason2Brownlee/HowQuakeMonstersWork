@@ -33,5 +33,3 @@ The manuscript and accompanying materials for this book are publicly available i
 <https://github.com/Jason2Brownlee/HowQuakeMonstersWork>
 
 Readers who identify errors, omissions, or discrepancies between the explanations in this book and the behavior of the running game are encouraged to contact the author or open an issue in the repository.
-
-When reporting a technical discrepancy, please include the relevant chapter or section, the source code or game version under consideration, and, where applicable, a description of how the behavior can be reproduced.
