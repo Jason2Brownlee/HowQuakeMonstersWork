@@ -144,8 +144,6 @@ The distance used by `ai_melee()` is not the distance used to decide whether the
 
 These thresholds answer different questions. The first classifies the enemy's range, the second selects an attack, and the third determines whether the enemy is within melee reach at a particular point in the attack. They need not produce equivalent results, both because the thresholds differ and because the positions used by the calculations differ.
 
-For a concrete example, consider a Knight at origin `(0, 0, 0)` and an enemy at `(45, 0, 0)`. The displacement is `(45, 0, 0)`, with a magnitude of 45 units, so the distance test passes. If the enemy is instead at `(45, 0, 45)`, the displacement has the same horizontal magnitude, but its three-dimensional magnitude is approximately 63.6 units. The distance test fails.
-
 The distance condition describes a sphere of radius 60 centered on the Knight's origin. An overhead cross-section of that sphere is a circle. However, this is not an area-of-effect attack: the function checks only the entity referenced by `self.enemy`, rather than examining all nearby entities.
 
 ![Overhead and side views of the melee reach distance test](/figures/melee-reach.png)
@@ -168,15 +166,9 @@ Both Knight attack behaviors use the same damage expression, found in `ai_melee(
 ldmg = (random() + random() + random()) * 3;
 ```
 
-The expression invokes the `random()` built-in function three times, sums the results, and multiplies the sum by three. For the following mathematical model, approximate the results as independent continuous uniform values between zero and one.
+The expression produces a nominal damage range of 0 to 9, with an expected value of 4.5 under the usual uniform-random approximation. Summing three random values makes intermediate damage values more likely than extreme values.
 
-Each random value has an expected value of 0.5. The expected calculated damage is therefore `(0.5 + 0.5 + 0.5) * 3`, or 4.5. The nominal range is 0 to 9.
-
-Adding three random values has a different effect from multiplying one random value by nine. Both expressions have the same nominal range and expected value, but the sum of three values is more likely to fall near the middle of its range. For example, obtaining a value close to nine requires all three values to be close to one.
-
-![Theoretical probability density of calculated melee damage](/figures/damage-distribution.png)
-
-*Figure: The theoretical distribution of the calculated damage from one eligible invocation of a melee helper, compared with a single uniformly distributed random value multiplied by nine. The curves assume independent continuous uniform random values and are not measured engine output.*
+Each eligible damage attempt calculates its damage independently.
 
 ## The Running Attack Sequence
 

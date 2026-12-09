@@ -175,38 +175,6 @@ For example, after two damage events that each subtract 100 health, the original
 
 The fix does not explicitly require a telefrag. Any individual damage event sufficient to reduce the boss's health to zero can still kill it. Rather than modifying shared damage processing, the developers use the existing pain callback to prevent nonfatal damage from accumulating. The Zombie uses the same callback mechanism to implement its own distinct damage response, as examined in [*The Zombie: Falling Down and Getting Up*](../beyond_the_knight/the_zombie_falling_down_and_getting_up.md).
 
-## Other Changes Affecting Monster Encounters
-
-Changes to other parts of the game code can affect a monster encounter without changing the monster implementation. Three examples illustrate this distinction.
-
-### Axe Aiming
-
-In v1.01, `W_FireAxe()` in `weapons.qc` uses the existing shared `v_forward` global when calculating the direction of its attack line trace. In v1.05 beta, the function first invokes `makevectors()` with `self.v_angle`, establishing the forward vector from the player's current view angles. The updated code is retained in v1.06.
-
-This is a documented bug fix: the update notes identify incorrect axe aiming as the cause of false hits and misses.[^notes] A player attacking a Knight with an axe benefits from the correction, even though the Knight and the shared monster melee functions are unchanged.
-
-### Monster Backpacks
-
-The Grunt, Enforcer and Ogre can drop ammunition backpacks during their death behavior sequences. Their calls to `DropBackpack()` remain unchanged, but the shared pickup logic in `BackpackTouch()` in `items.qc` changes twice.
-
-In v1.01, collecting a backpack can cause the player to select a better weapon. In v1.05 beta, a new branch for games without deathmatch instead assigns the backpack's weapon value to the player's `weapon` field. An ordinary monster's ammunition-only backpack has no weapon value, so this can assign zero.
-
-In v1.06, the function checks for a zero weapon value and substitutes the player's current weapon. The notes document changes to weapon selection and backpack pickup messages, but do not specifically identify the zero-value case. We can establish the correction to the assignment from the source, not its precise effect during play.
-
-### Death Messages
-
-In `ClientObituary()` in `client.qc`, v1.01 checks for water, slime and lava before checking whether a monster killed the player. In v1.05 beta, the monster-specific messages take precedence over these environmental checks. For example, the message for a player killed by a monster while in water can identify the monster rather than report a drowning death. The change is retained in v1.06 and is consistent with the documented corrections to death messages.[^notes]
-
-| Change | First Observed | Function | Evidence |
-| --- | --- | --- | --- |
-| Restore Shub-Niggurath's health after nonfatal damage | v1.05 beta | `nopain()`, `monster_oldone()` | Documented bug fix |
-| Correct axe aiming | v1.05 beta | `W_FireAxe()` | Documented bug fix |
-| Change backpack weapon selection | v1.05 beta | `BackpackTouch()` | Documented behavior change |
-| Prioritize monster death messages over environmental messages | v1.05 beta | `ClientObituary()` | Source change; documented category of fixes |
-| Preserve the current weapon for ammunition-only backpacks | v1.06 | `BackpackTouch()` | Apparent bug fix |
-
-*Table: Selected changes relevant to monster encounters, distinguishing direct monster behavior from changes to other game logic. First observed refers to the earliest of the three source snapshots containing the change.*
-
 ## Summary
 
 The shared monster AI and the ordinary monster-specific implementations remain unchanged between the three QuakeC source releases examined. The notable exception is Shub-Niggurath, whose new pain callback in v1.05 beta prevents nonfatal damage from accumulating while retaining the intended telefrag death. Other updates affect the player's weapons, item pickups and death messages rather than the implementation of the monsters themselves.
@@ -218,8 +186,6 @@ The v1.01 source thus remains a useful foundation for studying the original mons
 [^evolution-archive]: Quake Official Archive — <https://github.com/Jason2Brownlee/QuakeOfficialArchive>.
 
 [^history]: History of Shareware Quake Releases — <https://github.com/Jason2Brownlee/QuakeOfficialArchive/blob/main/research/history-shareware.md>.
-
-[^notes]: id Software, *Quake 1.06 Patch* (`q101-106.txt`), October 1, 1996 — <https://github.com/Jason2Brownlee/QuakeOfficialArchive/blob/main/bin/q101-106.txt>.
 
 [^releases]: QuakeC Code Releases, historical release dates and archive hashes — <https://github.com/maddes-b/QuakeC-releases>.
 

@@ -264,6 +264,22 @@ The following table identifies the responsibilities and the relevant explanation
 
 A programmer who understands these responsibilities can decide which existing mechanisms to reuse, which behavior callbacks and sequences to implement, and where a new monster requires changes to the common architecture. Implementing a new monster need not involve implementing a new AI system.
 
+### Modifying an Existing Monster
+
+Consider how we might modify the Knight now that we understand its implementation.
+
+Increasing its health requires changing a field assignment in `monster_knight()`. Changing its running speed requires examining the movement distances supplied to `ai_run()` by its running state functions. Changing when it attempts to inflict damage requires modifying its attack behavior sequences.
+
+Other changes require looking beyond `knight.qc`. The choice between the Knight's two attacks is implemented by `knight_attack()` in `fight.qc`. Its melee damage calculation is implemented by shared attack functions. Modifying those shared functions may therefore affect other monsters as well.
+
+Adding a ranged attack would require more than registering a `th_missile` callback. The attack-selection logic must be able to select it, the attack behavior must implement its effects, and its state functions must arrange for subsequent behavior.
+
+The same approach applies when investigating an unfamiliar monster, including one implemented by a third-party modification. Begin with its spawn function, identify its registered behavior callbacks, examine the associated behavior sequences, and follow their calls into shared game logic.
+
+Pay particular attention to assignments to `think`, `nextthink`, `enemy` and `attack_state`, as well as touch callbacks and other event handlers that can change behavior independently of scheduled thinking.
+
+Once these relationships are understood, the individual state functions become relatively easy to interpret. The challenge is understanding how they cooperate, what initiates them, and what can interrupt them.
+
 ## The Complete Monster Architecture
 
 The figure brings together the relationships responsible for ordinary monster behavior. Initialization configures the entity and establishes its initial scheduled function. Scheduled thinking invokes game code, often a monster-specific state function. Shared monster AI examines the circumstances and may request movement or initiate a behavior. Monster-specific code performs individual actions, and shared game logic processes interactions between entities. Each of these operations can influence the entity fields that determine what happens subsequently.

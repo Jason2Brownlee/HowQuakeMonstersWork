@@ -72,49 +72,7 @@ For map-specific encounters, we also consult the original editable Quake map sou
 
 ### The Compilation Specification: `progs.src`
 
-The organization of the game code is apparent in `progs.src`, which specifies the compiler output and the ordered list of source files to compile. Here is the complete file:
-
-```text
-../progs.dat
-
-defs.qc
-subs.qc
-fight.qc
-ai.qc
-combat.qc
-items.qc
-weapons.qc
-world.qc
-client.qc
-player.qc
-monsters.qc
-doors.qc
-buttons.qc
-triggers.qc
-plats.qc
-misc.qc
-
-ogre.qc
-demon.qc
-shambler.qc
-knight.qc
-soldier.qc
-wizard.qc
-dog.qc
-zombie.qc
-boss.qc
-
-tarbaby.qc      // registered
-hknight.qc      // registered
-fish.qc         // registered
-shalrath.qc     // registered
-enforcer.qc     // registered
-oldone.qc       // registered
-```
-
-The first line specifies the output file, `../progs.dat`. Common definitions and shared game logic appear near the beginning, followed by other gameplay implementations. The individual monster files are grouped toward the end.
-
-These files are compiled into a single program rather than a collection of independent monster modules. Four other `.qc` files in the directory are not listed in `progs.src` and are not compiled into that program.
+The file `progs.src` specifies the compiler output (`progs.dat`) and the ordered list of QuakeC source files to compile. The individual monster files appear alongside shared monster AI and other game logic. They are compiled into a single program rather than independent monster modules.
 
 ### Definitions: `defs.qc`
 

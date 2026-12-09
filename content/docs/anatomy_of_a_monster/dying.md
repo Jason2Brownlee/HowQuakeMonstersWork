@@ -458,75 +458,9 @@ When invoked approximately 10 to 20 seconds after creation, the function removes
 
 ## Giving the Body Parts Velocity
 
-Both `ThrowHead()` and `ThrowGib()` call `VelocityForDamage()`, a shared function in `player.qc`. The parameter `dm` receives the Knight's remaining health, not the amount of applied damage.
+Both `ThrowHead()` and `ThrowGib()` use `VelocityForDamage()` in `player.qc` to calculate a randomized initial velocity with an upward component.
 
-```c
-vector(float dm) VelocityForDamage =
-{
-    local vector v;
-
-    v_x = 100 * crandom();
-    v_y = 100 * crandom();
-    v_z = 200 + 100 * random();
-
-    if (dm > -50)
-    {
-//        dprint ("level 1\n");
-        v = v * 0.7;
-    }
-    else if (dm > -200)
-    {
-//        dprint ("level 3\n");
-        v = v * 2;
-    }
-    else
-        v = v * 10;
-
-    return v;
-};
-```
-
-The function first constructs a three-dimensional velocity vector. The helper `crandom()` is defined in `weapons.qc`.
-
-```c
-float() crandom =
-{
-    return 2*(random() - 0.5);
-};
-```
-
-It converts a value from `random()` to a value between -1 and 1. Consequently, the unscaled horizontal components of the velocity vector can range from -100 to 100 game-world units per second, whereas the vertical component ranges from 200 to 300 units per second. The positive vertical component gives the body part an initial upward velocity. Horizontal movement can be in any quadrant of the horizontal plane, though independently sampling the two Cartesian components does not produce a uniformly distributed horizontal direction.
-
-The conditional statements then scale the entire vector. Multiplying a vector by a positive scalar changes its length, and therefore the speed, without changing its direction. Suppose, for illustration, that the random operations produce the vector `(60, -40, 250)`. Multiplying by 0.7 produces `(42, -28, 175)`, whereas multiplying by 2 produces `(120, -80, 500)`.
-
-![Top-down and side views of an example gib velocity vector and its scaled alternatives](/figures/gib-velocity-scaling.png)
-
-*Figure: Scaling a single illustrative velocity vector. The top-down view shows its x and y components, and the side view shows the magnitude of its horizontal component and its z component. All three arrows in each view share a direction. Positive scalar multiplication changes speed, not direction. Actual body parts receive independently generated vectors.*
-
-The function contains three possible velocity multipliers, but the input to this function has already passed through `Killed()`. In the ordinary Knight death path, the health is no lower than -99 and gibbing only occurs below -40. Combining these conditions yields the following table.
-
-| Argument `dm` | Multiplier | Reachable through Knight gibbing? |
-|---|---:|---|
-| Greater than -50 | 0.7 | Yes, when -50 < health < -40 |
-| At most -50 and greater than -200 | 2 | Yes, when -99 ≤ health ≤ -50 |
-| At most -200 | 10 | No |
-
-Because `Killed()` clamps health to a minimum of -99, the multiplier of 10 cannot be reached through the ordinary Knight gibbing path.
-
-```mermaid
-flowchart TD
-    A["VelocityForDamage(dm)"] --> B["Generate randomized velocity vector v"]
-    B --> C{"dm greater than -50?"}
-    C -->|Yes| D["Multiply v by 0.7"]
-    C -->|No| E{"dm greater than -200?"}
-    E -->|Yes| F["Multiply v by 2"]
-    E -->|No| G["Multiply v by 10 (unreachable through ordinary Knight gibbing)"]
-    D --> H["Return v"]
-    F --> H
-    G --> H
-```
-
-*Figure: Control flow of the complete shared `VelocityForDamage()` function. Arrows show execution order. All three branches are shown, with the third marked as unreachable through the ordinary Knight gibbing path.*
+The function scales the velocity according to the monster's remaining health, causing more severely damaged monsters to produce faster-moving body parts. The most extreme multiplier in the function is unreachable through ordinary Knight death processing because `Killed()` clamps health to a minimum of -99.
 
 ## Moving and Bouncing After Death
 

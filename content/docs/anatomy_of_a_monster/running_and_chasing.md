@@ -422,7 +422,7 @@ For example, consider a current yaw of 350 degrees and a desired yaw of 10 degre
 
 The function then limits the magnitude of the rotation to `yaw_speed` and applies the result to the entity's current yaw.
 
-For a Knight with the default yaw speed of 20, an idealized turn from 0 to 60 degrees requires three turning operations of 20 degrees each. The engine's actual `anglemod()` function in `mathlib.c` uses a 16-bit representation of an angle, with a resolution of approximately 0.00549 degrees. Repeated operations can therefore produce slightly different numerical results from the idealized examples, including an additional small final correction.
+For a Knight with the default yaw speed of 20, an idealized turn from 0 to 60 degrees requires three turning operations of 20 degrees each. Repeated operations can therefore produce slightly different numerical results from the idealized examples, including an additional small final correction.
 
 Yaw speed is not directly a rate expressed in degrees per second. If the monster performed exactly one turning operation every 0.1 seconds, the default limit would correspond to a nominal 200 degrees per second. As we will see, a single movement request may lead to several turning operations, so this is not a strict overall rotation-rate limit.
 
@@ -635,36 +635,21 @@ When a suitable collision endpoint is found, the engine tentatively assigns it t
 
 A collision endpoint alone does not establish that a monster has adequate support beneath its bounding box. For example, a proposed position may leave part of the monster extending over a ledge.
 
-The grounded branch of `SV_movestep()` checks the tentative position:
+The engine's `SV_movestep()` function calls `SV_CheckBottom()` to determine whether the proposed position provides adequate floor support.
 
-```c
-if (!SV_CheckBottom (ent))
-{
-    if ( (int)ent->v.flags & FL_PARTIALGROUND )
-    {    // entity had floor mostly pulled out from underneath it
-        // and is trying to correct
-        if (relink)
-            SV_LinkEdict (ent, true);
-        return true;
-    }
-    VectorCopy (oldorg, ent->v.origin);
-    return false;
-}
-```
+The function first checks four points one unit below the bottom corners of the bounding box. If all four points are in solid world contents, the support check succeeds immediately.
 
-The helper `SV_CheckBottom()` first calculates the world-space extents of the entity's bounding box. It checks the four corners at a height one unit below the bottom of the box. If all four points are in solid world contents, it immediately returns true.
-
-Otherwise, the function performs downward point traces at the midpoint and the four corners of the bottom of the box. Each extends 36 units downward. The midpoint must find a surface, and every corner must also find a surface. A corner's surface must not be more than `STEPSIZE` (18 units) below the midpoint's surface. The code's actual threshold is 18, despite nearby comments referring to 16 units. The condition is directional: it rejects corners that are too far *below* the midpoint, not corners whose absolute height difference exceeds 18.
+Otherwise, it performs downward point traces at the midpoint and four corners of the bottom of the bounding box. Each trace extends 36 units downward. All five traces must find a supporting surface, and no corner's supporting surface may be more than `STEPSIZE` (18 units) below the midpoint's supporting surface.
 
 ![A top-down diagram of the five support sample locations under a bounding box, and a side view comparing the midpoint support height and a lower corner.](/figures/floor-support.png)
 
 *Figure: Floor support checks. The inexpensive test uses the four bottom corners. If necessary, the more detailed test performs downward point traces at those corners and the midpoint, checking the relative support heights.*
 
-For an ordinarily grounded monster, a failed support test restores its original position and causes the movement attempt to fail. This is why the Knight generally refuses steps that would take it onto insufficiently supported positions.
+For an ordinarily grounded monster, a failed support check restores its original position and causes the movement attempt to fail. This helps explain why a Knight pursuing the player may refuse to follow them over a ledge.
 
-The `FL_PARTIALGROUND` entity flag provides special handling for an entity whose existing position may already have inadequate support, such as after a floor has been removed. Such an entity can be allowed to move without passing the usual support check. Successful ordinary support checks clear this flag and record the entity beneath the monster in `groundentity`.
+The `FL_PARTIALGROUND` flag provides an exception for monsters that have already lost adequate floor support, allowing them to attempt corrective movement. Successful ordinary support checks clear this flag and record the supporting entity in `groundentity`.
 
-The 18-unit step size is a parameter of the movement algorithm, not a guarantee that every stair of that height is traversable. The result also depends on collision geometry, the monster's bounding box, and the floor-support tests.
+The 18-unit step size is a parameter of the movement algorithm, not a guarantee that every stair of that height is traversable.
 
 ### Updating the Entity's Position
 

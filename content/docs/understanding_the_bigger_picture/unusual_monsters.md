@@ -285,34 +285,9 @@ Both the delayed change in solidity and the absence of gibbing were [previously 
 
 ### Counting Swimming Monsters
 
-Swimming initialization increments `total_monsters` in both phases. The first increment occurs in `swimmonster_start()` in `monsters.qc`:
+Unlike walking and flying monsters, swimming monsters increment `total_monsters` in both phases of initialization. Their deaths ordinarily increment `killed_monsters` only once.
 
-```c
-void() swimmonster_start =
-{
-// spread think times so they don't all happen at same time
-    self.nextthink = self.nextthink + random()*0.5;
-    self.think = swimmonster_start_go;
-    total_monsters = total_monsters + 1;
-};
-```
-
-The second occurs in `swimmonster_start_go()` after the deathmatch check:
-
-```c
-self.takedamage = DAMAGE_AIM;
-total_monsters = total_monsters + 1;
-```
-
-A Rotfish that completes initialization consequently contributes two increments to `total_monsters`. A walking or flying monster contributes one. On death, `Killed()` in `combat.qc` increments `killed_monsters` once for an entity marked with `FL_MONSTER`, including the Rotfish.
-
-For a map containing one Knight and one Rotfish, with both fully initialized and subsequently killed, the two monsters contribute three to the total counter and two to the killed counter. The discrepancy is in the game code, not the swimming physics.
-
-The engine sends the current total and killed counts as `STAT_TOTALMONSTERS` and `STAT_MONSTERS` during `Host_Spawn_f()` in `host_cmd.c`. The client also increments its killed count when processing `svc_killedmonster` in `cl_parse.c`. The displayed statistics therefore depend on the server values at sign-on and the subsequent messages received.
-
-In the engine, `SV_SpawnServer()` in `sv_main.c` starts server time at 1.0 and runs two physics frames after loading map entities. With ordinary initial fields and a positive randomized think time, deferred swimming initialization is already due during the first of these frames. The second increment is therefore normally included in the total transmitted later by `Host_Spawn_f()`. For the illustrative one-Knight, one-Rotfish map, the expected client statistic after both are killed is two kills out of three, assuming both monsters completed startup and no other event changed the counters. This follows from the source, not from a recorded game session.
-
-This double counting is a known bug in the original game and was documented by the Quake modding community in the [Quake Info Pool bug list](https://www.quake-info-pool.net/q1/bugs.htm).[^fish-count]
+This discrepancy explains a known monster-counting bug in the original Quake.[^fish-count]
 
 ## The Spawn
 

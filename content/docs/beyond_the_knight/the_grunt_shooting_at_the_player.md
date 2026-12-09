@@ -164,6 +164,7 @@ The first state function executes as an immediate function call from the attack 
 The combined timeline in *Shooting Again* shows the timing of these state functions alongside the cooldown and refire mechanism.
 
 The distinction between deciding to shoot and firing matters. During the intervening time, the player can move, another entity can obstruct the shot, or the Grunt can receive damage. A pain or death behavior that replaces the scheduled continuation before `army_atk5()` may prevent the weapon from firing, even though the attack cooldown has already been established. The interruption mechanism is the same as that examined in [*Taking Damage and Feeling Pain*](../anatomy_of_a_monster/taking_damage_and_feeling_pain.md).
+
 ## Aiming the Weapon
 
 ### The Base Firing Direction
@@ -346,75 +347,11 @@ The blood effect is distinct from the application of damage. `TraceAttack()` doe
 
 ### Accumulating Pellet Damage
 
-A shotgun blast can hit one entity with several pellets. Applying each pellet's damage independently would invoke `T_Damage()` separately for every hit. Instead, the weapon code combines multiple contributions into fewer damage calls.
+`FireBullets()` uses the shared functions `ClearMultiDamage()`, `AddMultiDamage()` and `ApplyMultiDamage()` in `weapons.qc` to combine damage from multiple pellets.
 
-The following shared globals and functions in `weapons.qc` implement the accumulator.
+The accumulator retains one entity reference (`multi_ent`) and a damage total (`multi_damage`). When another damageable entity is hit, the accumulated damage is applied and accumulation begins for the new entity. Any remaining damage is applied after the pellet loop.
 
-```c
-entity  multi_ent;
-float   multi_damage;
-
-void() ClearMultiDamage =
-{
-    multi_ent = world;
-    multi_damage = 0;
-};
-
-void() ApplyMultiDamage =
-{
-    if (!multi_ent)
-        return;
-    T_Damage (multi_ent, self, self, multi_damage);
-};
-
-void(entity hit, float damage) AddMultiDamage =
-{
-    if (!hit)
-        return;
-
-    if (hit != multi_ent)
-    {
-        ApplyMultiDamage ();
-        multi_damage = damage;
-        multi_ent = hit;
-    }
-    else
-        multi_damage = multi_damage + damage;
-};
-```
-
-The accumulator contains an entity reference, `multi_ent`, and a damage total, `multi_damage`. These are shared global variables, not entity fields. `ClearMultiDamage()` initializes the entity reference to `world` (entity zero, which tests false in these conditions) and the damage total to zero.
-
-When a pellet hits a damageable entity, `AddMultiDamage()` ignores a null entity reference. If the hit entity is already represented by `multi_ent`, the function adds the pellet's damage to the total. Otherwise, it calls `ApplyMultiDamage()` to apply the previous accumulation, then replaces the entity reference and total with the new contribution. `ApplyMultiDamage()` does nothing if no entity is accumulated; otherwise it invokes `T_Damage()`, passing the firing entity as both attacker and inflictor. It does not clear the accumulator.
-
-After the pellet loop, `FireBullets()` calls `ApplyMultiDamage()` once more to submit any remaining damage.
-
-Consider the four traces illustrated above. Suppose the first pellet hits the player, the second hits a wall, the third hits the player and the fourth encounters no obstruction. The accumulator evolves as follows:
-
-| Operation | `multi_ent` | `multi_damage` | Damage submitted |
-| --- | --- | ---: | --- |
-| Initialization | `world` | 0 | — |
-| Pellet 1: player | Player | 4 | — |
-| Pellet 2: wall | Player | 4 | — |
-| Pellet 3: player | Player | 8 | — |
-| Pellet 4: miss | Player | 8 | — |
-| Final application | Player | 8 | Player: 8 |
-
-The player receives one call to `T_Damage()` with eight damage. Two separate blood effects were requested, but only one damage call was needed. A nondamageable impact or a miss does not itself flush the accumulator.
-
-If the shot hits more than one damageable entity, the behavior differs. The accumulator tracks only one entity at a time; it is not a table indexed by entity. Consider the sequence of hits A, B, A, A:
-
-| Operation | Accumulated damage applied | New accumulation |
-| --- | --- | --- |
-| Pellet 1: A | — | A: 4 |
-| Pellet 2: B | A: 4 | B: 4 |
-| Pellet 3: A | B: 4 | A: 4 |
-| Pellet 4: A | — | A: 8 |
-| Final application | A: 8 | A: 8 (unchanged) |
-
-Entity A receives two damage calls, and entity B receives one. The implementation combines successive damageable hits on the same entity rather than guaranteeing a single damage call per entity per blast. When the hit entity changes, damage processing occurs during the pellet loop, so it can affect the game world before the remaining traces execute.
-
-The shared damage-processing logic in `combat.qc` then handles armor, health, pain, death and changes of enemy as described in [*Taking Damage and Feeling Pain*](../anatomy_of_a_monster/taking_damage_and_feeling_pain.md). If another monster is hit, the attack can also provoke monster infighting. We examine the specific retaliation rules in [*Difficulty, Infighting and Emergent Behavior*](../understanding_the_bigger_picture/difficulty_infighting_and_emergent_behaviour.md).
+Consequently, several pellets can produce a single call to `T_Damage()`, although a blast that hits multiple entities can damage the same entity more than once.
 
 ### Damage and Weapon Reuse
 

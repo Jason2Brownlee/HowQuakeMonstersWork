@@ -352,68 +352,13 @@ The monster selects animation frames and schedules continuations without perform
 
 ### The Moving Teleport Destination
 
-The moving object in the final chamber is implemented by `misc_teleporttrain()` in `plats.qc`. This spawn function establishes the entity as a non-solid pusher (`SOLID_NOT` and `MOVETYPE_PUSH`), assigns the model `progs/teleport.mdl` and registers `train_use()` as its use callback. The default speed is 100 units per second unless the map specifies a different value.
+The moving object in the final chamber is a `misc_teleporttrain` entity implemented in `plats.qc`. It follows a predefined circuit of `path_corner` entities using the shared train movement functions.
 
-The function concludes by scheduling `func_train_find()` in the context of the moving entity:
+The player's teleporter identifies this moving entity as its destination through the ordinary `target` and `targetname` mechanism.
 
-```c
-self.nextthink = self.ltime + 0.1;
-self.think = func_train_find;
-```
+Part of the route passes through Shub-Niggurath's bounding box. By entering the teleporter at the appropriate moment, the player can cause a temporary teleport damage trigger to overlap the monster.
 
-The train functions use the entity's local time, `ltime`, which the engine advances as part of pusher physics. `func_train_find()` locates the initial route entity by target name, places the train at that entity's origin minus the train's `mins`, and assigns its next `target`. A train without a target name automatically schedules `train_next()`; a named train waits for activation through `train_use()` after initialization.
-
-The `train_next()` function in `plats.qc` resolves the next route entity and calculates movement to its position:
-
-```c
-void() train_next =
-{
-    local entity    targ;
-
-    targ = find (world, targetname, self.target);
-    self.target = targ.target;
-    if (!self.target)
-        objerror ("train_next: no next target");
-    if (targ.wait)
-        self.wait = targ.wait;
-    else
-        self.wait = 0;
-    sound (self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
-    SUB_CalcMove (targ.origin - self.mins, self.speed, train_wait);
-};
-```
-
-`SUB_CalcMove()` in `subs.qc` establishes velocity and a scheduled function that completes the movement, then invokes `train_wait()`. After the applicable wait, `train_wait()` schedules `train_next()` again. This is a different form of movement along a map-defined route from the Knight's patrol behavior in [*Walking and Patrolling*](../anatomy_of_a_monster/walking_and_patrolling.md): the moving destination does not call `movetogoal()` or depend on touching patrol points.
-
-The player's teleporter is a `trigger_teleport` entity. Its touch callback, `teleport_touch()` in `triggers.qc`, resolves the destination using these statements:
-
-```c
-t = find (world, targetname, self.target);
-if (!t)
-    objerror ("couldn't find target");
-```
-
-The lookup does not require the destination to have the classname `info_teleport_destination`. The moving train can therefore be identified through its target name and used as the destination. The destination's current origin determines where teleportation takes place, so entering the same teleporter at different times can produce different results. As we will see, teleportation creates a temporary trigger at that position to damage overlapping entities.
-
-The released END map source contains a `misc_teleporttrain` entity with target name `t33`, initial target `t32` and a speed of 200 units per second.
-
-A `trigger_once` entity targets `t33`, allowing the player to initiate the train's movement. A separate `trigger_teleport` entity also targets `t33`, but uses the train as its teleport destination.
-
-The train follows a route defined by `path_corner` entities. It begins at `t32`, proceeds through `t3` to `t12`, and then enters a repeating circuit from `t13` through `t31`. The final route point, `t31`, targets `t13`.
-
-One segment of this circuit passes through Shub-Niggurath's nominal bounding box:
-
-| Entity | Map origin |
-| --- | --- |
-| `t20` | `'-784 2344 136'` |
-| `t21` | `'-728 1816 136'` |
-| `monster_oldone` | `'-752 2032 80'` |
-
-The train functions position the entity at each route point's origin minus the train's minimum bounds. In the engine, the default bounds assigned to alias models have minimum components of -16, producing an offset of `'16 16 16'` from the route coordinates.
-
-Taking this offset into account, the segment from `t20` to `t21` still passes through the monster's nominal bounding box in all three dimensions.
-
-The route therefore supplies the spatial arrangement needed to defeat the boss. By entering the teleporter while its destination is sufficiently close to Shub-Niggurath, the player can cause a temporary teleport damage trigger to overlap the monster. The following illustration remains conceptual rather than a measured plan of END.
+The encounter therefore depends on the cooperation of map entities, moving platforms and shared damage-processing logic rather than ordinary monster combat.
 
 ![Two overhead views comparing a teleport destination outside Shub-Niggurath's bounding box with one inside it, showing the size and position of the teledeath trigger.](/figures/shub-telefrag-geometry.svg)
 

@@ -135,21 +135,15 @@ void() walkmonster_start =
 
 The function assigns `walkmonster_start_go` to `think` and adds a random offset to `nextthink`. Rather than invoking `walkmonster_start_go()` immediately, it schedules the function for execution by the engine. Control returns to the spawn function, which then returns to the engine.
 
-The scheduling calculation adds a random offset to the existing value of `nextthink`, rather than calculating an absolute deadline from the current value of `time`. Consequently, the resulting deadline depends on the previous contents of the field and can already be in the past. With an initially zero `nextthink`, a zero result from `random()` would leave thinking disabled.
-
-This scheduling pattern was identified as problematic in [historical community bug reports](https://www.quake-info-pool.net/q1/qcfix.htm), which proposed establishing think times relative to `time` instead.[^startup-timing]
-
 ### Why Initialization Is Deferred
 
 The comments identify two reasons for the scheduling arrangement. First, the engine invokes spawn functions as it processes the map's entity definitions. Other entities may not have been initialized when a monster's spawn function executes. Deferring floor placement allows supporting entities, such as doors, to be spawned first. It also allows movement targets defined elsewhere in the map to be available when the monster looks for them.
 
 Second, monsters commonly execute state functions at intervals of approximately one tenth of a second. If many monsters have the same scheduled think times, their AI and movement operations can become concentrated within the same engine frames. The random think-time offsets introduced during initialization are intended to distribute this work over time. A second offset is applied after behavior has been initiated, as we will see shortly.
 
-There is a qualification to the initial randomization. In `SV_SpawnServer()` in `sv_main.c`, the engine initializes server time to 1.0 seconds before loading the map entities. For a monster whose `nextthink` field is initially zero, the positive deadline established by `walkmonster_start()` is therefore already in the past when the first server physics frame executes.
-
-`SV_RunThink()` clamps these overdue execution times to the current server time. Consequently, the first random offset does not ordinarily distribute deferred initialization across different server physics frames. The second random offset, applied after the initial behavior callback has executed, is the one that distributes subsequent monster thinking over time.
-
 We refer to this arrangement as *two-phase initialization*: monster-specific configuration and scheduling during map loading, followed by deferred initialization. This is a descriptive term for the organization of the code, not a special QuakeC mechanism. The separation is implemented using ordinary entity thinking.
+
+In this implementation, the initial randomized deadline is ordinarily already in the past when server physics begins. The second random offset, applied after the initial behavior callback executes, is therefore the one that distributes subsequent monster thinking over time.
 
 ### Counting Monsters
 

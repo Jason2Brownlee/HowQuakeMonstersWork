@@ -109,17 +109,9 @@ These patterns describe default continuations, not all possible transitions. Gam
 
 ## The Knight as a State Machine
 
-A useful way to understand the Knight is to think of it as a finite state machine. We can identify a collection of high-level behaviors, such as standing, walking, running and attacking, and describe the circumstances under which the Knight transitions between them. Acquiring an enemy, for example, can cause the Knight to change from standing to running.
+The Knight's behavior can be understood using a finite state machine model, although its implementation consists of state functions, scheduled continuations, immediate function calls and entity fields rather than a centralized state dispatcher.
 
-This is a conceptual model, not a literal description of the implementation. There is no centralized Knight state machine with a single variable identifying its current high-level behavior and a function that dispatches execution according to that variable. Instead, the implementation consists of state functions that schedule one another, invoke shared functions and operate on the monster entity.
-
-Consider the running behavior. From the player's perspective, the Knight is performing a single recognizable activity. In the source code, that activity is implemented by eight state functions, `knight_run1()` through `knight_run8()`. Each selects an animation frame and performs the game logic associated with that part of the sequence. The default continuation links the state functions together. The behavior is therefore implemented by the sequence as a whole rather than by any one of its functions.
-
-An animation frame must also be distinguished from a state function. A frame is a model pose; a state function is executable game code. More than one state function can select the same animation frame, and a state function can perform operations other than selecting a pose. Identifying the frame currently displayed by the Knight is not sufficient to determine what the monster will do next.
-
-Even the scheduled function describes only part of the monster's runtime state. While the Knight displays the final frame of an attack, for example, its scheduled continuation may already be the first running function. Furthermore, events such as receiving damage can redirect execution independently of the sequence's default continuations.
-
-We can use a state machine model to reason about the Knight's behavior at both the high-level and state-function levels. We will develop a more complete account of its transitions and distributed runtime state in [*The Complete Knight*](the_complete_knight.md).
+We will develop this model after examining the individual behaviors in [*The Complete Knight*](the_complete_knight.md).
 
 ## The Shared Monster AI
 
