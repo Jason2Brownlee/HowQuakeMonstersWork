@@ -189,4 +189,5 @@ The v1.01 source thus remains a useful foundation for studying the original mons
 
 [^releases]: QuakeC Code Releases, historical release dates and archive hashes — <https://github.com/maddes-b/QuakeC-releases>.
 
+[^notes]: id Software, [Quake 1.06 Patch (`q101-106.txt`)](https://github.com/Jason2Brownlee/QuakeOfficialArchive/blob/main/bin/q101-106.txt), October 1, 1996. https://github.com/Jason2Brownlee/QuakeOfficialArchive/blob/main/bin/q101-106.txt.
 
