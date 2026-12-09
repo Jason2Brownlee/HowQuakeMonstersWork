@@ -7,7 +7,7 @@ weight: 70
 
 A monster standing in a room may appear to be doing very little. Its model changes poses, it looks for an enemy, and it may suddenly begin walking or attacking. Other monsters perform their own activities at the same time. How does the game code arrange for all of this to happen?
 
-We examine how the engine invokes QuakeC functions, how entities schedule their own execution through `think` and `nextthink`, and how the special state-function syntax couples animation with game logic. The examples use the Grunt (`soldier.qc`) in the original QuakeC v1.01 source and the `WinQuake` implementation in the engine source.
+We examine how the engine invokes QuakeC functions, how entities schedule their own execution through `think` and `nextthink`, and how the special state-function syntax couples animation with game logic. The examples use the Grunt (`soldier.qc`) in the QuakeC source.
 
 ## Executing Game Code
 
