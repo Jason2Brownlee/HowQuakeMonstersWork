@@ -28,9 +28,9 @@ See [*Finding an Enemy*](../anatomy_of_a_monster/finding_an_enemy.md) and [*Waki
 
 | Function | Purpose | Callers or Users |
 | --- | --- | --- |
-| `range(targ)` | Returns the range category between viewing positions. | `FindTarget()`, `ai_run()` |
-| `visible(targ)` | Tests line-of-sight visibility. | `FindTarget()`, `ai_run()`, `SUB_CheckRefire()` |
-| `infront(targ)` | Tests whether an entity lies within the forward cone. | `FindTarget()`, `ai_run()` |
+| `range()` | Returns the range category between viewing positions. | `FindTarget()`, `ai_run()` |
+| `visible()` | Tests line-of-sight visibility. | `FindTarget()`, `ai_run()`, `SUB_CheckRefire()` |
+| `infront()` | Tests whether an entity lies within the forward cone. | `FindTarget()`, `ai_run()` |
 | `FindTarget()` | Attempts target acquisition. | `ai_stand()`, `ai_walk()`, `ai_turn()`, `ai_run()` |
 | `FoundTarget()` | Processes enemy acquisition and initiates hunting. | `FindTarget()`, `T_Damage()`; scheduled by `monster_use()`. |
 | `SightSound()` | Plays the applicable sight sound. | `FoundTarget()` |
@@ -43,9 +43,9 @@ See [*Standing Idle*](../anatomy_of_a_monster/standing_idle.md), [*Walking and P
 | Function | Purpose | Callers or Users |
 | --- | --- | --- |
 | `ai_stand()` | Attempts target acquisition or checks the pause deadline. | Standing state functions. |
-| `ai_walk(dist)` | Attempts target acquisition or goal-directed movement. | Walking state functions. |
+| `ai_walk()` | Attempts target acquisition or goal-directed movement. | Walking state functions. |
 | `ai_turn()` | Attempts target acquisition or turns toward desired yaw. | Spawn walking and Knight bowing state functions. |
-| `ai_run(dist)` | Handles enemy status, attack selection, and pursuit. | Running state functions. |
+| `ai_run()` | Handles enemy status, attack selection, and pursuit. | Running state functions. |
 | `path_corner()`, `movetarget_f()` | Initialize a patrol point and register its touch callback. | Map spawning; `path_corner()`. |
 | `t_movetarget()` | Handles contact with a movement target and selects the next destination or standing behavior. | Patrol point touch callback. |
 | `ai_run_melee()`, `ai_run_missile()` | Turn toward the enemy before invoking a pending attack's behavior callback. | `ai_run()` |
@@ -61,14 +61,14 @@ See [*Deciding to Attack*](../anatomy_of_a_monster/deciding_to_attack.md), [*Swi
 | `CheckAnyAttack()` | `ai.qc` | Dispatches to the applicable attack selector when the enemy is visible. | `ai_run()` |
 | `CheckAttack()` | `fight.qc` | Generic melee and missile attack selection. | `CheckAnyAttack()` |
 | `ai_face()` | `fight.qc` | Sets desired yaw toward the enemy and turns. | Attack state functions, `ai_charge()`. |
-| `ai_charge(d)`, `ai_charge_side()` | `fight.qc` | Request movement toward the enemy or an offset position. | Attack state functions, `ai_melee_side()`. |
+| `ai_charge()`, `ai_charge_side()` | `fight.qc` | Request movement toward the enemy or an offset position. | Attack state functions, `ai_melee_side()`. |
 | `ai_melee()`, `ai_melee_side()` | `fight.qc` | Perform melee damage attempts; the latter includes sideways charging and a `CanDamage()` test. | Knight attack state functions. |
-| `SUB_AttackFinished(normal)` | `subs.qc` | Resets the refire count and sets an attack cooldown outside nightmare difficulty. | `HuntTarget()`, attack selectors. |
-| `SUB_CheckRefire(thinkst)` | `subs.qc` | Conditionally replaces `think` with an attack entry point at skill 3. | Grunt and Enforcer attack sequences. |
-| `FireBullets(shotcount, dir, spread)` | `weapons.qc` | Performs multiple hitscan traces with shot spread. | `army_fire()` |
+| `SUB_AttackFinished()` | `subs.qc` | Resets the refire count and sets an attack cooldown outside nightmare difficulty. | `HuntTarget()`, attack selectors. |
+| `SUB_CheckRefire()` | `subs.qc` | Conditionally replaces `think` with an attack entry point at skill 3. | Grunt and Enforcer attack sequences. |
+| `FireBullets()` | `weapons.qc` | Performs multiple hitscan traces with shot spread. | `army_fire()` |
 | `TraceAttack()`, `ClearMultiDamage()`, `AddMultiDamage()`, `ApplyMultiDamage()` | `weapons.qc` | Process shot traces and accumulate and submit damage. | `FireBullets()` and its helpers. |
-| `LightningDamage(p1, p2, from, damage)` | `weapons.qc` | Performs lightning damage traces. | `CastLightning()` |
-| `launch_spike(org, dir)`, `spike_touch()` | `weapons.qc` | Create and handle contact with a spike projectile. | Scrag and Death Knight projectile logic. |
+| `LightningDamage()` | `weapons.qc` | Performs lightning damage traces. | `CastLightning()` |
+| `launch_spike()`, `spike_touch()` | `weapons.qc` | Create and handle contact with a spike projectile. | Scrag and Death Knight projectile logic. |
 
 The monster-specific selectors dispatched by `CheckAnyAttack()` are `SoldierCheckAttack()`, `OgreCheckAttack()`, and `ShamCheckAttack()` in `fight.qc`, `DemonCheckAttack()` in `demon.qc`, `DogCheckAttack()` in `dog.qc`, and `WizardCheckAttack()` in `wizard.qc`. The generic `CheckAttack()` calls `knight_attack()` in `fight.qc` for the Knight. See [*Appendix A. Monster Reference*](appendix_a_monster_reference.md) for references to the individual monster chapters.
 
@@ -78,14 +78,14 @@ See [*Taking Damage and Feeling Pain*](../anatomy_of_a_monster/taking_damage_and
 
 | Function | Source | Purpose | Callers or Users |
 | --- | --- | --- | --- |
-| `CanDamage(targ, inflictor)` | `combat.qc` | Tests whether damage can reach an entity. | `ai_melee_side()`, `T_RadiusDamage()` |
-| `T_Damage(targ, inflictor, attacker, damage)` | `combat.qc` | Processes damage, fatal damage, changes of enemy, and pain callbacks. | Melee, hitscan, and projectile attacks. |
-| `T_RadiusDamage(inflictor, attacker, damage, ignore)` | `combat.qc` | Applies distance-dependent damage to eligible surrounding entities. | `OgreGrenadeExplode()`, `ShalMissileTouch()` |
-| `Killed(targ, attacker)` | `combat.qc` | Processes fatal damage and invokes the death callback. | `T_Damage()` |
+| `CanDamage()` | `combat.qc` | Tests whether damage can reach an entity. | `ai_melee_side()`, `T_RadiusDamage()` |
+| `T_Damage()` | `combat.qc` | Processes damage, fatal damage, changes of enemy, and pain callbacks. | Melee, hitscan, and projectile attacks. |
+| `T_RadiusDamage()` | `combat.qc` | Applies distance-dependent damage to eligible surrounding entities. | `OgreGrenadeExplode()`, `ShalMissileTouch()` |
+| `Killed()` | `combat.qc` | Processes fatal damage and invokes the death callback. | `T_Damage()` |
 | `monster_death_use()` | `monsters.qc` | Clears flying and swimming flags and processes death target activation. | `Killed()` |
-| `ai_forward(dist)`, `ai_back(dist)` | `ai.qc` | Attempt forward or backward movement. | Pain and death state functions. |
-| `ai_pain(dist)`, `ai_painforward(dist)` | `ai.qc` | Attempt movement during pain behavior. | Pain state functions. |
-| `ThrowHead(gibname, dm)`, `ThrowGib(gibname, dm)` | `player.qc` | Reuse the original entity as a head or create a separate gib. | Monster death callbacks. |
+| `ai_forward()`, `ai_back(dist)` | `ai.qc` | Attempt forward or backward movement. | Pain and death state functions. |
+| `ai_pain()`, `ai_painforward(dist)` | `ai.qc` | Attempt movement during pain behavior. | Pain state functions. |
+| `ThrowHead()`, `ThrowGib(gibname, dm)` | `player.qc` | Reuse the original entity as a head or create a separate gib. | Monster death callbacks. |
 | `DropBackpack()` | `items.qc` | Creates a dropped backpack. | Grunt, Ogre, and Enforcer death sequences. |
 
 ### Shared Callback Utilities
@@ -104,19 +104,19 @@ These functions are declared in `defs.qc` and implemented by the engine. Their n
 
 | Built-In | Engine Implementation | Purpose |
 | --- | --- | --- |
-| `walkmove(yaw, dist)` | `pr_cmds.c: PF_walkmove` | Attempts movement in a specified direction; returns success. |
-| `movetogoal(step)` | `sv_move.c: SV_MoveToGoal` | Attempts goal-directed movement. |
+| `walkmove()` | `pr_cmds.c: PF_walkmove` | Attempts movement in a specified direction; returns success. |
+| `movetogoal()` | `sv_move.c: SV_MoveToGoal` | Attempts goal-directed movement. |
 | `ChangeYaw()` | `pr_cmds.c: PF_changeyaw` | Turns toward desired yaw, limited by yaw speed. |
 | `droptofloor()` | `pr_cmds.c: PF_droptofloor` | Attempts floor placement. |
-| `checkbottom(e)` | `pr_cmds.c: PF_checkbottom` | Tests floor support. |
-| `traceline(v1, v2, nomonsters, forent)` | `pr_cmds.c: PF_traceline` | Performs a line trace and sets shared trace results. |
+| `checkbottom()` | `pr_cmds.c: PF_checkbottom` | Tests floor support. |
+| `traceline()` | `pr_cmds.c: PF_traceline` | Performs a line trace and sets shared trace results. |
 | `checkclient()` | `pr_cmds.c: PF_checkclient` | Supplies a player candidate subject to the engine's PVS test. |
-| `find(start, fld, match)` | `pr_cmds.c: PF_Find` | Searches entities by string-valued field. |
+| `find()` | `pr_cmds.c: PF_Find` | Searches entities by string-valued field. |
 | `findradius(org, rad)` | `pr_cmds.c: PF_findradius` | Returns a chain of eligible entities within a radius. |
 | `setorigin()`, `setmodel()`, `setsize()` | `pr_cmds.c` | Set entity position, model, and bounding box, updating spatial linkage. |
 | `spawn()`, `remove()` | `pr_cmds.c` | Allocate and remove entities. |
 | `precache_model()`, `precache_sound()` | `pr_cmds.c` | Precache model and sound resources. |
-| `makevectors(ang)` | `pr_cmds.c: PF_makevectors` | Sets the shared forward, right, and up vectors. |
+| `makevectors()` | `pr_cmds.c: PF_makevectors` | Sets the shared forward, right, and up vectors. |
 | `normalize()`, `vlen()`, `vectoyaw()` | `pr_cmds.c` | Normalize a vector, calculate its length, or obtain its yaw. |
 | `random()` | `pr_cmds.c: PF_random` | Supplies pseudorandom values for timing, damage, and decisions. |
 | `sound()` | `pr_cmds.c: PF_sound` | Requests sound playback. |
