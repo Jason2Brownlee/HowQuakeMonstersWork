@@ -464,5 +464,5 @@ A monster is initialized in two phases. Its spawn function configures an existin
 The invoked state functions establish the continuations that allow the monster to keep thinking. Its use callback provides a separate way to acquire an enemy and schedule a response. The behavior callbacks established during initialization provide the entry points for the standing and walking behaviors.
 
 
-[^startup-timing]: Maddes, *QuakeC Fixes*, section "Incorrect setting of nextthink fix," incorporating a fix attributed to Carl "Lord Sméagol" Lloyd-Parker — <https://www.quake-info-pool.net/q1/qcfix.htm>.
+
 
