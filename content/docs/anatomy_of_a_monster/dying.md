@@ -344,7 +344,7 @@ The final state functions have themselves as their default continuations. Rather
 
 ### Does a Corpse Continue Thinking?
 
-Recall the state-function implementation from the foundations chapter on thinking, time, and animation. The engine's `OP_STATE` instruction updates `think` and `nextthink` even when the animation frame is unchanged. Under ordinary conditions, the final death state function therefore continues to execute at the nominal state-function interval for as long as the corpse remains present and its scheduling is unchanged. These are separate scheduled invocations, not recursive calls.
+Recall the state-function implementation from [*Thinking, Time and Animation*](../the_foundations/thinking_time_and_animation.md). The engine's `OP_STATE` instruction updates `think` and `nextthink` even when the animation frame is unchanged. Under ordinary conditions, the final death state function therefore continues to execute at the nominal state-function interval for as long as the corpse remains present and its scheduling is unchanged. These are separate scheduled invocations, not recursive calls.
 
 ### The Runtime State of a Corpse
 
@@ -575,5 +575,5 @@ The following table compares the original Knight entity after normal death or gi
 
 The Knight's death callback either initiates a normal death behavior sequence that leaves a non-solid corpse or uses shared functions to transform the original entity into a head and create three additional gibs. The corpse continues scheduled thinking, the head stops thinking, and the additional gibs schedule their removal. The engine controls their subsequent physical movement.
 
-These death behaviors complete our investigation of the individual mechanisms of the Knight. We bring them together into a model of the complete monster in *The Complete Knight*.
+These death behaviors complete our investigation of the individual mechanisms of the Knight. We bring them together into a model of the complete monster in [*The Complete Knight*](the_complete_knight.md).
 

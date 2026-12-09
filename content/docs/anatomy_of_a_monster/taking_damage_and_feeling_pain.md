@@ -7,7 +7,7 @@ weight: 190
 
 A hit can awaken an idle Knight, provoke it into attacking another monster, or interrupt a sword swing. On other occasions, the Knight continues its current behavior despite losing health.
 
-These effects arise from three separate operations: applying damage, assigning an enemy, and responding to pain. We will trace the shared function `T_Damage()` in `combat.qc` and the Knight's pain callback, `knight_pain()` in `knight.qc`, concentrating on hits that the Knight survives. Fatal damage is the subject of the next chapter.
+These effects arise from three separate operations: applying damage, assigning an enemy, and responding to pain. We will trace the shared function `T_Damage()` in `combat.qc` and the Knight's pain callback, `knight_pain()` in `knight.qc`, concentrating on hits that the Knight survives. Fatal damage is examined in [*Dying*](dying.md).
 
 ## Receiving Damage
 
@@ -241,7 +241,7 @@ An idle Knight may acquire the player simply by surviving a hit. This path bypas
 
 For example, suppose a Knight is pursuing the player when an Ogre's grenade damages it. If it survives and the conditions above are satisfied, the Ogre (the attacker), rather than the grenade (the inflictor), becomes its enemy. This is the basis of monster infighting: the Knight uses its ordinary hunting and attack behaviors against a different opponent.
 
-In either case, `FoundTarget()` in `ai.qc` initiates the same preparations for hunting described in *Waking Up and Hunting*, including the call to `HuntTarget()`. Pain handling occurs afterward and may replace the newly scheduled running callback.
+In either case, `FoundTarget()` in `ai.qc` initiates the same preparations for hunting described in [*Waking Up and Hunting*](waking_up_and_hunting.md), including the call to `HuntTarget()`. Pain handling occurs afterward and may replace the newly scheduled running callback.
 
 ## Remembering the Previous Enemy
 
@@ -253,7 +253,7 @@ if (self.enemy.classname == "player")
 self.enemy = attacker;
 ```
 
-In the Ogre example, `enemy` now refers to the Ogre and `oldenemy` retains the player. A later switch from one monster enemy to another does not replace this saved player reference. As described in *Running and Chasing*, `ai_run()` can restore a living previous enemy when the current enemy dies.
+In the Ogre example, `enemy` now refers to the Ogre and `oldenemy` retains the player. A later switch from one monster enemy to another does not replace this saved player reference. As described in [*Running and Chasing*](running_and_chasing.md), `ai_run()` can restore a living previous enemy when the current enemy dies.
 
 ## Deciding Whether to Feel Pain
 
@@ -384,7 +384,7 @@ Despite the preceding source comment, "stagger back a bit," the function request
 
 *Figure: A top-down view of the movement direction used by `ai_painforward()`. The orange arrow represents the requested horizontal displacement along the desired yaw. The gray-blue arrow represents the Knight's current yaw, which need not be the same. The illustrated angles are arbitrary; the requested position is not necessarily reached.*
 
-As discussed earlier in the explanation of `walkmove()`, the engine determines whether the requested movement succeeds. Even a zero-distance call to `ai_painforward()` invokes the movement built-in.
+As explained in [*Running and Chasing*](running_and_chasing.md), the engine determines whether the requested movement succeeds. Even a zero-distance call to `ai_painforward()` invokes the movement built-in.
 
 ## Interrupting an Ongoing Behavior
 
@@ -454,5 +454,5 @@ Each applicable hit postpones eligibility for another pain response until five s
 
 `T_Damage()` applies health damage before considering enemy reassignment and invoking the pain callback. Damage-induced target acquisition can initiate hunting without `FindTarget()`, while `knight_pain()` independently decides whether to initiate a pain behavior sequence. Either operation can replace the Knight's scheduled continuation, even though the pain deadline restricts only pain behavior.
 
-When the recipient's health becomes nonpositive, `T_Damage()` instead invokes `Killed()`, beginning the death-processing mechanism examined in *Dying*.
+When the recipient's health becomes nonpositive, `T_Damage()` instead invokes `Killed()`, beginning the death-processing mechanism.
 

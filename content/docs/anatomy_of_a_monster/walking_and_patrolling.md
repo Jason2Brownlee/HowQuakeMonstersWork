@@ -154,7 +154,7 @@ flowchart TD
 
 *Figure: Complete control flow through `ai_walk()`, including the dragon-specific branch. Solid arrows represent control flow and immediate calls. Teal nodes identify calls to engine built-in functions.*
 
-The order of operations is significant: every walking state function of the Knight provides an opportunity to acquire an enemy before attempting movement. We will examine `FindTarget()` in *Finding an Enemy*.
+The order of operations is significant: every walking state function of the Knight provides an opportunity to acquire an enemy before attempting movement.
 
 ## Requesting Movement
 
@@ -172,7 +172,7 @@ Both request movement of the entity represented by `self`, but their interfaces 
 
 The `walkmove()` built-in reports movement success to its QuakeC caller, whereas `movetogoal()` has no return value. The `ai_walk()` function does not check whether movement succeeded, so a monster may continue its walking behavior sequence even when obstructed.
 
-We will examine the engine implementation of goal-directed movement, including turning and obstacle handling, in *Running and Chasing*. For now, we need to understand how the monster obtains its movement goal.
+We will examine the engine implementation of goal-directed movement, including turning and obstacle handling, in [*Running and Chasing*](running_and_chasing.md). For now, we need to understand how the monster obtains its movement goal.
 
 ## Patrol Routes
 
@@ -265,7 +265,7 @@ The four fields serve distinct purposes:
 | `movetarget` | `entity` | Current movement target: a destination along the monster's movement route. |
 | `goalentity` | `entity` | Current movement goal: the entity toward which the monster is attempting to move. |
 
-As described in *Creating and Starting a Monster*, `walkmonster_start_go()` can resolve the initial destination and assign it to both `movetarget` and `goalentity`. In our example, both references initially identify patrol point A.
+As described in [*Creating and Starting a Monster*](creating_and_starting_a_monster.md), `walkmonster_start_go()` can resolve the initial destination and assign it to both `movetarget` and `goalentity`. In our example, both references initially identify patrol point A.
 
 The separation matters when the monster acquires an enemy. The movement goal can change to the enemy while the movement target retains a destination along the patrol route. The two fields allow the monster's current movement objective to change without discarding its place in the route.
 
@@ -469,9 +469,9 @@ When execution returns through the engine movement operation and `ai_walk()` to 
 
 ## Interrupting a Patrol
 
-Reaching the end of a route is not the only way to interrupt walking. Successful target acquisition causes `ai_walk()` to return before requesting movement. As we will see in *Waking Up and Hunting*, the shared function `HuntTarget()` assigns the enemy to `goalentity` without clearing `movetarget`. The monster can pursue its enemy while retaining its current patrol destination.
+Reaching the end of a route is not the only way to interrupt walking. Successful target acquisition causes `ai_walk()` to return before requesting movement. As we will see in [*Waking Up and Hunting*](waking_up_and_hunting.md), the shared function `HuntTarget()` assigns the enemy to `goalentity` without clearing `movetarget`. The monster can pursue its enemy while retaining its current patrol destination.
 
-An invocation of the monster's use callback, a response to damage, or fatal damage can also interrupt the walking behavior. Retaining a movement target does not guarantee that walking will resume after an enemy dies; we will examine that mechanism in *Running and Chasing*.
+An invocation of the monster's use callback, a response to damage, or fatal damage can also interrupt the walking behavior. Retaining a movement target does not guarantee that walking will resume after an enemy dies.
 
 ## Summary
 
@@ -479,5 +479,5 @@ The Knight's walking behavior sequence coordinates animation with repeated calls
 
 A patrol is implemented through a chain of entities, goal-directed movement, and contact events, not through a separate pathfinding algorithm. The movement goal identifies the current destination, and the patrol point's touch callback selects the next destination or invokes the standing behavior callback when the route terminates. Scheduled thinking and event-driven execution cooperate to produce the patrol.
 
-Both standing and walking depend on `FindTarget()` to acquire an enemy. Its implementation is examined in *Finding an Enemy*.
+Both standing and walking depend on `FindTarget()` to acquire an enemy. Its implementation is examined in [*Finding an Enemy*](finding_an_enemy.md).
 

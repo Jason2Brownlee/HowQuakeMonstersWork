@@ -39,18 +39,18 @@ The following table identifies the principal functions and mechanisms examined i
 
 | Chapter | Principal Functions and Mechanisms |
 |---|---|
-| Meet the Knight | Monster-specific code, behavior sequences, state functions, and behavior callbacks |
-| Creating and Starting a Monster | `monster_knight()`, `walkmonster_start()`, `walkmonster_start_go()`, `monster_use()` |
-| Standing Idle | `ai_stand()`, pause deadlines |
-| Walking and Patrolling | `ai_walk()`, `path_corner()`, `movetarget_f()`, `t_movetarget()` |
-| Finding an Enemy | `FindTarget()`, `checkclient()`, `range()`, `visible()`, `infront()` |
-| Waking Up and Hunting | `FoundTarget()`, `SightSound()`, `HuntTarget()`, `SUB_AttackFinished()` |
-| Running and Chasing | `ai_run()`, `ChangeYaw()`, `movetogoal()`, `walkmove()`, and the underlying engine movement operations |
-| Deciding to Attack | `CheckAnyAttack()`, `CheckAttack()`, `knight_attack()` |
-| Swinging a Sword | `ai_face()`, `ai_charge()`, `ai_melee()`, `ai_charge_side()`, `ai_melee_side()`, `CanDamage()` |
-| Taking Damage and Feeling Pain | `T_Damage()`, `knight_pain()`, `ai_painforward()` |
-| Dying | `Killed()`, `monster_death_use()`, `knight_die()`, `ThrowHead()`, `ThrowGib()`, `VelocityForDamage()` |
-| The Complete Knight | Monster lifecycle, behavioral state, and a reference to the shared implementation |
+| [*Meet the Knight*](meet_the_knight.md) | Monster-specific code, behavior sequences, state functions, and behavior callbacks |
+| [*Creating and Starting a Monster*](creating_and_starting_a_monster.md) | `monster_knight()`, `walkmonster_start()`, `walkmonster_start_go()`, `monster_use()` |
+| [*Standing Idle*](standing_idle.md) | `ai_stand()`, pause deadlines |
+| [*Walking and Patrolling*](walking_and_patrolling.md) | `ai_walk()`, `path_corner()`, `movetarget_f()`, `t_movetarget()` |
+| [*Finding an Enemy*](finding_an_enemy.md) | `FindTarget()`, `checkclient()`, `range()`, `visible()`, `infront()` |
+| [*Waking Up and Hunting*](waking_up_and_hunting.md) | `FoundTarget()`, `SightSound()`, `HuntTarget()`, `SUB_AttackFinished()` |
+| [*Running and Chasing*](running_and_chasing.md) | `ai_run()`, `ChangeYaw()`, `movetogoal()`, `walkmove()`, and the underlying engine movement operations |
+| [*Deciding to Attack*](deciding_to_attack.md) | `CheckAnyAttack()`, `CheckAttack()`, `knight_attack()` |
+| [*Swinging a Sword*](swinging_a_sword.md) | `ai_face()`, `ai_charge()`, `ai_melee()`, `ai_charge_side()`, `ai_melee_side()`, `CanDamage()` |
+| [*Taking Damage and Feeling Pain*](taking_damage_and_feeling_pain.md) | `T_Damage()`, `knight_pain()`, `ai_painforward()` |
+| [*Dying*](dying.md) | `Killed()`, `monster_death_use()`, `knight_die()`, `ThrowHead()`, `ThrowGib()`, `VelocityForDamage()` |
+| [*The Complete Knight*](the_complete_knight.md) | Monster lifecycle, behavioral state, and a reference to the shared implementation |
 
 The final chapter brings these mechanisms together, examining how the Knight's behavior emerges from the cooperation of state functions, scheduled thinking, shared monster AI, entity fields, and event-driven execution.
 

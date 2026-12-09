@@ -74,7 +74,7 @@ void() monster_knight =
 };
 ```
 
-Unlike the state functions examined in the previous chapter, `monster_knight()` is an ordinary function. It explicitly configures the entity and registers its behavior callbacks without invoking a behavior entry point.
+Unlike the state functions examined in [*Meet the Knight*](meet_the_knight.md), `monster_knight()` is an ordinary function. It explicitly configures the entity and registers its behavior callbacks without invoking a behavior entry point.
 
 ### Deathmatch and Resource Precaching
 
@@ -92,7 +92,7 @@ The call to `setmodel()` assigns the precached Knight model to the entity, makin
 
 The vectors `'-16 -16 -24'` and `'16 16 40'` specify the minimum and maximum extents of an axis-aligned bounding box relative to the entity's origin. Subtracting the minimum from the maximum along each axis gives a bounding box measuring 32 × 32 × 64 Quake units. The origin is not at its geometric center: the box extends 24 units below it and 40 units above it.
 
-The bounding box is used in movement and collision-related operations and is distinct from the visible model. Selecting a different animation frame does not, by itself, change the bounding box. We will examine monster movement in more detail in *Running and Chasing*.
+The bounding box is used in movement and collision-related operations and is distinct from the visible model. Selecting a different animation frame does not, by itself, change the bounding box.
 
 ### Assigning Initial Health
 
@@ -149,7 +149,7 @@ We refer to this arrangement as *two-phase initialization*: monster-specific con
 
 ### Counting Monsters
 
-The final statement increments the global `total_monsters` counter. The monster is counted before deferred initialization completes, regardless of whether it is subsequently placed successfully or begins executing a behavior sequence. A Knight removed by the deathmatch guard never reaches this statement. We will examine the corresponding `killed_monsters` counter in *Dying*.
+The final statement increments the global `total_monsters` counter. The monster is counted before deferred initialization completes, regardless of whether it is subsequently placed successfully or begins executing a behavior sequence. A Knight removed by the deathmatch guard never reaches this statement. We will examine the corresponding `killed_monsters` counter in [*Dying*](dying.md).
 
 ## Completing Initialization
 
@@ -220,7 +220,7 @@ The function raises the monster's current origin by one unit and calls `droptofl
 
 The initialization code does not check the return value of `droptofloor()`. Instead, it calls `walkmove(0,0)`, requesting a movement attempt with zero horizontal displacement. If this fails, it prints a diagnostic containing the monster's origin and continues initialization.
 
-Despite the wording of the diagnostic, failure does not necessarily mean that the monster is inside a wall: the built-in can also fail when a walking monster lacks floor support. Furthermore, `walkmove(0,0)` is a movement attempt rather than a read-only collision query. It can adjust the monster's vertical position or supporting entity and invoke touch callbacks. We will examine the underlying movement operations in *Running and Chasing*.
+Despite the wording of the diagnostic, failure does not necessarily mean that the monster is inside a wall: the built-in can also fail when a walking monster lacks floor support. Furthermore, `walkmove(0,0)` is a movement attempt rather than a read-only collision query. It can adjust the monster's vertical position or supporting entity and invoke touch callbacks. We will examine the underlying movement operations in [*Running and Chasing*](running_and_chasing.md).
 
 ### Common Monster Properties
 
@@ -320,7 +320,7 @@ A map can specify an initial destination for a monster using the string-valued f
 
 The Knight's `target` matches the `targetname` of the `path_corner` entity. During initialization, the built-in function `find()` searches for the first entity with a matching target name, starting after `world`. The resulting entity reference is assigned to both `movetarget` (the current movement target along a patrol route) and `goalentity` (the current movement goal).
 
-These fields initially refer to the same entity, but can differ later, such as when a monster pursues an enemy. The call to `vectoyaw()` calculates the desired yaw from the displacement vector between the monster and its movement goal; it does not turn the monster immediately. We will examine patrol routes and their touch callbacks in *Walking and Patrolling*.
+These fields initially refer to the same entity, but can differ later, such as when a monster pursues an enemy. The call to `vectoyaw()` calculates the desired yaw from the displacement vector between the monster and its movement goal; it does not turn the monster immediately. We will examine patrol routes and their touch callbacks in [*Walking and Patrolling*](walking_and_patrolling.md).
 
 ### Standing or Walking
 
@@ -328,7 +328,7 @@ If the target lookup fails, `find()` returns the world entity, whose entity refe
 
 If the monster has no target, or if the resolved target is not a `path_corner`, the initialization code assigns `99999999` to `pausetime` and invokes `th_stand()`. This establishes a distant pause deadline. In `ai_stand()` in `ai.qc`, the monster first attempts to acquire an enemy through `FindTarget()`. If that fails, it invokes `th_walk()` only when `time > self.pausetime`.
 
-The large pause deadline therefore prevents the ordinary time-based transition from standing to walking. It does not prevent the monster from thinking or attempting to acquire an enemy. We will examine the standing behavior in detail in *Standing Idle*.
+The large pause deadline therefore prevents the ordinary time-based transition from standing to walking. It does not prevent the monster from thinking or attempting to acquire an enemy. We will examine the standing behavior in detail in [*Standing Idle*](standing_idle.md).
 
 ### An Unexpected Behavior-Selection Detail
 
@@ -457,13 +457,13 @@ flowchart TD
 
 *Figure: Activation through the use callback. Solid arrows show control flow through the guard clauses and assignments; the dashed arrow indicates deferred execution. The enemy is assigned immediately, but the response is scheduled for subsequent execution. Rejected activations leave the existing schedule unchanged.*
 
-When the engine executes `FoundTarget()` in `ai.qc`, that function invokes `HuntTarget()`, which prepares the monster to pursue its enemy and schedules its running behavior entry point. Both functions are examined in *Waking Up and Hunting*.
+When the engine executes `FoundTarget()` in `ai.qc`, that function invokes `HuntTarget()`, which prepares the monster to pursue its enemy and schedules its running behavior entry point. Both functions are examined in [*Waking Up and Hunting*](waking_up_and_hunting.md).
 
 ## Summary
 
 A monster is initialized in two phases. Its spawn function configures an existing map entity with monster-specific resources, physical properties, health and behavior callbacks. The shared function `walkmonster_start()` schedules deferred initialization and increments the monster counter. The engine subsequently invokes `walkmonster_start_go()`, which performs floor placement, establishes common monster properties, resolves the movement target and initiates behavior through the registered callbacks.
 
-The invoked state functions establish the continuations that allow the monster to keep thinking. Its use callback provides a separate way to acquire an enemy and schedule a response. The behavior callbacks established during initialization provide the entry points for the standing and walking behaviors examined in the following chapters.
+The invoked state functions establish the continuations that allow the monster to keep thinking. Its use callback provides a separate way to acquire an enemy and schedule a response. The behavior callbacks established during initialization provide the entry points for the standing and walking behaviors.
 
 
 [^startup-timing]: Maddes, *QuakeC Fixes*, section "Incorrect setting of nextthink fix," incorporating a fix attributed to Carl "Lord Sméagol" Lloyd-Parker — <https://www.quake-info-pool.net/q1/qcfix.htm>.

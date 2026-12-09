@@ -111,7 +111,7 @@ else
 
 ### The Shared Sight Entity
 
-The global variables `sight_entity` and `sight_entity_time` in `ai.qc` together form the *shared sight signal*. There is one shared sight entity and timestamp, not one per monster. When `FoundTarget()` processes the acquisition of a player as an enemy, it establishes the acquiring monster as the sight entity and records the current game time. We will examine publication and propagation of this signal in *Waking Up and Hunting*.
+The global variables `sight_entity` and `sight_entity_time` in `ai.qc` together form the *shared sight signal*. There is one shared sight entity and timestamp, not one per monster. When `FoundTarget()` processes the acquisition of a player as an enemy, it establishes the acquiring monster as the sight entity and records the current game time. We will examine publication and propagation of this signal in [*Waking Up and Hunting*](waking_up_and_hunting.md).
 
 The condition `sight_entity_time >= time - 0.1` makes the sight entity eligible for approximately one tenth of a second after its assignment, provided both of the lowest spawn flag bits are clear. This is a game-time comparison, not an explicit engine-frame test.
 
@@ -247,7 +247,7 @@ It calculates the distance between two positions in the game world and converts 
 
 The two positions used by the function are not simply the origins of the entities. Each position is calculated by adding the entity's view offset to its origin.
 
-Recall from *Creating and Starting a Monster* that `walkmonster_start_go()` assigns the Knight the view offset `'0 0 25'`. A player initialized by `PutClientInServer()` in `client.qc` receives the view offset `'0 0 22'`. These values establish positions above the respective origins of the entities.
+Recall from [*Creating and Starting a Monster*](creating_and_starting_a_monster.md) that `walkmonster_start_go()` assigns the Knight the view offset `'0 0 25'`. A player initialized by `PutClientInServer()` in `client.qc` receives the view offset `'0 0 22'`. These values establish positions above the respective origins of the entities.
 
 We will call the sum of an origin and a view offset the *viewing position*. It is a point in the game world used in spatial computations. It need not coincide precisely with the location of the eyes depicted in the entity's model.
 
@@ -280,7 +280,7 @@ The comparisons use strictly less-than operators. At exactly 120 units, the resu
 
 *Figure: A horizontal cross-section through the range bands centered on the Knight's viewing position. Threshold radii are drawn proportionally. In three dimensions the boundaries are spherical. The inequalities identify the category at each boundary; the far category extends beyond the drawing.*
 
-These categories are used by shared monster AI to express rules that differ according to distance. The name `RANGE_MELEE` should not be taken as a guarantee that an attack can reach an enemy. We will examine actual attack reach in a later chapter.
+These categories are used by shared monster AI to express rules that differ according to distance. The name `RANGE_MELEE` should not be taken as a guarantee that an attack can reach an enemy. We will examine actual attack reach in [*Swinging a Sword*](swinging_a_sword.md).
 
 Returning to `FindTarget()`, we see that a candidate in `RANGE_FAR` is immediately rejected. This establishes a maximum candidate detection distance of less than 1,000 units, subject to the remaining tests. It does not establish a maximum distance at which a monster can pursue an existing enemy, or even the maximum distance to a player acquired indirectly through another monster.
 
@@ -338,7 +338,7 @@ A trace reporting both flags is rejected even if its fraction is 1. For example,
 
 *Figure: Illustrative results of the line-of-sight visibility test under ordinary map and entity conditions. Hollow circles represent viewing positions, blue arrows completed traces, and the red line a trace stopped by solid geometry; the dotted remainder is the uncompleted segment. An intervening ordinary monster is ignored by the visibility trace mode. A trace with both contents flags set is rejected even when no solid obstruction stops it.*
 
-`visible()` does not examine the monster's orientation, so a candidate behind the Knight can be visible in this technical sense. Line-of-sight visibility also does not necessarily imply an unobstructed attack path, a distinction we will examine in *Deciding to Attack*.
+`visible()` does not examine the monster's orientation, so a candidate behind the Knight can be visible in this technical sense. Line-of-sight visibility also does not necessarily imply an unobstructed attack path, a distinction we will examine in [*Deciding to Attack*](deciding_to_attack.md).
 
 ## Determining Viewing Direction
 
@@ -423,8 +423,6 @@ self.show_hostile = time + 1;    // wake monsters up
 
 Here, `self` represents the player. The assignment establishes a deadline one second in the future. In `FindTarget()`, the deadline is expired when `client.show_hostile < time`; equality is sufficient for the deadline to remain current. The player does not need to be attacking at the moment of detection.
 
-Monster-side updates to this field will be examined in the chapters covering the functions that perform them.
-
 ### Combining the Rules
 
 The table shows the remaining direction and hostility rules, assuming the candidate has been selected and passed the eligibility and visibility checks. The far-range rejection is included for completeness, although it occurs before visibility is tested.
@@ -484,7 +482,7 @@ If the candidate is another monster, its classname is not `"player"`. The assign
 
 We call this *indirect enemy acquisition*. A Knight that can detect an alerted monster may acquire a player it cannot directly see. The eligibility, range and visibility tests, along with any applicable direction and hostility tests, concern the candidate, not its enemy. They are not repeated against the player during resolution. Nor is the player's health checked at this point. Consequently, the resolved player need not be visible, within the ordinary detection range, or have passed notarget and invisibility checks itself. These are consequences of the control flow, not claims that every such combination occurs readily in ordinary gameplay.
 
-In either successful case, `FindTarget()` immediately calls `FoundTarget()` before returning `TRUE`. We will examine the response to acquisition, including publication of the shared sight signal, in *Waking Up and Hunting*.
+In either successful case, `FindTarget()` immediately calls `FoundTarget()` before returning `TRUE`.
 
 ## The Complete Detection Algorithm
 
@@ -582,5 +580,5 @@ flowchart TD
 
 `FindTarget()` selects a candidate through the shared sight signal or the engine's PVS-filtered player-selection mechanism. It tests eligibility, range and line-of-sight visibility, with additional direction and hostility rules that depend on the range category.
 
-The candidate may be a player or another monster. In either successful case, the function resolves the enemy to a player and calls `FoundTarget()`. The immediate call to `FoundTarget()` connects successful enemy acquisition to the hunting machinery examined in *Waking Up and Hunting*.
+The candidate may be a player or another monster. In either successful case, the function resolves the enemy to a player and calls `FoundTarget()`. The immediate call to `FoundTarget()` connects successful enemy acquisition to the hunting machinery.
 

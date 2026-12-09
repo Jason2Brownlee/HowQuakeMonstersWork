@@ -66,7 +66,7 @@ void() ai_face =
 
 Throughout this investigation, `self` represents the Knight. Subtracting its origin from the enemy's origin produces a displacement vector pointing from the Knight to the enemy. The `vectoyaw()` built-in function converts the horizontal components of that vector into an angle. The resulting value is stored in `self.ideal_yaw`, the desired yaw.
 
-The next statement invokes `ChangeYaw()` to adjust the current yaw toward the desired yaw. As we saw in *Running and Chasing*, a turning operation is limited by the monster's yaw speed. The walking-monster initialization function in `monsters.qc` sets `yaw_speed` to 20 if it has not already been set. `ai_face()` therefore does not necessarily make the Knight face its enemy exactly in a single invocation.
+The next statement invokes `ChangeYaw()` to adjust the current yaw toward the desired yaw. As we saw in [*Running and Chasing*](running_and_chasing.md), a turning operation is limited by the monster's yaw speed. The walking-monster initialization function in `monsters.qc` sets `yaw_speed` to 20 if it has not already been set. `ai_face()` therefore does not necessarily make the Knight face its enemy exactly in a single invocation.
 
 The desired yaw is recalculated on each invocation, allowing the Knight to respond to a moving enemy.
 
@@ -86,7 +86,7 @@ The function combines two previously studied operations. It first attempts to tu
 
 There is a subtle distinction between the entities used by these operations. `ai_face()` calculates its desired yaw from `self.enemy`, whereas `movetogoal()` uses the movement goal represented by `self.goalentity`. Ordinarily, `HuntTarget()` has already made the enemy the movement goal. `ai_charge()` does not establish that relationship itself.
 
-As explained in *Running and Chasing*, `movetogoal()` may decline to attempt movement or perform local directional search. Even `ai_charge(0)` is not a no-op: it still calls both `ai_face()` and `movetogoal()`.
+`movetogoal()` may decline to attempt movement or perform local directional search. Even `ai_charge(0)` is not a no-op: it still calls both `ai_face()` and `movetogoal()`.
 
 ### Moving Before Inflicting Damage
 
@@ -326,7 +326,7 @@ The function obtains the entity represented by `self` and reads the two QuakeC a
 
 The next four statements convert the supplied yaw from degrees to radians and construct a horizontal displacement. For a heading of `theta` radians and a requested distance of `d`, the displacement is `(d * cos(theta), d * sin(theta), 0)`. The requested displacement has no vertical component; the engine can still adjust the entity's height during the movement step.
 
-The function passes this vector to `SV_movestep()`, examined in *Running and Chasing*, and returns its success or failure result to QuakeC. The final argument, `true`, requests relinking after successful movement. The surrounding statements save and restore the current QuakeC function and `self`, because movement may invoke other game code, such as touch callbacks.
+The function passes this vector to `SV_movestep()`, and returns its success or failure result to QuakeC. The final argument, `true`, requests relinking after successful movement. The surrounding statements save and restore the current QuakeC function and `self`, because movement may invoke other game code, such as touch callbacks.
 
 Notice that `PF_walkmove()` does not assign the supplied yaw to the entity's current yaw or desired yaw. The heading determines the requested displacement, not the direction in which the monster faces. Other game logic invoked during movement may still change the entity's runtime state.
 
@@ -436,7 +436,7 @@ The offset positions do not depend on the target's orientation or bounding box. 
 
 ### What Can Obstruct a Line Trace?
 
-As explained in *Finding an Enemy*, supplying `TRUE` as the third argument to `traceline()` selects the engine's `MOVE_NOMONSTERS` mode. World geometry and applicable solid BSP entities can obstruct the trace, but ordinary player and monster bounding boxes do not. The fourth argument identifies `self` as the entity to ignore.
+As explained in [*Finding an Enemy*](finding_an_enemy.md), supplying `TRUE` as the third argument to `traceline()` selects the engine's `MOVE_NOMONSTERS` mode. World geometry and applicable solid BSP entities can obstruct the trace, but ordinary player and monster bounding boxes do not. The fourth argument identifies `self` as the entity to ignore.
 
 The ordinary-entity branch of `CanDamage()` differs from `CheckAttack()`, which supplies `FALSE` and checks whether `trace_ent` identifies the enemy. It also differs from `visible()`, which traces between viewing positions and examines the reported contents flags as well as the trace fraction. Here, the traces start at the inflictor's origin, end at positions near the target's origin, and succeed when `trace_fraction == 1`.
 
@@ -456,7 +456,7 @@ Both damage helpers pass the calculated damage to `T_Damage()` in `combat.qc` us
 T_Damage (self.enemy, self, self, ldmg);
 ```
 
-The arguments identify `self.enemy` as the intended recipient, `self` as both the inflictor and the attacker, and `ldmg` as the calculated damage amount. No separate sword or projectile entity delivers the damage. The next chapter, *Taking Damage and Feeling Pain*, examines what happens when `T_Damage()` processes this request.
+The arguments identify `self.enemy` as the intended recipient, `self` as both the inflictor and the attacker, and `ldmg` as the calculated damage amount. No separate sword or projectile entity delivers the damage. The next chapter, [*Taking Damage and Feeling Pain*](taking_damage_and_feeling_pain.md), examines what happens when `T_Damage()` processes this request.
 
 ## Returning to Running
 
@@ -499,5 +499,5 @@ The maximum and expected total calculated damage values assume that every damage
 
 The sword animation does not itself inflict damage. The state functions determine when to select animation frames, request movement, and invoke shared melee helpers. Those helpers evaluate spatial conditions and calculate damage, passing each eligible request immediately to `T_Damage()`.
 
-We examine the implementation of this shared damage-processing function in *Taking Damage and Feeling Pain*.
+
 

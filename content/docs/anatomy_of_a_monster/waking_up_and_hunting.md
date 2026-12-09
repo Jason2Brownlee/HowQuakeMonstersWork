@@ -19,7 +19,7 @@ The Knight has no separate wake-up behavior sequence. Instead, shared monster AI
 
 ## Acquiring an Enemy
 
-As we saw in *Finding an Enemy*, `FindTarget()` assigns a player to the monster's `enemy` field through direct or indirect enemy acquisition and then invokes `FoundTarget()`.
+As we saw in [*Finding an Enemy*](finding_an_enemy.md), `FindTarget()` assigns a player to the monster's `enemy` field through direct or indirect enemy acquisition and then invokes `FoundTarget()`.
 
 Assigning an enemy and initiating hunting are separate operations. Despite its name, `FoundTarget()` does not find an enemy. It assumes that its caller has already established the enemy relationship. Other parts of the game code can therefore reuse the same hunting machinery without invoking `FindTarget()`.
 
@@ -95,7 +95,7 @@ We refer to these two global variables collectively as the *shared sight signal*
 
 ### Examining the Sight Entity
 
-As described in *Finding an Enemy*, `FindTarget()` may select the sight entity instead of obtaining a player candidate through `checkclient()`. This path is subject to the spawn-flag and timestamp conditions, including a nominal freshness interval of 0.1 seconds. The receiving monster must still perform its applicable detection tests against the sight entity. A recent signal alone is not sufficient to acquire an enemy.
+`FindTarget()` may select the sight entity instead of obtaining a player candidate through `checkclient()`. This path is subject to the spawn-flag and timestamp conditions, including a nominal freshness interval of 0.1 seconds. The receiving monster must still perform its applicable detection tests against the sight entity. A recent signal alone is not sufficient to acquire an enemy.
 
 ### Propagating Hostility
 
@@ -199,9 +199,9 @@ void(float normal) SUB_AttackFinished =
 
 The function resets `cnt`, the refire count used on Nightmare difficulty. On all other difficulties (`skill != 3`), it sets `attack_finished` to the current game time plus the supplied interval. The call from `HuntTarget()` therefore establishes an attack cooldown ending one second into the future. On Nightmare, the existing value of `attack_finished` is left unchanged.
 
-This deadline does not necessarily delay the monster's first attack. In particular, a Knight may begin an otherwise eligible melee attack during its first running state function. We will examine why in *Deciding to Attack*.
+This deadline does not necessarily delay the monster's first attack. In particular, a Knight may begin an otherwise eligible melee attack during its first running state function. We will examine why in [*Deciding to Attack*](deciding_to_attack.md).
 
-Despite the source comment preceding `SUB_AttackFinished()`, the function does not explicitly set `attack_finished` to zero on Nightmare difficulty. It leaves the existing value unchanged. The refire count, however, is reset on every call. We examine the use of this count in *The Grunt: Shooting at the Player*.
+Despite the source comment preceding `SUB_AttackFinished()`, the function does not explicitly set `attack_finished` to zero on Nightmare difficulty. It leaves the existing value unchanged. The refire count, however, is reset on every call. We examine the use of this count in [*The Grunt: Shooting at the Player*](../beyond_the_knight/the_grunt_shooting_at_the_player.md).
 
 ## Leaving the Standing or Walking Sequence
 
@@ -211,8 +211,8 @@ When `ai_stand()` or `ai_walk()` successfully acquires an enemy through `FindTar
 
 Ordinary detection is only one way to establish an enemy relationship. Two other mechanisms reuse `FoundTarget()`:
 
-- Map activation: `monster_use()` in `monsters.qc` assigns the player responsible for activation (`activator`) as the enemy and schedules `FoundTarget()` for `time + 0.1`. See *Creating and Starting a Monster*.
-- Damage: under appropriate conditions, `T_Damage()` in `combat.qc` assigns the attacker as the enemy and immediately invokes `FoundTarget()`. The attacker may be another monster, in which case no new shared sight signal is published. A subsequent pain callback may also replace the scheduled running function. See *Taking Damage and Feeling Pain*.
+- Map activation: `monster_use()` in `monsters.qc` assigns the player responsible for activation (`activator`) as the enemy and schedules `FoundTarget()` for `time + 0.1`. See [*Creating and Starting a Monster*](creating_and_starting_a_monster.md).
+- Damage: under appropriate conditions, `T_Damage()` in `combat.qc` assigns the attacker as the enemy and immediately invokes `FoundTarget()`. The attacker may be another monster, in which case no new shared sight signal is published. A subsequent pain callback may also replace the scheduled running function. See [*Taking Damage and Feeling Pain*](taking_damage_and_feeling_pain.md).
 
 Neither mechanism requires successful execution of `FindTarget()`. All three paths converge on the same shared hunting machinery:
 
@@ -239,10 +239,10 @@ flowchart TD
 
 The initial deferral of `FoundTarget()` during map activation adds a nominal 0.1-second interval before the usual 0.1-second scheduled delay for running. The delays are game-time intervals, not measurements of elapsed real-world time.
 
-`FoundTarget()` can also process the replacement of an existing enemy, not just wake up an idle monster. `HuntTarget()` can be invoked independently, as we will see when a monster resumes hunting a previous enemy in *Running and Chasing*.
+`FoundTarget()` can also process the replacement of an existing enemy, not just wake up an idle monster. `HuntTarget()` can be invoked independently, for example when a monster resumes hunting a previous enemy.
 
 ## Summary
 
 Assigning an enemy and initiating hunting are separate responsibilities. Ordinary detection, map activation, and damage-induced enemy acquisition all converge on `FoundTarget()`, which processes the enemy relationship, may alert other monsters through the shared sight signal, and calls `HuntTarget()`.
 
-`HuntTarget()` establishes the movement goal and desired yaw and schedules the registered running behavior callback. The engine subsequently invokes this callback (`knight_run1()` for the Knight) when its scheduled think time is reached, unless an intervening event replaces or reschedules it. The running behavior scheduled by `HuntTarget()` is examined in *Running and Chasing*.
+`HuntTarget()` establishes the movement goal and desired yaw and schedules the registered running behavior callback. The engine subsequently invokes this callback (`knight_run1()` for the Knight) when its scheduled think time is reached, unless an intervening event replaces or reschedules it. The running behavior scheduled by `HuntTarget()` is examined in [*Running and Chasing*](running_and_chasing.md).

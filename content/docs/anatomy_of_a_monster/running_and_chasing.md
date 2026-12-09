@@ -248,13 +248,13 @@ flowchart TD
     linkStyle default stroke:#4c606e,stroke-width:1.5px;
 ```
 
-*Figure: Stage 3 of `ai_run()`: selecting an attack or continuing movement. Solid arrows represent control flow and immediate calls. Muted gray helper nodes identify branches not ordinarily used by the Knight; the pending attack branches are examined in the Ogre chapter and the sliding branch in the Scrag chapter. The teal node identifies an engine built-in call.*
+*Figure: Stage 3 of `ai_run()`: selecting an attack or continuing movement. Solid arrows represent control flow and immediate calls. Muted gray helper nodes identify branches not ordinarily used by the Knight; these branches are explained in the surrounding text. The teal node identifies an engine built-in call.*
 
 ## Checking the Enemy
 
 If `self.enemy.health <= 0`, `ai_run()` clears the monster's enemy reference by assigning `world` to `self.enemy`. It then checks `oldenemy`, an entity field in which `T_Damage()` in `combat.qc` can retain a previous player enemy before assigning another enemy. If the previous enemy has positive health, the monster restores it to `enemy` and immediately calls `HuntTarget()`. The `oldenemy` field is not cleared. The call reestablishes the movement goal and desired yaw, schedules the running behavior callback and invokes `SUB_AttackFinished(1)`.
 
-Importantly, there is no return statement after `HuntTarget()`. The current invocation of `ai_run()` continues with the restored enemy, and subsequent operations can replace the newly scheduled continuation. We will examine how `oldenemy` is established in *Taking Damage and Feeling Pain*.
+Importantly, there is no return statement after `HuntTarget()`. The current invocation of `ai_run()` continues with the restored enemy, and subsequent operations can replace the newly scheduled continuation. We will examine how `oldenemy` is established in [*Taking Damage and Feeling Pain*](taking_damage_and_feeling_pain.md).
 
 If the current enemy has died and there is no living previous enemy, the function immediately invokes `self.th_walk()` when a movement target exists, or `self.th_stand()` otherwise, and then returns. For the Knight, these behavior callbacks invoke `knight_walk1()` or `knight_stand1()`, selecting a new animation frame and default continuation without waiting for the running sequence to finish. Both `ai_walk()` and `ai_stand()` also invoke `FindTarget()`, allowing another enemy to be acquired during the transition.
 
@@ -270,7 +270,7 @@ If the monster still has a living enemy, or has restored a previous enemy, `ai_r
 self.show_hostile = time + 1;        // wake up other monsters
 ```
 
-This makes the hunting monster continue to exhibit recent hostility for the purposes of the target-acquisition logic examined earlier. It does not establish a new shared sight signal or play another sight sound.
+This makes the hunting monster continue to exhibit recent hostility for the purposes of the target-acquisition logic examined in [*Finding an Enemy*](finding_an_enemy.md). It does not establish a new shared sight signal or play another sight sound.
 
 The function then evaluates `visible(self.enemy)` and stores the result in the shared global `enemy_vis`. Unlike the visibility test during target acquisition, this test concerns an established enemy. A successful test sets the entity's search deadline, `self.search_time`, to `time + 5`; an unsuccessful test leaves the deadline unchanged.
 
@@ -326,11 +326,11 @@ Calculating `enemy_yaw` does not rotate the monster. Nor does it automatically e
 
 ## Interrupting Pursuit to Attack
 
-Before requesting ordinary pursuit movement, `ai_run()` checks the monster's `attack_state` for a pending missile attack (`AS_MISSILE`) or melee attack (`AS_MELEE`). The respective helpers, `ai_run_missile()` and `ai_run_melee()`, turn the monster toward its enemy and invoke the appropriate behavior callback when its orientation permits. Both branches return without requesting ordinary goal-directed movement. The Knight does not ordinarily use these pending attack states; we will examine them in the Ogre chapter.
+Before requesting ordinary pursuit movement, `ai_run()` checks the monster's `attack_state` for a pending missile attack (`AS_MISSILE`) or melee attack (`AS_MELEE`). The respective helpers, `ai_run_missile()` and `ai_run_melee()`, turn the monster toward its enemy and invoke the appropriate behavior callback when its orientation permits. Both branches return without requesting ordinary goal-directed movement. The Knight does not ordinarily use these pending attack states; we will examine them in [*The Ogre: Choosing Between Attacks*](../beyond_the_knight/the_ogre_choosing_between_attacks.md).
 
-Next, `CheckAnyAttack()` in `ai.qc` checks visibility and dispatches attack-selection logic according to the monster's classname. For the Knight, the generic `CheckAttack()` function in `fight.qc` can immediately invoke `knight_attack()`. The resulting attack state function can replace the running animation frame and default continuation before `ai_run()` returns. When `CheckAnyAttack()` reports success, no ordinary pursuit movement is requested. We will examine this decision in *Deciding to Attack*.
+Next, `CheckAnyAttack()` in `ai.qc` checks visibility and dispatches attack-selection logic according to the monster's classname. For the Knight, the generic `CheckAttack()` function in `fight.qc` can immediately invoke `knight_attack()`. The resulting attack state function can replace the running animation frame and default continuation before `ai_run()` returns. When `CheckAnyAttack()` reports success, no ordinary pursuit movement is requested. We will examine this decision in [*Deciding to Attack*](deciding_to_attack.md).
 
-If no attack is selected, `ai_run()` checks for `AS_SLIDING`, which invokes `ai_run_slide()` and returns. This supports strafing behavior, examined in the Scrag chapter. The Knight ordinarily reaches the final call to `movetogoal(dist)`, handing the movement request to the engine.
+If no attack is selected, `ai_run()` checks for `AS_SLIDING`, which invokes `ai_run_slide()` and returns. This supports strafing behavior, examined in [*The Scrag: Flying and Strafing*](../beyond_the_knight/the_scrag_flying_and_strafing.md). The Knight ordinarily reaches the final call to `movetogoal(dist)`, handing the movement request to the engine.
 
 ## Turning Toward a Direction
 
@@ -429,7 +429,7 @@ The pending attack helpers explicitly call `ChangeYaw()`. The ordinary pursuit b
 
 ### Crossing Into the Engine
 
-The `movetogoal()` built-in function was introduced when we examined walking and patrolling. Its declaration in `defs.qc` is:
+The `movetogoal()` built-in function was introduced in [*Walking and Patrolling*](walking_and_patrolling.md). Its declaration in `defs.qc` is:
 
 ```c
 void(float step) movetogoal                = #67;
@@ -667,7 +667,7 @@ The 18-unit step size is a parameter of the movement algorithm, not a guarantee 
 
 `SV_StepDirection()` calls `SV_movestep()` with `relink` set to false, then calls `SV_LinkEdict(ent, true)` itself after the orientation check (or after a failed movement attempt). Relinking updates absolute bounds and spatial links, and the true argument enables trigger contact checks. These can invoke QuakeC touch callbacks before the movement operation returns.
 
-Recall the patrol-point example in *Walking and Patrolling*: contact with a trigger can change a monster's movement goal or scheduled continuation during the original movement request.
+Contact with a trigger can change a monster's movement goal or scheduled continuation during the original movement request.
 
 ## Choosing an Alternative Direction
 
@@ -878,6 +878,6 @@ The Knight's running state functions repeatedly invoke `ai_run()`, which manages
 
 The engine checks proximity to the movement goal, turns toward a proposed direction, tests collision and floor support, and searches alternative directions when necessary. Requested movement distance is not necessarily actual displacement, and pursuit does not require a globally planned route.
 
-One decision takes precedence over ordinary pursuit: whether to initiate an attack. The shared attack-selection machinery is examined in *Deciding to Attack*.
+One decision takes precedence over ordinary pursuit: whether to initiate an attack.
 
 

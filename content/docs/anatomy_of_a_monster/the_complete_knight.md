@@ -195,34 +195,34 @@ The following table identifies the principal shared monster AI and supporting ga
 
 | Behavior or operation | Principal functions | Source file | Relevant chapter |
 |---|---|---|---|
-| Two-phase initialization | `walkmonster_start()`, `walkmonster_start_go()` | `monsters.qc` | Creating and Starting a Monster |
-| Activation by another entity | `monster_use()` | `monsters.qc` | Creating and Starting a Monster |
-| Standing and pause deadline | `ai_stand()` | `ai.qc` | Standing Idle |
-| Walking | `ai_walk()` | `ai.qc` | Walking and Patrolling |
-| Patrol point setup and progression | `path_corner()`, `movetarget_f()`, `t_movetarget()` | `ai.qc` | Walking and Patrolling |
-| Target acquisition | `FindTarget()` | `ai.qc` | Finding an Enemy |
-| Perception tests | `range()`, `visible()`, `infront()` | `ai.qc` | Finding an Enemy |
-| Enemy acquisition response and shared sight signal | `FoundTarget()`, `SightSound()` | `ai.qc` | Waking Up and Hunting |
-| Preparing to hunt | `HuntTarget()` | `ai.qc` | Waking Up and Hunting |
-| Attack cooldown | `SUB_AttackFinished()` | `subs.qc` | Waking Up and Hunting; Deciding to Attack |
-| Pursuit and enemy recovery | `ai_run()` | `ai.qc` | Running and Chasing |
-| Attack dispatch | `CheckAnyAttack()` | `ai.qc` | Deciding to Attack |
-| Generic attack eligibility and selection | `CheckAttack()` | `fight.qc` | Deciding to Attack |
-| Facing and charging during an attack | `ai_face()`, `ai_charge()`, `ai_charge_side()` | `fight.qc` | Swinging a Sword |
-| Melee damage attempts | `ai_melee()`, `ai_melee_side()` | `fight.qc` | Swinging a Sword |
-| Damage-path checks | `CanDamage()` | `combat.qc` | Swinging a Sword |
-| Damage processing, enemy reassignment and pain dispatch | `T_Damage()` | `combat.qc` | Taking Damage and Feeling Pain |
-| Movement during pain | `ai_painforward()` | `ai.qc` | Taking Damage and Feeling Pain |
-| Death processing and death callback dispatch | `Killed()` | `combat.qc` | Dying |
-| Death-triggered map events | `monster_death_use()` | `monsters.qc` | Dying |
-| Target activation | `SUB_UseTargets()` | `subs.qc` | Dying |
-| Obituary processing | `ClientObituary()` | `client.qc` | Dying |
-| Head and gib effects | `ThrowHead()`, `ThrowGib()` | `player.qc` | Dying |
-| Null callbacks and entity removal | `SUB_Null()`, `SUB_Remove()` | `subs.qc` | Dying |
+| Two-phase initialization | `walkmonster_start()`, `walkmonster_start_go()` | `monsters.qc` | [*Creating and Starting a Monster*](creating_and_starting_a_monster.md) |
+| Activation by another entity | `monster_use()` | `monsters.qc` | [*Creating and Starting a Monster*](creating_and_starting_a_monster.md) |
+| Standing and pause deadline | `ai_stand()` | `ai.qc` | [*Standing Idle*](standing_idle.md) |
+| Walking | `ai_walk()` | `ai.qc` | [*Walking and Patrolling*](walking_and_patrolling.md) |
+| Patrol point setup and progression | `path_corner()`, `movetarget_f()`, `t_movetarget()` | `ai.qc` | [*Walking and Patrolling*](walking_and_patrolling.md) |
+| Target acquisition | `FindTarget()` | `ai.qc` | [*Finding an Enemy*](finding_an_enemy.md) |
+| Perception tests | `range()`, `visible()`, `infront()` | `ai.qc` | [*Finding an Enemy*](finding_an_enemy.md) |
+| Enemy acquisition response and shared sight signal | `FoundTarget()`, `SightSound()` | `ai.qc` | [*Waking Up and Hunting*](waking_up_and_hunting.md) |
+| Preparing to hunt | `HuntTarget()` | `ai.qc` | [*Waking Up and Hunting*](waking_up_and_hunting.md) |
+| Attack cooldown | `SUB_AttackFinished()` | `subs.qc` | [*Waking Up and Hunting*](waking_up_and_hunting.md); [*Deciding to Attack*](deciding_to_attack.md) |
+| Pursuit and enemy recovery | `ai_run()` | `ai.qc` | [*Running and Chasing*](running_and_chasing.md) |
+| Attack dispatch | `CheckAnyAttack()` | `ai.qc` | [*Deciding to Attack*](deciding_to_attack.md) |
+| Generic attack eligibility and selection | `CheckAttack()` | `fight.qc` | [*Deciding to Attack*](deciding_to_attack.md) |
+| Facing and charging during an attack | `ai_face()`, `ai_charge()`, `ai_charge_side()` | `fight.qc` | [*Swinging a Sword*](swinging_a_sword.md) |
+| Melee damage attempts | `ai_melee()`, `ai_melee_side()` | `fight.qc` | [*Swinging a Sword*](swinging_a_sword.md) |
+| Damage-path checks | `CanDamage()` | `combat.qc` | [*Swinging a Sword*](swinging_a_sword.md) |
+| Damage processing, enemy reassignment and pain dispatch | `T_Damage()` | `combat.qc` | [*Taking Damage and Feeling Pain*](taking_damage_and_feeling_pain.md) |
+| Movement during pain | `ai_painforward()` | `ai.qc` | [*Taking Damage and Feeling Pain*](taking_damage_and_feeling_pain.md) |
+| Death processing and death callback dispatch | `Killed()` | `combat.qc` | [*Dying*](dying.md) |
+| Death-triggered map events | `monster_death_use()` | `monsters.qc` | [*Dying*](dying.md) |
+| Target activation | `SUB_UseTargets()` | `subs.qc` | [*Dying*](dying.md) |
+| Obituary processing | `ClientObituary()` | `client.qc` | [*Dying*](dying.md) |
+| Head and gib effects | `ThrowHead()`, `ThrowGib()` | `player.qc` | [*Dying*](dying.md) |
+| Null callbacks and entity removal | `SUB_Null()`, `SUB_Remove()` | `subs.qc` | [*Dying*](dying.md) |
 
 Not every function in a shared source file is reusable across monsters. For example, `knight_attack()` in `fight.qc` implements the Knight's particular attack-selection policy, while `SightSound()` in `ai.qc` contains monster-specific branches.
 
-The table lists QuakeC functions, not engine built-in functions. Operations such as `checkclient()`, `traceline()`, `ChangeYaw()`, `walkmove()` and `movetogoal()` are provided by the engine; their roles are examined in *Finding an Enemy*, *Walking and Patrolling*, and *Running and Chasing*. The engine's execution of state functions and scheduled thinking is covered in *Thinking, Time and Animation*.
+The table lists QuakeC functions, not engine built-in functions. Operations such as `checkclient()`, `traceline()`, `ChangeYaw()`, `walkmove()` and `movetogoal()` are provided by the engine; their roles are examined in [*Finding an Enemy*](finding_an_enemy.md), [*Walking and Patrolling*](walking_and_patrolling.md), and [*Running and Chasing*](running_and_chasing.md). The engine's execution of state functions and scheduled thinking is covered in [*Thinking, Time and Animation*](../the_foundations/thinking_time_and_animation.md).
 
 ## What Makes the Knight a Monster?
 
@@ -240,7 +240,7 @@ These mechanisms cooperate without a centralized behavioral controller. Runtime 
 
 Many of the mechanisms we have examined are reusable across different types of monsters. Target acquisition, hunting, ordinary movement and damage processing need not be implemented separately for each monster.
 
-The next part of the book examines how other monsters reuse and extend these mechanisms. Rather than repeat the entire lifecycle, we will concentrate on the additional problems each monster solves and the code responsible for its distinctive behavior.
+The next part of the book examines how other monsters reuse and extend these mechanisms. Rather than repeat the entire
 
 ## Summary
 

@@ -119,7 +119,7 @@ An animation frame must also be distinguished from a state function. A frame is 
 
 Even the scheduled function describes only part of the monster's runtime state. While the Knight displays the final frame of an attack, for example, its scheduled continuation may already be the first running function. Furthermore, events such as receiving damage can redirect execution independently of the sequence's default continuations.
 
-We can use a state machine model to reason about the Knight's behavior at both the high-level and state-function levels. We will develop a more complete account of its transitions and distributed runtime state in *The Complete Knight*.
+We can use a state machine model to reason about the Knight's behavior at both the high-level and state-function levels. We will develop a more complete account of its transitions and distributed runtime state in [*The Complete Knight*](the_complete_knight.md).
 
 ## The Shared Monster AI
 
@@ -140,21 +140,21 @@ The following table identifies the nine distinct `ai_*` functions invoked direct
 
 | Function | Source File | General Responsibility | Chapter |
 |---|---|---|---|
-| `ai_stand()` | `ai.qc` | Standing and waiting behavior. | Standing Idle |
-| `ai_walk()` | `ai.qc` | Walking and patrolling behavior. | Walking and Patrolling |
-| `ai_run()` | `ai.qc` | Pursuit and combat decisions. | Running and Chasing |
+| `ai_stand()` | `ai.qc` | Standing and waiting behavior. | [*Standing Idle*](standing_idle.md) |
+| `ai_walk()` | `ai.qc` | Walking and patrolling behavior. | [*Walking and Patrolling*](walking_and_patrolling.md) |
+| `ai_run()` | `ai.qc` | Pursuit and combat decisions. | [*Running and Chasing*](running_and_chasing.md) |
 | `ai_turn()` | `ai.qc` | Turning and detecting enemies. | Not covered (unused by the Knight's ordinary behaviors) |
-| `ai_painforward()` | `ai.qc` | Movement during a pain animation. | Taking Damage and Feeling Pain |
-| `ai_charge()` | `fight.qc` | Facing and approaching an enemy during an attack. | Swinging a Sword |
-| `ai_charge_side()` | `fight.qc` | Moving along an offset approach to an enemy. | Swinging a Sword |
-| `ai_melee()` | `fight.qc` | Attempting to inflict melee damage. | Swinging a Sword |
-| `ai_melee_side()` | `fight.qc` | Moving and attempting to inflict melee damage. | Swinging a Sword |
+| `ai_painforward()` | `ai.qc` | Movement during a pain animation. | [*Taking Damage and Feeling Pain*](taking_damage_and_feeling_pain.md) |
+| `ai_charge()` | `fight.qc` | Facing and approaching an enemy during an attack. | [*Swinging a Sword*](swinging_a_sword.md) |
+| `ai_charge_side()` | `fight.qc` | Moving along an offset approach to an enemy. | [*Swinging a Sword*](swinging_a_sword.md) |
+| `ai_melee()` | `fight.qc` | Attempting to inflict melee damage. | [*Swinging a Sword*](swinging_a_sword.md) |
+| `ai_melee_side()` | `fight.qc` | Moving and attempting to inflict melee damage. | [*Swinging a Sword*](swinging_a_sword.md) |
 
 `ai_turn()` is included because it is called by the bowing sequence, not because it participates in the Knight's ordinary behaviors.
 
 ### Monster Behavior Callbacks
 
-The shared game logic can also initiate monster-specific behaviors through registered behavior callbacks. For example, `monster_knight()` assigns the function `knight_run1` to the entity field `self.th_run`. Shared code can invoke or schedule the function referenced by `self.th_run` without having to know which kind of monster it is operating on. The registered callback identifies a behavior entry point, not the behavior currently being performed. We will examine the registration of these callbacks in the next chapter.
+The shared game logic can also initiate monster-specific behaviors through registered behavior callbacks. For example, `monster_knight()` assigns the function `knight_run1` to the entity field `self.th_run`. Shared code can invoke or schedule the function referenced by `self.th_run` without having to know which kind of monster it is operating on. The registered callback identifies a behavior entry point, not the behavior currently being performed.
 
 ### Shared Code Is Not Always Generic
 
@@ -182,4 +182,4 @@ The shared AI functions are ordinary QuakeC functions, not engine built-ins. The
 
 ## Summary
 
-The Knight's implementation consists largely of behavior sequences that combine animation frames, scheduled continuations and game logic. Much of its intelligence is implemented in shared QuakeC functions, while registered behavior callbacks allow shared code to initiate monster-specific behaviors. Both the monster-specific and shared code rely on services provided by the engine. Before these behavior sequences can execute, the monster must be initialized and its behavior callbacks registered, as examined in *Creating and Starting a Monster*.
+The Knight's implementation consists largely of behavior sequences that combine animation frames, scheduled continuations and game logic. Much of its intelligence is implemented in shared QuakeC functions, while registered behavior callbacks allow shared code to initiate monster-specific behaviors. Both the monster-specific and shared code rely on services provided by the engine. Before these behavior sequences can execute, the monster must be initialized and its behavior callbacks registered, as examined in [*Creating and Starting a Monster*](creating_and_starting_a_monster.md).
