@@ -69,7 +69,7 @@ A string stored in an entity's `classname` field that identifies its kind. Durin
 
 ## Continuation
 
-The function scheduled to execute next as part of an entity's behavior. It is stored in `think`, with its execution time specified by `nextthink`. A continuation may be replaced before it executes. See also **Default Continuation**.
+The function scheduled to execute next as part of an entity's behavior. It is stored in `think`, with its execution time specified by `nextthink`. A continuation may be replaced before it executes. See also [**Default Continuation**](#default-continuation).
 
 ## Corpse
 
@@ -89,7 +89,7 @@ The continuation established by a state-function declaration before its body exe
 
 ## Deferred Execution
 
-Executing a function at a later time rather than as part of the current sequence of function calls. An entity schedules execution through `think` and `nextthink`, and the engine invokes the scheduled function when appropriate. See also **Immediate Function Call** and **Think Function**.
+Executing a function at a later time rather than as part of the current sequence of function calls. An entity schedules execution through `think` and `nextthink`, and the engine invokes the scheduled function when appropriate. See also [**Immediate Function Call**](#immediate-function-call) and [**Think Function**](#think-function).
 
 ## Deferred Initialization
 
@@ -265,7 +265,7 @@ The information describing a monster's current condition during execution, inclu
 
 ## Shared Game Logic
 
-QuakeC code used by multiple types of entities, including initialization, damage processing, and target activation. Shared game logic may contain monster-specific branches. See also **Shared Monster AI**.
+QuakeC code used by multiple types of entities, including initialization, damage processing, and target activation. Shared game logic may contain monster-specific branches. See also [**Shared Monster AI**](#shared-monster-ai).
 
 ## Shared Monster AI
 

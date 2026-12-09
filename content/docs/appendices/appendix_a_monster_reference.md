@@ -47,7 +47,7 @@ Exceptions:
 - Vore schedules `walkmonster_start()` instead of calling it immediately, introducing an additional stage of deferred initialization. This discrepancy was also identified in the [Quake Info Pool bug list](https://www.quake-info-pool.net/q1/bugs.htm).[^vore-start]
 - Crucified Zombies use `MOVETYPE_NONE` and bypass shared monster initialization.
 
-The shared initialization functions are examined in *Creating and Starting a Monster*, *The Scrag: Flying and Strafing*, and *Unusual Monsters*.
+The shared initialization functions are examined in [*Creating and Starting a Monster*](../anatomy_of_a_monster/creating_and_starting_a_monster.md), [*The Scrag: Flying and Strafing*](../beyond_the_knight/the_scrag_flying_and_strafing.md), and [*Unusual Monsters*](../understanding_the_bigger_picture/unusual_monsters.md).
 
 ## Standing, Walking and Running
 
@@ -75,7 +75,7 @@ The following table identifies the functions assigned to the standing, walking, 
 
 Chthon begins its behavior through its use callback, `boss_awake()`. Shub-Niggurath's spawn function schedules `old_idle1()` directly.
 
-See *Standing Idle*, *Walking and Patrolling*, *Running and Chasing*, and *Boss Monsters*.
+See [*Standing Idle*](../anatomy_of_a_monster/standing_idle.md), [*Walking and Patrolling*](../anatomy_of_a_monster/walking_and_patrolling.md), [*Running and Chasing*](../anatomy_of_a_monster/running_and_chasing.md), and [*Boss Monsters*](../understanding_the_bigger_picture/boss_monsters.md).
 
 ## Attack Selection and Attack Callbacks
 
@@ -112,7 +112,7 @@ Exceptions and additional selection logic:
 
 The missile behavior callback does not necessarily initiate a projectile attack. For example, the Grunt performs a hitscan attack and the Fiend performs a leap attack.
 
-See *Deciding to Attack* and the monster-specific chapters identified under *Attack Types and Distinguishing Mechanisms* below.
+See [*Deciding to Attack*](../anatomy_of_a_monster/deciding_to_attack.md) and the monster-specific chapters identified under [*Attack Types and Distinguishing Mechanisms*](#attack-types-and-distinguishing-mechanisms) below.
 
 ## Pain and Death
 
@@ -140,7 +140,7 @@ The pain and death callbacks are registered in the monster's spawn function. A d
 
 Chthon's pain and death behaviors are initiated by `lightning_use()` in `boss.qc`. Shub-Niggurath's death callback initiates the finale.
 
-See *Taking Damage and Feeling Pain*, *Dying*, *The Zombie: Falling Down and Getting Up*, and *Boss Monsters*.
+See [*Taking Damage and Feeling Pain*](../anatomy_of_a_monster/taking_damage_and_feeling_pain.md), [*Dying*](../anatomy_of_a_monster/dying.md), [*The Zombie: Falling Down and Getting Up*](../beyond_the_knight/the_zombie_falling_down_and_getting_up.md), and [*Boss Monsters*](../understanding_the_bigger_picture/boss_monsters.md).
 
 ## Attack Types and Distinguishing Mechanisms
 
@@ -150,21 +150,21 @@ Use the following table to locate examples of particular implementation mechanis
 
 | Monster | Attack Types | Distinguishing Mechanisms | Chapters |
 |---|---|---|---|
-| Chthon | Lava projectiles | Use callback activation; scripted damage and death | *Boss Monsters* |
-| Death Knight | Sword attacks, including a charge; spike projectiles | Additional charge selection; projectile spread | *Unusual Monsters* |
-| Enforcer | Laser projectiles | Projectile-based shooting; refire | *Unusual Monsters* |
-| Fiend | Claws; leap | Velocity-based movement; contact damage | *The Fiend: Leaping at the Player* |
-| Grunt | Hitscan shotgun | Probabilistic attack selection; shot spread; refire | *The Grunt: Shooting at the Player* |
-| Knight | Standing and running sword attacks | Shared monster AI; distance-dependent attack choice | *Deciding to Attack*; *Swinging a Sword* |
-| Ogre | Chainsaw; grenades | Pending attacks; bouncing explosive projectiles | *The Ogre: Choosing Between Attacks*; *The Ogre: Throwing a Grenade* |
-| Rotfish | Bite | Swimming movement; repeated melee damage attempts | *Unusual Monsters* |
-| Rottweiler | Bite; leap | Velocity-based movement; contact damage | *The Fiend: Leaping at the Player*; *Unusual Monsters* |
-| Scrag | Spike projectiles | Flying; strafing; deferred projectile creation | *The Scrag: Flying and Strafing* |
-| Shambler | Claws; lightning | Multiple melee attacks; reduced radius damage | *The Shambler: Claws and Lightning* |
-| Shub-Niggurath | None | Telefrag death; scripted finale | *Boss Monsters* |
-| Spawn | Jumping contact attacks | Bouncing movement; repeated jumping; explosive death | *Unusual Monsters* |
-| Vore | Homing projectiles | Independently thinking projectile; direction updates | *The Vore: Homing Projectiles* |
-| Zombie | Thrown body parts | Health resetting; knockdown and recovery | *The Zombie: Falling Down and Getting Up* |
+| Chthon | Lava projectiles | Use callback activation; scripted damage and death | [*Boss Monsters*](../understanding_the_bigger_picture/boss_monsters.md) |
+| Death Knight | Sword attacks, including a charge; spike projectiles | Additional charge selection; projectile spread | [*Unusual Monsters*](../understanding_the_bigger_picture/unusual_monsters.md) |
+| Enforcer | Laser projectiles | Projectile-based shooting; refire | [*Unusual Monsters*](../understanding_the_bigger_picture/unusual_monsters.md) |
+| Fiend | Claws; leap | Velocity-based movement; contact damage | [*The Fiend: Leaping at the Player*](../beyond_the_knight/the_fiend_leaping_at_the_player.md) |
+| Grunt | Hitscan shotgun | Probabilistic attack selection; shot spread; refire | [*The Grunt: Shooting at the Player*](../beyond_the_knight/the_grunt_shooting_at_the_player.md) |
+| Knight | Standing and running sword attacks | Shared monster AI; distance-dependent attack choice | [*Deciding to Attack*](../anatomy_of_a_monster/deciding_to_attack.md); [*Swinging a Sword*](../anatomy_of_a_monster/swinging_a_sword.md) |
+| Ogre | Chainsaw; grenades | Pending attacks; bouncing explosive projectiles | [*The Ogre: Choosing Between Attacks*](../beyond_the_knight/the_ogre_choosing_between_attacks.md); [*The Ogre: Throwing a Grenade*](../beyond_the_knight/the_ogre_throwing_a_grenade.md) |
+| Rotfish | Bite | Swimming movement; repeated melee damage attempts | [*Unusual Monsters*](../understanding_the_bigger_picture/unusual_monsters.md) |
+| Rottweiler | Bite; leap | Velocity-based movement; contact damage | [*The Fiend: Leaping at the Player*](../beyond_the_knight/the_fiend_leaping_at_the_player.md); [*Unusual Monsters*](../understanding_the_bigger_picture/unusual_monsters.md) |
+| Scrag | Spike projectiles | Flying; strafing; deferred projectile creation | [*The Scrag: Flying and Strafing*](../beyond_the_knight/the_scrag_flying_and_strafing.md) |
+| Shambler | Claws; lightning | Multiple melee attacks; reduced radius damage | [*The Shambler: Claws and Lightning*](../beyond_the_knight/the_shambler_claws_and_lightning.md) |
+| Shub-Niggurath | None | Telefrag death; scripted finale | [*Boss Monsters*](../understanding_the_bigger_picture/boss_monsters.md) |
+| Spawn | Jumping contact attacks | Bouncing movement; repeated jumping; explosive death | [*Unusual Monsters*](../understanding_the_bigger_picture/unusual_monsters.md) |
+| Vore | Homing projectiles | Independently thinking projectile; direction updates | [*The Vore: Homing Projectiles*](../beyond_the_knight/the_vore_homing_projectiles.md) |
+| Zombie | Thrown body parts | Health resetting; knockdown and recovery | [*The Zombie: Falling Down and Getting Up*](../beyond_the_knight/the_zombie_falling_down_and_getting_up.md) |
 
 ## Additional Classnames and Variants
 
@@ -193,7 +193,7 @@ The classnames `monster_dragon` and `monster_vomit` appear in `ai.qc` and `clien
 
 The 15 monster types share much of their initialization, movement, and combat logic. Their registered behavior callbacks, attack-selection logic, and monster-specific behavior sequences account for many of their differences. The bosses use separate encounter logic rather than the ordinary monster lifecycle.
 
-For a reference organized by shared functions and entity fields rather than by individual monsters, see *Function and Field Reference*.
+For a reference organized by shared functions and entity fields rather than by individual monsters, see [*Appendix B. Function and Field Reference*](appendix_b_function_and_field_reference.md).
 
 
 [^vore-start]: Maddes, *Quake Bugs & Suggestions*, entry concerning the Shalrath spawn function's indirect invocation of `walkmonster_start()` — <https://www.quake-info-pool.net/q1/bugs.htm>.

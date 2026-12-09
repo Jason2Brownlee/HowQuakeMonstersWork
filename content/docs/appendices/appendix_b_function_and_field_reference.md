@@ -5,7 +5,7 @@ weight: 30
 
 # Appendix B. Function and Field Reference
 
-This appendix provides a reference to the shared monster AI, other shared game logic, engine built-in functions, and runtime state examined in the book. Individual monster callbacks and behavior sequences belong to *Monster Reference* and the monster chapters.
+This appendix provides a reference to the shared monster AI, other shared game logic, engine built-in functions, and runtime state examined in the book. Individual monster callbacks and behavior sequences belong to [*Appendix A. Monster Reference*](appendix_a_monster_reference.md) and the monster chapters.
 
 Source locations refer to the QuakeC source and the engine source. Callers and field users are representative.
 
@@ -13,7 +13,7 @@ Source locations refer to the QuakeC source and the engine source. Callers and f
 
 ### Initialization and Activation
 
-See *Creating and Starting a Monster*, *The Scrag: Flying and Strafing*, and *Unusual Monsters*. All functions are defined in `monsters.qc`.
+See [*Creating and Starting a Monster*](../anatomy_of_a_monster/creating_and_starting_a_monster.md), [*The Scrag: Flying and Strafing*](../beyond_the_knight/the_scrag_flying_and_strafing.md), and [*Unusual Monsters*](../understanding_the_bigger_picture/unusual_monsters.md). All functions are defined in `monsters.qc`.
 
 | Function | Purpose | Callers or Users |
 | --- | --- | --- |
@@ -24,7 +24,7 @@ See *Creating and Starting a Monster*, *The Scrag: Flying and Strafing*, and *Un
 
 ### Target Acquisition
 
-See *Finding an Enemy* and *Waking Up and Hunting*. All functions are defined in `ai.qc`.
+See [*Finding an Enemy*](../anatomy_of_a_monster/finding_an_enemy.md) and [*Waking Up and Hunting*](../anatomy_of_a_monster/waking_up_and_hunting.md). All functions are defined in `ai.qc`.
 
 | Function | Purpose | Callers or Users |
 | --- | --- | --- |
@@ -38,7 +38,7 @@ See *Finding an Enemy* and *Waking Up and Hunting*. All functions are defined in
 
 ### Standing, Patrolling, and Pursuit
 
-See *Standing Idle*, *Walking and Patrolling*, *Running and Chasing*, and *The Scrag: Flying and Strafing*. All functions are defined in `ai.qc`.
+See [*Standing Idle*](../anatomy_of_a_monster/standing_idle.md), [*Walking and Patrolling*](../anatomy_of_a_monster/walking_and_patrolling.md), [*Running and Chasing*](../anatomy_of_a_monster/running_and_chasing.md), and [*The Scrag: Flying and Strafing*](../beyond_the_knight/the_scrag_flying_and_strafing.md). All functions are defined in `ai.qc`.
 
 | Function | Purpose | Callers or Users |
 | --- | --- | --- |
@@ -54,7 +54,7 @@ See *Standing Idle*, *Walking and Patrolling*, *Running and Chasing*, and *The S
 
 ### Attack Selection and Execution
 
-See *Deciding to Attack*, *Swinging a Sword*, *The Grunt: Shooting at the Player*, and *The Ogre: Choosing Between Attacks*.
+See [*Deciding to Attack*](../anatomy_of_a_monster/deciding_to_attack.md), [*Swinging a Sword*](../anatomy_of_a_monster/swinging_a_sword.md), [*The Grunt: Shooting at the Player*](../beyond_the_knight/the_grunt_shooting_at_the_player.md), and [*The Ogre: Choosing Between Attacks*](../beyond_the_knight/the_ogre_choosing_between_attacks.md).
 
 | Function | Source | Purpose | Callers or Users |
 | --- | --- | --- | --- |
@@ -74,7 +74,7 @@ The monster-specific selectors dispatched by `CheckAnyAttack()` are `SoldierChec
 
 ### Damage, Pain, and Death
 
-See *Taking Damage and Feeling Pain*, *Dying*, and *The Ogre: Throwing a Grenade*.
+See [*Taking Damage and Feeling Pain*](../anatomy_of_a_monster/taking_damage_and_feeling_pain.md), [*Dying*](../anatomy_of_a_monster/dying.md), and [*The Ogre: Throwing a Grenade*](../beyond_the_knight/the_ogre_throwing_a_grenade.md).
 
 | Function | Source | Purpose | Callers or Users |
 | --- | --- | --- | --- |
@@ -90,7 +90,7 @@ See *Taking Damage and Feeling Pain*, *Dying*, and *The Ogre: Throwing a Grenade
 
 ### Shared Callback Utilities
 
-See *Thinking, Time and Animation* and *Dying*. These functions are defined in `subs.qc`.
+See [*Thinking, Time and Animation*](../the_foundations/thinking_time_and_animation.md) and [*Dying*](../anatomy_of_a_monster/dying.md). These functions are defined in `subs.qc`.
 
 | Function | Purpose | Callers or Users |
 | --- | --- | --- |
@@ -100,7 +100,7 @@ See *Thinking, Time and Animation* and *Dying*. These functions are defined in `
 
 ## Engine Built-In Functions
 
-These functions are declared in `defs.qc` and implemented by the engine. Their numeric identifiers map to implementations through `pr_cmds.c`. See *Creating and Starting a Monster*, *Finding an Enemy*, and *Running and Chasing*.
+These functions are declared in `defs.qc` and implemented by the engine. Their numeric identifiers map to implementations through `pr_cmds.c`. See [*Creating and Starting a Monster*](../anatomy_of_a_monster/creating_and_starting_a_monster.md), [*Finding an Enemy*](../anatomy_of_a_monster/finding_an_enemy.md), and [*Running and Chasing*](../anatomy_of_a_monster/running_and_chasing.md).
 
 | Built-In | Engine Implementation | Purpose |
 | --- | --- | --- |
@@ -125,7 +125,7 @@ These functions are declared in `defs.qc` and implemented by the engine. Their n
 
 ## Entity Fields
 
-Unless otherwise indicated, these entity fields are declared in `defs.qc`. Related fields of the same type are grouped together. See *Entities and the Game World* and the behavior chapters for their detailed use.
+Unless otherwise indicated, these entity fields are declared in `defs.qc`. Related fields of the same type are grouped together. See [*Entities and the Game World*](../the_foundations/entities_and_the_game_world.md) and the behavior chapters for their detailed use.
 
 ### Callbacks and Thinking
 
@@ -140,7 +140,7 @@ Unless otherwise indicated, these entity fields are declared in `defs.qc`. Relat
 | `frame` | `float` | Selected animation frame; set by state functions. |
 | `touch`, `use` | `void()` | Contact and activation callbacks; assigned by entity initialization and behavior functions. |
 
-See *Thinking, Time and Animation* for scheduled execution and default continuations.
+See [*Thinking, Time and Animation*](../the_foundations/thinking_time_and_animation.md) for scheduled execution and default continuations.
 
 ### Physical Properties
 
@@ -190,7 +190,7 @@ The deadlines are absolute game-time values. `attack_state` does not represent a
 
 ## Shared Global Variables
 
-These variables are shared by the game code rather than stored on individual entities. See *A Little QuakeC*, *Finding an Enemy*, *Waking Up and Hunting*, and *Running and Chasing*.
+These variables are shared by the game code rather than stored on individual entities. See [*A Little QuakeC*](../the_foundations/a_little_quakec.md), [*Finding an Enemy*](../anatomy_of_a_monster/finding_an_enemy.md), [*Waking Up and Hunting*](../anatomy_of_a_monster/waking_up_and_hunting.md), and [*Running and Chasing*](../anatomy_of_a_monster/running_and_chasing.md).
 
 | Global | Type | Source | Purpose or Users |
 | --- | --- | --- | --- |
@@ -242,7 +242,7 @@ Range distances are in game-world units and do not establish melee reach. Spawnf
 
 ## Engine Implementation Reference
 
-The following engine implementation locations support *Thinking, Time and Animation*, *Running and Chasing*, and *The Fiend: Leaping at the Player*. They are not separate QuakeC built-ins.
+The following engine implementation locations support [*Thinking, Time and Animation*](../the_foundations/thinking_time_and_animation.md), [*Running and Chasing*](../anatomy_of_a_monster/running_and_chasing.md), and [*The Fiend: Leaping at the Player*](../beyond_the_knight/the_fiend_leaping_at_the_player.md). They are not separate QuakeC built-ins.
 
 | Function or Operation | Source | Purpose |
 | --- | --- | --- |
