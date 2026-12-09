@@ -50,7 +50,9 @@ A QuakeC source archive contains the game logic, not a complete copy of Quake. T
 
 Throughout this book, we study the official GPL release of QuakeC version 1.01. It was distributed in the `q1tools_gpl.tgz` archive in May 2000 and subsequently published on GitHub in the [Quake Tools repository](https://github.com/id-Software/Quake-Tools)[^tools] in 2012.
 
-The game code is located in the [`qcc/send/v101qc`](https://github.com/id-Software/Quake-Tools/tree/master/qcc/v101qc) directory[^qc]. This release provides a stable reference for examining an early implementation of the original game rather than a community-modified version. Changes between versions are examined separately in [*The Evolution of Quake's Monsters*](../understanding_the_bigger_picture/the_evolution_of_quake_s_monsters.md).
+In the original GPL tools archive, the QuakeC game code is located in the `qcc/send/v101qc` directory. In the GitHub repository, it is located in [`qcc/v101qc`](https://github.com/id-Software/Quake-Tools/tree/master/qcc/v101qc)[^qc]. Throughout this book, QuakeC source filenames are given relative to the `v101qc` directory, regardless of which distribution is used.
+
+This release provides a stable reference for examining an early implementation of the original game rather than a community-modified version. Changes between versions are examined separately in [*The Evolution of Quake's Monsters*](../understanding_the_bigger_picture/the_evolution_of_quake_s_monsters.md).
 
 The original GPL tools archive also contains the QuakeC compiler, QCC. Its accompanying [documentation](https://github.com/id-Software/Quake-Tools/blob/master/qcc/readme.txt) describes the compiler and associated tools.[^qcc] We consult the compiler implementation where necessary to understand the relationship between the QuakeC source, the compiled game program, and the engine.
 
