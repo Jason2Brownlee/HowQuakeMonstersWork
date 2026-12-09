@@ -48,7 +48,7 @@ An excluded entity does not execute its spawn function. The flags specify when a
 
 Hard and Nightmare therefore use the same difficulty-based entity filtering. A map may contain additional monsters, different types of monsters, or fewer resources on Hard than on Normal, but these differences are specified by the map author. The engine does not generate additional monsters merely because the difficulty increases.
 
-For the relationship between map entities, classnames and spawn functions, refer to *Entities and the Game World*.
+For the relationship between map entities, classnames and spawn functions, refer to [*Entities and the Game World*](../the_foundations/entities_and_the_game_world.md).
 
 ### Difficulty During Play
 
@@ -87,7 +87,7 @@ There are no direct difficulty checks in `FindTarget()`, `visible()`, `infront()
 
 ### Attack Cooldowns
 
-The shared helper `SUB_AttackFinished()`, examined in *Waking Up and Hunting*, resets the refire count and establishes an attack cooldown outside Nightmare difficulty. On Nightmare it leaves any existing attack deadline unchanged.
+The shared helper `SUB_AttackFinished()`, examined in [*Waking Up and Hunting*](../anatomy_of_a_monster/waking_up_and_hunting.md), resets the refire count and establishes an attack cooldown outside Nightmare difficulty. On Nightmare it leaves any existing attack deadline unchanged.
 
 The significance of this mechanism becomes apparent when we compare how different monsters use it.
 
@@ -103,17 +103,17 @@ The significance of this mechanism becomes apparent when we compare how differen
 
 On Nightmare, omitting the assignment generally allows applicable attacks to become eligible sooner, including the first attack after `HuntTarget()`. It does not guarantee an attack. Range, visibility, attack paths, turning requirements and random choices still apply where the particular attack-selection function uses them. A cooldown can also elapse during an attack behavior sequence; it is not necessarily an additional wait after that sequence ends.
 
-Nor does every attack consult the field. The Knight's generic melee branch in `CheckAttack()` is evaluated before the cooldown check, and the Knight has no missile behavior callback. Removing the assignment therefore does not directly accelerate the Knight's ordinary melee attack selection. See *Deciding to Attack* for the ordering of these tests.
+Nor does every attack consult the field. The Knight's generic melee branch in `CheckAttack()` is evaluated before the cooldown check, and the Knight has no missile behavior callback. Removing the assignment therefore does not directly accelerate the Knight's ordinary melee attack selection. See [*Deciding to Attack*](../anatomy_of_a_monster/deciding_to_attack.md) for the ordering of these tests.
 
 The Death Knight illustrates the difference between attack eligibility and attack duration. In `hknight.qc`, `CheckForCharge()` checks `attack_finished`, calls `SUB_AttackFinished(2)`, and immediately invokes `hknight_char_a1()`. Outside Nightmare, the deadline can prevent another charge from being selected until it expires. On Nightmare, the helper leaves the existing deadline unchanged, which can allow another charge to be selected sooner.
 
-The active A charge comprises sixteen state functions with a nominal uninterrupted duration of 1.6 seconds. Its last state function schedules running; none of its states invokes `CheckContinueCharge()`. The latter function is used only by the separate, unentered B charge sequence. It therefore provides no evidence of a difficulty-dependent duration for the active charge. See *Unusual Monsters* for the charge sequence and the ordering of the selection calls.
+The active A charge comprises sixteen state functions with a nominal uninterrupted duration of 1.6 seconds. Its last state function schedules running; none of its states invokes `CheckContinueCharge()`. The latter function is used only by the separate, unentered B charge sequence. It therefore provides no evidence of a difficulty-dependent duration for the active charge. See [*Unusual Monsters*](unusual_monsters.md) for the charge sequence and the ordering of the selection calls.
 
 ### Refire
 
 Nightmare difficulty also permits selected attack behavior sequences to repeat without returning to ordinary attack selection.
 
-The implementation of `SUB_CheckRefire()` is examined in *The Grunt: Shooting at the Player*. Both the Grunt and the Enforcer use this shared function, but their attack behavior sequences differ in the number of firing operations they perform.
+The implementation of `SUB_CheckRefire()` is examined in [*The Grunt: Shooting at the Player*](../beyond_the_knight/the_grunt_shooting_at_the_player.md). Both the Grunt and the Enforcer use this shared function, but their attack behavior sequences differ in the number of firing operations they perform.
 
 | Monster | Refire check | Replacement continuation | Firing calls with successful refire |
 |---|---|---|---:|
@@ -128,7 +128,7 @@ Together, the removal of ordinary attack cooldown assignments and the opportunit
 
 On Nightmare difficulty, shared damage processing establishes a five-second pain deadline after each applicable invocation of a pain callback.
 
-As examined in *Taking Damage and Feeling Pain*, repeated damage can continually postpone the Knight's next eligible pain response. The monster continues to receive damage, but its behavior is less frequently interrupted by pain sequences.
+As examined in [*Taking Damage and Feeling Pain*](../anatomy_of_a_monster/taking_damage_and_feeling_pain.md), repeated damage can continually postpone the Knight's next eligible pain response. The monster continues to receive damage, but its behavior is less frequently interrupted by pain sequences.
 
 The effect depends on how a particular monster uses `pain_finished`.
 
@@ -138,7 +138,7 @@ The effect depends on how a particular monster uses `pain_finished`.
 | Shambler | Can suppress the pain behavior sequence after the pain sound has played. |
 | Zombie | Can cause a qualifying hit to initiate a knockdown. |
 
-The Zombie is a particularly interesting exception. Nightmare's shared pain deadline can make it more susceptible to certain knockdowns rather than simply suppressing its pain behavior. We examine this interaction in *The Zombie: Falling Down and Getting Up*.
+The Zombie is a particularly interesting exception. Nightmare's shared pain deadline can make it more susceptible to certain knockdowns rather than simply suppressing its pain behavior. We examine this interaction in [*The Zombie: Falling Down and Getting Up*](../beyond_the_knight/the_zombie_falling_down_and_getting_up.md).
 
 Nightmare therefore changes a shared timing mechanism, but its consequences depend on the monster-specific pain implementation.
 
@@ -153,7 +153,7 @@ In addition to the shared mechanisms described above, a small number of monsters
 | Chthon | Hard and Nightmare | Projectile aiming incorporates the enemy's horizontal velocity. |
 | Chthon | Easy | Requires one qualifying lightning strike rather than three. |
 
-The implementations are examined in *The Shambler: Claws and Lightning*, *The Vore: Homing Projectiles*, and *Boss Monsters*.
+The implementations are examined in [*The Shambler: Claws and Lightning*](../beyond_the_knight/the_shambler_claws_and_lightning.md), [*The Vore: Homing Projectiles*](../beyond_the_knight/the_vore_homing_projectiles.md), and [*Boss Monsters*](boss_monsters.md).
 
 These changes affect particular attacks and encounters rather than establishing a general mechanism for scaling monster intelligence.
 
@@ -166,7 +166,7 @@ Monster infighting occurs when monsters become enemies of one another through da
 
 ### An Accidental Hit
 
-Several monster attacks can damage entities other than the intended enemy. A Grunt's pellet trace can hit another monster, an Enforcer's laser can be intercepted, and an Ogre's grenade can damage nearby entities when it explodes. The relevant attack implementations are examined in *The Grunt: Shooting at the Player*, *Unusual Monsters* and *The Ogre: Throwing a Grenade*.
+Several monster attacks can damage entities other than the intended enemy. A Grunt's pellet trace can hit another monster, an Enforcer's laser can be intercepted, and an Ogre's grenade can damage nearby entities when it explodes.
 
 Consider an Ogre and a Knight both hunting the player. The Ogre launches a grenade toward the player, but the explosion damages the Knight. In `OgreGrenadeExplode()` in `ogre.qc`, the following call applies radius damage:
 
@@ -186,11 +186,11 @@ In this example, the corresponding damage call can be expressed as the following
 T_Damage(knight, grenade, ogre, points);
 ```
 
-The distinction between inflictor and attacker matters here. The grenade delivers the damage, but the Ogre is the attacker and can become the Knight's enemy. See *The Ogre: Throwing a Grenade* for the projectile and radius-damage implementation.
+The distinction between inflictor and attacker matters here. The grenade delivers the damage, but the Ogre is the attacker and can become the Knight's enemy. See [*The Ogre: Throwing a Grenade*](../beyond_the_knight/the_ogre_throwing_a_grenade.md) for the projectile and radius-damage implementation.
 
 ### Changing the Enemy
 
-The enemy reassignment logic in `T_Damage()` was examined in *Taking Damage and Feeling Pain*.
+The enemy reassignment logic in `T_Damage()` was examined in [*Taking Damage and Feeling Pain*](../anatomy_of_a_monster/taking_damage_and_feeling_pain.md).
 
 In this example, the Knight survives the explosion and the Ogre satisfies the conditions for becoming its new enemy. Because the Knight was previously hunting the player, the player is retained in `oldenemy`.
 
@@ -198,7 +198,7 @@ The Knight now has the information necessary to pursue the Ogre using its ordina
 
 ### Hunting the Attacker
 
-The enemy reassignment causes `T_Damage()` to invoke `FoundTarget()`, initiating the hunting machinery examined in *Waking Up and Hunting*. Because the new enemy is not a player, no new shared sight signal is published.
+The enemy reassignment causes `T_Damage()` to invoke `FoundTarget()`, initiating the hunting machinery examined in [*Waking Up and Hunting*](../anatomy_of_a_monster/waking_up_and_hunting.md). Because the new enemy is not a player, no new shared sight signal is published.
 
 The relevant changes to the Knight's entity fields are summarized below.
 
@@ -265,7 +265,7 @@ flowchart TB
 
 The monsters continue to use their ordinary attack-selection and damage mechanisms. There is no requirement that the Knight successfully reaches the Ogre or that either monster survives long enough for retaliation to become mutual.
 
-If the Knight eventually kills the Ogre, it can resume hunting the player through the previous-enemy recovery mechanism in `ai_run()`, examined in *Running and Chasing*.
+If the Knight eventually kills the Ogre, it can resume hunting the player through the previous-enemy recovery mechanism in `ai_run()`, examined in [*Running and Chasing*](../anatomy_of_a_monster/running_and_chasing.md).
 
 This recovery occurs when the Knight subsequently executes its running logic, rather than at the instant the Ogre dies. The player must still be alive.
 
@@ -312,7 +312,7 @@ The Ogre and Knight example is not implemented as a complete encounter in the ga
 
 ### Shared Sight Signals
 
-Suppose a Grunt notices the player while the Ogre and Knight are still standing. `FoundTarget()` establishes the Grunt as `sight_entity` and records the current time in `sight_entity_time`. As examined in *Finding an Enemy* and *Waking Up and Hunting*, another monster executing `FindTarget()` can consider this sight entity rather than obtaining a candidate through `checkclient()`.
+Suppose a Grunt notices the player while the Ogre and Knight are still standing. `FoundTarget()` establishes the Grunt as `sight_entity` and records the current time in `sight_entity_time`. As examined in [*Finding an Enemy*](../anatomy_of_a_monster/finding_an_enemy.md) and [*Waking Up and Hunting*](../anatomy_of_a_monster/waking_up_and_hunting.md), another monster executing `FindTarget()` can consider this sight entity rather than obtaining a candidate through `checkclient()`.
 
 The signal must satisfy the test `sight_entity_time >= time - 0.1`, the receiving monster's spawn flags must permit its use, and the candidate must satisfy the applicable eligibility and spatial tests. If the Knight thereby acquires the player, it becomes the new sight entity. The Ogre can then consider the Knight. One monster's acquisition of an enemy can thus contribute to another's, without a function explicitly alerting the entire room.
 
@@ -322,7 +322,7 @@ The shared sight signal is a single global entity reference and timestamp. A new
 
 A monster can see the player through another monster because `visible()` uses a line trace with the second-to-last argument set to `TRUE`. The Ogre's attack path test in `OgreCheckAttack()` uses `FALSE`, allowing another monster to obstruct the attack path. Even when the path is clear during attack selection, an obstruction can move into it before the attack delivers damage. Movement attempts can also be obstructed, and a dying monster may eventually cease to obstruct movement when its solidity changes.
 
-The relevant geometry is the geometry at the time of each test or collision, not the geometry when the encounter began. See *Finding an Enemy*, *Running and Chasing* and *The Ogre: Throwing a Grenade* for the individual operations.
+The relevant geometry is the geometry at the time of each test or collision, not the geometry when the encounter began.
 
 Timing is equally important. Suppose a Knight already hunting an Ogre damages it during its grenade attack. If the hit initiates a pain behavior sequence before `ogre_nail4()` executes, the scheduled grenade launch can be interrupted. If the damage arrives after `OgreFireGrenade()` has executed, the grenade already exists as a separate entity. Its movement, touch callback and scheduled explosion do not depend on the Ogre completing the attack sequence.
 
@@ -330,7 +330,7 @@ Timing is equally important. Suppose a Knight already hunting an Ogre damages it
 
 *Figure: Two illustrative event orderings during an Ogre grenade attack. Both assume a nonfatal hit initiates a pain behavior sequence that replaces the attack's continuation. The horizontal axis represents relative event order, not measured time. In the second case, the grenade remains active independently of the Ogre's pain behavior.*
 
-On Nightmare, an unexpired pain deadline may prevent that interruption, allowing the launch to occur. A change of enemy can also replace the scheduled continuation independently of the pain response. The timing mechanisms discussed in *Thinking, Time and Animation* therefore affect not just a monster's own behavior but also its interactions with other entities.
+On Nightmare, an unexpired pain deadline may prevent that interruption, allowing the launch to occur. A change of enemy can also replace the scheduled continuation independently of the pain response. The timing mechanisms discussed in [*Thinking, Time and Animation*](../the_foundations/thinking_time_and_animation.md) therefore affect not just a monster's own behavior but also its interactions with other entities.
 
 ### Random Decisions
 
@@ -355,7 +355,7 @@ We can extend the Ogre–Knight interaction with the Grunt's initial target acqu
 
 On Nightmare, the map can have precisely the same entity placement. The Grunt may attack sooner and refire, the Ogre can become eligible to launch its grenade sooner, and either participant's pain response may be suppressed. A grenade may then explode in a different position or at a different time. The Knight may receive damage earlier, later, or not at all. The sequence of enemy assignments can change even though the rules governing those assignments have not changed.
 
-The larger pattern of behavior is a consequence of the shared sight signal, scheduled thinking, movement and collision, attack selection, damage processing and recovery of a previous enemy. There is no dedicated function directing the group of monsters through this sequence. This differs from the explicitly scripted elements of Chthon's encounter examined in *Boss Monsters*, although scripted and emergent behavior can coexist within a map.
+The larger pattern of behavior is a consequence of the shared sight signal, scheduled thinking, movement and collision, attack selection, damage processing and recovery of a previous enemy. There is no dedicated function directing the group of monsters through this sequence. This differs from the explicitly scripted elements of Chthon's encounter examined in [*Boss Monsters*](boss_monsters.md), although scripted and emergent behavior can coexist within a map.
 
 ## Summary
 

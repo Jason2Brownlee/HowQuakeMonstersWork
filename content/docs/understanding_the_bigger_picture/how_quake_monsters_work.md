@@ -28,7 +28,7 @@ Shared monster AI implements operations and decisions used by multiple monsters,
 
 These boundaries are not strict. `CheckAnyAttack()` in `ai.qc` dispatches to several monster-specific attack selectors, some of which are implemented in individual monster files. `CheckAttack()` in `fight.qc` contains special handling for the Knight, while `combat.qc` contains exceptions associated with particular monsters. Monster-specific code is not confined to monster-specific files.
 
-The engine executes the compiled QuakeC program and provides built-in functions for interacting with the game world. The division of responsibility is particularly apparent in pursuit: the game code establishes an enemy and a movement goal, while the engine implements the movement attempts and collision-related operations requested through `movetogoal()`. We examine this boundary in *Running and Chasing*.
+The engine executes the compiled QuakeC program and provides built-in functions for interacting with the game world. The division of responsibility is particularly apparent in pursuit: the game code establishes an enemy and a movement goal, while the engine implements the movement attempts and collision-related operations requested through `movetogoal()`. We examine this boundary in [*Running and Chasing*](../anatomy_of_a_monster/running_and_chasing.md).
 
 Execution does not proceed exclusively from monster-specific code to shared code and then to the engine. Shared functions invoke monster-specific behavior callbacks, and the engine invokes QuakeC functions through scheduled thinking and touch callbacks. Built-in functions can themselves cause further game code to execute. A monster's implementation is therefore better understood in terms of cooperation between these parts than as a strict hierarchy of software layers.
 
@@ -51,7 +51,7 @@ Three fields illustrate why there is no single value that describes everything a
 
 During an uninterrupted invocation of `knight_run2()`, the selected animation frame becomes `$runb2` and the default continuation becomes `knight_run3`. If the function's body does not replace the continuation, and no other operation changes it, the engine will subsequently invoke `knight_run3()`. The registered `th_run` callback remains `knight_run1` throughout. It may retain this value even while the Knight is attacking or dying.
 
-The distinctions matter when inspecting a monster during execution. A running animation frame does not establish that another running state function is scheduled. A registered running behavior callback does not establish that the monster is currently running. Even `attack_state`, used by the shared running logic, describes only a particular aspect of combat behavior rather than the monster's complete runtime state. See *Thinking, Time and Animation* and *The Ogre: Choosing Between Attacks*.
+The distinctions matter when inspecting a monster during execution. A running animation frame does not establish that another running state function is scheduled. A registered running behavior callback does not establish that the monster is currently running. Even `attack_state`, used by the shared running logic, describes only a particular aspect of combat behavior rather than the monster's complete runtime state. See [*Thinking, Time and Animation*](../the_foundations/thinking_time_and_animation.md) and [*The Ogre: Choosing Between Attacks*](../beyond_the_knight/the_ogre_choosing_between_attacks.md).
 
 Some of the information influencing a monster resides outside its entity. The global variables `time` and `skill` affect decisions, and the shared sight signal permits information to pass between monsters. The variables `enemy_vis`, `enemy_range`, `enemy_yaw` and `movedist` are shared temporary values used by the AI functions, not independently maintained fields of each monster. The state of other entities and the results of engine spatial queries also influence its decisions.
 
@@ -117,7 +117,7 @@ The shared function establishes the enemy as the movement goal, sets the desired
 | Scrag | `wiz_run1` |
 | Vore | `shal_run1` |
 
-Assigning `self.think = self.th_run` schedules the appropriate function when accompanied by a think time. Calling `self.th_run()` instead would initiate that behavior immediately. Other behavior callbacks, such as `th_walk`, are invoked immediately in the shared monster AI. The complete hunting setup, including its attack cooldown, is examined in *Waking Up and Hunting*.
+Assigning `self.think = self.th_run` schedules the appropriate function when accompanied by a think time. Calling `self.th_run()` instead would initiate that behavior immediately. Other behavior callbacks, such as `th_walk`, are invoked immediately in the shared monster AI. The complete hunting setup, including its attack cooldown, is examined in [*Waking Up and Hunting*](../anatomy_of_a_monster/waking_up_and_hunting.md).
 
 Selecting an attack and performing its actions are also distinct. The attack-selection logic may invoke an attack behavior entry point immediately or establish a pending attack through `attack_state`. Once an attack behavior sequence begins, its state functions determine when to turn, move, play sounds, attempt damage or create a projectile.
 
@@ -143,7 +143,7 @@ flowchart TD
 
 *Figure: A representative path from attack selection to a damage attempt by the Knight. Solid arrows are immediate function calls; the dashed arrow summarizes several scheduled continuations. Alternative attack choices, other calls within the state functions and possible interruptions are omitted.*
 
-Other attacks distribute their operations differently. The Grunt's shotgun attack uses immediate spatial queries, while the Vore creates a projectile that schedules its own `ShalHome()` function and registers a touch callback. The projectile's subsequent movement and damage are not simply further steps in the Vore's attack behavior sequence. These mechanisms are examined in *The Grunt: Shooting at the Player* and *The Vore: Homing Projectiles*.
+Other attacks distribute their operations differently. The Grunt's shotgun attack uses immediate spatial queries, while the Vore creates a projectile that schedules its own `ShalHome()` function and registers a touch callback. The projectile's subsequent movement and damage are not simply further steps in the Vore's attack behavior sequence. These mechanisms are examined in [*The Grunt: Shooting at the Player*](../beyond_the_knight/the_grunt_shooting_at_the_player.md) and [*The Vore: Homing Projectiles*](../beyond_the_knight/the_vore_homing_projectiles.md).
 
 The common architecture accommodates all these attacks because it does not prescribe what an attack behavior must do. It provides mechanisms for selecting the behavior, executing it over time and interacting with the game world.
 
@@ -163,11 +163,11 @@ Engine and game code callbacks have different roles in these interactions. The e
 
 An event handler operates on the same entity fields used by the monster's scheduled functions. It can therefore redirect behavior without waiting for a behavior sequence to finish. For example, if a monster receives damage during an attack and its pain callback invokes a pain state function, the new state function replaces the scheduled attack continuation. There is no separate operation to cancel the attack sequence, nor a general mechanism that automatically resumes an interrupted sequence where it left off.
 
-Receiving damage does not necessarily initiate a pain sequence. `T_Damage()` may also change the monster's enemy and invoke `FoundTarget()`, which can schedule a different continuation independently of the pain response. The circumstances under which these changes occur are examined in *Taking Damage and Feeling Pain*.
+Receiving damage does not necessarily initiate a pain sequence. `T_Damage()` may also change the monster's enemy and invoke `FoundTarget()`, which can schedule a different continuation independently of the pain response. The circumstances under which these changes occur are examined in [*Taking Damage and Feeling Pain*](../anatomy_of_a_monster/taking_damage_and_feeling_pain.md).
 
 Such interruptions need not occur between separate invocations of the monster's scheduled functions. Movement can cause a touch callback to execute before the movement operation returns. Event-driven execution in this context does not imply concurrent QuakeC execution or the cancellation of the currently executing function. Once an immediately invoked handler returns, its caller can continue executing.
 
-Monsters also initiate events that affect other entities. Their attacks cause damage, movement can activate triggers, and death can activate map targets through `monster_death_use()`. Their behavior is consequently part of the interaction of many entities rather than an isolated sequence of decisions. We explore some of the resulting interactions in *Difficulty, Infighting and Emergent Behavior*.
+Monsters also initiate events that affect other entities. Their attacks cause damage, movement can activate triggers, and death can activate map targets through `monster_death_use()`. Their behavior is consequently part of the interaction of many entities rather than an isolated sequence of decisions. We explore some of the resulting interactions in [*Difficulty, Infighting and Emergent Behavior*](difficulty_infighting_and_emergent_behaviour.md).
 
 ## Familiar Programming and AI Patterns
 
@@ -179,7 +179,7 @@ A finite state machine is a useful model of monster behavior. At one level, stat
 
 Neither view requires the implementation to contain an explicit enumeration of high-level behaviors or a centralized state-dispatch function. Instead, a continuation is represented directly by a function reference, and transitions are implemented through function calls and assignments. Entity fields such as `attack_state` represent additional aspects of runtime state and can influence these transitions.
 
-A default continuation graph captures part of this organization, but not all the transitions that can occur during execution. The body of a state function and subsequent events can change the scheduled continuation. The conceptual state machine in *The Complete Knight* provides an overview of these changes for one monster.
+A default continuation graph captures part of this organization, but not all the transitions that can occur during execution. The body of a state function and subsequent events can change the scheduled continuation. The conceptual state machine in [*The Complete Knight*](../anatomy_of_a_monster/the_complete_knight.md) provides an overview of these changes for one monster.
 
 ### Polymorphism
 
@@ -203,7 +203,7 @@ The rules are distributed among shared monster AI and monster-specific code. The
 
 The game code selects movement goals, but ordinary pursuit does not construct a complete navigation route. The engine's movement implementation, particularly `SV_MoveToGoal()` and `SV_NewChaseDir()` in `sv_move.c`, attempts movement steps and performs local directional search when appropriate.
 
-This differs from following a predefined patrol route, in which a sequence of destinations is specified by relationships between map entities. Ordinary pursuit uses neither a navigation mesh nor a global route-planning algorithm. The engine implementation is examined in *Running and Chasing*.
+This differs from following a predefined patrol route, in which a sequence of destinations is specified by relationships between map entities. Ordinary pursuit uses neither a navigation mesh nor a global route-planning algorithm.
 
 ## Architectural Trade-Offs
 
@@ -251,16 +251,16 @@ The following table identifies the responsibilities and the relevant explanation
 
 | Responsibility | Existing Code to Consult | Chapter |
 |---|---|---|
-| Configuration and initialization | `monster_knight()`, `walkmonster_start()` | *Creating and Starting a Monster* |
-| Standing and patrolling | `ai_stand()`, `ai_walk()` | *Standing Idle*, *Walking and Patrolling* |
-| Target acquisition and hunting | `FindTarget()`, `FoundTarget()`, `HuntTarget()` | *Finding an Enemy*, *Waking Up and Hunting* |
-| Pursuit | `ai_run()`, `movetogoal()` | *Running and Chasing* |
-| Attack selection | `CheckAnyAttack()`, `CheckAttack()` | *Deciding to Attack*, *The Ogre: Choosing Between Attacks* |
-| Attack execution | State functions, `ai_melee()` and other attack functions | *Swinging a Sword*, *Beyond the Knight* (part) |
-| Damage and pain | `T_Damage()`, `th_pain` | *Taking Damage and Feeling Pain*, *The Zombie: Falling Down and Getting Up* |
-| Death | `Killed()`, `th_die` | *Dying* |
-| Alternative movement | Leap, flying and swimming implementations | *The Fiend: Leaping at the Player*, *The Scrag: Flying and Strafing*, *Unusual Monsters* |
-| Interactions and difficulty | Shared combat and monster AI | *Difficulty, Infighting and Emergent Behavior* |
+| Configuration and initialization | `monster_knight()`, `walkmonster_start()` | [*Creating and Starting a Monster*](../anatomy_of_a_monster/creating_and_starting_a_monster.md) |
+| Standing and patrolling | `ai_stand()`, `ai_walk()` | [*Standing Idle*](../anatomy_of_a_monster/standing_idle.md), [*Walking and Patrolling*](../anatomy_of_a_monster/walking_and_patrolling.md) |
+| Target acquisition and hunting | `FindTarget()`, `FoundTarget()`, `HuntTarget()` | [*Finding an Enemy*](../anatomy_of_a_monster/finding_an_enemy.md), [*Waking Up and Hunting*](../anatomy_of_a_monster/waking_up_and_hunting.md) |
+| Pursuit | `ai_run()`, `movetogoal()` | [*Running and Chasing*](../anatomy_of_a_monster/running_and_chasing.md) |
+| Attack selection | `CheckAnyAttack()`, `CheckAttack()` | [*Deciding to Attack*](../anatomy_of_a_monster/deciding_to_attack.md), [*The Ogre: Choosing Between Attacks*](../beyond_the_knight/the_ogre_choosing_between_attacks.md) |
+| Attack execution | State functions, `ai_melee()` and other attack functions | [*Swinging a Sword*](../anatomy_of_a_monster/swinging_a_sword.md), [*Beyond the Knight*](../beyond_the_knight/_index.md) (part) |
+| Damage and pain | `T_Damage()`, `th_pain` | [*Taking Damage and Feeling Pain*](../anatomy_of_a_monster/taking_damage_and_feeling_pain.md), [*The Zombie: Falling Down and Getting Up*](../beyond_the_knight/the_zombie_falling_down_and_getting_up.md) |
+| Death | `Killed()`, `th_die` | [*Dying*](../anatomy_of_a_monster/dying.md) |
+| Alternative movement | Leap, flying and swimming implementations | [*The Fiend: Leaping at the Player*](../beyond_the_knight/the_fiend_leaping_at_the_player.md), [*The Scrag: Flying and Strafing*](../beyond_the_knight/the_scrag_flying_and_strafing.md), [*Unusual Monsters*](unusual_monsters.md) |
+| Interactions and difficulty | Shared combat and monster AI | [*Difficulty, Infighting and Emergent Behavior*](difficulty_infighting_and_emergent_behaviour.md) |
 
 A programmer who understands these responsibilities can decide which existing mechanisms to reuse, which behavior callbacks and sequences to implement, and where a new monster requires changes to the common architecture. Implementing a new monster need not involve implementing a new AI system.
 
@@ -268,19 +268,19 @@ A programmer who understands these responsibilities can decide which existing me
 
 The figure brings together the relationships responsible for ordinary monster behavior. Initialization configures the entity and establishes its initial scheduled function. Scheduled thinking invokes game code, often a monster-specific state function. Shared monster AI examines the circumstances and may request movement or initiate a behavior. Monster-specific code performs individual actions, and shared game logic processes interactions between entities. Each of these operations can influence the entity fields that determine what happens subsequently.
 
-The chapter references in the figure identify where the mechanisms are examined in detail. The diagram is an architectural view, not a complete call graph or a state-transition diagram for a particular monster.
+The chapter links in the preceding table identify where the mechanisms are examined in detail. The foundational explanations are in [*Entities and the Game World*](../the_foundations/entities_and_the_game_world.md) and [*Thinking, Time and Animation*](../the_foundations/thinking_time_and_animation.md). The diagram is an architectural view, not a complete call graph or a state-transition diagram for a particular monster.
 
 ```mermaid
 flowchart TD
     accTitle: Architecture of an ordinary Quake monster
     accDescr: Spawn and startup configure the monster entity. The engine reads its scheduled function and invokes game code. State functions call shared monster AI and perform actions. Shared game logic handles world interactions and can initiate or reschedule monster behavior.
-    SPAWN["Spawn function and shared startup<br/>Creating and Starting a Monster"]
-    ENTITY["Monster entity<br/>Runtime state, th_* callbacks<br/>think and nextthink<br/>Entities and the Game World"]
-    ENGINE["Engine<br/>Thinking, movement and physics<br/>Thinking, Time and Animation"]
-    ENTRY["Monster-specific code<br/>Behavior entry points, state functions<br/>Swinging a Sword"]
-    AI["Shared monster AI<br/>Perception, pursuit, attack selection<br/>Running and Chasing<br/>Deciding to Attack"]
-    EVENTS["Shared game logic and event handlers<br/>Taking Damage and Feeling Pain<br/>Dying"]
-    WORLD["Other entities and the game world<br/>Difficulty, Infighting and<br/>Emergent Behavior"]
+    SPAWN["Spawn function and shared startup"]
+    ENTITY["Monster entity<br/>Runtime state, th_* callbacks<br/>think and nextthink"]
+    ENGINE["Engine<br/>Thinking, movement and physics"]
+    ENTRY["Monster-specific code<br/>Behavior entry points, state functions"]
+    AI["Shared monster AI<br/>Perception, pursuit, attack selection"]
+    EVENTS["Shared game logic and event handlers"]
+    WORLD["Other entities and the game world"]
 
     SPAWN -->|configures| ENTITY
     SPAWN -.->|schedules startup| ENTITY
@@ -306,7 +306,7 @@ flowchart TD
     class ENGINE engine;
 ```
 
-*Figure: The complete ordinary monster architecture, with references to the chapters that explain its principal mechanisms. Solid arrows denote immediate calls where labeled as such, or the explicitly labeled data and interaction relationships. Dashed arrows denote scheduling. The engine can also invoke ordinary scheduled functions, including shared startup functions; monster-specific code can call built-in functions directly. The figure summarizes these and other alternative execution paths rather than enumerating them.*
+*Figure: The complete ordinary monster architecture. Solid arrows denote immediate calls where labeled as such, or the explicitly labeled data and interaction relationships. Dashed arrows denote scheduling. The engine can also invoke ordinary scheduled functions, including shared startup functions; monster-specific code can call built-in functions directly. The figure summarizes these and other alternative execution paths rather than enumerating them.*
 
 ## Summary
 

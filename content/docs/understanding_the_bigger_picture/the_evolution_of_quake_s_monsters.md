@@ -15,7 +15,7 @@ The original QuakeC source was publicly released on July 25, 1996, alongside the
 
 The release dates and filenames are documented in the [Quake Official Archive](https://github.com/Jason2Brownlee/QuakeOfficialArchive).^evolution-archive The v1.05 beta distribution included the updated game code alongside executable updates. The v1.06 date refers to the public release announcement; the update notes are dated October 1, and some archival records date the source archive to September 30.[^history][^notes][^releases]
 
-On May 9, 2000, id Software published the v1.01 QuakeC source under the GPL in `q1tools_gpl.tgz`. This is the origin of the baseline used throughout the book, not a fourth implementation in our comparison. See *The Source Code of Quake* for more on this release.
+On May 9, 2000, id Software published the v1.01 QuakeC source under the GPL in `q1tools_gpl.tgz`. This is the origin of the baseline used throughout the book, not a fourth implementation in our comparison. See [*The Source Code of Quake*](../the_foundations/the_source_code_of_quake.md) for more on this release.
 
 
 ```mermaid
@@ -73,7 +73,7 @@ The shared monster AI did not change across these releases. The source-token com
 
 *Table: Shared monster-related functions that remain unchanged in v1.01, v1.05 beta and v1.06.*
 
-The entire contents of these five files match at the source-token level. The difficulty-dependent checks in these files and in the monster-specific code are also unchanged. There are no revisions to the mechanisms examined in *Finding an Enemy*, *Running and Chasing*, *Deciding to Attack*, or *Difficulty, Infighting and Emergent Behavior*.
+The entire contents of these five files match at the source-token level. The difficulty-dependent checks in these files and in the monster-specific code are also unchanged. There are no revisions to the mechanisms examined in [*Finding an Enemy*](../anatomy_of_a_monster/finding_an_enemy.md), [*Running and Chasing*](../anatomy_of_a_monster/running_and_chasing.md), [*Deciding to Attack*](../anatomy_of_a_monster/deciding_to_attack.md), or [*Difficulty, Infighting and Emergent Behavior*](difficulty_infighting_and_emergent_behaviour.md).
 
 The comparison of monster-specific code yields much the same result.
 
@@ -105,7 +105,7 @@ These findings concern the QuakeC implementation. They do not establish that mov
 
 ### The Original Implementation
 
-The final encounter is intended to end when the player telefrags Shub-Niggurath. We examine the encounter itself in *Boss Monsters*; here we are concerned only with how damage is handled.
+The final encounter is intended to end when the player telefrags Shub-Niggurath. We examine the encounter itself in [*Boss Monsters*](boss_monsters.md); here we are concerned only with how damage is handled.
 
 In v1.01, the spawn function `monster_oldone()` in `oldone.qc` initializes the following fields:
 
@@ -129,7 +129,7 @@ The boss remains damageable, but the pain callback restores its health to 40,000
 
 ### Why Telefragging Still Works
 
-The effect of the new callback depends on the ordering of operations in `T_Damage()`, in `combat.qc`. As discussed in *Taking Damage and Feeling Pain* and *Dying*, fatal damage is handled before the pain callback can be invoked. The following excerpt is unchanged across all three versions:
+The effect of the new callback depends on the ordering of operations in `T_Damage()`, in `combat.qc`. As discussed in [*Taking Damage and Feeling Pain*](../anatomy_of_a_monster/taking_damage_and_feeling_pain.md) and [*Dying*](../anatomy_of_a_monster/dying.md), fatal damage is handled before the pain callback can be invoked. The following excerpt is unchanged across all three versions:
 
 ```c
 targ.health = targ.health - take;
@@ -173,7 +173,7 @@ flowchart TB
 
 For example, after two damage events that each subtract 100 health, the original boss has 39,800 health. In v1.05 beta and v1.06, its health returns to 40,000 after each event. In both implementations, a subsequent telefrag kills it. This is a source-derived example, not a measured execution trace.
 
-The fix does not explicitly require a telefrag. Any individual damage event sufficient to reduce the boss's health to zero can still kill it. Rather than modifying shared damage processing, the developers use the existing pain callback to prevent nonfatal damage from accumulating. The Zombie uses the same callback mechanism to implement its own distinct damage response, as examined in *The Zombie: Falling Down and Getting Up*.
+The fix does not explicitly require a telefrag. Any individual damage event sufficient to reduce the boss's health to zero can still kill it. Rather than modifying shared damage processing, the developers use the existing pain callback to prevent nonfatal damage from accumulating. The Zombie uses the same callback mechanism to implement its own distinct damage response, as examined in [*The Zombie: Falling Down and Getting Up*](../beyond_the_knight/the_zombie_falling_down_and_getting_up.md).
 
 ## Other Changes Affecting Monster Encounters
 
@@ -211,7 +211,7 @@ In `ClientObituary()` in `client.qc`, v1.01 checks for water, slime and lava bef
 
 The shared monster AI and the ordinary monster-specific implementations remain unchanged between the three QuakeC source releases examined. The notable exception is Shub-Niggurath, whose new pain callback in v1.05 beta prevents nonfatal damage from accumulating while retaining the intended telefrag death. Other updates affect the player's weapons, item pickups and death messages rather than the implementation of the monsters themselves.
 
-The v1.01 source thus remains a useful foundation for studying the original monsters, including those in v1.06. The stability of the implementation, and the ability to correct an exceptional behavior using an existing callback, provide useful context for our synthesis in *How Quake Monsters Work*.
+The v1.01 source thus remains a useful foundation for studying the original monsters, including those in v1.06. The stability of the implementation, and the ability to correct an exceptional behavior using an existing callback, provide useful context for our synthesis in [*How Quake Monsters Work*](how_quake_monsters_work.md).
 
 
 

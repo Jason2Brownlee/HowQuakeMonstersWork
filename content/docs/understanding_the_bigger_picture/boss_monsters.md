@@ -23,7 +23,7 @@ total_monsters = total_monsters + 1;
 self.use = boss_awake;
 ```
 
-The monster is counted immediately, but the spawn function neither assigns its model nor schedules a think function. Instead, it registers `boss_awake()` as its use callback. Unlike the Knight's deferred initialization, described in *Creating and Starting a Monster*, further initialization depends on activation by another entity rather than a scheduled think time.
+The monster is counted immediately, but the spawn function neither assigns its model nor schedules a think function. Instead, it registers `boss_awake()` as its use callback. Unlike the Knight's deferred initialization, described in [*Creating and Starting a Monster*](../anatomy_of_a_monster/creating_and_starting_a_monster.md), further initialization depends on activation by another entity rather than a scheduled think time.
 
 In E1M7, Chthon is awakened when the player collects the episode's rune. The [released map source](https://rome.ro/news/2016/2/14/quake-map-sources-released) contains an `item_sigil` entity whose `target` is `t4`, and a `monster_boss` entity whose `targetname` is `t4`.[^maps]
 
@@ -111,7 +111,7 @@ void() boss_face =
 };
 ```
 
-If the current enemy has nonpositive health, or a random test succeeds with probability 0.02, the function searches for the next entity with classname `player`, wrapping to the beginning of the entity list if necessary. The search itself does not test whether the selected player is alive or visible. The shared `ai_face()` then calculates the desired yaw and invokes `ChangeYaw()`, as described in *Swinging a Sword* and *Running and Chasing*.
+If the current enemy has nonpositive health, or a random test succeeds with probability 0.02, the function searches for the next entity with classname `player`, wrapping to the beginning of the entity list if necessary. The search itself does not test whether the selected player is alive or visible. The shared `ai_face()` then calculates the desired yaw and invokes `ChangeYaw()`, as described in [*Swinging a Sword*](../anatomy_of_a_monster/swinging_a_sword.md) and [*Running and Chasing*](../anatomy_of_a_monster/running_and_chasing.md).
 
 The `boss_missile()` function calculates a launch position using vectors derived from the direction toward the enemy. The relevant statements in `boss.qc` are:
 
@@ -142,7 +142,7 @@ else
 vec = normalize (d - org);
 ```
 
-The calculation estimates travel time from the current distance to the enemy and the projectile speed of 300 units per second. It extrapolates the enemy's horizontal position over that interval, then calculates a direction toward the predicted position. This is an approximation rather than an exact interception calculation. The Grunt uses a different velocity-dependent aiming calculation, examined in *The Grunt: Shooting at the Player*.
+The calculation estimates travel time from the current distance to the enemy and the projectile speed of 300 units per second. It extrapolates the enemy's horizontal position over that interval, then calculates a direction toward the predicted position. This is an approximation rather than an exact interception calculation. The Grunt uses a different velocity-dependent aiming calculation, examined in [*The Grunt: Shooting at the Player*](../beyond_the_knight/the_grunt_shooting_at_the_player.md).
 
 Rather than implementing a new projectile from scratch, `boss_missile()` calls `launch_spike()` in `weapons.qc` and reconfigures the resulting entity. The following statements are from `boss.qc`:
 
@@ -155,7 +155,7 @@ newmis.velocity = vec*300;
 newmis.touch = T_MissileTouch; // rocket explosion
 ```
 
-The projectile retains its owner, `MOVETYPE_FLYMISSILE`, `SOLID_BBOX` and the six-second scheduled removal established by `launch_spike()`. Its new touch callback, `T_MissileTouch()`, is the one used by rockets. It calculates impact damage from `100 + random()*20` (with applicable exceptions), applies radius damage with a base argument of 120, and produces an explosion. See *The Ogre: Throwing a Grenade* for the shared projectile damage mechanisms.
+The projectile retains its owner, `MOVETYPE_FLYMISSILE`, `SOLID_BBOX` and the six-second scheduled removal established by `launch_spike()`. Its new touch callback, `T_MissileTouch()`, is the one used by rockets. It calculates impact damage from `100 + random()*20` (with applicable exceptions), applies radius damage with a base argument of 120, and produces an explosion. See [*The Ogre: Throwing a Grenade*](../beyond_the_knight/the_ogre_throwing_a_grenade.md) for the shared projectile damage mechanisms.
 
 At the end of `boss_missile()`, the monster checks its enemy's health. If it is nonpositive, the function immediately calls `boss_idle1()`, replacing the attack state function's default continuation. The resulting 31-state idle behavior sequence uses animation frames named `$walk1` through `$walk31`, but requests no walking movement. Most states call `boss_face()` and the final state schedules the first. There is no internal transition from this sequence back to attacking, even if `boss_face()` finds a different player.
 
@@ -296,7 +296,7 @@ void() boss_death10 = [$death9, boss_death10]
 };
 ```
 
-Since the monster does not use the ordinary fatal-damage path, this function explicitly performs two of the operations examined in *Dying*: kill accounting and target activation. It increments `killed_monsters`, notifies clients of the kill and calls `SUB_UseTargets()` to fire the boss's map targets. Unlike the Knight, whose kill is counted by `Killed()` before its death callback executes, Chthon is counted at the end of the death sequence.
+Since the monster does not use the ordinary fatal-damage path, this function explicitly performs two of the operations examined in [*Dying*](../anatomy_of_a_monster/dying.md): kill accounting and target activation. It increments `killed_monsters`, notifies clients of the kill and calls `SUB_UseTargets()` to fire the boss's map targets. Unlike the Knight, whose kill is counted by `Killed()` before its death callback executes, Chthon is counted at the end of the death sequence.
 
 The function then removes the entity. Although its default continuation references itself, that continuation never executes once the entity has been removed. There is no persistent corpse.
 
@@ -348,7 +348,7 @@ void() old_idle2        =[      $old2,  old_idle3       ] {};
 void() old_idle46       =[      $old46, old_idle1       ] {};
 ```
 
-The monster selects animation frames and schedules continuations without performing any shared monster AI. Unlike the Knight's idle behavior in *Standing Idle*, this sequence does not search for enemies. There is no attack behavior or registered pain callback. Although the monster can be injured, nonfatal damage does not initiate a pain behavior sequence or ordinary hunting.
+The monster selects animation frames and schedules continuations without performing any shared monster AI. Unlike the Knight's idle behavior in [*Standing Idle*](../anatomy_of_a_monster/standing_idle.md), this sequence does not search for enemies. There is no attack behavior or registered pain callback. Although the monster can be injured, nonfatal damage does not initiate a pain behavior sequence or ordinary hunting.
 
 ### The Moving Teleport Destination
 
@@ -383,7 +383,7 @@ void() train_next =
 };
 ```
 
-`SUB_CalcMove()` in `subs.qc` establishes velocity and a scheduled function that completes the movement, then invokes `train_wait()`. After the applicable wait, `train_wait()` schedules `train_next()` again. This is a different form of movement along a map-defined route from the Knight's patrol behavior in *Walking and Patrolling*: the moving destination does not call `movetogoal()` or depend on touching patrol points.
+`SUB_CalcMove()` in `subs.qc` establishes velocity and a scheduled function that completes the movement, then invokes `train_wait()`. After the applicable wait, `train_wait()` schedules `train_next()` again. This is a different form of movement along a map-defined route from the Knight's patrol behavior in [*Walking and Patrolling*](../anatomy_of_a_monster/walking_and_patrolling.md): the moving destination does not call `movetogoal()` or depend on touching patrol points.
 
 The player's teleporter is a `trigger_teleport` entity. Its touch callback, `teleport_touch()` in `triggers.qc`, resolves the destination using these statements:
 
@@ -484,7 +484,7 @@ if (other.health)
 
 Both the attacker and inflictor arguments identify the temporary trigger, not the teleporting player. The requested damage of 50,000 exceeds the boss's initial health of 40,000. Under the ordinary initialization conditions, the shared damage-processing function therefore invokes `Killed()`.
 
-Shub-Niggurath has `MOVETYPE_STEP`, so `Killed()` in `combat.qc` follows its ordinary death path rather than the early branch for pushers and nonmoving entities. It clamps the remaining health to no less than -99, sets `enemy` to the attacker, disables further damage, replaces the touch callback with `SUB_Null`, invokes `monster_death_use()`, and calls the registered death callback. See *Dying* for the shared implementation. Here, the callback is `finale_1()`.
+Shub-Niggurath has `MOVETYPE_STEP`, so `Killed()` in `combat.qc` follows its ordinary death path rather than the early branch for pushers and nonmoving entities. It clamps the remaining health to no less than -99, sets `enemy` to the attacker, disables further damage, replaces the touch callback with `SUB_Null`, invokes `monster_death_use()`, and calls the registered death callback. See [*Dying*](../anatomy_of_a_monster/dying.md) for the shared implementation. Here, the callback is `finale_1()`.
 
 ```mermaid
 flowchart TD
@@ -579,7 +579,7 @@ flowchart TD
 
 #### Completing the Finale
 
-The last function, `finale_4()`, plays the final death sound and produces a large number of gibs. It saves the monster's origin and iterates over x and y offsets from -64 to 64 in increments of 32, at two z offsets (16 and 112). At each of the 50 positions, it temporarily changes `self.origin` and calls `ThrowGib()` with one of three randomly selected models. The shared function uses the current origin to establish each new gib's position; its implementation is examined in *Dying*.
+The last function, `finale_4()`, plays the final death sound and produces a large number of gibs. It saves the monster's origin and iterates over x and y offsets from -64 to 64 in increments of 32, at two z offsets (16 and 112). At each of the 50 positions, it temporarily changes `self.origin` and calls `ThrowGib()` with one of three randomly selected models. The shared function uses the current origin to establish each new gib's position.
 
 The function sends another `SVC_FINALE` message, this time containing the concluding game text. It creates a separate entity using the player model, positions it relative to the saved boss origin, removes Shub-Niggurath, changes the music track and restores the normal light style. The visible player model is not a player-controlled entity.
 

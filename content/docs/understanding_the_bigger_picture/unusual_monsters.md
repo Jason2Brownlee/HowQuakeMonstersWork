@@ -37,7 +37,7 @@ void() hknight_melee =
 };
 ```
 
-Each invocation increments `hknight_type`. The values 1, 2 and 3 select the slice, smash and walking attacks respectively, after which the counter returns to zero. All three behaviors use `ai_charge()` and `ai_melee()`, examined in *Swinging a Sword*.
+Each invocation increments `hknight_type`. The values 1, 2 and 3 select the slice, smash and walking attacks respectively, after which the counter returns to zero. All three behaviors use `ai_charge()` and `ai_melee()`, examined in [*Swinging a Sword*](../anatomy_of_a_monster/swinging_a_sword.md).
 
 | Behavior entry point | State functions | Melee damage attempts |
 | --- | ---: | ---: |
@@ -116,7 +116,7 @@ flowchart TD
 
 *Figure: Control flow within `CheckForCharge()`. Solid arrows represent the order of tests and operations, including the two immediate function calls; no scheduled continuations are shown.*
 
-The order of calls in `hknight_run1()` matters. As described in *Running and Chasing*, `ai_run()` can initiate an attack or another behavior before returning. The return does not terminate `hknight_run1()`: `CheckForCharge()` still executes and can replace the continuation established by the preceding call.
+The order of calls in `hknight_run1()` matters. As described in [*Running and Chasing*](../anatomy_of_a_monster/running_and_chasing.md), `ai_run()` can initiate an attack or another behavior before returning. The return does not terminate `hknight_run1()`: `CheckForCharge()` still executes and can replace the continuation established by the preceding call.
 
 On ordinary difficulty, a newly selected missile attack establishes an attack cooldown that can prevent the charge. On Nightmare, that protection is not necessarily present. An early return from `ai_run()` can also leave `enemy_vis` unchanged; it is a shared global, not a visibility field belonging to the Death Knight.
 
@@ -196,7 +196,7 @@ The launch position is the center of the Death Knight's bounding box plus 20 uni
 
 `launch_spike()` in `weapons.qc` creates an entity with `MOVETYPE_FLYMISSILE`, a point-sized nominal bounding box, `spike_touch()` as the touch callback, and removal scheduled six seconds later. The Death Knight replaces its classname, model and velocity, using `vec*300` instead of the ordinary spike velocity. Because the vertical perturbation follows normalization, the velocity magnitude need not be exactly 300 units per second.
 
-The retained touch callback supplies a damage argument of 9 to `T_Damage()` on contact with a damageable entity, crediting the projectile's owner as the attacker. The `knightspike` classname selects the `TE_KNIGHTSPIKE` effect for a non-damageable impact. No steering function is scheduled. The projectile lifecycle is the same general arrangement examined in *The Ogre: Throwing a Grenade*, but without the grenade's gravity or timed explosion.
+The retained touch callback supplies a damage argument of 9 to `T_Damage()` on contact with a damageable entity, crediting the projectile's owner as the attacker. The `knightspike` classname selects the `TE_KNIGHTSPIKE` effect for a non-damageable impact. No steering function is scheduled. The projectile lifecycle is the same general arrangement examined in [*The Ogre: Throwing a Grenade*](../beyond_the_knight/the_ogre_throwing_a_grenade.md), but without the grenade's gravity or timed explosion.
 
 ## The Rotfish
 
@@ -211,7 +211,7 @@ self.flags = self.flags | FL_SWIM;
 self.flags = self.flags | FL_MONSTER;
 ```
 
-There is no separate swimming movement type. The entity flag changes how the engine handles movement requests. The table compares the differences in startup with the walking and flying monsters described in *Creating and Starting a Monster* and *The Scrag: Flying and Strafing*.
+There is no separate swimming movement type. The entity flag changes how the engine handles movement requests. The table compares the differences in startup with the walking and flying monsters described in [*Creating and Starting a Monster*](../anatomy_of_a_monster/creating_and_starting_a_monster.md) and [*The Scrag: Flying and Strafing*](../beyond_the_knight/the_scrag_flying_and_strafing.md).
 
 | Startup operation or property | Walking | Flying | Swimming |
 | --- | --- | --- | --- |
@@ -248,7 +248,7 @@ There is no `ai_swim()` function. The Rotfish uses the familiar shared monster A
 
 ### Moving Underwater
 
-Swimming monsters use the same branch of `SV_movestep()` as flying monsters, examined in *The Scrag: Flying and Strafing*.
+Swimming monsters use the same branch of `SV_movestep()` as flying monsters, examined in [*The Scrag: Flying and Strafing*](../beyond_the_knight/the_scrag_flying_and_strafing.md).
 
 The Rotfish can therefore adjust its vertical position relative to its enemy during an ordinary movement step, without requiring a separate calculation in its monster-specific code.
 
@@ -265,7 +265,7 @@ The check rejects a destination in `CONTENTS_EMPTY`. It does not require `CONTEN
 
 *Figure: The swimming-specific destination test. An origin underwater can pass this test even when part of the bounding box extends above the surface. An origin in empty space fails it. Other collision conditions are omitted.*
 
-The water restrictions in `visible()` and `CheckAttack()` are separate tests on line traces, as examined in *Finding an Enemy* and *Deciding to Attack*. Restricting movement does not itself determine whether an enemy can be seen or attacked.
+The water restrictions in `visible()` and `CheckAttack()` are separate tests on line traces, as examined in [*Finding an Enemy*](../anatomy_of_a_monster/finding_an_enemy.md) and [*Deciding to Attack*](../anatomy_of_a_monster/deciding_to_attack.md). Restricting movement does not itself determine whether an enemy can be seen or attacked.
 
 The Rotfish uses the generic attack selector. Its `fish_melee()` function checks the same 60-unit origin-to-origin melee reach as `ai_melee()`, but plays a bite sound and calculates damage as `(random() + random()) * 3`. Three states in the attack sequence attempt this damage. The rest of the sequence uses `ai_charge()`, so the same movement rules apply when closing in to bite.
 
@@ -347,7 +347,7 @@ The engine now moves the monster using its bouncing physics rather than ordinary
 
 The Spawn uses `MOVETYPE_BOUNCE`, the same movement type used by the Ogre's grenade.
 
-Its movement is therefore governed by the bouncing physics implemented in `SV_Physics_Toss()`, examined in *The Ogre: Throwing a Grenade*. Gravity and collision responses are handled by the engine rather than by the Spawn's state functions.
+Its movement is therefore governed by the bouncing physics implemented in `SV_Physics_Toss()`, examined in [*The Ogre: Throwing a Grenade*](../beyond_the_knight/the_ogre_throwing_a_grenade.md). Gravity and collision responses are handled by the engine rather than by the Spawn's state functions.
 
 Unlike a grenade, the Spawn can repeatedly initiate new movement through its behavior functions. Even after it comes to rest, scheduled thinking allows another launch to restart its movement.
 
@@ -422,7 +422,7 @@ flowchart TD
 
 *Figure: Grouped default continuations of the jumping and flying behavior sequences and selected alternatives. Dashed arrows indicate scheduled continuations; the solid arrow is an immediate call. Engine invocation of the touch callback and other interruptions are omitted.*
 
-The flying behavior can renew the launch without a landing event. Alternatively, the touch callback can schedule a return through the facing states or restore ordinary running. This combination of scheduled thinking, collision events and engine physics distinguishes the Spawn from the Fiend's leap in *The Fiend: Leaping at the Player*.
+The flying behavior can renew the launch without a landing event. Alternatively, the touch callback can schedule a return through the facing states or restore ordinary running. This combination of scheduled thinking, collision events and engine physics distinguishes the Spawn from the Fiend's leap in [*The Fiend: Leaping at the Player*](../beyond_the_knight/the_fiend_leaping_at_the_player.md).
 
 ### Exploding on Death
 
@@ -451,7 +451,7 @@ void()    tbaby_die2    =[    $exp,        tbaby_run1    ]
 
 The first state selects the explosion animation frame and schedules the second state. It does not clear velocity or change the movement type. A moving Spawn may therefore continue moving during the nominal 0.1-second interval before the second state executes.
 
-`tbaby_die2()` invokes `T_RadiusDamage()` with a damage argument of 120. The Spawn is both attacker and inflictor. Damage decreases with distance and is subject to the shared radius-damage checks described in *The Ogre: Throwing a Grenade*.
+`tbaby_die2()` invokes `T_RadiusDamage()` with a damage argument of 120. The Spawn is both attacker and inflictor. Damage decreases with distance and is subject to the shared radius-damage checks described in [*The Ogre: Throwing a Grenade*](../beyond_the_knight/the_ogre_throwing_a_grenade.md).
 
 After applying radius damage, the function plays a sound and shifts the origin eight units backward along the normalized velocity vector. The shift affects the position of the subsequent visual explosion, not the center of the preceding damage calculation.
 
@@ -472,7 +472,7 @@ flowchart TD
 
 *Figure: Selected calls and scheduled continuations during the Spawn's death. Within `tbaby_die2()`, radius damage precedes the visual effects and `BecomeExplosion()`. Other calls and interruptions are omitted.*
 
-A dying Spawn can damage another Spawn through radius damage, despite the same-class exclusion in its jumping touch callback. If the damage is fatal, the second Spawn schedules its own explosion. We examine such interactions more broadly in *Difficulty, Infighting and Emergent Behavior*.
+A dying Spawn can damage another Spawn through radius damage, despite the same-class exclusion in its jumping touch callback. If the damage is fatal, the second Spawn schedules its own explosion. We examine such interactions more broadly in [*Difficulty, Infighting and Emergent Behavior*](difficulty_infighting_and_emergent_behaviour.md).
 
 ## The Enforcer
 
@@ -480,7 +480,7 @@ A dying Spawn can damage another Spawn through radius damage, despite the same-c
 
 The Enforcer (`monster_enforcer`) uses the generic attack selector instead of the Grunt's `SoldierCheckAttack()`. It registers only a missile attack behavior callback, `enf_atk1()`. In the absence of a melee callback, the generic selector uses the missile branch even at melee range and assigns higher near- and mid-range missile selection probabilities than for a monster with both callbacks.
 
-The firing behavior contains 14 state functions but only ten distinct attack animation frames. In `enforcer.qc`, `enf_atk6()` and `enf_atk10()` both select `$attack6` and invoke `enforcer_fire()`. States 9–12 reuse the animation frames selected by states 5–8. The last state invokes `SUB_CheckRefire()` with `enf_atk1()` as the possible replacement continuation, as described in *The Grunt: Shooting at the Player*.
+The firing behavior contains 14 state functions but only ten distinct attack animation frames. In `enforcer.qc`, `enf_atk6()` and `enf_atk10()` both select `$attack6` and invoke `enforcer_fire()`. States 9–12 reuse the animation frames selected by states 5–8. The last state invokes `SUB_CheckRefire()` with `enf_atk1()` as the possible replacement continuation, as described in [*The Grunt: Shooting at the Player*](../beyond_the_knight/the_grunt_shooting_at_the_player.md).
 
 ### Creating the Laser
 
@@ -537,7 +537,7 @@ The Enforcer illustrates how similar-looking ranged attacks can differ in their 
 
 ## The Rottweiler
 
-The Rottweiler (`monster_dog`) uses the same general leap mechanism as the Fiend. `DogCheckAttack()` in `dog.qc` first checks melee range and then calls `CheckDogJump()`, establishing `AS_MELEE` or `AS_MISSILE` respectively. The attack dispatch and vertical overlap tests are the same as those examined in *The Fiend: Leaping at the Player*.
+The Rottweiler (`monster_dog`) uses the same general leap mechanism as the Fiend. `DogCheckAttack()` in `dog.qc` first checks melee range and then calls `CheckDogJump()`, establishing `AS_MELEE` or `AS_MISSILE` respectively. The attack dispatch and vertical overlap tests are the same as those examined in [*The Fiend: Leaping at the Player*](../beyond_the_knight/the_fiend_leaping_at_the_player.md).
 
 The horizontal distance conditions, launch parameters and recovery continuations differ:
 
@@ -569,7 +569,7 @@ The biting attack differs from the Knight's shared melee implementation as well.
 
 These monsters reuse the same basic implementation while changing particular decisions, behavior sequences or movement properties. The Death Knight supplements shared attack selection and uses a global counter to select melee attacks. The Rotfish delegates swimming movement to the engine, while the Spawn combines scheduled thinking with bouncing physics and contact events. The Enforcer and Rottweiler illustrate smaller variations in projectile collision handling and leap recovery.
 
-The distinctions arise from how ordinary functions, state functions, behavior callbacks, entity fields and engine services are combined, rather than from separate AI architectures. In *Boss Monsters*, we examine encounters whose implementations depend more heavily on activation, level logic and special death conditions.
+The distinctions arise from how ordinary functions, state functions, behavior callbacks, entity fields and engine services are combined, rather than from separate AI architectures. In [*Boss Monsters*](boss_monsters.md), we examine encounters whose implementations depend more heavily on activation, level logic and special death conditions.
 
 
 [^fish-death]: Maddes, *QuakeC Fixes*, section "Fish death fix" — <https://www.quake-info-pool.net/q1/qcfix.htm>.
