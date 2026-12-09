@@ -240,7 +240,7 @@ These mechanisms cooperate without a centralized behavioral controller. Runtime 
 
 Many of the mechanisms we have examined are reusable across different types of monsters. Target acquisition, hunting, ordinary movement and damage processing need not be implemented separately for each monster.
 
-The next part of the book examines how other monsters reuse and extend these mechanisms. Rather than repeat the entire
+[*Beyond the Knight*](../beyond_the_knight/_index.md) examines how other monsters reuse and extend these mechanisms. Rather than repeat the entire lifecycle, we will concentrate on the additional problems each monster solves and the code responsible for its distinctive behavior.
 
 ## Summary
 

@@ -70,7 +70,7 @@ See [*Deciding to Attack*](../anatomy_of_a_monster/deciding_to_attack.md), [*Swi
 | `LightningDamage(p1, p2, from, damage)` | `weapons.qc` | Performs lightning damage traces. | `CastLightning()` |
 | `launch_spike(org, dir)`, `spike_touch()` | `weapons.qc` | Create and handle contact with a spike projectile. | Scrag and Death Knight projectile logic. |
 
-The monster-specific selectors dispatched by `CheckAnyAttack()` are `SoldierCheckAttack()`, `OgreCheckAttack()`, and `ShamCheckAttack()` in `fight.qc`, `DemonCheckAttack()` in `demon.qc`, `DogCheckAttack()` in `dog.qc`, and `WizardCheckAttack()` in `wizard.qc`. The generic `CheckAttack()` calls `knight_attack()` in `fight.qc` for the Knight. See the respective monster chapters.
+The monster-specific selectors dispatched by `CheckAnyAttack()` are `SoldierCheckAttack()`, `OgreCheckAttack()`, and `ShamCheckAttack()` in `fight.qc`, `DemonCheckAttack()` in `demon.qc`, `DogCheckAttack()` in `dog.qc`, and `WizardCheckAttack()` in `wizard.qc`. The generic `CheckAttack()` calls `knight_attack()` in `fight.qc` for the Knight. See [*Appendix A. Monster Reference*](appendix_a_monster_reference.md) for references to the individual monster chapters.
 
 ### Damage, Pain, and Death
 

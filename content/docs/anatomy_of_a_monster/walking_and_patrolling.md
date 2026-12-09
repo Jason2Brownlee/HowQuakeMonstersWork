@@ -124,7 +124,7 @@ float   movedist;
 
 This is a shared global variable, not an entity field. We will encounter other uses of `movedist` in subsequent investigations of shared monster AI.
 
-For an entity with classname `monster_dragon`, the function calls `movetogoal(dist)` and returns without attempting to acquire an enemy; we will examine the consequences of this special case in a later monster investigation.
+For an entity with classname `monster_dragon`, the function calls `movetogoal(dist)` and returns without attempting to acquire an enemy.
 
 For other monsters, including the Knight, `ai_walk()` first invokes `FindTarget()`. If the function succeeds, `ai_walk()` returns without requesting movement. Otherwise, it calls `movetogoal(dist)` to request movement toward the monster's current movement goal.
 

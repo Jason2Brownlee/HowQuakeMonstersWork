@@ -74,7 +74,7 @@ The assignment `self.show_hostile = time + 1` establishes a hostility deadline o
 
 When another monster considers the newly alerted Knight as a candidate entity, an unexpired hostility deadline allows it to pass the near-range direction test in `FindTarget()` even if the Knight is not in front of it. The other applicable detection tests must still succeed.
 
-The deadline is independent of the enemy relationship: its expiration does not cause the Knight to abandon its enemy. As we will see in *Running and Chasing*, `ai_run()` also refreshes this deadline while hunting.
+The deadline is independent of the enemy relationship: its expiration does not cause the Knight to abandon its enemy. `ai_run()` also refreshes this deadline while hunting.
 
 ## Alerting Other Monsters
 
