@@ -81,6 +81,15 @@ void() boss_missile23    =[    $attack23, boss_missile1 ] {boss_face();};
 
 Most of the state functions invoke `boss_face()`. The ninth and twentieth instead launch a projectile. The last schedules the first state function again. There is no separate attack cooldown, range check or call to `CheckAnyAttack()` between repetitions.
 
+![The twenty-three animation frames of Chthon's attack animation sequence.](/figures/boss/attack_sheet.png)
+
+*Figure: The twenty-three animation frames of Chthon's attack animation sequence, `$attack1` through `$attack23`. The corresponding ninth and twentieth state functions launch projectiles from opposite lateral offsets.*
+
+![Animated preview of Chthon's repeating attack animation sequence.](/figures/boss/attack.gif)
+
+*Figure: Animated preview of Chthon's repeating attack animation sequence. The behavior sequence launches two projectiles per uninterrupted cycle without returning to a separate attack-selection function.*
+
+
 ![A timeline of 23 attack state functions with projectile launches at positions 9 and 20, followed by a continuation to the first function.](/figures/chthon-attack-timeline.svg)
 
 *Figure: Chthon's repeating attack behavior sequence. Relative times follow the default 0.1-second scheduling interval, not measured game time. An immediate call to an idle or shock state function can replace a scheduled continuation.*
@@ -541,6 +550,15 @@ if (self.cnt != 3)
 ```
 
 Assuming `cnt` is initially zero, the first 15 state functions execute three times. On the third visit to `old_thrash15()`, its default continuation is retained, allowing the sequence to continue through state functions 16–20. The final state function immediately calls `finale_4()` with Shub-Niggurath as `self`.
+
+![The twenty animation frames of Shub-Niggurath's thrashing animation sequence.](/figures/oldone/shake_sheet.png)
+
+*Figure: The twenty animation frames of Shub-Niggurath's thrashing animation sequence. The corresponding behavior sequence executes its first fifteen state functions three times before continuing through the remaining five.*
+
+![Animated preview of Shub-Niggurath's thrashing animation sequence.](/figures/oldone/shake.gif)
+
+*Figure: Animated preview of Shub-Niggurath's thrashing animation sequence. This preview shows the complete model animation sequence without the repetitions, lighting changes and gibbing effects implemented by the finale.*
+
 
 ```mermaid
 flowchart TD
