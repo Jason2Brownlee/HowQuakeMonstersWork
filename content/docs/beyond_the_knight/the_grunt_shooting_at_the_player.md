@@ -193,15 +193,15 @@ If the enemy is stationary, the velocity term is zero. The direction is simply t
 
 The term `en.velocity*0.2` represents the displacement that the enemy would undergo in 0.2 seconds if its current velocity remained constant. The function subtracts this displacement from the enemy's current origin. In mathematical notation, the position used to calculate the firing direction is
 
-$$
+```katex
 P_{\mathrm{aim}} = P_{\mathrm{enemy}} - 0.2V_{\mathrm{enemy}}.
-$$
+```
 
 The base direction is then calculated as
 
-$$
+```katex
 D = \operatorname{normalize}(P_{\mathrm{aim}} - P_{\mathrm{grunt}}).
-$$
+```
 
 The subtraction is important. Rather than extrapolating the enemy's position forward, as a conventional leading calculation might do, the function extrapolates backward. The source comment explicitly identifies the purpose: firing somewhat behind the player to make a dodging player harder to hit.
 
@@ -280,9 +280,9 @@ float() crandom =
 
 It transforms the result of `random()` into a value between -1 and 1 (inclusive in the engine's `PF_random()` implementation). For the Grunt, the direction calculation is equivalent to
 
-$$
+```katex
 D_i = D + 0.1r_iR + 0.1u_iU,
-$$
+```
 
 where `D` is the normalized base direction, `R` and `U` are `v_right` and `v_up`, and `r_i` and `u_i` are the values obtained from separate calls to `crandom()` for pellet `i`.
 

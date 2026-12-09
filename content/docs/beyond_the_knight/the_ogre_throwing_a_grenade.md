@@ -314,9 +314,9 @@ The average of `mins` and `maxs` is the offset from the entity's origin to the b
 
 The function then subtracts half the distance to this position from the supplied damage value. The resulting `points` value for the Ogre's grenade is:
 
-$$
+```katex
 \text{points} = 40 - \frac{d}{2}
-$$
+```
 
 where $d$ is the distance from the grenade's origin to the center of the recipient's bounding box. Damage decreases by one point for each additional two game-world units of distance.
 
