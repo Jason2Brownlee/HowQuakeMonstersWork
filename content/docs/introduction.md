@@ -67,7 +67,7 @@ The visible behavior provides the question. The source code provides the explana
 
 Throughout this book, we refer to the official GPL releases of QuakeC version 1.01 and the Quake engine source code. We use the `WinQuake` implementation of the engine. Unless otherwise stated, all implementation details refer to these releases.
 
-We introduce both sources and explain how to obtain them in *The Source Code of Quake*. They are also listed in *Appendix C. Sources, License and Further Reading*.
+We introduce both sources and explain how to obtain them in [*The Source Code of Quake*](the_foundations/the_source_code_of_quake.md). They are also listed in [*Appendix C. Sources, License and Further Reading*](appendices/appendix_c_sources_licence_and_further_reading.md).
 
 The early chapters introduce the programming language, the representation of entities, and the mechanisms through which game code is executed. These foundations provide the vocabulary and concepts needed to understand the monster implementation.
 
@@ -89,7 +89,7 @@ Particular attention will be paid to when functions execute. An immediate functi
 
 We will also distinguish between monster-specific code, shared monster AI, other shared game logic, and the built-in functions provided by the engine.
 
-The terminology used to describe these mechanisms is collected in the glossary. Some terms originate in the source code itself, while others are descriptive terms adopted in this book to help explain its organization.
+The terminology used to describe these mechanisms is collected in the [*Glossary*](glossary.md). Some terms originate in the source code itself, while others are descriptive terms adopted in this book to help explain its organization.
 
 ### Reading the Diagrams
 
@@ -127,5 +127,5 @@ By the end of the book, a familiar encounter with a Quake monster should look a 
 
 You will still see an opponent trying to kill you. But you will also recognize the software system responsible for its behavior.
 
-Let us begin by looking at the source code of Quake.
+Let us begin by looking at [*The Source Code of Quake*](the_foundations/the_source_code_of_quake.md).
 

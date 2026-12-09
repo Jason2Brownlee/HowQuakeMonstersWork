@@ -36,9 +36,9 @@ The engine is implemented primarily in C and compiled into a native executable. 
 
 The game code implements much of the logic specific to Quake, including monsters, weapons, items, damage processing and interactions with doors and triggers. It is written in QuakeC and compiled into a separate file named `progs.dat`.
 
-Editable `.map` files are compiled into `.bsp` files containing information about the geometry and entities of a level. Maps specify which monsters are present and where they are placed, but the game code determines how they behave. We examine this relationship in *Entities and the Game World*.
+Editable `.map` files are compiled into `.bsp` files containing information about the geometry and entities of a level. Maps specify which monsters are present and where they are placed, but the game code determines how they behave. We examine this relationship in [*Entities and the Game World*](entities_and_the_game_world.md).
 
-Assets provide the appearance and sounds of the game. They include models (`.mdl`), sounds (`.wav`), textures and sprites (`.spr`). A monster's model contains its animation frames. We examine how monsters make resources available to the engine in *Creating and Starting a Monster*.
+Assets provide the appearance and sounds of the game. They include models (`.mdl`), sounds (`.wav`), textures and sprites (`.spr`). A monster's model contains its animation frames. We examine how monsters make resources available to the engine in [*Creating and Starting a Monster*](../anatomy_of_a_monster/creating_and_starting_a_monster.md).
 
 ![Compiled game code, maps and assets feed into the Quake engine, which produces the running game.](/figures/quake-components.svg)
 
@@ -50,11 +50,11 @@ A QuakeC source archive contains the game logic, not a complete copy of Quake. T
 
 Throughout this book, we study the official GPL release of QuakeC version 1.01. It was distributed in the `q1tools_gpl.tgz` archive in May 2000 and subsequently published on GitHub in the [Quake Tools repository](https://github.com/id-Software/Quake-Tools)[^tools] in 2012.
 
-The game code is located in the [`qcc/send/v101qc`](https://github.com/id-Software/Quake-Tools/tree/master/qcc/v101qc) directory[^qc]. This release provides a stable reference for examining an early implementation of the original game rather than a community-modified version. Changes between versions are examined separately in *The Evolution of Quake's Monsters*.
+The game code is located in the [`qcc/send/v101qc`](https://github.com/id-Software/Quake-Tools/tree/master/qcc/v101qc) directory[^qc]. This release provides a stable reference for examining an early implementation of the original game rather than a community-modified version. Changes between versions are examined separately in [*The Evolution of Quake's Monsters*](../understanding_the_bigger_picture/the_evolution_of_quake_s_monsters.md).
 
 The original GPL tools archive also contains the QuakeC compiler, QCC. Its accompanying [documentation](https://github.com/id-Software/Quake-Tools/blob/master/qcc/readme.txt) describes the compiler and associated tools.[^qcc] We consult the compiler implementation where necessary to understand the relationship between the QuakeC source, the compiled game program, and the engine.
 
-The source code is copyright id Software and licensed under the GNU GPL version 2 or later[^gpl]. See the book's copyright and license information for details.
+The source code is copyright id Software and licensed under the GNU GPL version 2 or later[^gpl]. See [*Copyright*](../copyright.md) for details.
 
 The game code sometimes relies on operations whose implementation resides in the engine. For these operations, we consult the `WinQuake` directory of the official GPL engine release in `q1source.zip`. The source is also available in the [Quake engine repository](https://github.com/id-Software/Quake)[^engine].
 
@@ -116,13 +116,13 @@ These files are compiled into a single program rather than a collection of indep
 
 ### Definitions: `defs.qc`
 
-The `defs.qc` file contains declarations used throughout the game code, including global variables, entity fields, named constants and built-in functions. Some of these definitions establish the interface between the game code and the engine. We examine these declarations in *A Little QuakeC*.
+The `defs.qc` file contains declarations used throughout the game code, including global variables, entity fields, named constants and built-in functions. Some of these definitions establish the interface between the game code and the engine.
 
 ### Shared Monster Initialization: `monsters.qc`
 
 The `monsters.qc` file implements common operations for starting, activating and handling the deaths of monsters. Walking, flying and swimming monsters use functions such as `walkmonster_start()`, `flymonster_start()` and `swimmonster_start()` to arrange their initialization.
 
-The file also contains `monster_use()` and `monster_death_use()`, examined in *Creating and Starting a Monster* and *Dying*.
+The file also contains `monster_use()` and `monster_death_use()`, examined in [*Creating and Starting a Monster*](../anatomy_of_a_monster/creating_and_starting_a_monster.md) and [*Dying*](../anatomy_of_a_monster/dying.md).
 
 ### Shared Monster AI: `ai.qc`
 
@@ -132,11 +132,11 @@ The `ai.qc` file is a principal source of reusable monster behavior. It contains
 
 The `fight.qc` file contains both generic and monster-specific attack-selection logic, including `CheckAttack()`, `SoldierCheckAttack()` and `OgreCheckAttack()`. It also contains common attack operations, such as `ai_face()`, `ai_charge()` and `ai_melee()`.
 
-We examine these functions in *Deciding to Attack* and *Swinging a Sword*.
+We examine these functions in [*Deciding to Attack*](../anatomy_of_a_monster/deciding_to_attack.md) and [*Swinging a Sword*](../anatomy_of_a_monster/swinging_a_sword.md).
 
 ### Damage and Combat: `combat.qc`
 
-The `combat.qc` file implements shared damage-processing logic, including `CanDamage()`, `T_Damage()`, `T_RadiusDamage()` and `Killed()`. These functions connect damage with its consequences, including monster-specific pain and death responses. We examine this code in *Taking Damage and Feeling Pain* and *Dying*.
+The `combat.qc` file implements shared damage-processing logic, including `CanDamage()`, `T_Damage()`, `T_RadiusDamage()` and `Killed()`. These functions connect damage with its consequences, including monster-specific pain and death responses. We examine this code in [*Taking Damage and Feeling Pain*](../anatomy_of_a_monster/taking_damage_and_feeling_pain.md) and [*Dying*](../anatomy_of_a_monster/dying.md).
 
 ### Common Utilities: `subs.qc`
 
@@ -183,7 +183,7 @@ When the engine initializes a server for a map, it loads `progs.dat` into memory
 
 The engine executes individual QuakeC functions through `PR_ExecuteProgram()` in `pr_exec.c`. Rather than executing the game code as a standalone program, the engine invokes functions as needed. For example, it invokes functions to initialize entities loaded from a map, process scheduled game logic, and respond to events.
 
-The game code can, in turn, request services provided by the engine through built-in functions such as `walkmove()`, `traceline()` and `sound()`. We examine their declarations and how to locate their implementations in *A Little QuakeC*. The engine and game code also share access to information representing the game world, including global variables and entity fields.
+The game code can, in turn, request services provided by the engine through built-in functions such as `walkmove()`, `traceline()` and `sound()`. The engine and game code also share access to information representing the game world, including global variables and entity fields.
 
 This separation makes it possible to modify a monster's behavior by changing its QuakeC implementation and compiling a compatible replacement `progs.dat`, without recompiling the engine or modifying the monster's model.
 
@@ -195,7 +195,7 @@ Most of our investigation concerns the QuakeC source files. When the implementat
 
 ## Summary
 
-To understand a monster's behavior, we follow the implementation through its monster-specific code, shared QuakeC functions and, when necessary, the engine. With this organization established, we can examine the small subset of the programming language needed to read monster implementations in *A Little QuakeC*.
+To understand a monster's behavior, we follow the implementation through its monster-specific code, shared QuakeC functions and, when necessary, the engine. With this organization established, we can examine the small subset of the programming language needed to read monster implementations in [*A Little QuakeC*](a_little_quakec.md).
 
 [^archive]: Quake Official Archive — <https://github.com/Jason2Brownlee/QuakeOfficialArchive>. See also QuakeC Code Releases — <https://github.com/maddes-b/QuakeC-releases>.
 [^tools]: id Software, Quake Tools — <https://github.com/id-Software/Quake-Tools>.

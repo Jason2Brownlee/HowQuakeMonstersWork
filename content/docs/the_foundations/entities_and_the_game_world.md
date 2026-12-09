@@ -89,7 +89,7 @@ flowchart TD
 
 *Figure: Loading one ordinary monster from a map. Arrows indicate successive processing steps, not scheduled continuations. Rejected entities, missing functions, and additional initialization are omitted.*
 
-The map supplies the monster's initial location and optional configuration. The spawn function configures the existing entity with its model, bounding box, initial health, and other properties. We examine the complete initialization process in *Creating and Starting a Monster*.
+The map supplies the monster's initial location and optional configuration. The spawn function configures the existing entity with its model, bounding box, initial health, and other properties. We examine the complete initialization process in [*Creating and Starting a Monster*](../anatomy_of_a_monster/creating_and_starting_a_monster.md).
 
 Entities can also be created during gameplay rather than loaded from a map. For example, `W_FireRocket()` in `weapons.qc` begins configuring a new projectile using these statements:
 
@@ -108,9 +108,9 @@ Several entity fields describe an entity's appearance and its spatial and physic
 
 ### Model and Animation Frame
 
-The `model` field identifies the entity's model, and `modelindex` identifies that model in the engine's list of precached models. The `setmodel()` built-in function assigns both fields. We examine this function in *Creating and Starting a Monster*.
+The `model` field identifies the entity's model, and `modelindex` identifies that model in the engine's list of precached models. The `setmodel()` built-in function assigns both fields.
 
-The `frame` field selects an animation frame of the model. An animation frame is a pose, not an executable state function. We examine how animation frames are selected through state functions in *Thinking, Time and Animation*.
+The `frame` field selects an animation frame of the model. An animation frame is a pose, not an executable state function.
 
 ### Position, Orientation, and Velocity
 
@@ -118,7 +118,7 @@ The `origin` field is a vector specifying the entity's position in the game worl
 
 The `angles` field describes the entity's orientation in degrees. Its components represent pitch (`angles_x`), yaw (`angles_y`), and roll (`angles_z`). The yaw is particularly important for the horizontal orientation of monsters.
 
-A monster also has a `view_ofs` field, which specifies its view offset. Adding this vector to its origin gives its viewing position. For example, `walkmonster_start_go()` in `monsters.qc` assigns the view offset `'0 0 25'`. The resulting viewing position is used by shared monster AI in operations such as visibility and range tests, explored in *Finding an Enemy*.
+A monster also has a `view_ofs` field, which specifies its view offset. Adding this vector to its origin gives its viewing position. For example, `walkmonster_start_go()` in `monsters.qc` assigns the view offset `'0 0 25'`. The resulting viewing position is used by shared monster AI in operations such as visibility and range tests, explored in [*Finding an Enemy*](../anatomy_of_a_monster/finding_an_enemy.md).
 
 ![Side and overhead views showing the monster origin, viewing position 25 units above it, horizontal facing direction, and yaw measured from the positive x-axis.](/figures/entity-position.svg)
 
@@ -126,7 +126,7 @@ A monster also has a `view_ofs` field, which specifies its view offset. Adding t
 
 The `velocity` field represents linear velocity in game-world units per second. Its direction need not match the entity's orientation.
 
-Ordinary walking and running monsters, however, commonly move through discrete requests to built-in functions such as `walkmove()` and `movetogoal()`. A monster can change its origin without assigning a corresponding forward velocity. The engine mechanisms responsible for such movement are examined in *Running and Chasing*.
+Ordinary walking and running monsters, however, commonly move through discrete requests to built-in functions such as `walkmove()` and `movetogoal()`. A monster can change its origin without assigning a corresponding forward velocity. The engine mechanisms responsible for such movement are examined in [*Running and Chasing*](../anatomy_of_a_monster/running_and_chasing.md).
 
 ### Bounding Box
 
@@ -146,7 +146,7 @@ The box measures 32 units along each horizontal axis and 64 units vertically. Th
 
 The bounding box participates in movement and collision-related operations. It need not match the precise shape of a model, nor does it automatically change to follow each animation frame.
 
-The engine also maintains `absmin` and `absmax`, absolute bounds used for spatial queries. These are derived from the origin and relative extents, but need not correspond exactly to the nominal bounding box. We examine their use in *Walking and Patrolling*.
+The engine also maintains `absmin` and `absmax`, absolute bounds used for spatial queries. These are derived from the origin and relative extents, but need not correspond exactly to the nominal bounding box.
 
 ### Solidity
 
@@ -185,7 +185,7 @@ Movement type is not a high-level behavior. A walking monster can stand, walk, r
 
 The `health` field represents the entity's current health. The separate `takedamage` field controls eligibility for ordinary damage processing. An entity can retain a health value while no longer being eligible to receive ordinary damage.
 
-The three values declared in `defs.qc` are `DAMAGE_NO` (not eligible for ordinary damage processing), `DAMAGE_YES` (eligible), and `DAMAGE_AIM` (eligible and considered by the engine's aiming assistance). We examine damage processing in *Taking Damage and Feeling Pain* and *Dying*.
+The three values declared in `defs.qc` are `DAMAGE_NO` (not eligible for ordinary damage processing), `DAMAGE_YES` (eligible), and `DAMAGE_AIM` (eligible and considered by the engine's aiming assistance). We examine damage processing in [*Taking Damage and Feeling Pain*](../anatomy_of_a_monster/taking_damage_and_feeling_pain.md) and [*Dying*](../anatomy_of_a_monster/dying.md).
 
 ### Entity Flags
 
@@ -258,7 +258,7 @@ flowchart TD
 
 *Figure: Two illustrative snapshots of the same monster's entity references. Labeled arrows represent stored references, not movement directions or function calls. The patrol point can remain the movement target while the enemy becomes the movement goal.*
 
-We examine patrol route progression in *Walking and Patrolling* and the assignment of an enemy as a movement goal in *Waking Up and Hunting*.
+We examine patrol route progression in [*Walking and Patrolling*](../anatomy_of_a_monster/walking_and_patrolling.md) and the assignment of an enemy as a movement goal in [*Waking Up and Hunting*](../anatomy_of_a_monster/waking_up_and_hunting.md).
 
 ## Functions Associated With an Entity
 
@@ -343,10 +343,10 @@ flowchart TD
 
 *Figure: Conceptual organization of selected monster entity fields, illustrated with a monster pursuing a player while retaining a patrol point as its movement target. All fields belong to one entity; the groupings are explanatory, not separate structures or classes. Arrows indicate references to other entities or functions.*
 
-Much of the monster's runtime state is distributed across these fields; it is not represented solely by an animation frame, a scheduled function, or a single behavioral state variable. We examine how its functions execute and coordinate animation and game logic in *Thinking, Time and Animation*.
+Much of the monster's runtime state is distributed across these fields; it is not represented solely by an animation frame, a scheduled function, or a single behavioral state variable.
 
 ## Summary
 
 Quake represents monsters, players, projectiles, triggers, and other objects through a common entity mechanism. Map definitions supply initial field values and identify spawn functions that configure existing entities. The resulting fields describe appearance, physical properties, combat-related properties, relationships with other entities, and associated functions. Different configurations allow entities to serve different purposes without requiring separate object types.
 
-Behavior callbacks make monster-specific functions available to shared game logic, while `think` and `nextthink` establish scheduled execution. Having established how a monster is represented, we examine how its functions execute and coordinate animation and game logic in *Thinking, Time and Animation*.
+Behavior callbacks make monster-specific functions available to shared game logic, while `think` and `nextthink` establish scheduled execution. Having established how a monster is represented, we examine how its functions execute and coordinate animation and game logic in [*Thinking, Time and Animation*](thinking_time_and_animation.md).

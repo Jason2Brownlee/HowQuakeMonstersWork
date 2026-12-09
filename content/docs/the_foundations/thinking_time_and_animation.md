@@ -247,7 +247,7 @@ flowchart TD
 
 There is no queue of pending state functions. The new assignment overwrites the single function reference in `think`. Unless some other operation schedules `army_stand4` again, the engine will not invoke it as the continuation of this state.
 
-We examine the enemy acquisition and hunting logic itself in *Finding an Enemy* and *Waking Up and Hunting*.
+We examine the enemy acquisition and hunting logic itself in [*Finding an Enemy*](../anatomy_of_a_monster/finding_an_enemy.md) and [*Waking Up and Hunting*](../anatomy_of_a_monster/waking_up_and_hunting.md).
 
 ### Calling a State Function Immediately
 
@@ -321,11 +321,11 @@ Conversely, `SUB_CheckRefire()` in `subs.qc` contains the following assignment, 
 self.think = thinkst;
 ```
 
-When the conditions for this assignment are met, the function replaces the scheduled function without changing `nextthink`. We examine refiring in *The Grunt: Shooting at the Player*.
+When the conditions for this assignment are met, the function replaces the scheduled function without changing `nextthink`. We examine refiring in [*The Grunt: Shooting at the Player*](../beyond_the_knight/the_grunt_shooting_at_the_player.md).
 
 As we saw in `SV_RunThink()`, setting `nextthink` to zero stops scheduled thinking until a positive think time is established again.
 
-We examine the use of think-time offsets during monster initialization in *Creating and Starting a Monster*.
+We examine the use of think-time offsets during monster initialization in [*Creating and Starting a Monster*](../anatomy_of_a_monster/creating_and_starting_a_monster.md).
 
 ## State at Different Levels
 
@@ -341,7 +341,7 @@ The term *state* can refer to several different aspects of a monster. Quake does
 
 A behavior callback such as `th_run` identifies a function that can initiate a behavior, not necessarily one that is currently active. Likewise, `think` identifies the scheduled function, not the function currently executing. Inside an immediate call chain, several state functions may execute before the next scheduled invocation.
 
-Some aspects of behavior do have an explicit representation, such as the `attack_state` field examined by `ai_run()`. We examine the use of this field in *The Ogre: Choosing Between Attacks*.
+Some aspects of behavior do have an explicit representation, such as the `attack_state` field examined by `ai_run()`. We examine the use of this field in [*The Ogre: Choosing Between Attacks*](../beyond_the_knight/the_ogre_choosing_between_attacks.md).
 
 The complete runtime state also includes ordinary entity fields such as the current enemy, position, health, and timing-related fields. These values influence the decisions made by state functions and the shared monster AI they invoke.
 
@@ -349,7 +349,7 @@ Behavior sequences and transitions can usefully be understood using a finite sta
 
 ## Summary
 
-Having established how the game code is organized, how monsters are represented, and how their functions execute, we are now ready to investigate the implementation of a complete monster. In the next part of the book, *Anatomy of a Monster*, we follow the Knight throughout its lifecycle, examining both its monster-specific code and the shared game logic that implements much of its behavior.
+Having established how the game code is organized, how monsters are represented, and how their functions execute, we are now ready to investigate the implementation of a complete monster. In the next part of the book, [*Anatomy of a Monster*](../anatomy_of_a_monster/_index.md), we follow the Knight throughout its lifecycle, examining both its monster-specific code and the shared game logic that implements much of its behavior.
 
 
 [^fps-20]: The engine source also contains an alternative compile-time `FPS_20` branch using 0.05 seconds. This book assumes the normal branch.

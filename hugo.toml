@@ -53,7 +53,8 @@ theme = 'hugo-book'
   # Portable links meant to work with text editors and let you write markdown without {{< relref >}} shortcode
   # Hugo Book will print warning or error if page referenced in markdown does not exists.
   # Possible values are false | 'warning' | 'error'
-  BookPortableLinks = 'warning'
+  # BookPortableLinks = 'warning'
+  BookPortableLinks = 'error'
 
   # cover
   BookLogo = 'figures/cover_small.png'

@@ -96,8 +96,6 @@ The dot operator accesses a field through an entity reference. In the Grunt exam
 
 Field accesses can be chained. For example, `ai_run()` in `ai.qc` tests `self.enemy.health <= 0`. The expression reads the `enemy` field of `self`, then the `health` field of the entity identified by that reference. It does not change `self` or the entity context.
 
-We examine the role of the individual fields in *Entities and the Game World*.
-
 ## Vectors and Operators
 
 A `vector` is a built-in type containing three floating-point components, conventionally x, y, and z. Vector literals use single quotes and space-separated components, as in `'16 16 40'`. Individual components can be accessed using the suffixes `_x`, `_y`, and `_z`.
@@ -126,7 +124,7 @@ vec = normalize (targ.origin - self.origin);
 dot = vec * v_forward;
 ```
 
-The `normalize()` built-in function converts a nonzero displacement into a unit vector. The dot product with `v_forward`, a unit vector produced by `makevectors()`, measures directional alignment. We examine the geometry of this calculation in *Finding an Enemy*.
+The `normalize()` built-in function converts a nonzero displacement into a unit vector. The dot product with `v_forward`, a unit vector produced by `makevectors()`, measures directional alignment. We examine the geometry of this calculation in [*Finding an Enemy*](../anatomy_of_a_monster/finding_an_enemy.md).
 
 The dot product can also be used to extract a component. For example, `walkmonster_start_go()` in `monsters.qc` contains this assignment:
 
@@ -217,7 +215,7 @@ The function reference is read from the entity field and invoked immediately. Wh
 
 *Figure: Two separate invocations of shared monster AI. Each invokes the walking behavior callback registered for the current monster. The `th_walk` values are already registered; solid blue arrows denote immediate function calls.*
 
-Function references can also be copied between fields, as in `self.think = self.th_run` in `HuntTarget()` in `ai.qc`; the subsequent execution of the referenced function is examined in *Thinking, Time and Animation*.
+Function references can also be copied between fields, as in `self.think = self.th_run` in `HuntTarget()` in `ai.qc`.
 
 The distinction is worth keeping in mind when reading monster code. The following expressions use the Ogre as an illustrative example; not all are literal source excerpts.
 
@@ -230,7 +228,7 @@ The distinction is worth keeping in mind when reading monster code. The followin
 | `self.th_run = ogre_run1` | Assign a function reference |
 | `self.think = self.th_run` | Copy a function reference |
 
-Monster code also uses a special syntax for state functions. We introduce that syntax in *Thinking, Time and Animation*, where we can explain its relationship to animation frames and scheduled continuations.
+Monster code also uses a special syntax for state functions. We introduce that syntax in [*Thinking, Time and Animation*](thinking_time_and_animation.md), where we can explain its relationship to animation frames and scheduled continuations.
 
 ## Entity Context
 
@@ -290,7 +288,7 @@ self = targ;
 
 Before returning, the function restores the original reference using `self = oself;`. Returning from an ordinary function does not otherwise restore the previous value of `self`.
 
-The engine establishes the entity context when invoking various callbacks and restores it at some callback boundaries, as we examine in *Walking and Patrolling*.
+The engine establishes the entity context when invoking various callbacks and restores it at some callback boundaries, as we examine in [*Walking and Patrolling*](../anatomy_of_a_monster/walking_and_patrolling.md).
 
 When reading a function that uses `self` or `other`, identify which entities those variables refer to at that point in the execution.
 
@@ -314,7 +312,7 @@ The `traceline()` built-in function operates similarly, exposing results through
 
 *Figure: Illustrative successive calls to `makevectors()`, shown from top to bottom. Both calls write to the same global variables; the second replaces the first set of results. Gray arrows denote writes to shared storage, not function calls.*
 
-Not all globals are scratch variables. Some retain information used across monster invocations, such as the monster counters and the shared sight signal discussed in *Waking Up and Hunting*. When reading code that uses a global result, identify where that value was established and whether another function could have replaced it.
+Not all globals are scratch variables. Some retain information used across monster invocations, such as the monster counters and the shared sight signal discussed in [*Waking Up and Hunting*](../anatomy_of_a_monster/waking_up_and_hunting.md). When reading code that uses a global result, identify where that value was established and whether another function could have replaced it.
 
 ## Engine Built-In Functions
 
@@ -360,7 +358,7 @@ For example, `t_movetarget()` in `ai.qc` contains this call:
 self.goalentity = self.movetarget = find (world, targetname, other.target);
 ```
 
-The argument `targetname` identifies the field to search, whereas `other.target` supplies the string to match. The use of `find()` to locate patrol points is examined in *Walking and Patrolling*.
+The argument `targetname` identifies the field to search, whereas `other.target` supplies the string to match.
 
 ## Further Reading
 
@@ -368,7 +366,7 @@ For a more comprehensive treatment of the language, see David “DarkGrue” Hes
 
 ## Summary
 
-These language features allow shared game code to operate on individual monsters. In *Entities and the Game World*, we examine the fields used to represent monsters and other objects.
+These language features allow shared game code to operate on individual monsters. In [*Entities and the Game World*](entities_and_the_game_world.md), we examine the fields used to represent monsters and other objects.
 
 
 [^quakec-reference]: David "DarkGrue" Hesprich, *QuakeC Reference Manual*, February 4, 1998 — <https://usdqc.github.io/quakec-resources/quakec.pdf>.
