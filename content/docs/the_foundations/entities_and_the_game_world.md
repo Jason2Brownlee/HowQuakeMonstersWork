@@ -296,7 +296,7 @@ The game-specific entity fields in `defs.qc` include the following declarations 
 .void()     th_run;
 .void()     th_missile;
 .void()     th_melee;
-.void(entity attacker, float damage)        th_pain;
+.void(entity attacker, float damage) th_pain;
 .void()     th_die;
 ```
 

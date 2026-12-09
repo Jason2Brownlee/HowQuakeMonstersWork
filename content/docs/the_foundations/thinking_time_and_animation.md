@@ -30,9 +30,9 @@ Game events can also initiate execution. For example, contact with another entit
 Thinking is the mechanism through which an entity arranges for game logic to execute at a later time. It is used by monsters, projectiles, doors, and other entities. Three values are central to this mechanism. Their declarations in `defs.qc` are shown below, collected from separate locations in the file.
 
 ```c
-float        time;
-.void()        think;
-.float        nextthink;
+float   time;
+.void() think;
+.float  nextthink;
 ```
 
 The global `time` contains the game-time value supplied to the executing code. The entity's `nextthink` field specifies an absolute execution time in seconds of game time, and its `think` field contains the function reference to invoke.
