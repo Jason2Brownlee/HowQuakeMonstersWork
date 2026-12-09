@@ -107,6 +107,18 @@ The `$frame` directive establishes names for model frame indices. The game code 
 
 A function can select a frame by assigning a value to `self.frame`. To animate a monster, the game code must arrange for these selections to change over time. QuakeC provides special syntax for doing this alongside scheduled execution.
 
+### Presenting the Animation to the Player
+
+The monster code executes on the server, including when Quake is played in single-player mode. The client is responsible for presenting the monster's appearance.
+
+In `SV_WriteEntitiesToClient()` in `sv_main.c`, the server constructs entity updates containing information such as the model index, animation frame, position, and orientation. The client processes these updates in `CL_ParseUpdate()` in `cl_parse.c`, establishing the corresponding values in its own representation of the entity.
+
+For alias models, `R_AliasSetupFrame()` in `r_alias.c` uses the selected frame to determine which model vertices to render.
+
+Executing a state function therefore does not directly draw an animation frame. It changes the server-side representation of the monster, which is subsequently communicated to and presented by the client.
+
+This is another reason why the rate of monster thinking, the rate at which animation frames are selected, and the rate at which the game renders images should be distinguished.
+
 ## State Functions
 
 Consider the first function in the Grunt's standing sequence in `soldier.qc`:

@@ -413,6 +413,8 @@ else if (r == RANGE_MID)
 
 At this point, the candidate has passed the eligibility, range and visibility checks. Whether it must also pass `infront()` depends on its range category and hostility deadline.
 
+The original QuakeC compiler does not implement short-circuit evaluation. At near range, `infront()` executes even if the hostility deadline is current and its result cannot affect the decision. This also means that the call to `makevectors()` within `infront()` replaces the shared direction vectors regardless of the hostility deadline.
+
 ### The Hostility Deadline
 
 The candidate's `show_hostile` entity field is an absolute game-time value, which we call the *hostility deadline*. In `weapons.qc`, the player attack function `W_Attack()` establishes this deadline after checking that the player can use the weapon:
@@ -517,7 +519,7 @@ flowchart TD
 ```mermaid
 flowchart TD
     accTitle: FindTarget candidate evaluation
-    accDescr: The candidate must pass the enemy, notarget, invisibility, range, and visibility checks. Melee needs no directional test. Near needs a current hostility deadline or a successful infront test. Mid requires infront. Far has already been rejected.
+    accDescr: The candidate must pass the enemy, notarget, invisibility, range, and visibility checks. Melee needs no directional test. Near evaluates both the hostility deadline and infront, rejecting the candidate only if the deadline has expired and the candidate is outside the forward cone. Mid requires infront. Far has already been rejected.
     A(["From candidate selection"]) --> B{"client == self.enemy?"}
     B -->|Yes| R(["Return FALSE"])
     B -->|No| C{"client.flags & FL_NOTARGET?"}
@@ -531,11 +533,9 @@ flowchart TD
     G -->|No| R
     G -->|Yes| H{"Range category?"}
     H -->|Melee| N(["Continue to<br/>enemy resolution"])
-    H -->|Near| I{"client.show_hostile<br/>&gt;= time?"}
-    I -->|Yes| N
-    I -->|No| L{"infront(client)?"}
-    L -->|Yes| N
-    L -->|No| R
+    H -->|Near| I{"client.show_hostile &lt; time<br/>and !infront(client)?"}
+    I -->|Yes| R
+    I -->|No| N
     H -->|Mid| J{"infront(client)?"}
     J -->|No| R
     J -->|Yes| N
@@ -545,11 +545,11 @@ flowchart TD
     classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
     classDef engine fill:#eaf4f0,stroke:#28665e,color:#20313d,stroke-width:1.3px;
     linkStyle default stroke:#4c606e,stroke-width:1.5px;
-    class B,C,D,F,G,H,I,L,J decision;
+    class B,C,D,F,G,H,I,J decision;
     class A,R,N terminal;
 ```
 
-*Figure: Candidate evaluation. The near-range condition is split into the hostility deadline and, only if expired, the direction test, reflecting short-circuit evaluation. The far range is rejected before visibility is tested.*
+*Figure: Candidate evaluation. At near range, both the hostility deadline and the direction test are evaluated. The candidate is rejected only if the deadline has expired and the direction test fails. The far range is rejected before visibility is tested.*
 
 ```mermaid
 flowchart TD

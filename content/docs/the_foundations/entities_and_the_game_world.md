@@ -102,6 +102,14 @@ missile.solid = SOLID_BBOX;
 
 The `spawn()` built-in function allocates an entity and returns an entity reference. It does not look up or invoke a spawn function. The calling game code is responsible for configuring the new entity. The `remove()` built-in function allows game code to remove an entity from the world. Allocation, configuration, and removal are distinct operations.
 
+### Entity Lifetime and Reference Reuse
+
+An entity reference identifies storage within the server's collection of edicts. It is not a reference-counted handle that keeps the referenced entity alive.
+
+When `remove()` releases an entity, `ED_Free()` marks its edict as free and clears selected fields. It does not search the other entities and clear their references to the removed entity. The storage may subsequently be reused by `ED_Alloc()` for an entirely different entity.
+
+Consequently, fields such as `enemy`, `oldenemy`, and `owner` can retain references to entities that have been removed or whose storage has been reused. A nonzero entity reference does not guarantee that the original entity still exists.
+
 ## Physical Properties
 
 Several entity fields describe an entity's appearance and its spatial and physical properties. These properties are related, but they can be configured independently.

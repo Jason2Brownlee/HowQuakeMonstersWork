@@ -166,6 +166,10 @@ The owner is treated differently. `ShalHome()` does not examine `self.owner.heal
 
 The projectile does not perform target acquisition, check line-of-sight visibility, predict the enemy's movement, or calculate a route around an obstacle. There is no explicit flight timeout. The mechanism simply repeats its direction calculation until interrupted by contact or the health check (assuming the referenced entities remain valid).
 
+The retained entity references also have a lifetime limitation. `ShalHome()` tests the health of the entity identified by `enemy`, but does not establish that the referenced edict still represents the original target. As described in [*Entities and the Game World*](../the_foundations/entities_and_the_game_world.md), removing an entity does not automatically clear references to it elsewhere in the game.
+
+Whether reuse of an enemy or owner edict produces unexpected projectile behavior in ordinary gameplay requires further investigation.
+
 ## Contact, Damage and Explosion
 
 The movement type `MOVETYPE_FLYMISSILE` causes `SV_PushEntity()` in `sv_phys.c` to call `SV_Move()` using `MOVE_MISSILE`. This has a particular collision-related effect: `SV_Move()` in `world.c` establishes alternate bounding box extents of −15 and +15 units along each axis. `SV_ClipToLinks()` uses these extents when clipping movement against entities with `FL_MONSTER`. The projectile's nominal bounding box remains zero-sized. The alternate extents do not apply to world geometry or entities without that flag.

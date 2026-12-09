@@ -39,7 +39,9 @@ The Knight's two-phase initialization initiates standing or walking. Both behavi
 flowchart TD
     S["Creation: monster_knight()"] -. "walkmonster_start() schedules startup" .-> I["Deferred initialization"]
     I -->|"No patrol point: th_stand()"| A["Standing"]
-    I -->|"Path corner found: th_walk()"| B["Walking"]
+    I -->|"Path corner found"| W["Call th_walk(), then th_stand()"]
+    W -->|"Possible immediate transition through ai_stand()"| B["Walking"]
+    W -->|"Standing continuation retained"| A
     A -. "Default sequence repeats" .-> A
     B -. "Default sequence repeats" .-> B
     A -->|"No enemy acquired; pause expires: th_walk()"| B
@@ -52,6 +54,8 @@ flowchart TD
 ```
 
 *Figure: Initialization, standing, patrolling and acquisition of an enemy. The route-end transition is initiated by a touch event. An eligible use callback schedules `FoundTarget()` rather than invoking it immediately. Damage-induced enemy acquisition is shown in the nonfatal damage panel.*
+
+As established in [*Creating and Starting a Monster*](creating_and_starting_a_monster.md), initialization with a valid patrol point directly invokes both the walking and standing behavior callbacks. The subsequent behavior depends on the logic executed within these callbacks, rather than solely on the presence of a patrol point.
 
 ### Hunting and Attacking
 

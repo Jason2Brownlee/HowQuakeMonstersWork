@@ -145,6 +145,10 @@ The comments identify two reasons for the scheduling arrangement. First, the eng
 
 Second, monsters commonly execute state functions at intervals of approximately one tenth of a second. If many monsters have the same scheduled think times, their AI and movement operations can become concentrated within the same engine frames. The random think-time offsets introduced during initialization are intended to distribute this work over time. A second offset is applied after behavior has been initiated, as we will see shortly.
 
+There is a qualification to the initial randomization. In `SV_SpawnServer()` in `sv_main.c`, the engine initializes server time to 1.0 seconds before loading the map entities. For a monster whose `nextthink` field is initially zero, the positive deadline established by `walkmonster_start()` is therefore already in the past when the first server physics frame executes.
+
+`SV_RunThink()` clamps these overdue execution times to the current server time. Consequently, the first random offset does not ordinarily distribute deferred initialization across different server physics frames. The second random offset, applied after the initial behavior callback has executed, is the one that distributes subsequent monster thinking over time.
+
 We refer to this arrangement as *two-phase initialization*: monster-specific configuration and scheduling during map loading, followed by deferred initialization. This is a descriptive term for the organization of the code, not a special QuakeC mechanism. The separation is implemented using ordinary entity thinking.
 
 ### Counting Monsters

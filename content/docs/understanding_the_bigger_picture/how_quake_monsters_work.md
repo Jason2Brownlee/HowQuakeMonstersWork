@@ -237,7 +237,7 @@ Local directional search presents another trade-off. It supports pursuit without
 
 The simplicity of an individual state function does not guarantee that its execution is easy to predict. A function can invoke shared monster AI, which can invoke another state function. A movement request can cause a touch callback, and damage originating from another entity can replace a continuation. Shared temporary values also create dependencies that are not apparent from the fields of one monster.
 
-When investigating an unexpected behavior, it is useful to distinguish the function executing now, the animation frame selected, the scheduled function, the entity context and the event or decision that last changed them. The default continuations provide a starting point for the investigation, not a complete record of runtime execution. *Reading, Building and Tracing the Code* describes ways to obtain such a record.
+When investigating an unexpected behavior, it is useful to distinguish the function executing now, the animation frame selected, the scheduled function, the entity context and the event or decision that last changed them. The default continuations provide a starting point for the investigation, not a complete record of runtime execution.
 
 ## Designing a New Monster
 

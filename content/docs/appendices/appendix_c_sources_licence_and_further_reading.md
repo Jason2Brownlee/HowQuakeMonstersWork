@@ -74,6 +74,25 @@ This appendix lists the primary source code used in this book, historical archiv
 
 Where documentation and implementation differ, the GPL source code is the primary reference for this book.
 
+## Reading and Tracing the Code
+
+The behavior of a monster can be investigated by adding diagnostic output to the QuakeC source and compiling a replacement `progs.dat`.
+
+The `dprint()` built-in function writes diagnostic messages when developer output is enabled. The `ftos()` and `vtos()` built-in functions convert numeric and vector values into strings suitable for these messages. The `eprint()` built-in function can be used to examine the fields of an entity.
+
+Useful locations for instrumentation include:
+
+- Monster spawn functions and deferred initialization functions.
+- Successful enemy acquisition in `FindTarget()`.
+- Attack-selection functions.
+- The first state function of each behavior sequence.
+- Enemy reassignment and pain callback invocation in `T_Damage()`.
+- Fatal damage processing in `Killed()`.
+
+When tracing execution, record the current game time, the identity of the entity, the executing function, and any relevant changes to entity fields. In particular, distinguish the executing function from the continuation stored in `think`.
+
+Keep diagnostic modifications separate from the original source so that the implementation under investigation remains identifiable.
+
 ## License
 
 The GPL QuakeC source and GPL engine source are copyright id Software and are distributed under the GNU General Public License (GPL). Their original copyright notices and applicable license terms remain in effect for reproduced source code.
@@ -84,4 +103,3 @@ The Free Software Foundation's FAQ discusses the reproduction of GPL-covered cod
 
 - [GNU GPL FAQ: Source Code in Documentation](https://www.gnu.org/licenses/gpl-faq.html#SourceCodeInDocumentation)\
   <https://www.gnu.org/licenses/gpl-faq.html#SourceCodeInDocumentation>
-

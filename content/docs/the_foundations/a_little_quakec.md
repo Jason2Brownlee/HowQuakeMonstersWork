@@ -164,6 +164,10 @@ The condition is true if the bit is set. Subtraction clears that bit because the
 
 The operators `&` and `|` should not be confused with the logical operators `&&` and `||`, which combine truth values rather than individual bits.
 
+Unlike C, the original QuakeC compiler does not implement short-circuit evaluation of logical expressions. Both operands of `&&` and `||` are evaluated before the logical operation is performed. Consequently, a function appearing on the right-hand side can execute even when the left-hand operand is sufficient to determine the result.
+
+This distinction matters when the function modifies entity fields or shared global variables.
+
 ## Functions and Function References
 
 QuakeC places the return type and parameter list before the function name. For example, the following declaration appears in `subs.qc`:
