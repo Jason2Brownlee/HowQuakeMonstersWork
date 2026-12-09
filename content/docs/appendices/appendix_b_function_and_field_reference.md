@@ -83,9 +83,9 @@ See [*Taking Damage and Feeling Pain*](../anatomy_of_a_monster/taking_damage_and
 | `T_RadiusDamage()` | `combat.qc` | Applies distance-dependent damage to eligible surrounding entities. | `OgreGrenadeExplode()`, `ShalMissileTouch()` |
 | `Killed()` | `combat.qc` | Processes fatal damage and invokes the death callback. | `T_Damage()` |
 | `monster_death_use()` | `monsters.qc` | Clears flying and swimming flags and processes death target activation. | `Killed()` |
-| `ai_forward()`, `ai_back(dist)` | `ai.qc` | Attempt forward or backward movement. | Pain and death state functions. |
-| `ai_pain()`, `ai_painforward(dist)` | `ai.qc` | Attempt movement during pain behavior. | Pain state functions. |
-| `ThrowHead()`, `ThrowGib(gibname, dm)` | `player.qc` | Reuse the original entity as a head or create a separate gib. | Monster death callbacks. |
+| `ai_forward()`, `ai_back()` | `ai.qc` | Attempt forward or backward movement. | Pain and death state functions. |
+| `ai_pain()`, `ai_painforward()` | `ai.qc` | Attempt movement during pain behavior. | Pain state functions. |
+| `ThrowHead()`, `ThrowGib()` | `player.qc` | Reuse the original entity as a head or create a separate gib. | Monster death callbacks. |
 | `DropBackpack()` | `items.qc` | Creates a dropped backpack. | Grunt, Ogre, and Enforcer death sequences. |
 
 ### Shared Callback Utilities
@@ -112,7 +112,7 @@ These functions are declared in `defs.qc` and implemented by the engine. Their n
 | `traceline()` | `pr_cmds.c: PF_traceline` | Performs a line trace and sets shared trace results. |
 | `checkclient()` | `pr_cmds.c: PF_checkclient` | Supplies a player candidate subject to the engine's PVS test. |
 | `find()` | `pr_cmds.c: PF_Find` | Searches entities by string-valued field. |
-| `findradius(org, rad)` | `pr_cmds.c: PF_findradius` | Returns a chain of eligible entities within a radius. |
+| `findradius()` | `pr_cmds.c: PF_findradius` | Returns a chain of eligible entities within a radius. |
 | `setorigin()`, `setmodel()`, `setsize()` | `pr_cmds.c` | Set entity position, model, and bounding box, updating spatial linkage. |
 | `spawn()`, `remove()` | `pr_cmds.c` | Allocate and remove entities. |
 | `precache_model()`, `precache_sound()` | `pr_cmds.c` | Precache model and sound resources. |
