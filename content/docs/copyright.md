@@ -15,6 +15,8 @@ This book is licensed under the GNU General Public License, version 2 or later (
 The manuscript and accompanying files are available at:\
 https://github.com/Jason2Brownlee/HowQuakeMonstersWork
 
+For correspondence, corrections, and information about the author, see [*About the Author*](about_the_author.md).
+
 ## Source Code and Game Assets
 
 This book draws on the official GPL releases of the QuakeC game code (version 1.01) and the Quake engine source code. The original source code is copyright id Software, Inc., and is licensed under the GNU General Public License, version 2 or later.

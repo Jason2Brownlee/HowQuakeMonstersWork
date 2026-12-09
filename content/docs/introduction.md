@@ -35,7 +35,7 @@ The Knight is a relatively simple opponent whose implementation makes extensive 
 
 Once these mechanisms are understood, other monsters become opportunities to study variations and extensions of a familiar system. A monster that fires a weapon, launches a projectile, leaps toward its enemy, or flies through the game world introduces additional problems to solve without necessarily requiring an entirely different AI implementation.
 
-Along the way, we will encounter interesting design choices, trade-offs, limitations, and implementation quirks. We will examine what the code actually does, rather than assume what its developers intended it to do. Where appropriate, we will distinguish between what can be established by reading the source code and what requires experimentation with the running game.
+Along the way, we will encounter interesting design choices, trade-offs, limitations, and implementation quirks. We will examine what the code does rather than assume what its developers intended it to do, distinguishing implementation details established by reading the source from interpretations and conjecture.
 
 The ultimate objective is not to memorize how each monster works. It is to develop a mental model of the system that allows you to open an unfamiliar monster's source file, understand its behavior, reason about changes to its implementation, and perhaps design a monster of your own.
 
@@ -109,19 +109,17 @@ For example, a state diagram may be useful for understanding a monster's behavio
 
 Static illustrations are intended to provide the essential information in both the web and print editions of the book. Where appropriate, supplementary animations may help illustrate behaviors that are difficult to appreciate in a single image.
 
-### Observing the Running Game
+### Scope of the Investigation
 
-Reading the source code tells us how the implementation is organized and allows us to reason about its behavior.
+This book is a study of source code rather than an experimental investigation of the running game. The explanations of monster behavior are derived from reading the original QuakeC and, where necessary, the supporting engine and compiler source code.
 
-Running the game provides another way to investigate that behavior.
+This is a deliberate choice. Our objective is to understand the implementation by examining its functions, data structures, control flow, and interactions. We do not instrument the game, conduct controlled runtime experiments, or collect execution traces to independently verify our interpretations.
 
-A controlled test map can help isolate a particular mechanism. Placing a monster in an otherwise empty room, arranging obstacles around it, or varying the position of the player can make it easier to observe behavior that would be difficult to isolate during ordinary gameplay.
+Execution traces and examples presented in this book are therefore illustrative, constructed by reasoning about the source code rather than recording the execution of the game.
 
-Instrumenting the game code can take this investigation further. By recording function invocations, changes to entity fields, and scheduled think times, we can observe aspects of execution that are not directly visible while playing the game.
+It is possible that experimentation with the running game may reveal behavior that differs from the explanations presented here. Such differences might arise from an overlooked interaction, an incorrect interpretation of the source, or differences between versions of the game code, engine, and assets.
 
-Where execution traces are used, we will distinguish between traces obtained from the running game and illustrative traces constructed to explain the code.
-
-You do not need to build or modify Quake to read this book. Nevertheless, experimenting with the game is encouraged. It provides an opportunity to test your understanding, investigate unexpected behavior, and discover details that might otherwise go unnoticed.
+If you discover such a discrepancy, I would be interested to hear about it. Details of how to contact me are provided in [*About the Author*](about_the_author.md).
 
 By the end of the book, a familiar encounter with a Quake monster should look a little different.
 
