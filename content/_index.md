@@ -19,7 +19,7 @@ Written by Jason Brownlee, December 2026.
 > **Warning:** This site is a work in progress. All content is a draft and subject to change.
 
 * Online: [Read Now](docs/)
-* Download: ePub, PDF (*soon*)
+* Download: [ePUB](/how-quake-monsters-work.epub), [PDF](/how-quake-monsters-work.pdf)
 * Purchase: Kindle, Paperback (*soon*)
 
 ### Resources
