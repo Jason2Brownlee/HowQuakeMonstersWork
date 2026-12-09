@@ -201,10 +201,10 @@ The multiplication produces the y component of `self.angles`, the same value ava
 Another unusual use of numeric values is to represent individual bits. The `flags` field can represent several entity flags simultaneously. Selected flag definitions in `defs.qc` include:
 
 ```c
-float   FL_FLY                  = 1;
-float   FL_SWIM                 = 2;
-float   FL_MONSTER              = 32;
-float   FL_ONGROUND             = 512;  // standing on something
+float   FL_FLY           = 1;
+float   FL_SWIM          = 2;
+float   FL_MONSTER       = 32;
+float   FL_ONGROUND      = 512;  // standing on something
 ```
 
 Each of these powers of two represents a different bit. Although the operands are of type `float`, the engine converts them to integers to perform the bitwise `&` and `|` operations and represents the result as a `float`.
