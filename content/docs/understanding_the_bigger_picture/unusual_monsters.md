@@ -300,11 +300,11 @@ A Rotfish that completes initialization consequently contributes two increments 
 
 For a map containing one Knight and one Rotfish, with both fully initialized and subsequently killed, the two monsters contribute three to the total counter and two to the killed counter. The discrepancy is in the game code, not the swimming physics.
 
-The engine sends the current total and killed counts as `STAT_TOTALMONSTERS` and `STAT_MONSTERS` during `Host_Spawn_f()` in `WinQuake/host_cmd.c`. The client also increments its killed count when processing `svc_killedmonster` in `cl_parse.c`. The displayed statistics therefore depend on the server values at sign-on and the subsequent messages received.
+The engine sends the current total and killed counts as `STAT_TOTALMONSTERS` and `STAT_MONSTERS` during `Host_Spawn_f()` in `host_cmd.c`. The client also increments its killed count when processing `svc_killedmonster` in `cl_parse.c`. The displayed statistics therefore depend on the server values at sign-on and the subsequent messages received.
 
 In the engine, `SV_SpawnServer()` in `sv_main.c` starts server time at 1.0 and runs two physics frames after loading map entities. With ordinary initial fields and a positive randomized think time, deferred swimming initialization is already due during the first of these frames. The second increment is therefore normally included in the total transmitted later by `Host_Spawn_f()`. For the illustrative one-Knight, one-Rotfish map, the expected client statistic after both are killed is two kills out of three, assuming both monsters completed startup and no other event changed the counters. This follows from the source, not from a recorded game session.
 
-This double counting is a known bug in the original game and was documented by the Quake modding community in the [Quake Info Pool bug list](https://www.quake-info-pool.net/q1/bugs.htm) for version 1.06.[^fish-count]
+This double counting is a known bug in the original game and was documented by the Quake modding community in the [Quake Info Pool bug list](https://www.quake-info-pool.net/q1/bugs.htm).[^fish-count]
 
 ## The Spawn
 
@@ -504,7 +504,7 @@ The launch position is 30 units forward, 8.5 units right and 16 units upward rel
 
 The laser uses `MOVETYPE_FLY`, rather than the `MOVETYPE_FLYMISSILE` assigned to an ordinary spike. Both are handled by `SV_Physics_Toss()` without gravity in the engine. However, `SV_PushEntity()` selects `MOVE_MISSILE` for `MOVETYPE_FLYMISSILE` and `MOVE_NORMAL` for the solid laser.
 
-In `WinQuake/world.c`, `SV_Move()` sets alternate collision extents for a missile query:
+In `world.c`, `SV_Move()` sets alternate collision extents for a missile query:
 
 ```c
 if (type == MOVE_MISSILE)

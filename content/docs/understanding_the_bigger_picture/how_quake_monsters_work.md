@@ -83,7 +83,7 @@ Each monster selects one of its own animation frames and establishes a continuat
 
 The state functions coordinate animation with AI operations without requiring a separate recurring AI function for each monster. The animation frame does not cause movement; the game logic associated with the state function makes the movement request.
 
-When the engine invokes a scheduled function, that function can schedule another invocation. Control eventually returns to the engine, which processes the game world and other entities. The ordinary server processing loop, `SV_Physics()` in `WinQuake/sv_phys.c`, processes entities in turn. `SV_RunThink()` invokes an entity's scheduled function when its think time is eligible, clearing `nextthink` before the invocation. The state-function instruction `OP_STATE` in `WinQuake/pr_exec.c` establishes the next think time and continuation when a state function executes.
+When the engine invokes a scheduled function, that function can schedule another invocation. Control eventually returns to the engine, which processes the game world and other entities. The ordinary server processing loop, `SV_Physics()` in `sv_phys.c`, processes entities in turn. `SV_RunThink()` invokes an entity's scheduled function when its think time is eligible, clearing `nextthink` before the invocation. The state-function instruction `OP_STATE` in `pr_exec.c` establishes the next think time and continuation when a state function executes.
 
 Each monster has its own `think` and `nextthink` fields, permitting behavior sequences to progress independently in game time. The think-time offsets established during initialization can distribute their invocations across engine frames. Monsters do not require separate threads of execution to exhibit apparently simultaneous behaviors.
 
@@ -201,7 +201,7 @@ The rules are distributed among shared monster AI and monster-specific code. The
 
 ### Goal-Directed Movement
 
-The game code selects movement goals, but ordinary pursuit does not construct a complete navigation route. The engine's movement implementation, particularly `SV_MoveToGoal()` and `SV_NewChaseDir()` in `WinQuake/sv_move.c`, attempts movement steps and performs local directional search when appropriate.
+The game code selects movement goals, but ordinary pursuit does not construct a complete navigation route. The engine's movement implementation, particularly `SV_MoveToGoal()` and `SV_NewChaseDir()` in `sv_move.c`, attempts movement steps and performs local directional search when appropriate.
 
 This differs from following a predefined patrol route, in which a sequence of destinations is specified by relationships between map entities. Ordinary pursuit uses neither a navigation mesh nor a global route-planning algorithm. The engine implementation is examined in *Running and Chasing*.
 

@@ -198,7 +198,7 @@ These variables are shared by the game code rather than stored on individual ent
 | `time` | `float` | `defs.qc` | Current game time; used in scheduling and deadline tests. |
 | `activator` | `entity` | `defs.qc` | Entity responsible for activation; used by `monster_use()` and `SUB_UseTargets()`. |
 | `sight_entity`, `sight_entity_time` | `entity`, `float` | `ai.qc` | Shared sight signal; established by `FoundTarget()`, read by `FindTarget()`. |
-| `enemy_vis`, `enemy_infront`, `enemy_range`, `enemy_yaw` | `float` | `fight.qc` | Enemy-related calculations established by `ai_run()`; `enemy_infront` has no active reader in the baseline. |
+| `enemy_vis`, `enemy_infront`, `enemy_range`, `enemy_yaw` | `float` | `fight.qc` | Enemy-related calculations established by `ai_run()`; `enemy_infront` has no active reader. |
 | `movedist` | `float` | `defs.qc` | Requested movement distance; read by `ai_run_slide()`. |
 | `v_forward`, `v_right`, `v_up` | `vector` | `defs.qc` | Direction vectors set by `makevectors()`. |
 | `trace_fraction`, `trace_inopen`, `trace_inwater` | `float` | `defs.qc` | Trace fraction and contents results; tested by visibility and attack logic. |

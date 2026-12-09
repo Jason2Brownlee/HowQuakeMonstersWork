@@ -15,7 +15,7 @@ Quake distinguishes four difficulty levels, represented by the values 0 through 
 
 ### Map Entity Placement
 
-Map authors can specify which entities should be excluded at particular difficulty levels using the `spawnflags` entity field. The engine source defines the relevant flags in `WinQuake/server.h`:
+Map authors can specify which entities should be excluded at particular difficulty levels using the `spawnflags` entity field. The engine source defines the relevant flags in `server.h`:
 
 ```c
 #define    SPAWNFLAG_NOT_EASY            256

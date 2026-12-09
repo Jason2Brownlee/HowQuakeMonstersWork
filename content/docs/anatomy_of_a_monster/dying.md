@@ -442,7 +442,7 @@ void(string gibname, float dm) ThrowGib =
 };
 ```
 
-The `spawn()` built-in function allocates a new entity with initially zeroed fields (see `ED_Alloc()` and `ED_ClearEdict()` in `WinQuake/pr_edict.c`). Unlike the head, the new gib does not inherit the Knight's behavior callbacks or monster flags. Its `takedamage` field remains zero (`DAMAGE_NO`).
+The `spawn()` built-in function allocates a new entity with initially zeroed fields (see `ED_Alloc()` and `ED_ClearEdict()` in `pr_edict.c`). Unlike the head, the new gib does not inherit the Knight's behavior callbacks or monster flags. Its `takedamage` field remains zero (`DAMAGE_NO`).
 
 The function assigns the specified model, selects frame zero, and sets a zero-sized bounding box. Like the head, the gib uses `MOVETYPE_BOUNCE` and `SOLID_NOT` and receives an initial velocity from `VelocityForDamage()`. Its angular velocity is randomized independently along all three components.
 
@@ -532,7 +532,7 @@ flowchart TD
 
 Once `ThrowHead()` and `ThrowGib()` have configured the body parts, the engine controls their movement. There is no Knight-specific behavior sequence for their flight.
 
-In `WinQuake/sv_phys.c`, `SV_Physics()` dispatches entities with `MOVETYPE_BOUNCE` to `SV_Physics_Toss()`. The engine applies gravity, updates orientation using angular velocity, tests movement for collisions, and adjusts velocity when the body parts strike surfaces. In the ordinary non-`QUAKE2` implementation, a body part can eventually come to rest with `FL_ONGROUND` set.
+In `sv_phys.c`, `SV_Physics()` dispatches entities with `MOVETYPE_BOUNCE` to `SV_Physics_Toss()`. The engine applies gravity, updates orientation using angular velocity, tests movement for collisions, and adjusts velocity when the body parts strike surfaces. In the ordinary non-`QUAKE2` implementation, a body part can eventually come to rest with `FL_ONGROUND` set.
 
 Scheduled thinking is processed separately from movement. `SV_RunThink()` executes before the on-ground check in `SV_Physics_Toss()`, allowing an additional gib to be removed even after it has come to rest. Conversely, the head can move without a scheduled think function.
 
@@ -550,7 +550,7 @@ else
     trace = SV_Move (ent->v.origin, ent->v.mins, ent->v.maxs, end, MOVE_NORMAL, ent);
 ```
 
-For the head and gibs, the engine uses `MOVE_NOMONSTERS` to test their own movement. `SV_ClipToLinks()` in `WinQuake/world.c` excludes linked entities whose solidity is not `SOLID_BSP` from this type of trace, while the trace still considers world geometry.
+For the head and gibs, the engine uses `MOVE_NOMONSTERS` to test their own movement. `SV_ClipToLinks()` in `world.c` excludes linked entities whose solidity is not `SOLID_BSP` from this type of trace, while the trace still considers world geometry.
 
 Thus, a non-solid body part can collide with the floor and suitable solid brush geometry during its own movement without obstructing the movement of players or monsters. Solidity and collision during an entity's own movement are distinct concerns.
 

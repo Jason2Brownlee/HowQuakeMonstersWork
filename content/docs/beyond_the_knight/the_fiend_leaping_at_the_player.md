@@ -222,7 +222,7 @@ During ordinary grounded movement, shared monster AI requests movement steps thr
 
 ### Stepping Physics
 
-In the engine source, `WinQuake/sv_phys.c` contains `SV_Physics()`, which dispatches entities according to their movement type. Entities configured with `MOVETYPE_STEP` are processed by `SV_Physics_Step()`.
+In the engine source, `sv_phys.c` contains `SV_Physics()`, which dispatches entities according to their movement type. Entities configured with `MOVETYPE_STEP` are processed by `SV_Physics_Step()`.
 
 The standard Quake implementation (the non-`QUAKE2` branch) is:
 
@@ -392,7 +392,7 @@ The built-in function `checkbottom()` is declared in `defs.qc`:
 float(entity e) checkbottom            = #40;        // true if self is on ground
 ```
 
-The engine implements it in `PF_checkbottom()` in `WinQuake/pr_cmds.c`, which calls `SV_CheckBottom()` in `WinQuake/sv_move.c`. As examined in *Running and Chasing*, this function tests floor support beneath the bounding box.
+The engine implements it in `PF_checkbottom()` in `pr_cmds.c`, which calls `SV_CheckBottom()` in `sv_move.c`. As examined in *Running and Chasing*, this function tests floor support beneath the bounding box.
 
 The query is distinct from `FL_ONGROUND`. During collision handling, `SV_FlyMove()` can set that flag and assign `groundentity` when a collision plane has a vertical normal component greater than 0.7 and belongs to a `SOLID_BSP` entity. This happens before `SV_Impact()` invokes the touch callback. The Fiend may have contacted a floor surface without having sufficient support across its bounding box.
 

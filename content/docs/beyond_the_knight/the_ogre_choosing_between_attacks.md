@@ -160,7 +160,7 @@ float    AS_MELEE        = 3;float    AS_MISSILE        = 4;
 | `AS_MELEE` | A selected melee attack awaiting initiation |
 | `AS_MISSILE` | A selected missile attack awaiting initiation |
 
-The Ogre does not explicitly initialize `attack_state` to `AS_STRAIGHT`. The engine source clears the QuakeC field storage of newly allocated entities in `ED_ClearEdict()` in `WinQuake/pr_edict.c`. An Ogre with an otherwise unassigned attack state therefore initially has zero in this field. Zero also permits the ordinary attack-selection and movement path through `ai_run()`.
+The Ogre does not explicitly initialize `attack_state` to `AS_STRAIGHT`. The engine source clears the QuakeC field storage of newly allocated entities in `ED_ClearEdict()` in `pr_edict.c`. An Ogre with an otherwise unassigned attack state therefore initially has zero in this field. Zero also permits the ordinary attack-selection and movement path through `ai_run()`.
 
 The field is not a complete representation of the Ogre's high-level behavior. In particular, `AS_MELEE` and `AS_MISSILE` identify an attack that has been selected, not an attack behavior sequence that is currently executing.
 
@@ -411,7 +411,7 @@ The source does not establish an explicit requested movement distance for that c
 
 In the original QCC compiler, an empty argument list bypasses the parameter-count check and produces a zero-argument call without writing the first shared parameter slot. The engine nevertheless copies the number of parameters declared by the called QuakeC function into its local storage (`PR_EnterFunction()` in `pr_exec.c`). Consequently, `ai_charge()` receives whatever value remains in the first parameter slot from earlier execution. This is not a default argument of zero, and it need not equal the distance used by the preceding state function. Calls made by other entities or by shared game logic may have changed that slot. The movement distance is therefore not fixed by this state function.
 
-This omitted argument was previously identified by the Quake modding community and is documented in Maddes's [Quake Info Pool bug list](https://www.quake-info-pool.net/q1/bugs.htm) for version 1.06.[^omitted-argument] The historical explanation suggests that QCC supplies a zero argument. However, inspection of the original compiler and virtual machine indicates that the value is obtained from existing parameter storage rather than being explicitly initialized to zero.
+This omitted argument was previously identified by the Quake modding community and is documented in Maddes's [Quake Info Pool bug list](https://www.quake-info-pool.net/q1/bugs.htm).[^omitted-argument] The historical explanation suggests that QCC supplies a zero argument. However, inspection of the original compiler and virtual machine indicates that the value is obtained from existing parameter storage rather than being explicitly initialized to zero.
 
 ## Summary
 

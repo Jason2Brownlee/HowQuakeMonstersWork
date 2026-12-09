@@ -241,9 +241,9 @@ The Zombie changes its solidity to `SOLID_NOT`. Its original bounding box extent
 
 ### Can a Downed Zombie Be Hit?
 
-Although `T_Damage()` does not test solidity, most attacks depend on collision-related queries to identify the entity receiving damage. In the engine source (`WinQuake/world.c`), `SV_ClipToLinks()` skips entities whose solidity is `SOLID_NOT`. When `SV_LinkEdict()` links a non-solid entity into the world, it also skips insertion into the ordinary solid and trigger collision lists.
+Although `T_Damage()` does not test solidity, most attacks depend on collision-related queries to identify the entity receiving damage. In the engine source (`world.c`), `SV_ClipToLinks()` skips entities whose solidity is `SOLID_NOT`. When `SV_LinkEdict()` links a non-solid entity into the world, it also skips insertion into the ordinary solid and trigger collision lists.
 
-This excludes the downed Zombie from ordinary hitscan traces and projectile collisions. It also excludes the Zombie from radius damage: `PF_findradius()` in `WinQuake/pr_cmds.c` contains the following test when examining entities:
+This excludes the downed Zombie from ordinary hitscan traces and projectile collisions. It also excludes the Zombie from radius damage: `PF_findradius()` in `pr_cmds.c` contains the following test when examining entities:
 
 ```c
 if (ent->v.solid == SOLID_NOT)
@@ -328,7 +328,7 @@ flowchart TD
 
 ![Timeline showing the knockdown, non-solid interval, recovery, and inpain values over eight nominal seconds.](/figures/zombie-knockdown-timeline.svg)
 
-*Figure: Nominal timing of an uninterrupted knockdown with a successful first recovery attempt. Solidity changes at 0.9 and 6.1 seconds, while `inpain` remains 2 until `zombie_run1()` executes at 8.0 seconds. Timing is derived from the standard 0.1-second state-function interval in the GPL engine source, not measured in the game.*
+*Figure: Nominal timing of an uninterrupted knockdown with a successful first recovery attempt. Solidity changes at 0.9 and 6.1 seconds, while `inpain` remains 2 until `zombie_run1()` executes at 8.0 seconds. Timing is derived from the standard 0.1-second state-function interval in the engine source, not measured in the game.*
 
 ## Killing a Zombie
 

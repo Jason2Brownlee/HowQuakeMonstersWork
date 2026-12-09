@@ -144,7 +144,7 @@ If the engine returns `world`, which is false in the entity-reference test `!cli
 
 ## Inside `checkclient()`
 
-The engine implementation of `checkclient()` is `PF_checkclient()` in `WinQuake/pr_cmds.c`. It works with `PF_newcheckclient()` to select a shared player candidate and perform a coarse visibility test.
+The engine implementation of `checkclient()` is `PF_checkclient()` in `pr_cmds.c`. It works with `PF_newcheckclient()` to select a shared player candidate and perform a coarse visibility test.
 
 ### Sharing the Player Candidate
 
@@ -314,7 +314,7 @@ Like `range()`, `visible()` uses the viewing positions of the two entities. Inst
 void(vector v1, vector v2, float nomonsters, entity forent) traceline = #16;
 ```
 
-The first two arguments specify the endpoints of a line segment. The engine implementation, `PF_traceline()` in `WinQuake/pr_cmds.c`, calls `SV_Move()` with zero minimum and maximum extents, effectively moving a point along the segment rather than sweeping a bounding box. The third argument selects the collision mode and the fourth excludes an entity from entity clipping, in this case `self`.
+The first two arguments specify the endpoints of a line segment. The engine implementation, `PF_traceline()` in `pr_cmds.c`, calls `SV_Move()` with zero minimum and maximum extents, effectively moving a point along the segment rather than sweeping a bounding box. The third argument selects the collision mode and the fourth excludes an entity from entity clipping, in this case `self`.
 
 The built-in returns `void` and writes its results to shared QuakeC globals. Three are examined by `visible()`:
 
@@ -328,9 +328,9 @@ For an ordinary trace between valid positions, a fraction of 1 means that the tr
 
 ### Collision Mode and Contents
 
-The third argument is `TRUE`, corresponding to `MOVE_NOMONSTERS` in the engine. Despite the comment about seeing through other monsters, the rule is broader: `SV_ClipToLinks()` in `WinQuake/world.c` skips entities whose solidity is not `SOLID_BSP` in this mode. Ordinary solid monsters do not obstruct the trace, but world geometry and applicable solid BSP entities, such as closed solid brush-model doors, still can.
+The third argument is `TRUE`, corresponding to `MOVE_NOMONSTERS` in the engine. Despite the comment about seeing through other monsters, the rule is broader: `SV_ClipToLinks()` in `world.c` skips entities whose solidity is not `SOLID_BSP` in this mode. Ordinary solid monsters do not obstruct the trace, but world geometry and applicable solid BSP entities, such as closed solid brush-model doors, still can.
 
-The contents test is independent of the trace fraction. In `SV_RecursiveHullCheck()` in `WinQuake/world.c`, empty contents set `inopen`, and other non-solid contents set `inwater`. Despite its name, the latter is not restricted to ordinary water.
+The contents test is independent of the trace fraction. In `SV_RecursiveHullCheck()` in `world.c`, empty contents set `inopen`, and other non-solid contents set `inwater`. Despite its name, the latter is not restricted to ordinary water.
 
 A trace reporting both flags is rejected even if its fraction is 1. For example, a clear line from open space into water can fail the visibility test, whereas a line entirely within water need not fail it. The function examines the contents encountered by the trace, not simply the contents at its endpoints. A line that enters and leaves a liquid volume can also report both flags.
 

@@ -386,7 +386,7 @@ The calls to `WriteByte()`, `WriteEntity()` and `WriteCoord()` construct a `TE_L
 
 Unlike the preparation effect created with `spawn()`, the lightning beam is not a separate server-side entity. The client constructs the visible effect from the message. A short examination of the engine source explains why repeated discharges appear as continuous lightning.
 
-In `WinQuake/cl_tent.c`, `CL_ParseTEnt()` handles this message using the lightning bolt model:
+In `cl_tent.c`, `CL_ParseTEnt()` handles this message using the lightning bolt model:
 
 ```c
 case TE_LIGHTNING1:                // lightning bolts

@@ -17,7 +17,7 @@ This appendix lists the primary source code used in this book, historical archiv
 - [Quake GPL Engine Source](https://github.com/id-Software/Quake)\
   <https://github.com/id-Software/Quake>
 
-  The engine implementation used to investigate QuakeC execution, thinking, movement, collision detection, and built-in functions.
+  The `WinQuake` implementation is used throughout this book to investigate QuakeC execution, thinking, movement, collision detection, and built-in functions.
 
 - [QCC Documentation](https://github.com/id-Software/Quake-Tools/blob/master/qcc/readme.txt)\
   <https://github.com/id-Software/Quake-Tools/blob/master/qcc/readme.txt>
@@ -29,7 +29,7 @@ This appendix lists the primary source code used in this book, historical archiv
 - [Quake Map Sources](https://rome.ro/news/2016/2/14/quake-map-sources-released)\
   <https://rome.ro/news/2016/2/14/quake-map-sources-released>
 
-  The original editable Quake map sources released by John Romero in October 2006 to commemorate the game's tenth anniversary. The archive contains the maps as of Quake v1.06, allowing the investigation of entity placement, spawn flags, target relationships, brush geometry, and map-specific monster encounters.
+  The original editable Quake map sources released by John Romero in October 2006 to commemorate the game's tenth anniversary. These sources allow the investigation of entity placement, spawn flags, target relationships, brush geometry, and map-specific monster encounters.
 
 - [Quake Rerelease QuakeC Source Code](https://github.com/id-Software/quake-rerelease-qc)\
   <https://github.com/id-Software/quake-rerelease-qc>

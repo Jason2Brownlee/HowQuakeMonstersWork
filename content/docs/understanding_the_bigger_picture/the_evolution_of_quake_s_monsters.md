@@ -37,7 +37,7 @@ flowchart TB
 
 *Figure: The selected 1996 QuakeC releases and the later GPL publication of v1.01. Arrows indicate the progression of source releases or republication, not function calls. Intermediate releases are omitted.*
 
-This investigation concerns the original base game's QuakeC source. The v1.05a beta, engine updates, changes to maps and assets, mission packs, QuakeWorld, and the modern Quake rerelease are outside its scope.
+This investigation concerns the original base game's QuakeC source. The v1.05a beta, engine updates, maps and assets, mission packs, QuakeWorld, and the modern Quake rerelease are outside its scope.
 
 ## Comparing the Source Code
 

@@ -65,7 +65,7 @@ For example, we might begin by observing a Knight walking along a corridor. We c
 
 The visible behavior provides the question. The source code provides the explanation.
 
-Throughout this book, we refer to the official GPL releases of QuakeC version 1.01 and the Quake engine source code, primarily the `WinQuake` implementation. Unless otherwise stated, all implementation details refer to these releases.
+Throughout this book, we refer to the official GPL releases of QuakeC version 1.01 and the Quake engine source code. We use the `WinQuake` implementation of the engine. Unless otherwise stated, all implementation details refer to these releases.
 
 We introduce both sources and explain how to obtain them in *The Source Code of Quake*. They are also listed in *Appendix C. Sources, License and Further Reading*.
 

@@ -56,15 +56,17 @@ The original GPL tools archive also contains the QuakeC compiler, QCC. Its accom
 
 The source code is copyright id Software and licensed under the GNU GPL version 2 or later[^gpl]. See the book's copyright and license information for details.
 
-The game code sometimes relies on operations whose implementation resides in the engine. For these operations, we consult the official GPL engine release in `q1source.zip`, primarily the `WinQuake` directory. The source is also available in the [Quake engine repository](https://github.com/id-Software/Quake)[^engine]. The archive includes QuakeWorld code as well, which is not the base-game QuakeC implementation studied here.
+The game code sometimes relies on operations whose implementation resides in the engine. For these operations, we consult the `WinQuake` directory of the official GPL engine release in `q1source.zip`. The source is also available in the [Quake engine repository](https://github.com/id-Software/Quake)[^engine].
+
+Throughout this book, engine source filenames such as `pr_cmds.c` and `sv_phys.c` are relative to the `WinQuake` directory. We examine the standard Quake implementation, excluding conditional Quake II code and the separate QuakeWorld implementation.
 
 The engine release dates from December 1999 and should not be mistaken for a matching snapshot of the engine from July 1996. We identify engine implementation details separately from those of the v1.01 game code.
 
 ## Exploring the Source Files
 
-For map-specific encounters, we also consult the editable Quake map sources released by John Romero in October 2006. The archive's accompanying readme identifies these as the map sources as of Quake v1.06.[^map-sources] We distinguish these map definitions from the v1.01 game code and do not assume that they exactly match the compiled maps shipped with earlier releases.
-
 The `v101qc` directory contains 35 QuakeC (`.qc`) files. Of these, 31 are included in the compiled game program, comprising approximately 16,000 lines of source, including comments and blank lines. Only a subset of these files is central to understanding monsters.
+
+For map-specific encounters, we also consult the original editable Quake map sources released by John Romero in October 2006.[^map-sources]
 
 ### The Compilation Specification: `progs.src`
 

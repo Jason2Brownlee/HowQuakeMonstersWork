@@ -366,7 +366,7 @@ The active `ChangeYaw()` is an engine built-in declared in `defs.qc` (not the co
 void() ChangeYaw = #49;
 ```
 
-Following built-in function number 49 through the engine's function table in `WinQuake/pr_cmds.c` leads to `PF_changeyaw()`:
+Following built-in function number 49 through the engine's function table in `pr_cmds.c` leads to `PF_changeyaw()`:
 
 ```c
 void PF_changeyaw (void)
@@ -435,7 +435,7 @@ The `movetogoal()` built-in function was introduced when we examined walking and
 void(float step) movetogoal                = #67;
 ```
 
-Built-in function number 67 maps to `SV_MoveToGoal()` in the engine's `WinQuake/sv_move.c`. We will follow the ordinary Quake compilation branch of the engine source, rather than the conditional Quake II code or the QuakeWorld implementation.
+Built-in function number 67 maps to `SV_MoveToGoal()` in the engine's `sv_move.c`.
 
 The game code decides whether to request movement, which entity is the movement goal and how far movement is requested. The engine decides how to attempt that movement. We will examine only the parts of the engine needed to understand the behavior of the ordinary grounded Knight.
 

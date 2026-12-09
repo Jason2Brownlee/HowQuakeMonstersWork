@@ -21,7 +21,7 @@ The remaining initialization selects the standing or walking behavior using the 
 
 ### Remaining Above the Floor
 
-The `FL_FLY` flag affects both engine physics and movement steps. In the Quake implementation of `SV_Physics_Step()` in the engine source (`WinQuake/sv_phys.c`, the non-`QUAKE2` branch), the freefall operations are guarded by the following condition:
+The `FL_FLY` flag affects both engine physics and movement steps. In the Quake implementation of `SV_Physics_Step()` in the engine source (`sv_phys.c`, the non-`QUAKE2` branch), the freefall operations are guarded by the following condition:
 
 ```c
 if ( ! ((int)ent->v.flags & (FL_ONGROUND | FL_FLY | FL_SWIM) ) )
@@ -31,7 +31,7 @@ A monster with `FL_FLY` set does not enter this freefall branch. It can remain s
 
 ### Moving Through the Air
 
-The Scrag ordinarily changes position by requesting movement steps through `movetogoal()` or `walkmove()`, rather than by maintaining a flight velocity. Both built-in functions ultimately use `SV_movestep()` in `WinQuake/sv_move.c`, which we examined for grounded movement in *Running and Chasing*.
+The Scrag ordinarily changes position by requesting movement steps through `movetogoal()` or `walkmove()`, rather than by maintaining a flight velocity. Both built-in functions ultimately use `SV_movestep()` in `sv_move.c`, which we examined for grounded movement in *Running and Chasing*.
 
 The following branch of `SV_movestep()` handles flying and swimming monsters before the ordinary grounded movement implementation:
 
@@ -383,7 +383,7 @@ The first entity is positioned using the Scrag's forward vector and right vector
 
 Both entities receive two assignments to `nextthink`, but only the final assignment to each field is retained. The entity created first is scheduled for 0.8 seconds after attack initiation; the entity created second is scheduled for 0.3 seconds afterward. Creation order therefore differs from the nominal scheduled execution order.
 
-The entities have no assigned model or velocity. The engine clears the entity fields of newly allocated edicts (`ED_ClearEdict()` in `WinQuake/pr_edict.c`), so these entities retain the zero-valued movement type `MOVETYPE_NONE` and solidity `SOLID_NOT`. The implementation of `SV_Physics_None()` in `WinQuake/sv_phys.c` nevertheless invokes `SV_RunThink()`. An entity need not move, be visible or be solid to perform scheduled thinking.
+The entities have no assigned model or velocity. The engine clears the entity fields of newly allocated edicts (`ED_ClearEdict()` in `pr_edict.c`), so these entities retain the zero-valued movement type `MOVETYPE_NONE` and solidity `SOLID_NOT`. The implementation of `SV_Physics_None()` in `sv_phys.c` nevertheless invokes `SV_RunThink()`. An entity need not move, be visible or be solid to perform scheduled thinking.
 
 ## Firing the Projectiles
 

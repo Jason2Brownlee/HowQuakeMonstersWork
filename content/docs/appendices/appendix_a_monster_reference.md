@@ -44,7 +44,7 @@ Exceptions:
 
 - Chthon receives its movement type and health in `boss_awake()`. Health is 1 on easy difficulty and 3 otherwise.
 - Spawn changes its movement type to `MOVETYPE_BOUNCE` during its jumping behavior.
-- Vore schedules `walkmonster_start()` instead of calling it immediately, introducing an additional stage of deferred initialization. This discrepancy was also identified in the [Quake Info Pool bug list](https://www.quake-info-pool.net/q1/bugs.htm) for version 1.06.[^vore-start]
+- Vore schedules `walkmonster_start()` instead of calling it immediately, introducing an additional stage of deferred initialization. This discrepancy was also identified in the [Quake Info Pool bug list](https://www.quake-info-pool.net/q1/bugs.htm).[^vore-start]
 - Crucified Zombies use `MOVETYPE_NONE` and bypass shared monster initialization.
 
 The shared initialization functions are examined in *Creating and Starting a Monster*, *The Scrag: Flying and Strafing*, and *Unusual Monsters*.

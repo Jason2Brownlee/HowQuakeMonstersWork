@@ -597,7 +597,7 @@ Quake's boss encounters derive much of their behavior from interactions between 
 Both encounters use the same entity fields, callbacks and scheduling mechanism examined in the ordinary monsters. Their distinctive behavior comes from how these mechanisms are combined with map-supplied relationships and shared game logic, rather than from more elaborate target acquisition, movement or attack-selection algorithms.
 
 
-[^maps]: John Romero, *Quake Map Sources Released!*, October 11, 2006 — <https://rome.ro/news/2016/2/14/quake-map-sources-released>. The archive contains the map sources as of Quake v1.06. The map-derived relationships examined in this chapter have not been compared with the compiled BSP entity lumps or tested in the running game.
+[^maps]: John Romero, *Quake Map Sources Released!*, October 11, 2006 — <https://rome.ro/news/2016/2/14/quake-map-sources-released>.
 
 [^shub-count]: Maddes, *Quake Bugs & Suggestions* — <https://www.quake-info-pool.net/q1/bugs.htm>. See also *QuakeC Fixes*, section "Shub kill count fix" — <https://www.quake-info-pool.net/q1/qcfix.htm>.
 

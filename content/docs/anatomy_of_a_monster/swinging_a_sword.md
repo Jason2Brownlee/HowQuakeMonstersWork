@@ -283,7 +283,7 @@ The next invocation of `ai_charge_side()` calculates the desired yaw, right vect
 
 ### Separating Facing From Movement
 
-Unlike `movetogoal()`, which attempts goal-directed movement, `walkmove()` accepts an explicit movement direction and requested movement distance. Its engine implementation is `PF_walkmove()` in `WinQuake/pr_cmds.c`.
+Unlike `movetogoal()`, which attempts goal-directed movement, `walkmove()` accepts an explicit movement direction and requested movement distance. Its engine implementation is `PF_walkmove()` in `pr_cmds.c`.
 
 ```c
 void PF_walkmove (void)

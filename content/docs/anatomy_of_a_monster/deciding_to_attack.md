@@ -149,9 +149,9 @@ traceline (spot1, spot2, FALSE, self);
 
 The two calls use viewing positions as endpoints but differ in their third argument, named `nomonsters` in the declaration of the built-in function in `defs.qc`.
 
-The engine implements the distinction. In `WinQuake/pr_cmds.c`, `PF_traceline()` passes its value to `SV_Move()`. The movement query types defined in `WinQuake/world.h` identify zero as `MOVE_NORMAL` and one as `MOVE_NOMONSTERS`.
+The engine implements the distinction. In `pr_cmds.c`, `PF_traceline()` passes its value to `SV_Move()`. The movement query types defined in `world.h` identify zero as `MOVE_NORMAL` and one as `MOVE_NOMONSTERS`.
 
-In `WinQuake/world.c`, `SV_ClipToLinks()` contains the following condition when examining potentially obstructing solid entities:
+In `world.c`, `SV_ClipToLinks()` contains the following condition when examining potentially obstructing solid entities:
 
 ```c
 if (clip->type == MOVE_NOMONSTERS && touch->v.solid != SOLID_BSP)
