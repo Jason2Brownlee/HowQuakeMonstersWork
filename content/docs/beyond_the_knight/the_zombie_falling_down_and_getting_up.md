@@ -15,13 +15,13 @@ The Zombie is implemented in `zombie.qc`. Its spawn function, `monster_zombie()`
 
 ## Throwing Pieces of Flesh
 
-The Zombie uses the generic `CheckAttack()` function in `fight.qc`, examined in *Deciding to Attack*. Without a melee behavior callback, it can select a missile attack even in the melee range category. Its missile behavior callback randomly selects one of three attack behavior sequences, each of which invokes `ZombieFireGrenade()` in its final state function before returning to running.
+The Zombie uses the generic `CheckAttack()` function in `fight.qc`, examined in [*Deciding to Attack*](../anatomy_of_a_monster/deciding_to_attack.md). Without a melee behavior callback, it can select a missile attack even in the melee range category. Its missile behavior callback randomly selects one of three attack behavior sequences, each of which invokes `ZombieFireGrenade()` in its final state function before returning to running.
 
-`ZombieFireGrenade()` creates a bouncing projectile much like the grenade in *The Ogre: Throwing a Grenade*. The principal difference is the response to contact. Its touch callback, `ZombieGrenadeTouch()`, ignores contact with its owner and invokes `T_Damage()` with a damage argument of 10 on contact with a damageable entity, then removes the projectile. Unlike the Ogre's grenade, the Zombie's projectile does not explode or cause radius damage.
+`ZombieFireGrenade()` creates a bouncing projectile much like the grenade in [*The Ogre: Throwing a Grenade*](the_ogre_throwing_a_grenade.md). The principal difference is the response to contact. Its touch callback, `ZombieGrenadeTouch()`, ignores contact with its owner and invokes `T_Damage()` with a damage argument of 10 on contact with a damageable entity, then removes the projectile. Unlike the Ogre's grenade, the Zombie's projectile does not explode or cause radius damage.
 
 ## Taking Damage Without Losing Health
 
-The Zombie uses the same damage-processing function as other monsters. As examined in *Taking Damage and Feeling Pain*, `T_Damage()` in `combat.qc` calculates `take`, the damage remaining after applicable adjustments, rounded upward. If damage processing proceeds, it reduces the recipient's health and tests whether the damage is fatal:
+The Zombie uses the same damage-processing function as other monsters. As examined in [*Taking Damage and Feeling Pain*](../anatomy_of_a_monster/taking_damage_and_feeling_pain.md), `T_Damage()` in `combat.qc` calculates `take`, the damage remaining after applicable adjustments, rounded upward. If damage processing proceeds, it reduces the recipient's health and tests whether the damage is fatal:
 
 ```c
 targ.health = targ.health - take;
@@ -295,7 +295,7 @@ The state function selects the next animation frame and establishes `zombie_pain
 
 ### Testing the Position
 
-With a requested movement distance of zero, the Zombie reuses the engine's ordinary movement validation mechanism to test whether it can occupy the position as a solid walking monster. As examined in *Running and Chasing*, `walkmove()` uses `SV_movestep()` to perform collision and floor-support checks. A successful movement step may still adjust the origin vertically and relink the entity.
+With a requested movement distance of zero, the Zombie reuses the engine's ordinary movement validation mechanism to test whether it can occupy the position as a solid walking monster. As examined in [*Running and Chasing*](../anatomy_of_a_monster/running_and_chasing.md), `walkmove()` uses `SV_movestep()` to perform collision and floor-support checks. A successful movement step may still adjust the origin vertically and relink the entity.
 
 ![Two side views of a downed Zombie testing its existing bounding box, one clear and one blocked by another entity.](/figures/zombie-recovery-clearance.svg)
 
@@ -348,7 +348,7 @@ The source comment preceding `zombie_pain()` refers to 60 points of damage in a 
 
 *Figure: Separate damage invocations versus one accumulated damage invocation. The horizontal axis represents execution order rather than elapsed game time. The examples assume each invocation reaches the health subtraction and the Zombie initially has 60 health.*
 
-This distinction matters for shotgun attacks. As examined in *The Grunt: Shooting at the Player*, `FireBullets()` in `weapons.qc` uses `AddMultiDamage()` and `ApplyMultiDamage()` to combine damage contributions before invoking `T_Damage()`. Multiple pellets can therefore contribute to one fatal damage event.
+This distinction matters for shotgun attacks. As examined in [*The Grunt: Shooting at the Player*](the_grunt_shooting_at_the_player.md), `FireBullets()` in `weapons.qc` uses `AddMultiDamage()` and `ApplyMultiDamage()` to combine damage contributions before invoking `T_Damage()`. Multiple pellets can therefore contribute to one fatal damage event.
 
 | Attack | Nominal damage under stated assumptions |
 |---|---:|
@@ -360,7 +360,7 @@ This distinction matters for shotgun attacks. As examined in *The Grunt: Shootin
 
 The examples follow the damage arguments in `weapons.qc` and `ogre.qc` and the quad multiplier in `T_Damage()`. They assume a Zombie that can be hit, with no other applicable damage adjustments or protections. The super shotgun can cause knockdown but cannot ordinarily kill a full-health Zombie in one shot without a damage multiplier. Explosive damage is not required; the implementation only requires sufficiently large effective damage.
 
-When fatal damage occurs, `Killed()` performs shared death processing, including kill accounting and disabling `takedamage`, as examined in *Dying*. It then invokes the registered death callback. From `zombie.qc`:
+When fatal damage occurs, `Killed()` performs shared death processing, including kill accounting and disabling `takedamage`, as examined in [*Dying*](../anatomy_of_a_monster/dying.md). It then invokes the registered death callback. From `zombie.qc`:
 
 ```c
 void() zombie_die =
@@ -379,9 +379,9 @@ There is no ordinary death behavior sequence or additional gibbing threshold. Th
 
 The preceding traces assume the Zombie's scheduled continuation is not replaced by another mechanism. Two interactions with shared damage processing qualify this description.
 
-As examined in *Taking Damage and Feeling Pain*, `T_Damage()` establishes a five-second pain deadline on Nightmare difficulty after invoking the registered pain callback, even when that callback returns without initiating a pain behavior sequence.
+`T_Damage()` establishes a five-second pain deadline on Nightmare difficulty after invoking the registered pain callback, even when that callback returns without initiating a pain behavior sequence.
 
-The five-second deadline replaces any three-second deadline established by `zombie_pain()`. It is also established when the pain callback returns without starting a new behavior. Thus, on Nightmare, an ordinary hit can establish a deadline without another hit arriving during ordinary pain. Even damage below 9 can establish it. A subsequent qualifying hit when `inpain` is 0 may therefore cause knockdown under different conditions than on other difficulties. The `FIXME` comment in `zombie.qc` acknowledges the interaction. We consider other difficulty-dependent behavior in *Difficulty, Infighting and Emergent Behavior*.
+The five-second deadline replaces any three-second deadline established by `zombie_pain()`. It is also established when the pain callback returns without starting a new behavior. Thus, on Nightmare, an ordinary hit can establish a deadline without another hit arriving during ordinary pain. Even damage below 9 can establish it. A subsequent qualifying hit when `inpain` is 0 may therefore cause knockdown under different conditions than on other difficulties. The `FIXME` comment in `zombie.qc` acknowledges the interaction. We consider other difficulty-dependent behavior in [*Difficulty, Infighting and Emergent Behavior*](../understanding_the_bigger_picture/difficulty_infighting_and_emergent_behaviour.md).
 
 A change of enemy can also affect the pain behavior. `T_Damage()` may invoke `FoundTarget()` before invoking the pain callback. `FoundTarget()` calls `HuntTarget()`, which schedules `self.th_run`, replacing the current continuation. If the Zombie’s pain callback then returns without invoking a state function, the running continuation can remain scheduled. In particular, the callback’s `inpain == 2` test does not protect the previously scheduled continuation against this change. If this occurs while non-solid, `zombie_run1()` clears `inpain` but does not explicitly restore solidity.
 

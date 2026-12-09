@@ -11,7 +11,7 @@ The QuakeC implementation in `wizard.qc` combines flying movement provided by th
 
 ## Creating a Flying Monster
 
-The Scrag is identified by the classname `monster_wizard`. Its spawn function, `monster_wizard()` in `wizard.qc`, assigns the familiar `SOLID_SLIDEBOX` solidity and `MOVETYPE_STEP` movement type used by walking monsters. The difference is established during deferred initialization. After registering the behavior callbacks, the spawn function invokes `flymonster_start()` in `monsters.qc`, which schedules `flymonster_start_go()` using the two-phase initialization mechanism examined in *Creating and Starting a Monster*.
+The Scrag is identified by the classname `monster_wizard`. Its spawn function, `monster_wizard()` in `wizard.qc`, assigns the familiar `SOLID_SLIDEBOX` solidity and `MOVETYPE_STEP` movement type used by walking monsters. The difference is established during deferred initialization. After registering the behavior callbacks, the spawn function invokes `flymonster_start()` in `monsters.qc`, which schedules `flymonster_start_go()` using the two-phase initialization mechanism examined in [*Creating and Starting a Monster*](../anatomy_of_a_monster/creating_and_starting_a_monster.md).
 
 The function `flymonster_start_go()` establishes the `FL_FLY` entity flag before attempting `walkmove(0,0)` to check placement. Unlike `walkmonster_start_go()`, it does not invoke `droptofloor()` or deliberately move the monster onto the floor. It also establishes a default yaw speed of 10 degrees per turning operation rather than 20.
 
@@ -27,11 +27,11 @@ The `FL_FLY` flag affects both engine physics and movement steps. In the Quake i
 if ( ! ((int)ent->v.flags & (FL_ONGROUND | FL_FLY | FL_SWIM) ) )
 ```
 
-A monster with `FL_FLY` set does not enter this freefall branch. It can remain suspended without floor support while its scheduled thinking continues. This differs from the Fiend's velocity-based airborne movement examined in *The Fiend: Leaping at the Player*.
+A monster with `FL_FLY` set does not enter this freefall branch. It can remain suspended without floor support while its scheduled thinking continues. This differs from the Fiend's velocity-based airborne movement examined in [*The Fiend: Leaping at the Player*](the_fiend_leaping_at_the_player.md).
 
 ### Moving Through the Air
 
-The Scrag ordinarily changes position by requesting movement steps through `movetogoal()` or `walkmove()`, rather than by maintaining a flight velocity. Both built-in functions ultimately use `SV_movestep()` in `sv_move.c`, which we examined for grounded movement in *Running and Chasing*.
+The Scrag ordinarily changes position by requesting movement steps through `movetogoal()` or `walkmove()`, rather than by maintaining a flight velocity. Both built-in functions ultimately use `SV_movestep()` in `sv_move.c`, which we examined for grounded movement in [*Running and Chasing*](../anatomy_of_a_monster/running_and_chasing.md).
 
 The following branch of `SV_movestep()` handles flying and swimming monsters before the ordinary grounded movement implementation:
 
@@ -106,7 +106,7 @@ void()    wiz_side2    =[    $hover2,        wiz_side3    ] {ai_run(8);};
 
 Both sequences invoke `ai_run()`. The animation frames differ, as does the requested movement distance, but neither sequence explicitly specifies whether the monster should move toward its enemy or sideways. That decision depends on the `attack_state` entity field.
 
-The field was introduced in *The Ogre: Choosing Between Attacks* as a means of retaining a selected attack while turning toward an enemy. For the Scrag, it also distinguishes ordinary goal-directed movement (`AS_STRAIGHT`) from strafing (`AS_SLIDING`). The relevant part of `ai_run()` in `ai.qc`, after pending attack handling, is:
+The field was introduced in [*The Ogre: Choosing Between Attacks*](the_ogre_choosing_between_attacks.md) as a means of retaining a selected attack while turning toward an enemy. For the Scrag, it also distinguishes ordinary goal-directed movement (`AS_STRAIGHT`) from strafing (`AS_SLIDING`). The relevant part of `ai_run()` in `ai.qc`, after pending attack handling, is:
 
 ```c
 if (CheckAnyAttack ())
@@ -159,7 +159,7 @@ The `lefty` entity field retains the preferred side: a nonzero value selects the
 
 *Figure: Strafing separates orientation from movement direction. The two horizontal movement directions are perpendicular to enemy yaw, even if the Scrag has not yet turned to face its enemy.*
 
-As examined in *Running and Chasing*, `walkmove()` accepts a movement yaw without assigning it as the entity's orientation. Unlike the goal-directed movement path through `SV_StepDirection()`, this operation does not turn the monster toward the requested movement direction. The flying branch of `SV_movestep()` can still add vertical displacement.
+`walkmove()` accepts a movement yaw without assigning it as the entity's orientation. Unlike the goal-directed movement path through `SV_StepDirection()`, this operation does not turn the monster toward the requested movement direction. The flying branch of `SV_movestep()` can still add vertical displacement.
 
 If the first `walkmove()` succeeds, `ai_run_slide()` returns. Otherwise it reverses `lefty` and attempts movement in the opposite direction. The new preference is retained even if the second attempt fails. There is no random choice of side in this function.
 
@@ -306,7 +306,7 @@ The nested invocation may perform another attack-selection evaluation and moveme
 
 ## Beginning a Missile Attack
 
-When the attack state is `AS_MISSILE`, `ai_run()` invokes `ai_run_missile()` instead of performing ordinary movement. As examined in *The Ogre: Choosing Between Attacks*, that function turns toward the enemy, tests `FacingIdeal()` and, when sufficiently aligned, calls the registered missile behavior callback. It then assigns `AS_STRAIGHT` to `attack_state`.
+When the attack state is `AS_MISSILE`, `ai_run()` invokes `ai_run_missile()` instead of performing ordinary movement. As examined in [*The Ogre: Choosing Between Attacks*](the_ogre_choosing_between_attacks.md), that function turns toward the enemy, tests `FacingIdeal()` and, when sufficiently aligned, calls the registered missile behavior callback. It then assigns `AS_STRAIGHT` to `attack_state`.
 
 The Scrag registers `Wiz_Missile()` as its missile behavior callback. The function in `wizard.qc` immediately invokes `wiz_fast1()`. The ten state functions forming the attack behavior sequence are:
 
@@ -436,7 +436,7 @@ The destination is offset 13 units in the direction opposite the stored sideways
 
 The shared function `launch_spike()` in `weapons.qc` creates a separate projectile entity and stores its reference in the shared global `newmis`. Unlike the Ogre's bouncing grenade, the spike uses `MOVETYPE_FLYMISSILE` and deals direct damage on contact through `spike_touch()`. `Wiz_FastFire()` then changes its speed from 1,000 to 600 units per second, assigns the Scrag-specific model and classname, and replaces the projectile's owner.
 
-The owner assignment is significant. Inside `launch_spike()`, the original assignment is `newmis.owner = self`. Here, `self` is the additional entity rather than the Scrag. `Wiz_FastFire()` corrects the owner reference with `newmis.owner = self.owner`. The projectile can then ignore contact with the Scrag, and `spike_touch()` can attribute its 9 points of damage to it. The projectile is the inflictor, and its owner is the attacker, as examined in *The Ogre: Throwing a Grenade* and *Taking Damage and Feeling Pain*.
+The owner assignment is significant. Inside `launch_spike()`, the original assignment is `newmis.owner = self`. Here, `self` is the additional entity rather than the Scrag. `Wiz_FastFire()` corrects the owner reference with `newmis.owner = self.owner`. The projectile can then ignore contact with the Scrag, and `spike_touch()` can attribute its 9 points of damage to it. The projectile is the inflictor, and its owner is the attacker, as examined in [*The Ogre: Throwing a Grenade*](the_ogre_throwing_a_grenade.md) and [*Taking Damage and Feeling Pain*](../anatomy_of_a_monster/taking_damage_and_feeling_pain.md).
 
 ```mermaid
 flowchart TD
@@ -499,7 +499,7 @@ The monster does not count animation frames to decide when to fire. The addition
 
 ## Finishing the Attack
 
-The final state function, `wiz_fast10()`, invokes `SUB_AttackFinished(2)`. As examined in *The Grunt: Shooting at the Player*, this shared function establishes the ordinary attack cooldown, here two seconds after the final state function executes (except on Nightmare difficulty, when it does not update `attack_finished`).
+The final state function, `wiz_fast10()`, invokes `SUB_AttackFinished(2)`. As examined in [*The Grunt: Shooting at the Player*](the_grunt_shooting_at_the_player.md), this shared function establishes the ordinary attack cooldown, here two seconds after the final state function executes (except on Nightmare difficulty, when it does not update `attack_finished`).
 
 The state function then calls `WizardAttackFinished()` in `wizard.qc`:
 
@@ -554,5 +554,5 @@ The Scrag uses the ordinary monster movement interface with `FL_FLY` to move wit
 
 Its missile attack demonstrates another use of the entity architecture: additional entities can retain information and perform independently scheduled operations without representing visible objects.
 
-In *The Shambler: Claws and Lightning*, we examine an attack that coordinates a temporary effect entity, visual effects, and repeated damage traces.
+In [*The Shambler: Claws and Lightning*](the_shambler_claws_and_lightning.md), we examine an attack that coordinates a temporary effect entity, visual effects, and repeated damage traces.
 

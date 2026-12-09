@@ -71,7 +71,7 @@ Selecting an attack assigns `AS_MELEE` or `AS_MISSILE` to `attack_state`; it doe
 
 The Fiend-specific selector does not examine `attack_finished`, require `enemy_infront`, or perform the attack-path trace used by the generic `CheckAttack()`. Its initial selection is subject to line-of-sight visibility, but it does not test the proposed leap trajectory for obstructions.
 
-`CheckDemonMelee()` uses the range category calculated by shared monster AI, accepting a claw attack when `enemy_range == RANGE_MELEE`. As described in *Finding an Enemy*, `RANGE_MELEE` indicates a distance of less than 120 game-world units between viewing positions. It does not establish that a claw attack will hit. The actual damage attempt performs its own spatial checks.
+`CheckDemonMelee()` uses the range category calculated by shared monster AI, accepting a claw attack when `enemy_range == RANGE_MELEE`. As described in [*Finding an Enemy*](../anatomy_of_a_monster/finding_an_enemy.md), `RANGE_MELEE` indicates a distance of less than 120 game-world units between viewing positions. It does not establish that a claw attack will hit. The actual damage attempt performs its own spatial checks.
 
 ### Selecting a Leap
 
@@ -157,11 +157,11 @@ flowchart TD
 
 *Figure: Decision flow of `DemonCheckAttack()` and its two spatial tests. Arrows represent control flow, not scheduled continuations. The initial visibility test in `CheckAnyAttack()` is omitted.*
 
-The shared pending-attack mechanism described in *The Ogre: Choosing Between Attacks* initiates the selected attack through `ai_run_melee()` or `ai_run_missile()`, the latter invoking `demon1_jump1()` for the Fiend.
+The shared pending-attack mechanism described in [*The Ogre: Choosing Between Attacks*](the_ogre_choosing_between_attacks.md) initiates the selected attack through `ai_run_melee()` or `ai_run_missile()`, the latter invoking `demon1_jump1()` for the Fiend.
 
 ## Attacking With Claws
 
-The claw behavior sequence uses `ai_charge()` to request movement and includes two damage attempts through the monster-specific function `Demon_Melee()`. The function turns toward the enemy and directly invokes `walkmove (self.ideal_yaw, 12)` to attempt a movement step of 12 units in the desired yaw direction before measuring the distance between origins. The step need not succeed. Damage requires a distance no greater than 100 units and a successful `CanDamage()` check after movement. If these tests pass, the Fiend calculates base damage of 10–15 points and invokes `T_Damage()`. Like the Knight's melee attacks in *Swinging a Sword*, the claw attack makes damage attempts from scheduled state functions. The leap, by contrast, delivers damage through contact with the moving monster.
+The claw behavior sequence uses `ai_charge()` to request movement and includes two damage attempts through the monster-specific function `Demon_Melee()`. The function turns toward the enemy and directly invokes `walkmove (self.ideal_yaw, 12)` to attempt a movement step of 12 units in the desired yaw direction before measuring the distance between origins. The step need not succeed. Damage requires a distance no greater than 100 units and a successful `CanDamage()` check after movement. If these tests pass, the Fiend calculates base damage of 10–15 points and invokes `T_Damage()`. Like the Knight's melee attacks in [*Swinging a Sword*](../anatomy_of_a_monster/swinging_a_sword.md), the claw attack makes damage attempts from scheduled state functions. The leap, by contrast, delivers damage through contact with the moving monster.
 
 ## Launching Into the Air
 
@@ -400,7 +400,7 @@ The built-in function `checkbottom()` is declared in `defs.qc`:
 float(entity e) checkbottom            = #40;        // true if self is on ground
 ```
 
-The engine implements it in `PF_checkbottom()` in `pr_cmds.c`, which calls `SV_CheckBottom()` in `sv_move.c`. As examined in *Running and Chasing*, this function tests floor support beneath the bounding box.
+The engine implements it in `PF_checkbottom()` in `pr_cmds.c`, which calls `SV_CheckBottom()` in `sv_move.c`. As examined in [*Running and Chasing*](../anatomy_of_a_monster/running_and_chasing.md), this function tests floor support beneath the bounding box.
 
 The query is distinct from `FL_ONGROUND`. During collision handling, `SV_FlyMove()` can set that flag and assign `groundentity` when a collision plane has a vertical normal component greater than 0.7 and belongs to a `SOLID_BSP` entity. This happens before `SV_Impact()` invokes the touch callback. The Fiend may have contacted a floor surface without having sufficient support across its bounding box.
 
@@ -534,4 +534,6 @@ The Rottweiler in `dog.qc` uses nearly the same mechanism. Its leap also assigns
 
 The Fiend's leap is a missile attack implemented without a projectile entity. Its state functions turn the monster toward its enemy, assign velocity, clear the ground flag and register a touch callback. The engine moves the airborne monster, applying gravity and detecting collisions. QuakeC responds to contact by attempting damage and checking for floor support.
 
-The leap demonstrates how scheduled thinking and event-driven execution work together. A touch callback can replace the scheduled continuation and return the monster to its ordinary behavior without waiting for the original animation sequence to complete. The Fiend remains a stepping entity during its leap; *The Scrag: Flying and Strafing* examines a monster whose ordinary movement is configured for flight.
+The leap demonstrates how scheduled thinking and event-driven execution work together. A touch callback can replace the scheduled continuation and return the monster to its ordinary behavior without waiting for the original animation sequence to complete. The Fiend remains a stepping entity during its leap; [*The Scrag: Flying and Strafing*](the_scrag_flying_and_strafing.md) examines a monster whose ordinary movement is configured for flight.
+
+

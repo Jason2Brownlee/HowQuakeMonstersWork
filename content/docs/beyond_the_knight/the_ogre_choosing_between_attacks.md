@@ -30,7 +30,7 @@ Registering both callbacks makes both behaviors available to the game code. It d
 
 ## Choosing an Attack
 
-The Ogre's running state functions invoke `ai_run()`, which considers the current enemy and determines whether to attack or continue pursuit. We examined this shared function in *Running and Chasing*.
+The Ogre's running state functions invoke `ai_run()`, which considers the current enemy and determines whether to attack or continue pursuit. We examined this shared function in [*Running and Chasing*](../anatomy_of_a_monster/running_and_chasing.md).
 
 When no melee or missile attack is pending, `ai_run()` can invoke `CheckAnyAttack()`. In `ai.qc`, this function first checks the shared global `enemy_vis` and then dispatches to a monster-specific attack selector according to the monster's classname. For `monster_ogre`, it invokes `OgreCheckAttack()` in `fight.qc`.
 
@@ -96,9 +96,9 @@ float() OgreCheckAttack =
 
 ### Melee Attack Selection
 
-The first branch considers a melee attack. The shared global `enemy_range`, calculated by `ai_run()`, must contain `RANGE_MELEE`. As described in *Finding an Enemy*, this range category corresponds to a distance of less than 120 game-world units between the entities' viewing positions.
+The first branch considers a melee attack. The shared global `enemy_range`, calculated by `ai_run()`, must contain `RANGE_MELEE`. As described in [*Finding an Enemy*](../anatomy_of_a_monster/finding_an_enemy.md), this range category corresponds to a distance of less than 120 game-world units between the entities' viewing positions.
 
-The function also requires `CanDamage(self.enemy, self)` in `combat.qc` to succeed, establishing that damage is spatially possible. We examine the function more fully in *The Ogre: Throwing a Grenade*.
+The function also requires `CanDamage(self.enemy, self)` in `combat.qc` to succeed, establishing that damage is spatially possible. We examine the function more fully in [*The Ogre: Throwing a Grenade*](the_ogre_throwing_a_grenade.md).
 
 If both conditions hold, `OgreCheckAttack()` assigns `AS_MELEE` to `attack_state` and returns `TRUE`. It does not invoke `th_melee`. The selected attack has been recorded, but its behavior sequence has not begun.
 
@@ -112,7 +112,7 @@ These are attack path checks, distinct from the line-of-sight visibility and `Ca
 
 After another cooldown check, `OgreCheckAttack()` rejects `RANGE_FAR`, corresponding to distances of 1,000 units or greater between viewing positions. The remaining range categories are accepted if the preceding conditions succeed.
 
-Unlike `SoldierCheckAttack()`, examined in *The Grunt: Shooting at the Player*, `OgreCheckAttack()` assigns values to `chance` but never reads the variable. No random attack-selection test occurs. Once all the preceding checks succeed, the Ogre assigns `AS_MISSILE` to `attack_state`, establishes the cooldown and returns `TRUE` without invoking `th_missile`. The random value in `SUB_AttackFinished (1 + 2*random())` controls the cooldown duration, not whether the attack is selected.
+Unlike `SoldierCheckAttack()`, examined in [*The Grunt: Shooting at the Player*](the_grunt_shooting_at_the_player.md), `OgreCheckAttack()` assigns values to `chance` but never reads the variable. No random attack-selection test occurs. Once all the preceding checks succeed, the Ogre assigns `AS_MISSILE` to `attack_state`, establishes the cooldown and returns `TRUE` without invoking `th_missile`. The random value in `SUB_AttackFinished (1 + 2*random())` controls the cooldown duration, not whether the attack is selected.
 
 ```mermaid
 flowchart TD
@@ -156,7 +156,7 @@ float    AS_MELEE        = 3;float    AS_MISSILE        = 4;
 | Value | Use in shared monster AI |
 |---|---|
 | `AS_STRAIGHT` | No pending melee or missile attack; no sliding movement |
-| `AS_SLIDING` | Requests sideways movement; examined in *The Scrag: Flying and Strafing* |
+| `AS_SLIDING` | Requests sideways movement; examined in [*The Scrag: Flying and Strafing*](the_scrag_flying_and_strafing.md) |
 | `AS_MELEE` | A selected melee attack awaiting initiation |
 | `AS_MISSILE` | A selected missile attack awaiting initiation |
 
@@ -282,7 +282,7 @@ As an example, suppose the Ogre selects a missile attack while its current yaw i
 | 0.2 s | 40° | 60° | Still pending |
 | 0.3 s | 60° | 40° | Invoke `th_missile` |
 
-This is an illustrative trace assuming a stationary enemy, no interruptions, nominal state-function scheduling and rounded angles. The Ogre need not turn through the full 100 degrees before beginning its attack. We examined the implementation and limits of `ChangeYaw()` in *Running and Chasing*.
+This is an illustrative trace assuming a stationary enemy, no interruptions, nominal state-function scheduling and rounded angles. The Ogre need not turn through the full 100 degrees before beginning its attack. We examined the implementation and limits of `ChangeYaw()` in [*Running and Chasing*](../anatomy_of_a_monster/running_and_chasing.md).
 
 ## Pending and Executing Attacks
 
@@ -393,7 +393,7 @@ The function first checks for an enemy reference and invokes `CanDamage()` to de
 
 ### Movement and Melee Reach
 
-If the initial checks succeed, `chainsaw()` invokes `ai_charge(10)`. As described in *Swinging a Sword*, `ai_charge()` invokes `ai_face()` and requests goal-directed movement through the `movetogoal()` built-in function. The requested movement distance does not necessarily correspond to the actual displacement.
+If the initial checks succeed, `chainsaw()` invokes `ai_charge(10)`. As described in [*Swinging a Sword*](../anatomy_of_a_monster/swinging_a_sword.md), `ai_charge()` invokes `ai_face()` and requests goal-directed movement through the `movetogoal()` built-in function. The requested movement distance does not necessarily correspond to the actual displacement.
 
 Some state functions already invoke `ai_charge()` explicitly. These can make a second movement request through `chainsaw()` if its initial checks succeed. Other state functions rely on `chainsaw()` for their movement request.
 
@@ -433,7 +433,7 @@ This omitted argument was previously identified by the Quake modding community a
 
 The Ogre separates attack selection from the initiation of an attack behavior sequence. `OgreCheckAttack()` gives melee attacks priority and uses the attack cooldown and spatial checks to determine missile eligibility. It records the selected attack in `attack_state`. Subsequent executions of `ai_run_melee()` or `ai_run_missile()` turn the Ogre toward its enemy and invoke the appropriate behavior callback when `FacingIdeal()` succeeds. At that point, the scheduled state functions maintain the attack behavior sequence and `attack_state` is reset.
 
-The two chainsaw behavior sequences illustrate how repeated movement requests and damage attempts implement a single attack. The missile branch uses the same shared mechanism to invoke `ogre_nail1()`. We follow that behavior sequence into `OgreFireGrenade()` in *The Ogre: Throwing a Grenade*.
+The two chainsaw behavior sequences illustrate how repeated movement requests and damage attempts implement a single attack. The missile branch uses the same shared mechanism to invoke `ogre_nail1()`. We follow that behavior sequence into `OgreFireGrenade()` in [*The Ogre: Throwing a Grenade*](the_ogre_throwing_a_grenade.md).
 
 
 

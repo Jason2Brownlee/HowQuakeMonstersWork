@@ -23,7 +23,7 @@ Its only attack behavior is shooting, even when its enemy is within melee range.
 
 ### Selecting the Attack Function
 
-As described in *Running and Chasing*, the Grunt's running state functions invoke `ai_run()`. When the enemy is visible, `CheckAnyAttack()` in `ai.qc` dispatches to `SoldierCheckAttack()` in `fight.qc` rather than the generic `CheckAttack()` examined in *Deciding to Attack*.
+As described in [*Running and Chasing*](../anatomy_of_a_monster/running_and_chasing.md), the Grunt's running state functions invoke `ai_run()`. When the enemy is visible, `CheckAnyAttack()` in `ai.qc` dispatches to `SoldierCheckAttack()` in `fight.qc` rather than the generic `CheckAttack()` examined in [*Deciding to Attack*](../anatomy_of_a_monster/deciding_to_attack.md).
 
 ### Conditions for Shooting
 
@@ -81,7 +81,7 @@ float() SoldierCheckAttack =
 };
 ```
 
-The first test checks for a clear attack path between viewing positions, as described in *Finding an Enemy*. This is not one of the line traces that will determine the actual shotgun impacts.
+The first test checks for a clear attack path between viewing positions. This is not one of the line traces that will determine the actual shotgun impacts.
 
 The next condition concerns the attack cooldown. If `time` is less than `self.attack_finished`, the Grunt cannot initiate a shooting behavior sequence.
 
@@ -124,9 +124,9 @@ flowchart TD
 
 ### Beginning the Attack
 
-When the probability test succeeds, `self.th_missile()` invokes `army_atk1()` immediately. The call establishes the first animation frame and the first scheduled continuation of the shooting behavior sequence. `SoldierCheckAttack()` then calls `SUB_AttackFinished(1 + random())`, which establishes a cooldown on ordinary difficulty settings and resets the refire count. (The change to `lefty` concerns the strafing logic examined in *The Scrag: Flying and Strafing*.) The selector returns `TRUE`.
+When the probability test succeeds, `self.th_missile()` invokes `army_atk1()` immediately. The call establishes the first animation frame and the first scheduled continuation of the shooting behavior sequence. `SoldierCheckAttack()` then calls `SUB_AttackFinished(1 + random())`, which establishes a cooldown on ordinary difficulty settings and resets the refire count. (The change to `lefty` concerns the strafing logic examined in [*The Scrag: Flying and Strafing*](the_scrag_flying_and_strafing.md).) The selector returns `TRUE`.
 
-The Grunt does not establish a pending attack by assigning `AS_MISSILE` to `attack_state`. Nor does it wait until it has turned sufficiently far toward its enemy before entering the shooting sequence. We examine that alternative mechanism in *The Ogre: Choosing Between Attacks*.
+The Grunt does not establish a pending attack by assigning `AS_MISSILE` to `attack_state`. Nor does it wait until it has turned sufficiently far toward its enemy before entering the shooting sequence. We examine that alternative mechanism in [*The Ogre: Choosing Between Attacks*](the_ogre_choosing_between_attacks.md).
 
 Compared with the generic `CheckAttack()` for a missile-only monster, the Grunt has a lower mid-range attack probability (5% rather than 10%) and a longer minimum normal cooldown (one second rather than zero).
 
@@ -147,7 +147,7 @@ void()  army_atk8   =[  $shoot8,    army_atk9   ] {ai_face();};
 void()  army_atk9   =[  $shoot9,    army_run1   ] {ai_face();};
 ```
 
-Every state function calls `ai_face()`, which recalculates the desired yaw from the current enemy position and invokes `ChangeYaw()` to adjust the Grunt's current yaw. The function is described in *Swinging a Sword*. The Grunt continues turning throughout the attack, including during recovery after the shot, without requesting ordinary movement toward the enemy.
+Every state function calls `ai_face()`, which recalculates the desired yaw from the current enemy position and invokes `ChangeYaw()` to adjust the Grunt's current yaw. The function is described in [*Swinging a Sword*](../anatomy_of_a_monster/swinging_a_sword.md). The Grunt continues turning throughout the attack, including during recovery after the shot, without requesting ordinary movement toward the enemy.
 
 The significant operation occurs in `army_atk5()`. It invokes `army_fire()` and sets the `EF_MUZZLEFLASH` effect flag. The fifth state function is the only one in this sequence that fires the weapon. The seventh, `army_atk7()`, invokes `SUB_CheckRefire()` to determine whether the sequence should repeat. If the default continuations are followed, `army_atk9()` schedules `army_run1()` and the Grunt resumes hunting.
 
@@ -163,8 +163,7 @@ The first state function executes as an immediate function call from the attack 
 
 The combined timeline in *Shooting Again* shows the timing of these state functions alongside the cooldown and refire mechanism.
 
-The distinction between deciding to shoot and firing matters. During the intervening time, the player can move, another entity can obstruct the shot, or the Grunt can receive damage. A pain or death behavior that replaces the scheduled continuation before `army_atk5()` may prevent the weapon from firing, even though the attack cooldown has already been established. The interruption mechanism is the same as that examined in *Taking Damage and Feeling Pain*.
-
+The distinction between deciding to shoot and firing matters. During the intervening time, the player can move, another entity can obstruct the shot, or the Grunt can receive damage. A pain or death behavior that replaces the scheduled continuation before `army_atk5()` may prevent the weapon from firing, even though the attack cooldown has already been established. The interruption mechanism is the same as that examined in [*Taking Damage and Feeling Pain*](../anatomy_of_a_monster/taking_damage_and_feeling_pain.md).
 ## Aiming the Weapon
 
 ### The Base Firing Direction
@@ -300,7 +299,7 @@ The offsets are vector components, not angles in degrees. The third component of
 
 The line trace requests a segment from `src` to `src + direction*2048`. A unit direction would give a segment of 2,048 game-world units, but the actual requested length varies because of the directional offsets. The `FALSE` argument allows collisions with intervening solid entities, and `self` identifies the firing entity to exclude from the query.
 
-The engine implements the built-in through `PF_traceline()` in `pr_cmds.c`. It calls `SV_Move()` with zero-sized extents and returns the result through the shared trace globals. We examined those globals in *Finding an Enemy*. Here, `trace_fraction != 1.0` indicates that the trace encountered an obstruction before completing its requested segment, and `trace_ent` identifies the entity involved. The function invokes `TraceAttack(4, direction)` for such an impact.
+The engine implements the built-in through `PF_traceline()` in `pr_cmds.c`. It calls `SV_Move()` with zero-sized extents and returns the result through the shared trace globals. We examined those globals in [*Finding an Enemy*](../anatomy_of_a_monster/finding_an_enemy.md). Here, `trace_fraction != 1.0` indicates that the trace encountered an obstruction before completing its requested segment, and `trace_ent` identifies the entity involved. The function invokes `TraceAttack(4, direction)` for such an impact.
 
 The attack selector tested a line between viewing positions before the shooting sequence began. The actual pellet traces start at a different position, follow individually perturbed directions and occur later. They can hit the enemy, another entity or a surface, or encounter no obstruction before the requested endpoint. The enemy need not be the entity that receives damage.
 
@@ -415,7 +414,7 @@ If the shot hits more than one damageable entity, the behavior differs. The accu
 
 Entity A receives two damage calls, and entity B receives one. The implementation combines successive damageable hits on the same entity rather than guaranteeing a single damage call per entity per blast. When the hit entity changes, damage processing occurs during the pellet loop, so it can affect the game world before the remaining traces execute.
 
-The shared damage-processing logic in `combat.qc` then handles armor, health, pain, death and changes of enemy as described in *Taking Damage and Feeling Pain*. If another monster is hit, the attack can also provoke monster infighting. We examine the specific retaliation rules in *Difficulty, Infighting and Emergent Behavior*.
+The shared damage-processing logic in `combat.qc` then handles armor, health, pain, death and changes of enemy as described in [*Taking Damage and Feeling Pain*](../anatomy_of_a_monster/taking_damage_and_feeling_pain.md). If another monster is hit, the attack can also provoke monster infighting. We examine the specific retaliation rules in [*Difficulty, Infighting and Emergent Behavior*](../understanding_the_bigger_picture/difficulty_infighting_and_emergent_behaviour.md).
 
 ### Damage and Weapon Reuse
 
@@ -435,7 +434,7 @@ The Grunt does not use the player's weapon-selection or ammunition-consumption f
 
 ### Establishing the Attack Cooldown
 
-After invoking the missile behavior callback, `SoldierCheckAttack()` calls `SUB_AttackFinished(1 + random())`. As examined in *Waking Up and Hunting*, this shared helper resets the refire count and, outside Nightmare difficulty, establishes an attack cooldown.
+After invoking the missile behavior callback, `SoldierCheckAttack()` calls `SUB_AttackFinished(1 + random())`. As examined in [*Waking Up and Hunting*](../anatomy_of_a_monster/waking_up_and_hunting.md), this shared helper resets the refire count and, outside Nightmare difficulty, establishes an attack cooldown.
 
 For the Grunt, the interval is between one and two seconds. It begins when the attack is selected, rather than when the shot is fired or the shooting behavior sequence ends.
 
@@ -494,7 +493,7 @@ The first shot occurs at a nominal 0.4 seconds, the successful refire check at 0
 
 A refire can therefore be scheduled when the enemy has moved to a range that would prevent a new attack from being selected, or when another monster obstructs the actual attack path. The second call to `army_fire()` still uses the enemy's position and velocity at the time of firing and calculates new pellet directions.
 
-The attack probabilities, pellet count, damage per pellet and spread are unchanged by these helpers. Nightmare changes the timing and repetition of the attack rather than directly increasing the weapon's nominal damage or accuracy. Difficulty also influences pain handling in shared damage-processing logic, which we examine comparatively in *Difficulty, Infighting and Emergent Behavior*.
+The attack probabilities, pellet count, damage per pellet and spread are unchanged by these helpers. Nightmare changes the timing and repetition of the attack rather than directly increasing the weapon's nominal damage or accuracy. Difficulty also influences pain handling in shared damage-processing logic, which we examine comparatively in [*Difficulty, Infighting and Emergent Behavior*](../understanding_the_bigger_picture/difficulty_infighting_and_emergent_behaviour.md).
 
 ## Dropping Ammunition
 
@@ -511,5 +510,5 @@ Both `army_die3()` and `army_cdie3()` make the corpse non-solid, assign five she
 
 The Grunt's shooting behavior separates the decision to attack from the operation that produces damage. `SoldierCheckAttack()` tests the attack path, cooldown, range and probability before immediately invoking the missile behavior callback. The shooting sequence turns toward the enemy and later calls `army_fire()`, which aims behind a moving enemy. `FireBullets()` then performs four immediate line traces, processes their impacts and accumulates damage for submission to `T_Damage()`.
 
-The shared cooldown and refire helpers control when shooting can begin again and, on Nightmare, whether an existing shooting sequence repeats without another attack decision. The Grunt has only one attack behavior; in *The Ogre: Choosing Between Attacks*, we examine how a monster chooses between multiple attack callbacks and waits to face its enemy before invoking one.
+The shared cooldown and refire helpers control when shooting can begin again and, on Nightmare, whether an existing shooting sequence repeats without another attack decision. The Grunt has only one attack behavior; in [*The Ogre: Choosing Between Attacks*](the_ogre_choosing_between_attacks.md), we examine how a monster chooses between multiple attack callbacks and waits to face its enemy before invoking one.
 

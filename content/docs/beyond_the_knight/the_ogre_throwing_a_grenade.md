@@ -11,11 +11,11 @@ We examine how `OgreFireGrenade()` creates and configures a projectile entity, h
 
 ## Firing a Projectile
 
-In *The Grunt: Shooting at the Player*, we examined `FireBullets()`, which performs line traces to determine what the Grunt's shotgun pellets hit. Collision detection and damage processing occur during firing. This is a hitscan attack: there are no independently moving pellet entities.
+In [*The Grunt: Shooting at the Player*](the_grunt_shooting_at_the_player.md), we examined `FireBullets()`, which performs line traces to determine what the Grunt's shotgun pellets hit. Collision detection and damage processing occur during firing. This is a hitscan attack: there are no independently moving pellet entities.
 
 An Ogre's grenade is different. Firing creates an entity that moves through the world under the control of the engine. The grenade has its own velocity, touch callback, and scheduled function. It can remain in the world while the Ogre performs other behaviors.
 
-The Ogre registers `ogre_nail1()` as its missile behavior callback in `monster_ogre()`. We examined the selection and initiation of this behavior in *The Ogre: Choosing Between Attacks*. The grenade is created in the fourth state function of the firing behavior sequence in `ogre.qc`:
+The Ogre registers `ogre_nail1()` as its missile behavior callback in `monster_ogre()`. We examined the selection and initiation of this behavior in [*The Ogre: Choosing Between Attacks*](the_ogre_choosing_between_attacks.md). The grenade is created in the fourth state function of the firing behavior sequence in `ogre.qc`:
 
 ```c
 void() ogre_nail4    =[    $shoot3,        ogre_nail5    ] {ai_face();OgreFireGrenade();};
@@ -237,7 +237,7 @@ The arguments supplied to `T_RadiusDamage()` identify two different entities inv
 | `damage` | `40` | Starting value for the damage calculation |
 | `ignore` | `world` | Entity explicitly excluded from consideration |
 
-We examined the distinction between attacker and inflictor in *Taking Damage and Feeling Pain*. Here it is essential: the grenade determines the position of the explosion, but the Ogre is credited with causing the damage. Neither the contacted entity nor the Ogre's enemy is passed to `T_RadiusDamage()`.
+We examined the distinction between attacker and inflictor in [*Taking Damage and Feeling Pain*](../anatomy_of_a_monster/taking_damage_and_feeling_pain.md). Here it is essential: the grenade determines the position of the explosion, but the Ogre is credited with causing the damage. Neither the contacted entity nor the Ogre's enemy is passed to `T_RadiusDamage()`.
 
 ## Applying Radius Damage
 
@@ -332,7 +332,7 @@ At exactly 80 units an entity may be returned by `findradius()` but receives no 
 
 Before applying radius damage, `T_RadiusDamage()` calls `CanDamage(head, inflictor)` to determine whether damage can reach the potential recipient.
 
-We examined the implementation of `CanDamage()` in *Swinging a Sword*. The same five-position obstruction test used by the Knight's running attack is used here to determine whether an explosion can damage an ordinary entity.
+We examined the implementation of `CanDamage()` in [*Swinging a Sword*](../anatomy_of_a_monster/swinging_a_sword.md). The same five-position obstruction test used by the Knight's running attack is used here to determine whether an explosion can damage an ordinary entity.
 
 An important distinction is that the radius-damage calculation measures distance to the recipient's bounding-box center, whereas `CanDamage()` ordinarily traces toward its origin and positions offset from that origin.
 
@@ -342,7 +342,7 @@ In this invocation, the grenade is the inflictor and is also the entity identifi
 
 ### Damaging Each Eligible Entity
 
-After checking the distance and `CanDamage()`, `T_RadiusDamage()` invokes `T_Damage()` with the grenade as inflictor and the Ogre as attacker. A special case halves the damage again if the recipient's classname is `monster_shambler`. We examine this distinction in *The Shambler: Claws and Lightning*.
+After checking the distance and `CanDamage()`, `T_RadiusDamage()` invokes `T_Damage()` with the grenade as inflictor and the Ogre as attacker. A special case halves the damage again if the recipient's classname is `monster_shambler`. We examine this distinction in [*The Shambler: Claws and Lightning*](the_shambler_claws_and_lightning.md).
 
 Consider an illustrative explosion involving a player, a Grunt, the firing Ogre, and a monster behind a wall. Assume their bounding-box centers are at the following distances and that all four entities are returned by `findradius()` and have nonzero `takedamage` values.
 
@@ -353,11 +353,11 @@ Consider an illustrative explosion involving a player, a Grunt, the firing Ogre,
 | Firing Ogre | 60 | `TRUE` | 5 |
 | Monster behind wall | 30 | `FALSE` | None |
 
-The initial damage value of 40 is not a budget divided among the recipients. Each recipient receives an independently calculated damage value. The amounts in the table are arguments to `T_Damage()`, not necessarily reductions in health, which depend on the shared damage processing examined in *Taking Damage and Feeling Pain*.
+The initial damage value of 40 is not a budget divided among the recipients. Each recipient receives an independently calculated damage value. The amounts in the table are arguments to `T_Damage()`, not necessarily reductions in health, which depend on shared damage processing.
 
 ## Damaging Another Monster
 
-Because the grenade is the inflictor and the Ogre is the attacker, a monster damaged by the explosion may retaliate against the Ogre, even if both monsters were originally hunting the player. The change of enemy follows the ordinary damage-processing mechanism examined in *Taking Damage and Feeling Pain*. We examine monster infighting comparatively in *Difficulty, Infighting and Emergent Behavior*.
+Because the grenade is the inflictor and the Ogre is the attacker, a monster damaged by the explosion may retaliate against the Ogre, even if both monsters were originally hunting the player. The change of enemy follows the ordinary damage-processing mechanism. We examine monster infighting comparatively in [*Difficulty, Infighting and Emergent Behavior*](../understanding_the_bigger_picture/difficulty_infighting_and_emergent_behaviour.md).
 
 ## Presenting the Explosion and Removing the Entity
 
@@ -419,4 +419,4 @@ The diagram shows the ordinary execution paths, rather than every possible inter
 
 The Ogre's missile attack creates an independent projectile entity. Its initial velocity and movement type determine how the engine moves it, while its touch callback and scheduled think function provide two paths to the same explosion function. The explosion reuses shared animation and entity removal mechanisms to complete the projectile's lifecycle.
 
-The shared radius damage function determines recipients spatially, calculates damage based on distance, and tests for obstructions before invoking `T_Damage()`. By distinguishing the grenade as inflictor from the Ogre as attacker, the same mechanism supports accidental damage to other monsters and their subsequent reactions. In *The Fiend: Leaping at the Player*, we examine how velocity-based movement and touch callbacks can implement an attack using the monster's own entity instead of a separate projectile.
+The shared radius damage function determines recipients spatially, calculates damage based on distance, and tests for obstructions before invoking `T_Damage()`. By distinguishing the grenade as inflictor from the Ogre as attacker, the same mechanism supports accidental damage to other monsters and their subsequent reactions. In [*The Fiend: Leaping at the Player*](the_fiend_leaping_at_the_player.md), we examine how velocity-based movement and touch callbacks can implement an attack using the monster's own entity instead of a separate projectile.

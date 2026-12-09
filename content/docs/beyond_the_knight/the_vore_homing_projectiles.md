@@ -11,7 +11,7 @@ The implementation in `shalrath.qc` consists of three principal functions: `Shal
 
 ## Launching and Creating the Projectile
 
-The Vore is identified as `monster_shalrath` in the game code. Its spawn function, `monster_shalrath()` in `shalrath.qc`, registers `shal_attack1()` as its missile behavior callback and does not register a melee behavior callback. The Vore uses the generic `CheckAttack()` function examined in *Deciding to Attack*.
+The Vore is identified as `monster_shalrath` in the game code. Its spawn function, `monster_shalrath()` in `shalrath.qc`, registers `shal_attack1()` as its missile behavior callback and does not register a melee behavior callback. The Vore uses the generic `CheckAttack()` function examined in [*Deciding to Attack*](../anatomy_of_a_monster/deciding_to_attack.md).
 
 The attack behavior sequence consists of eleven state functions. The ninth, `shal_attack9()`, invokes `ShalMissile()` immediately. The Vore then completes its attack behavior sequence and returns to running.
 
@@ -203,13 +203,13 @@ void() ShalMissileTouch =
 
 The function returns immediately if `other` is the owner. For other contacts, the function proceeds to damage and explosion effects, irrespective of whether the contacted entity is damageable. Unlike the Ogre's grenade, the projectile explodes rather than bouncing on contact with the world.
 
-The call to `T_RadiusDamage()` supplies the projectile as the inflictor, the Vore as the attacker, 40 as the initial damage value and `world` as the ignored entity. The shared radius damage logic is examined in *The Ogre: Throwing a Grenade*. The owner check does not make the Vore immune to its own explosion.
+The call to `T_RadiusDamage()` supplies the projectile as the inflictor, the Vore as the attacker, 40 as the initial damage value and `world` as the ignored entity. The shared radius damage logic is examined in [*The Ogre: Throwing a Grenade*](the_ogre_throwing_a_grenade.md). The owner check does not make the Vore immune to its own explosion.
 
-There is one special case: if `other.classname` is `monster_zombie`, the function first calls `T_Damage()` with a damage argument of 110. In this call, the projectile is both the attacker and the inflictor, unlike the subsequent radius damage call. The reason the Zombie requires special damage handling is explored in *The Zombie: Falling Down and Getting Up*.
+There is one special case: if `other.classname` is `monster_zombie`, the function first calls `T_Damage()` with a damage argument of 110. In this call, the projectile is both the attacker and the inflictor, unlike the subsequent radius damage call. The reason the Zombie requires special damage handling is explored in [*The Zombie: Falling Down and Getting Up*](the_zombie_falling_down_and_getting_up.md).
 
 ### Replacing the Scheduled Function
 
-After applying damage and requesting explosion effects, `ShalMissileTouch()` stops the projectile's movement, reconfigures the entity to represent an explosion and immediately invokes `s_explode1()` in `weapons.qc`. This state function replaces the scheduled invocation of `ShalHome()` with the first continuation of the shared explosion behavior sequence examined in the Ogre grenade chapter. The sequence eventually schedules `SUB_Remove()` to remove the entity.
+After applying damage and requesting explosion effects, `ShalMissileTouch()` stops the projectile's movement, reconfigures the entity to represent an explosion and immediately invokes `s_explode1()` in `weapons.qc`. This state function replaces the scheduled invocation of `ShalHome()` with the first continuation of the shared explosion behavior sequence examined in [*The Ogre: Throwing a Grenade*](the_ogre_throwing_a_grenade.md). The sequence eventually schedules `SUB_Remove()` to remove the entity.
 
 The projectile's two termination paths differ: `ShalHome()` can remove it immediately when its enemy's health is less than 1, whereas `ShalMissileTouch()` can replace its scheduled thinking with a sequence that removes it later.
 

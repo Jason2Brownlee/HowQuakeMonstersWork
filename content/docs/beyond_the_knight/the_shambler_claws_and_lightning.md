@@ -81,7 +81,7 @@ float() ShamCheckAttack =
 };
 ```
 
-As with the Ogre, melee takes priority over missile selection and is not restricted by the attack cooldown. The melee and clear-shot tests use mechanisms examined in *The Ogre: Choosing Between Attacks* and *The Ogre: Throwing a Grenade*.
+As with the Ogre, melee takes priority over missile selection and is not restricted by the attack cooldown. The melee and clear-shot tests use mechanisms examined in [*The Ogre: Choosing Between Attacks*](the_ogre_choosing_between_attacks.md) and [*The Ogre: Throwing a Grenade*](the_ogre_throwing_a_grenade.md).
 
 The Shambler's selector adds a maximum lightning selection distance of 600 units between the viewing positions. The subsequent `RANGE_FAR` check is redundant given this restriction: `range()` returns that category for distances of at least 1000 units.
 
@@ -107,7 +107,7 @@ flowchart TD
 
 *Figure: Decision flow within `ShamCheckAttack()`. Arrows indicate control flow, not scheduled continuations. The caller has already checked `enemy_vis`.*
 
-The selected attack is pending until the shared running logic invokes the applicable behavior callback, as described in *The Ogre: Choosing Between Attacks*.
+The selected attack is pending until the shared running logic invokes the applicable behavior callback.
 
 ## Attacking With Claws
 
@@ -255,7 +255,7 @@ flowchart TD
 
 These continuations bypass `ai_run()`, `ShamCheckAttack()` and `sham_melee()`. Neither the original melee range category nor the initial `CanDamage()` test is reexamined. The decision to continue also does not depend on whether the preceding damage attempt succeeded. Each new swipe nevertheless performs its own distance check in `ShamClaw()`.
 
-This resembles the Grunt's refire mechanism described in *The Grunt: Shooting at the Player*. Unlike the Grunt's limited Nightmare refire, however, the Shambler can repeatedly alternate between different behavior sequences on any difficulty. There is no explicit limit on the number of successive swipes. A longer melee behavior is constructed by chaining shorter behavior sequences.
+This resembles the Grunt's refire mechanism described in [*The Grunt: Shooting at the Player*](the_grunt_shooting_at_the_player.md). Unlike the Grunt's limited Nightmare refire, however, the Shambler can repeatedly alternate between different behavior sequences on any difficulty. There is no explicit limit on the number of successive swipes. A longer melee behavior is constructed by chaining shorter behavior sequences.
 
 | Property | Smash | Claw swipe |
 | --- | ---: | ---: |
@@ -549,7 +549,7 @@ else
     T_Damage (head, inflictor, attacker, points);
 ```
 
-A Shambler receives half the calculated damage. The reduction does not alter the radius of the explosion or the obstruction tests. For example, if the radius damage calculation produces 80 points for an eligible Shambler, the requested damage supplied to `T_Damage()` is 40. The general radius damage mechanism is examined in *The Ogre: Throwing a Grenade*.
+A Shambler receives half the calculated damage. The reduction does not alter the radius of the explosion or the obstruction tests. For example, if the radius damage calculation produces 80 points for an eligible Shambler, the requested damage supplied to `T_Damage()` is 40. The general radius damage mechanism is examined in [*The Ogre: Throwing a Grenade*](the_ogre_throwing_a_grenade.md).
 
 A rocket also attempts direct impact damage. The impacted entity is excluded from the subsequent radius damage call, so the resistance must be implemented separately in this path. The relevant excerpt from `T_MissileTouch()` in `weapons.qc` is:
 
@@ -576,4 +576,5 @@ The resistance is not a general modifier in `T_Damage()`. Neither ordinary shotg
 
 The Shambler prioritizes melee attacks and can alternate claw swipes by replacing scheduled continuations, without repeating the ordinary attack-selection logic. Its ranged attack uses state functions to coordinate a preparation effect entity and a series of lightning discharges. Each discharge sends a visual effect message and performs three separate damage traces through shared game logic. The displayed beam is not a damaging projectile, and the geometry of the damage attempts need not match the displayed effect.
 
-The Shambler also demonstrates how monster-specific behavior can be implemented outside the monster's own source file: the shared radius damage and rocket impact functions explicitly reduce damage to entities with its classname. In *The Vore: Homing Projectiles*, we examine a missile behavior that instead creates an independently thinking projectile entity.
+The Shambler also demonstrates how monster-specific behavior can be implemented outside the monster's own source file: the shared radius damage and rocket impact functions explicitly reduce damage to entities with its classname. In [*The Vore: Homing Projectiles*](the_vore_homing_projectiles.md), we examine a missile behavior that instead creates an independently thinking projectile entity.
+
