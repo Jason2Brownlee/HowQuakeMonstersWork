@@ -45,9 +45,9 @@ The following table identifies the principal functions and mechanisms examined i
 | [*Walking and Patrolling*](walking_and_patrolling.md) | `ai_walk()`, `path_corner()`, `movetarget_f()`, `t_movetarget()` |
 | [*Finding an Enemy*](finding_an_enemy.md) | `FindTarget()`, `checkclient()`, `range()`, `visible()`, `infront()` |
 | [*Waking Up and Hunting*](waking_up_and_hunting.md) | `FoundTarget()`, `SightSound()`, `HuntTarget()`, `SUB_AttackFinished()` |
-| [*Running and Chasing*](running_and_chasing.md) | `ai_run()`, `ChangeYaw()`, `movetogoal()`, `walkmove()`, and the underlying engine movement operations |
+| [*Running and Chasing*](running_and_chasing.md) | `ai_run()`, `ChangeYaw()`, `movetogoal()`, and the underlying engine movement operations |
 | [*Deciding to Attack*](deciding_to_attack.md) | `CheckAnyAttack()`, `CheckAttack()`, `knight_attack()` |
-| [*Swinging a Sword*](swinging_a_sword.md) | `ai_face()`, `ai_charge()`, `ai_melee()`, `ai_charge_side()`, `ai_melee_side()`, `CanDamage()` |
+| [*Swinging a Sword*](swinging_a_sword.md) | `ai_face()`, `ai_charge()`, `ai_melee()`, `ai_charge_side()`, `ai_melee_side()`, `walkmove()`, `CanDamage()` |
 | [*Taking Damage and Feeling Pain*](taking_damage_and_feeling_pain.md) | `T_Damage()`, `knight_pain()`, `ai_painforward()` |
 | [*Dying*](dying.md) | `Killed()`, `monster_death_use()`, `knight_die()`, `ThrowHead()`, `ThrowGib()`, `VelocityForDamage()` |
 | [*The Complete Knight*](the_complete_knight.md) | Monster lifecycle, behavioral state, and a reference to the shared implementation |

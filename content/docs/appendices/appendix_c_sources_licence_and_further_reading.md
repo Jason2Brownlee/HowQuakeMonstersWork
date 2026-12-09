@@ -76,6 +76,8 @@ Where documentation and implementation differ, the GPL source code is the primar
 
 ## Reading and Tracing the Code
 
+Although the investigation presented in this book is based on reading the source code, readers who wish to investigate the running game independently can use the following techniques.
+
 The behavior of a monster can be investigated by adding diagnostic output to the QuakeC source and compiling a replacement `progs.dat`.
 
 The `dprint()` built-in function writes diagnostic messages when developer output is enabled. The `ftos()` and `vtos()` built-in functions convert numeric and vector values into strings suitable for these messages. The `eprint()` built-in function can be used to examine the fields of an entity.

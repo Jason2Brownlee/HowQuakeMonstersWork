@@ -136,7 +136,7 @@ We examine these functions in [*Deciding to Attack*](../anatomy_of_a_monster/dec
 
 ### Damage and Combat: `combat.qc`
 
-The `combat.qc` file implements shared damage-processing logic, including `CanDamage()`, `T_Damage()`, `T_RadiusDamage()` and `Killed()`. These functions connect damage with its consequences, including monster-specific pain and death responses. We examine this code in [*Taking Damage and Feeling Pain*](../anatomy_of_a_monster/taking_damage_and_feeling_pain.md) and [*Dying*](../anatomy_of_a_monster/dying.md).
+The `combat.qc` file implements shared damage-processing logic, including `CanDamage()`, `T_Damage()`, `T_RadiusDamage()` and `Killed()`. These functions connect damage with its consequences, including monster-specific pain and death responses. We examine their implementations in [*Swinging a Sword*](../anatomy_of_a_monster/swinging_a_sword.md), [*Taking Damage and Feeling Pain*](../anatomy_of_a_monster/taking_damage_and_feeling_pain.md), [*Dying*](../anatomy_of_a_monster/dying.md), and [*The Ogre: Throwing a Grenade*](../beyond_the_knight/the_ogre_throwing_a_grenade.md).
 
 ### Common Utilities: `subs.qc`
 

@@ -289,7 +289,7 @@ The state function selects the next animation frame and establishes `zombie_pain
 
 ### Testing the Position
 
-With a requested movement distance of zero, the Zombie reuses the engine's ordinary movement validation mechanism to test whether it can occupy the position as a solid walking monster. As examined in [*Running and Chasing*](../anatomy_of_a_monster/running_and_chasing.md), `walkmove()` uses `SV_movestep()` to perform collision and floor-support checks. A successful movement step may still adjust the origin vertically and relink the entity.
+With a requested movement distance of zero, the Zombie reuses the engine's ordinary movement validation mechanism to test whether it can occupy the position as a solid walking monster. The `walkmove()` built-in, examined in [*Swinging a Sword*](../anatomy_of_a_monster/swinging_a_sword.md), calls `SV_movestep()` to perform collision and floor-support checks, as examined in [*Running and Chasing*](../anatomy_of_a_monster/running_and_chasing.md). A successful movement step may still adjust the origin vertically and relink the entity.
 
 ![Two side views of a downed Zombie testing its existing bounding box, one clear and one blocked by another entity.](/figures/zombie-recovery-clearance.svg)
 

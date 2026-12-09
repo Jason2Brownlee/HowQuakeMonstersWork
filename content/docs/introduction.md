@@ -59,11 +59,11 @@ The subject of the study is the implementation of Quake's monsters. We will lear
 
 ## How to Read This Book
 
-The approach taken throughout this book is to begin with something observable in the game and work toward an understanding of its implementation.
+The approach taken throughout this book is to begin with a recognizable monster behavior and investigate its implementation in the source code.
 
-For example, we might begin by observing a Knight walking along a corridor. We can then examine the functions responsible for its walking behavior, determine how its animation progresses, identify how movement is requested, and investigate how the engine determines whether that movement is possible.
+For example, we might consider a Knight walking along a corridor. We can examine the functions responsible for its walking behavior, determine how its animation progresses, identify how movement is requested, and investigate how the engine determines whether that movement is possible.
 
-The visible behavior provides the question. The source code provides the explanation.
+The behavior provides the question. The source code provides the explanation.
 
 Throughout this book, we refer to the official GPL releases of QuakeC version 1.01 and the Quake engine source code. We use the `WinQuake` implementation of the engine. Unless otherwise stated, all implementation details refer to these releases.
 
@@ -109,11 +109,13 @@ For example, a state diagram may be useful for understanding a monster's behavio
 
 Static illustrations are intended to provide the essential information in both the web and print editions of the book. Where appropriate, supplementary animations may help illustrate behaviors that are difficult to appreciate in a single image.
 
+The monster animation previews illustrate sequences of poses from the original game models. They are not recordings of gameplay and do not necessarily reproduce the timing, movement, interruptions, or other effects of the implemented behavior sequences.
+
 ### Scope of the Investigation
 
 This book is a study of source code rather than an experimental investigation of the running game. The explanations of monster behavior are derived from reading the original QuakeC and, where necessary, the supporting engine and compiler source code.
 
-This is a deliberate choice. Our objective is to understand the implementation by examining its functions, data structures, control flow, and interactions. We do not instrument the game, conduct controlled runtime experiments, or collect execution traces to independently verify our interpretations.
+This is a deliberate choice. Our objective is to understand the implementation by examining its functions, data structures, control flow, and interactions. The game was not run to test or independently verify the interpretations presented in this book. No runtime instrumentation, controlled gameplay experiments, or recorded execution traces were used.
 
 Execution traces and examples presented in this book are therefore illustrative, constructed by reasoning about the source code rather than recording the execution of the game.
 

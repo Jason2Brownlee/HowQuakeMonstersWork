@@ -5,7 +5,7 @@ weight: 70
 
 # The Evolution of Quake's Monsters
 
-How much did Quake's monsters change after the game's release in 1996? A Knight encountered in version 1.06 looks and behaves much like one encountered in version 1.01. Is this because the developers retained the original monster implementation, or because changes to the code are difficult to observe during play?
+How much did Quake's monster implementation change after the game's release in 1996? Did the developers substantially revise the monster AI during the first few months after release, or did the original implementation remain largely unchanged?
 
 We compare three releases of the QuakeC source, examining the shared monster AI in `ai.qc` and `fight.qc`, the shared game logic in `monsters.qc`, `combat.qc` and `subs.qc`, and the monster-specific code. The most interesting difference is a change to the final boss, Shub-Niggurath, in `oldone.qc`.
 
@@ -67,7 +67,7 @@ The shared monster AI did not change across these releases. The source-token com
 | Target acquisition | `ai.qc` | `FindTarget()`, `visible()`, `infront()` |
 | Hunting and movement | `ai.qc` | `HuntTarget()`, `ai_walk()`, `ai_run()` |
 | Attack selection | `fight.qc` | `CheckAttack()`, `OgreCheckAttack()` |
-| Melee attacks | `ai.qc` | `ai_melee()`, `ai_melee_side()` |
+| Melee attacks | `fight.qc` | `ai_melee()`, `ai_melee_side()` |
 | Damage, infighting and death | `combat.qc` | `T_Damage()`, `T_RadiusDamage()`, `Killed()` |
 | Attack timing | `subs.qc` | `SUB_AttackFinished()`, `SUB_CheckRefire()` |
 

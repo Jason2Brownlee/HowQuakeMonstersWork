@@ -245,7 +245,7 @@ The variables represent the following information.
 | `enemy_range` | The enemy's range category. |
 | `enemy_yaw` | The horizontal direction from the monster's origin toward the enemy's origin. |
 
-These are shared global scratch variables, not entity fields. Successive invocations of the shared running function overwrite them as different monsters execute. They are used by the subsequent attack and movement-related functions, rather than forming a persistent per-monster record of observations.
+These are shared global scratch variables, not entity fields. Successive invocations of the shared running function overwrite them as different monsters execute. The attack and movement-related functions use some of these values rather than maintaining a persistent per-monster record of observations. Although `enemy_infront` is calculated, it has no active reader in this implementation.
 
 We have already studied `infront()` and `range()`. The calculation of `enemy_yaw` deserves a closer look because of its relationship to movement and turning.
 
