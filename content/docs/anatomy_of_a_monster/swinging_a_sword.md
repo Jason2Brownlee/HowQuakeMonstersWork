@@ -20,20 +20,18 @@ Both attacks attempt movement. The standing attack makes relatively small moveme
 The standing attack is implemented by ten state functions in `knight.qc`, selecting animation frames `$attackb1` through `$attackb10`.
 
 ```c
-void()    knight_atk1    =[    $attackb1,        knight_atk2    ]
-{
+void() knight_atk1  = [$attackb1,  knight_atk2] {
 sound (self, CHAN_WEAPON, "knight/sword1.wav", 1, ATTN_NORM);
 ai_charge(0);};
-void()    knight_atk2    =[    $attackb2,        knight_atk3    ] {ai_charge(7);};
-void()    knight_atk3    =[    $attackb3,        knight_atk4    ] {ai_charge(4);};
-void()    knight_atk4    =[    $attackb4,        knight_atk5    ] {ai_charge(0);};
-void()    knight_atk5    =[    $attackb5,        knight_atk6    ] {ai_charge(3);};
-void()    knight_atk6    =[    $attackb6,        knight_atk7    ] {ai_charge(4); ai_melee();};
-void()    knight_atk7    =[    $attackb7,        knight_atk8    ] {ai_charge(1); ai_melee();};
-void()    knight_atk8    =[    $attackb8,        knight_atk9    ] {ai_charge(3);
-ai_melee();};
-void()    knight_atk9    =[    $attackb9,        knight_atk10] {ai_charge(1);};
-void()    knight_atk10=[    $attackb10,        knight_run1    ] {ai_charge(5);};
+void() knight_atk2  = [$attackb2,  knight_atk3 ] {ai_charge(7);};
+void() knight_atk3  = [$attackb3,  knight_atk4 ] {ai_charge(4);};
+void() knight_atk4  = [$attackb4,  knight_atk5 ] {ai_charge(0);};
+void() knight_atk5  = [$attackb5,  knight_atk6 ] {ai_charge(3);};
+void() knight_atk6  = [$attackb6,  knight_atk7 ] {ai_charge(4); ai_melee();};
+void() knight_atk7  = [$attackb7,  knight_atk8 ] {ai_charge(1); ai_melee();};
+void() knight_atk8  = [$attackb8,  knight_atk9 ] {ai_charge(3); ai_melee();};
+void() knight_atk9  = [$attackb9,  knight_atk10] {ai_charge(1);};
+void() knight_atk10 = [$attackb10, knight_run1 ] {ai_charge(5);};
 ```
 
 ![The ten animation frames of the Knight's standing attack animation sequence, $attackb1 through $attackb10.](/figures/knight/attackb_sheet.png)
@@ -99,8 +97,8 @@ The sword animation does not determine whether the Knight hits its enemy. That r
 ```c
 void() ai_melee =
 {
-    local vector    delta;
-    local float     ldmg;
+    local vector delta;
+    local float  ldmg;
 
     if (!self.enemy)
         return;        // removed before stroke
@@ -175,7 +173,7 @@ Each eligible damage attempt calculates its damage independently.
 The running attack is implemented by eleven state functions in `knight.qc`, selecting animation frames `$runattack1` through `$runattack11`.
 
 ```c
-void()    knight_runatk1    =[    $runattack1,        knight_runatk2    ]
+void() knight_runatk1  = [$runattack1,  knight_runatk2]
 {
 if (random() > 0.5)
     sound (self, CHAN_WEAPON, "knight/sword2.wav", 1, ATTN_NORM);
@@ -183,16 +181,16 @@ else
     sound (self, CHAN_WEAPON, "knight/sword1.wav", 1, ATTN_NORM);
 ai_charge(20);
 };
-void()    knight_runatk2    =[    $runattack2,    knight_runatk3    ] {ai_charge_side();};
-void()    knight_runatk3    =[    $runattack3,    knight_runatk4    ] {ai_charge_side();};
-void()    knight_runatk4    =[    $runattack4,    knight_runatk5    ] {ai_charge_side();};
-void()    knight_runatk5    =[    $runattack5,    knight_runatk6    ] {ai_melee_side();};
-void()    knight_runatk6    =[    $runattack6,    knight_runatk7    ] {ai_melee_side();};
-void()    knight_runatk7    =[    $runattack7,    knight_runatk8    ] {ai_melee_side();};
-void()    knight_runatk8    =[    $runattack8,    knight_runatk9    ] {ai_melee_side();};
-void()    knight_runatk9    =[    $runattack9,    knight_runatk10    ] {ai_melee_side();};
-void()    knight_runatk10    =[    $runattack10,    knight_runatk11    ] {ai_charge_side();};
-void()    knight_runatk11    =[    $runattack11,    knight_run1    ] {ai_charge(10);};
+void() knight_runatk2  = [$runattack2,  knight_runatk3 ] {ai_charge_side();};
+void() knight_runatk3  = [$runattack3,  knight_runatk4 ] {ai_charge_side();};
+void() knight_runatk4  = [$runattack4,  knight_runatk5 ] {ai_charge_side();};
+void() knight_runatk5  = [$runattack5,  knight_runatk6 ] {ai_melee_side();};
+void() knight_runatk6  = [$runattack6,  knight_runatk7 ] {ai_melee_side();};
+void() knight_runatk7  = [$runattack7,  knight_runatk8 ] {ai_melee_side();};
+void() knight_runatk8  = [$runattack8,  knight_runatk9 ] {ai_melee_side();};
+void() knight_runatk9  = [$runattack9,  knight_runatk10] {ai_melee_side();};
+void() knight_runatk10 = [$runattack10, knight_runatk11] {ai_charge_side();};
+void() knight_runatk11 = [$runattack11, knight_run1    ] {ai_charge(10);};
 ```
 
 ![Figure: The eleven animation frames of the Knight's running attack animation sequence, $runattack1 through $runattack11.](/figures/knight/runattack_sheet.png)
@@ -214,8 +212,8 @@ The shared monster AI function `ai_charge_side()` in `fight.qc` attempts to appr
 ```c
 void() ai_charge_side =
 {
-    local    vector    dtemp;
-    local    float    heading;
+    local vector dtemp;
+    local float  heading;
 
 // aim to the left of the enemy for a flyby
 
@@ -259,7 +257,6 @@ The next two statements turn that position into a movement request.
 
 ```c
 heading = vectoyaw(dtemp - self.origin);
-
 walkmove(heading, 20);
 ```
 
@@ -280,11 +277,11 @@ Unlike `movetogoal()`, which attempts goal-directed movement, `walkmove()` accep
 ```c
 void PF_walkmove (void)
 {
-    edict_t        *ent;
+    edict_t      *ent;
     float        yaw, dist;
-    vec3_t        move;
-    dfunction_t    *oldf;
-    int            oldself;
+    vec3_t       move;
+    dfunction_t  *oldf;
+    int          oldself;
 
     ent = PROG_TO_EDICT(pr_global_struct->self);
     yaw = G_FLOAT(OFS_PARM0);
@@ -331,8 +328,8 @@ The five damage-related state functions of the running attack invoke `ai_melee_s
 ```c
 void() ai_melee_side =
 {
-    local vector    delta;
-    local float     ldmg;
+    local vector delta;
+    local float  ldmg;
 
     if (!self.enemy)
         return;        // removed before stroke

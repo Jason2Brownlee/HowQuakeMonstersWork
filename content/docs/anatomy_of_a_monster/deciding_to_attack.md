@@ -70,9 +70,9 @@ flowchart TD
 ```c
 float() CheckAttack =
 {
-    local vector    spot1, spot2;
-    local entity    targ;
-    local float        chance;
+    local vector spot1, spot2;
+    local entity targ;
+    local float  chance;
 
     targ = self.enemy;
 
@@ -197,7 +197,7 @@ The complete `knight_attack()` function is also defined in `fight.qc`:
 ```c
 void() knight_attack =
 {
-    local float        len;
+    local float len;
 
 // decide if now is a good swing time
     len = vlen(self.enemy.origin+self.enemy.view_ofs - (self.origin+self.view_ofs));

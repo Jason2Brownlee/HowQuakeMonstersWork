@@ -140,7 +140,7 @@ Before invoking the death callback, `Killed()` calls the shared function `monste
 ```c
 void() monster_death_use =
 {
-    local entity     ent, otemp, stemp;
+    local entity ent, otemp, stemp;
 
 // fall to ground
     if (self.flags & FL_FLY)
@@ -282,17 +282,16 @@ flowchart TD
 The two normal death behavior sequences select ten and eleven animation frames, respectively. The first sequence consists of the following state functions.
 
 ```c
-void()    knight_die1    =[    $death1,    knight_die2    ] {};
-void()    knight_die2    =[    $death2,    knight_die3    ] {};
-void()    knight_die3    =[    $death3,    knight_die4    ]
-{self.solid = SOLID_NOT;};
-void()    knight_die4    =[    $death4,    knight_die5    ] {};
-void()    knight_die5    =[    $death5,    knight_die6    ] {};
-void()    knight_die6    =[    $death6,    knight_die7    ] {};
-void()    knight_die7    =[    $death7,    knight_die8    ] {};
-void()    knight_die8    =[    $death8,    knight_die9    ] {};
-void()    knight_die9    =[    $death9,    knight_die10] {};
-void()    knight_die10=[    $death10,    knight_die10] {};
+void() knight_die1  = [$death1,  knight_die2 ] {};
+void() knight_die2  = [$death2,  knight_die3 ] {};
+void() knight_die3  = [$death3,  knight_die4 ] {self.solid = SOLID_NOT;};
+void() knight_die4  = [$death4,  knight_die5 ] {};
+void() knight_die5  = [$death5,  knight_die6 ] {};
+void() knight_die6  = [$death6,  knight_die7 ] {};
+void() knight_die7  = [$death7,  knight_die8 ] {};
+void() knight_die8  = [$death8,  knight_die9 ] {};
+void() knight_die9  = [$death9,  knight_die10] {};
+void() knight_die10 = [$death10, knight_die10] {};
 ```
 
 ![Figure: The ten animation frames of the Knight's first normal death animation sequence, $death1 through $death10.](/figures/knight/death_sheet.png)
@@ -306,18 +305,17 @@ void()    knight_die10=[    $death10,    knight_die10] {};
 The second sequence selects a different set of model poses and contains one additional state function.
 
 ```c
-void()    knight_dieb1    =[    $deathb1,    knight_dieb2    ] {};
-void()    knight_dieb2    =[    $deathb2,    knight_dieb3    ] {};
-void()    knight_dieb3    =[    $deathb3,    knight_dieb4    ]
-{self.solid = SOLID_NOT;};
-void()    knight_dieb4    =[    $deathb4,    knight_dieb5    ] {};
-void()    knight_dieb5    =[    $deathb5,    knight_dieb6    ] {};
-void()    knight_dieb6    =[    $deathb6,    knight_dieb7    ] {};
-void()    knight_dieb7    =[    $deathb7,    knight_dieb8    ] {};
-void()    knight_dieb8    =[    $deathb8,    knight_dieb9    ] {};
-void()    knight_dieb9    =[    $deathb9,    knight_dieb10] {};
-void()    knight_dieb10 = [    $deathb10,    knight_dieb11] {};
-void()    knight_dieb11 = [    $deathb11,    knight_dieb11] {};
+void() knight_dieb1  = [$deathb1,  knight_dieb2 ] {};
+void() knight_dieb2  = [$deathb2,  knight_dieb3 ] {};
+void() knight_dieb3  = [$deathb3,  knight_dieb4 ] {self.solid = SOLID_NOT;};
+void() knight_dieb4  = [$deathb4,  knight_dieb5 ] {};
+void() knight_dieb5  = [$deathb5,  knight_dieb6 ] {};
+void() knight_dieb6  = [$deathb6,  knight_dieb7 ] {};
+void() knight_dieb7  = [$deathb7,  knight_dieb8 ] {};
+void() knight_dieb8  = [$deathb8,  knight_dieb9 ] {};
+void() knight_dieb9  = [$deathb9,  knight_dieb10] {};
+void() knight_dieb10 = [$deathb10, knight_dieb11] {};
+void() knight_dieb11 = [$deathb11, knight_dieb11] {};
 ```
 
 ![Figure: The eleven animation frames of the Knight's second normal death animation sequence, $deathb1 through $deathb11.](/figures/knight/deathb_sheet.png)
@@ -422,7 +420,7 @@ There is no call to `spawn()` or `remove()`. The head remains the original entit
 ```c
 void(string gibname, float dm) ThrowGib =
 {
-    local    entity new;
+    local entity new;
 
     new = spawn();
     new.origin = self.origin;

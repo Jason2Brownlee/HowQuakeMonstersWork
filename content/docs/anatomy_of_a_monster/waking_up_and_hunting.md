@@ -85,8 +85,8 @@ The hostility deadline works in conjunction with a mechanism that makes a recent
 Near the beginning of `ai.qc`, two global variables are declared:
 
 ```c
-entity  sight_entity;
-float   sight_entity_time;
+entity sight_entity;
+float  sight_entity_time;
 ```
 
 If the monster's enemy is a player, `FoundTarget()` assigns `self` to `sight_entity` and the current game time to `sight_entity_time`. Notice that the sight entity is the alerted monster, not its player enemy.

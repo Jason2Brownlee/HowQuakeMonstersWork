@@ -22,8 +22,8 @@ The function selects at most one candidate per invocation, rejects candidates th
 ```c
 float() FindTarget =
 {
-    local entity    client;
-    local float        r;
+    local entity client;
+    local float  r;
 
 // if the first spawnflag bit is set, the monster will only wake up on
 // really seeing the player, not another monster getting angry
@@ -286,8 +286,8 @@ The function `range()` is an ordinary QuakeC function defined earlier in `ai.qc`
 ```c
 float(entity targ) range =
 {
-local vector    spot1, spot2;
-local float        r;
+    local vector spot1, spot2;
+    local float  r;
     spot1 = self.origin + self.view_ofs;
     spot2 = targ.origin + targ.view_ofs;
 
@@ -352,7 +352,7 @@ After rejecting candidates in `RANGE_FAR`, `FindTarget()` calls `visible()` and 
 ```c
 float (entity targ) visible =
 {
-    local vector    spot1, spot2;
+    local vector spot1, spot2;
 
     spot1 = self.origin + self.view_ofs;
     spot2 = targ.origin + targ.view_ofs;
@@ -408,8 +408,8 @@ The shared monster AI function `infront()` evaluates the direction of another en
 ```c
 float(entity targ) infront =
 {
-    local vector    vec;
-    local float        dot;
+    local vector vec;
+    local float  dot;
 
     makevectors (self.angles);
     vec = normalize (targ.origin - self.origin);

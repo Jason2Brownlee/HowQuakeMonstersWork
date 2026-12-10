@@ -37,8 +37,8 @@ void(entity targ, entity inflictor, entity attacker, float damage) T_Damage=
 {
     local vector dir;
     local entity oldself;
-    local float save;
-    local float take;
+    local float  save;
+    local float  take;
 
     if (!targ.takedamage)
         return;
@@ -315,9 +315,9 @@ The two pain behavior sequences differ in duration and movement requests. The du
 The short sequence consists of three state functions in `knight.qc`:
 
 ```c
-void()  knight_pain1    =[  $pain1,     knight_pain2    ] {};
-void()  knight_pain2    =[  $pain2,     knight_pain3    ] {};
-void()  knight_pain3    =[  $pain3,     knight_run1 ] {};
+void() knight_pain1 = [$pain1, knight_pain2 ] {};
+void() knight_pain2 = [$pain2, knight_pain3 ] {};
+void() knight_pain3 = [$pain3, knight_run1  ] {};
 ```
 
 All three function bodies are empty. The state functions select animation frames and establish default continuations without making explicit movement requests. The sequence schedules `knight_run1()` to execute approximately 0.3 seconds after entry.
@@ -335,17 +335,17 @@ All three function bodies are empty. The state functions select animation frames
 The long sequence consists of eleven state functions:
 
 ```c
-void()  knight_painb1   =[  $painb1,    knight_painb2   ] {ai_painforward(0);};
-void()  knight_painb2   =[  $painb2,    knight_painb3   ] {ai_painforward(3);};
-void()  knight_painb3   =[  $painb3,    knight_painb4   ] {};
-void()  knight_painb4   =[  $painb4,    knight_painb5   ] {};
-void()  knight_painb5   =[  $painb5,    knight_painb6   ] {ai_painforward(2);};
-void()  knight_painb6   =[  $painb6,    knight_painb7   ] {ai_painforward(4);};
-void()  knight_painb7   =[  $painb7,    knight_painb8   ] {ai_painforward(2);};
-void()  knight_painb8   =[  $painb8,    knight_painb9   ] {ai_painforward(5);};
-void()  knight_painb9   =[  $painb9,    knight_painb10  ] {ai_painforward(5);};
-void()  knight_painb10  =[  $painb10,   knight_painb11  ] {ai_painforward(0);};
-void()  knight_painb11  =[  $painb11,   knight_run1 ] {};
+void() knight_painb1  = [$painb1,  knight_painb2 ] {ai_painforward(0);};
+void() knight_painb2  = [$painb2,  knight_painb3 ] {ai_painforward(3);};
+void() knight_painb3  = [$painb3,  knight_painb4 ] {};
+void() knight_painb4  = [$painb4,  knight_painb5 ] {};
+void() knight_painb5  = [$painb5,  knight_painb6 ] {ai_painforward(2);};
+void() knight_painb6  = [$painb6,  knight_painb7 ] {ai_painforward(4);};
+void() knight_painb7  = [$painb7,  knight_painb8 ] {ai_painforward(2);};
+void() knight_painb8  = [$painb8,  knight_painb9 ] {ai_painforward(5);};
+void() knight_painb9  = [$painb9,  knight_painb10] {ai_painforward(5);};
+void() knight_painb10 = [$painb10, knight_painb11] {ai_painforward(0);};
+void() knight_painb11 = [$painb11, knight_run1   ] {};
 ```
 
 Eight state functions call `ai_painforward()`, including two calls with a distance of zero. The nonzero requested movement distances sum to 21 game-world units. This is not a guarantee of actual displacement: movement requests may fail, and the behavior sequence can be interrupted.

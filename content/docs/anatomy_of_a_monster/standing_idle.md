@@ -20,15 +20,15 @@ $frame stand1 stand2 stand3 stand4 stand5 stand6 stand7 stand8 stand9
 The same file defines the complete standing behavior sequence:
 
 ```c
-void()  knight_stand1   =[  $stand1,    knight_stand2   ] {ai_stand();};
-void()  knight_stand2   =[  $stand2,    knight_stand3   ] {ai_stand();};
-void()  knight_stand3   =[  $stand3,    knight_stand4   ] {ai_stand();};
-void()  knight_stand4   =[  $stand4,    knight_stand5   ] {ai_stand();};
-void()  knight_stand5   =[  $stand5,    knight_stand6   ] {ai_stand();};
-void()  knight_stand6   =[  $stand6,    knight_stand7   ] {ai_stand();};
-void()  knight_stand7   =[  $stand7,    knight_stand8   ] {ai_stand();};
-void()  knight_stand8   =[  $stand8,    knight_stand9   ] {ai_stand();};
-void()  knight_stand9   =[  $stand9,    knight_stand1   ] {ai_stand();};
+void() knight_stand1 = [$stand1, knight_stand2] {ai_stand();};
+void() knight_stand2 = [$stand2, knight_stand3] {ai_stand();};
+void() knight_stand3 = [$stand3, knight_stand4] {ai_stand();};
+void() knight_stand4 = [$stand4, knight_stand5] {ai_stand();};
+void() knight_stand5 = [$stand5, knight_stand6] {ai_stand();};
+void() knight_stand6 = [$stand6, knight_stand7] {ai_stand();};
+void() knight_stand7 = [$stand7, knight_stand8] {ai_stand();};
+void() knight_stand8 = [$stand8, knight_stand9] {ai_stand();};
+void() knight_stand9 = [$stand9, knight_stand1] {ai_stand();};
 ```
 
 Each state function selects an animation frame and establishes a default continuation before invoking `ai_stand()`. The final state function, `knight_stand9()`, schedules `knight_stand1()`, forming a repeating behavior sequence. The animation sequence is specific to the Knight, but the standing logic is shared among monsters.

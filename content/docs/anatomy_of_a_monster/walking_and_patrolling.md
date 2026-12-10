@@ -21,23 +21,23 @@ $frame walk10 walk11 walk12 walk13 walk14
 Each animation frame has a corresponding state function. Together, these functions form the Knight's walking behavior sequence, defined in `knight.qc`:
 
 ```c
-void()  knight_walk1    =[  $walk1,     knight_walk2    ] {
+void() knight_walk1  =[$walk1,  knight_walk2  ] {
 if (random() < 0.2)
     sound (self, CHAN_VOICE, "knight/idle.wav", 1,  ATTN_IDLE);
 ai_walk(3);};
-void()  knight_walk2    =[  $walk2,     knight_walk3    ] {ai_walk(2);};
-void()  knight_walk3    =[  $walk3,     knight_walk4    ] {ai_walk(3);};
-void()  knight_walk4    =[  $walk4,     knight_walk5    ] {ai_walk(4);};
-void()  knight_walk5    =[  $walk5,     knight_walk6    ] {ai_walk(3);};
-void()  knight_walk6    =[  $walk6,     knight_walk7    ] {ai_walk(3);};
-void()  knight_walk7    =[  $walk7,     knight_walk8    ] {ai_walk(3);};
-void()  knight_walk8    =[  $walk8,     knight_walk9    ] {ai_walk(4);};
-void()  knight_walk9    =[  $walk9,     knight_walk10   ] {ai_walk(3);};
-void()  knight_walk10   =[  $walk10,    knight_walk11   ] {ai_walk(3);};
-void()  knight_walk11   =[  $walk11,    knight_walk12   ] {ai_walk(2);};
-void()  knight_walk12   =[  $walk12,    knight_walk13   ] {ai_walk(3);};
-void()  knight_walk13   =[  $walk13,    knight_walk14   ] {ai_walk(4);};
-void()  knight_walk14   =[  $walk14,    knight_walk1    ] {ai_walk(3);};
+void() knight_walk2  =[$walk2,  knight_walk3  ] {ai_walk(2);};
+void() knight_walk3  =[$walk3,  knight_walk4  ] {ai_walk(3);};
+void() knight_walk4  =[$walk4,  knight_walk5  ] {ai_walk(4);};
+void() knight_walk5  =[$walk5,  knight_walk6  ] {ai_walk(3);};
+void() knight_walk6  =[$walk6,  knight_walk7  ] {ai_walk(3);};
+void() knight_walk7  =[$walk7,  knight_walk8  ] {ai_walk(3);};
+void() knight_walk8  =[$walk8,  knight_walk9  ] {ai_walk(4);};
+void() knight_walk9  =[$walk9,  knight_walk10 ] {ai_walk(3);};
+void() knight_walk10 =[$walk10, knight_walk11 ] {ai_walk(3);};
+void() knight_walk11 =[$walk11, knight_walk12 ] {ai_walk(2);};
+void() knight_walk12 =[$walk12, knight_walk13 ] {ai_walk(3);};
+void() knight_walk13 =[$walk13, knight_walk14 ] {ai_walk(4);};
+void() knight_walk14 =[$walk14, knight_walk1  ] {ai_walk(3);};
 ```
 
 Each state function selects an animation frame, establishes a default continuation, and invokes `ai_walk()` with a requested movement distance. The final state function establishes the first as its default continuation, allowing the sequence to repeat.
@@ -99,7 +99,7 @@ All fourteen walking state functions invoke the shared monster AI function `ai_w
 ```c
 void(float dist) ai_walk =
 {
-    local vector        mtemp;
+    local vector mtemp;
 
     movedist = dist;
 
@@ -119,7 +119,7 @@ void(float dist) ai_walk =
 The function is an ordinary function that receives the requested movement distance as `dist`. Its first operation copies this value into `movedist`, declared in `defs.qc`:
 
 ```c
-float   movedist;
+float movedist;
 ```
 
 This is a shared global variable, not an entity field. We will encounter other uses of `movedist` in subsequent investigations of shared monster AI.
@@ -181,8 +181,8 @@ The destinations along a patrol route are represented by entities placed in the 
 The relationships between patrol points are specified using two string-valued entity fields declared in `defs.qc`:
 
 ```c
-.string     target;
-.string     targetname;
+.string target;
+.string targetname;
 ```
 
 The `targetname` field provides a name by which an entity can be found. The `target` field specifies a name used to identify another entity (or multiple entities in other uses of the targeting mechanism).
@@ -249,11 +249,11 @@ The relationships resemble a linked list or directed graph, with links initially
 The `target` and `targetname` fields describe relationships using strings. Two additional fields, declared in `defs.qc`, retain entity references:
 
 ```c
-.entity     movetarget;
+.entity movetarget;
 ```
 
 ```c
-.entity     goalentity;     // a movetarget or an enemy
+.entity goalentity;     // a movetarget or an enemy
 ```
 
 The four fields serve distinct purposes:
@@ -291,7 +291,6 @@ void() movetarget_f =
     self.solid = SOLID_TRIGGER;
     self.touch = t_movetarget;
     setsize (self, '-8 -8 -8', '8 8 8');
-
 };
 ```
 
@@ -324,7 +323,7 @@ The complete touch callback registered by `movetarget_f()` is defined in `ai.qc`
 ```c
 void() t_movetarget =
 {
-local entity    temp;
+    local entity temp;
 
     if (other.movetarget != self)
         return;

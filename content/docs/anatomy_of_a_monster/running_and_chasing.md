@@ -20,17 +20,17 @@ In `ai.qc`, `HuntTarget()` prepares a monster to hunt by assigning its enemy as 
 The Knight's running behavior sequence consists of eight state functions in `knight.qc`:
 
 ```c
-void()    knight_run1    =[    $runb1,        knight_run2    ] {
+void() knight_run1 = [$runb1, knight_run2] {
 if (random() < 0.2)
     sound (self, CHAN_VOICE, "knight/idle.wav", 1,  ATTN_IDLE);
 ai_run(16);};
-void()    knight_run2    =[    $runb2,        knight_run3    ] {ai_run(20);};
-void()    knight_run3    =[    $runb3,        knight_run4    ] {ai_run(13);};
-void()    knight_run4    =[    $runb4,        knight_run5    ] {ai_run(7);};
-void()    knight_run5    =[    $runb5,        knight_run6    ] {ai_run(16);};
-void()    knight_run6    =[    $runb6,        knight_run7    ] {ai_run(20);};
-void()    knight_run7    =[    $runb7,        knight_run8    ] {ai_run(14);};
-void()    knight_run8    =[    $runb8,        knight_run1    ] {ai_run(6);};
+void() knight_run2 = [$runb2, knight_run3] {ai_run(20);};
+void() knight_run3 = [$runb3, knight_run4] {ai_run(13);};
+void() knight_run4 = [$runb4, knight_run5] {ai_run(7);};
+void() knight_run5 = [$runb5, knight_run6] {ai_run(16);};
+void() knight_run6 = [$runb6, knight_run7] {ai_run(20);};
+void() knight_run7 = [$runb7, knight_run8] {ai_run(14);};
+void() knight_run8 = [$runb8, knight_run1] {ai_run(6);};
 ```
 
 Each state function selects one of the eight running animation frames, establishes a default continuation and invokes `ai_run()` with a requested movement distance. The final state function establishes `knight_run1()` as its default continuation, forming a loop.
@@ -58,9 +58,9 @@ The shared monster AI function `ai_run()` is defined in `ai.qc`. Its name might 
 ```c
 void(float dist) ai_run =
 {
-    local    vector    delta;
-    local    float    axis;
-    local    float    direct, ang_rint, ang_floor, ang_ceil;
+    local vector delta;
+    local float  axis;
+    local float  direct, ang_rint, ang_floor, ang_ceil;
 
     movedist = dist;
 // see if the enemy is dead
@@ -232,8 +232,8 @@ The five-second interval is therefore not a general pursuit timeout or a measure
 The next three statements update `enemy_infront`, `enemy_range` and `enemy_yaw` using `infront()`, `range()` and `vectoyaw()` respectively. Together with `enemy_vis`, these values are declared as shared globals in `fight.qc`:
 
 ```c
-float    enemy_vis, enemy_infront, enemy_range;
-float    enemy_yaw;
+float enemy_vis, enemy_infront, enemy_range;
+float enemy_yaw;
 ```
 
 The variables represent the following information.
@@ -449,10 +449,10 @@ Here is the engine implementation of `SV_MoveToGoal()` in `sv_move.c`:
 ```c
 void SV_MoveToGoal (void)
 {
-    edict_t        *ent, *goal;
-    float        dist;
+    edict_t  *ent, *goal;
+    float    dist;
 #ifdef QUAKE2
-    edict_t        *enemy;
+    edict_t  *enemy;
 #endif
 
     ent = PROG_TO_EDICT(pr_global_struct->self);
@@ -494,7 +494,7 @@ Next, in the ordinary Quake branch, the function checks whether the monster has 
 ```c
 qboolean SV_CloseEnough (edict_t *ent, edict_t *goal, float dist)
 {
-    int        i;
+    int i;
 
     for (i=0 ; i<3 ; i++)
     {
@@ -534,8 +534,8 @@ The engine uses `SV_StepDirection()` in `sv_move.c` to attempt movement in a pro
 ```c
 qboolean SV_StepDirection (edict_t *ent, float yaw, float dist)
 {
-    vec3_t        move, oldorigin;
-    float        delta;
+    vec3_t move, oldorigin;
+    float  delta;
 
     ent->v.ideal_yaw = yaw;
     PF_changeyaw();

@@ -158,8 +158,8 @@ The shared function first performs floor placement and establishes properties co
 ```c
 void() walkmonster_start_go =
 {
-local string    stemp;
-local entity    etemp;
+    local string stemp;
+    local entity etemp;
 
     self.origin_z = self.origin_z + 1;    // raise off floor a bit
     droptofloor();
