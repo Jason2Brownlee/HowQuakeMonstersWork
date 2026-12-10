@@ -418,7 +418,7 @@ The Grunt does not use the player's weapon-selection or ammunition-consumption f
 
 ### Establishing the Attack Cooldown
 
-After invoking the missile behavior callback, `SoldierCheckAttack()` calls `SUB_AttackFinished(1 + random())`. As examined in [*Waking Up and Hunting*](../anatomy_of_a_monster/waking_up_and_hunting.md), this shared helper resets the refire count and, outside Nightmare difficulty, establishes an attack cooldown.
+The `SoldierCheckAttack()` function invokes the missile behavior callback and then calls `SUB_AttackFinished(1 + random())`. As examined in [*Waking Up and Hunting*](../anatomy_of_a_monster/waking_up_and_hunting.md), this shared helper resets the refire count and, outside Nightmare difficulty, establishes an attack cooldown.
 
 For the Grunt, the interval is between one and two seconds. It begins when the attack is selected, rather than when the shot is fired or the shooting behavior sequence ends.
 
