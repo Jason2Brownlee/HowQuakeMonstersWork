@@ -39,9 +39,9 @@ The complete attack selector is as follows:
 ```c
 float() OgreCheckAttack =
 {
-    local vector    spot1, spot2;
-    local entity    targ;
-    local float        chance;
+    local vector spot1, spot2;
+    local entity targ;
+    local float  chance;
 
     if (enemy_range == RANGE_MELEE)
     {
@@ -144,11 +144,12 @@ The Ogre establishes a normal missile attack cooldown of one to three seconds wh
 The declarations in `defs.qc` introduce four named values associated with the `attack_state` entity field:
 
 ```c
-.float    attack_state;
+.float attack_state;
 
-float    AS_STRAIGHT        = 1;
-float    AS_SLIDING        = 2;
-float    AS_MELEE        = 3;float    AS_MISSILE        = 4;
+float  AS_STRAIGHT = 1;
+float  AS_SLIDING  = 2;
+float  AS_MELEE    = 3;
+float  AS_MISSILE  = 4;
 ```
 
 `attack_state` belongs to the individual monster, unlike shared globals such as `enemy_range` and `enemy_yaw`. This allows an attack decision to survive beyond the current execution of `ai_run()`.
@@ -256,7 +257,7 @@ The orientation check is implemented by `FacingIdeal()` in `ai.qc`:
 ```c
 float() FacingIdeal =
 {
-    local    float    delta;
+    local float delta;
 
     delta = anglemod(self.angles_y - self.ideal_yaw);
     if (delta > 45 && delta < 315)
@@ -360,8 +361,8 @@ Both behavior sequences invoke the monster-specific `chainsaw()` function in `og
 ```c
 void(float side) chainsaw =
 {
-local vector    delta;
-local float     ldmg;
+    local vector delta;
+    local float  ldmg;
 
     if (!self.enemy)
         return;
@@ -420,7 +421,7 @@ Both chainsaw behavior sequences eventually schedule `ogre_run1()`.
 The following state function invokes `ai_charge()` without specifying its distance argument:
 
 ```c
-void() ogre_smash12    =[    $smash12,        ogre_smash13 ] {ai_charge();};
+void() ogre_smash12 = [$smash12, ogre_smash13] {ai_charge();};
 ```
 
 The source does not establish an explicit requested movement distance for that call.

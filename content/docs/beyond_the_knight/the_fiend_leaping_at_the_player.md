@@ -21,8 +21,8 @@ self.movetype = MOVETYPE_STEP;
 It also registers the following attack behavior callbacks:
 
 ```c
-self.th_melee = Demon_MeleeAttack;        // one of two attacks
-self.th_missile = demon1_jump1;            // jump attack
+self.th_melee = Demon_MeleeAttack;  // one of two attacks
+self.th_missile = demon1_jump1;     // jump attack
 ```
 
 The melee behavior callback initiates the claw attack. The missile behavior callback initiates the leap. Neither creates a projectile entity.
@@ -43,9 +43,9 @@ if (self.classname == "monster_demon1")
 `DemonCheckAttack()` in `demon.qc` considers two possible attacks in order:
 
 ```c
-float()    DemonCheckAttack =
+float() DemonCheckAttack =
 {
-    local    vector    vec;
+    local vector vec;
 
 // if close enough for slashing, go for it
     if (CheckDemonMelee ())
@@ -78,10 +78,10 @@ The Fiend-specific selector does not examine `attack_finished`, require `enemy_i
 `CheckDemonJump()` uses the vertical extents of the two entities and their horizontal separation:
 
 ```c
-float()    CheckDemonJump =
+float() CheckDemonJump =
 {
-    local    vector    dist;
-    local    float    d;
+    local vector dist;
+    local float  d;
 
     if (self.origin_z + self.mins_z > self.enemy.origin_z + self.enemy.mins_z
     + 0.75 * self.enemy.size_z)
@@ -112,8 +112,8 @@ float()    CheckDemonJump =
 The first two conditions reject enemies whose bounding boxes are too high or too low relative to the Fiend. The Fiend's spawn function establishes its bounding box with `setsize (self, VEC_HULL2_MIN, VEC_HULL2_MAX);`. These constants in `defs.qc` are:
 
 ```c
-vector    VEC_HULL2_MIN = '-32 -32 -24';
-vector    VEC_HULL2_MAX = '32 32 64';
+vector VEC_HULL2_MIN = '-32 -32 -24';
+vector VEC_HULL2_MAX = '32 32 64';
 ```
 
 The bounding box measures 64 × 64 × 88 units. Its bottom is 24 units below the origin and its top is 64 units above it.
@@ -192,15 +192,15 @@ flowchart TD
 The first three state functions in `demon.qc` prepare the Fiend for the leap:
 
 ```c
-void()    demon1_jump1    =[    $leap1,        demon1_jump2    ] {ai_face();};
-void()    demon1_jump2    =[    $leap2,        demon1_jump3    ] {ai_face();};
-void()    demon1_jump3    =[    $leap3,        demon1_jump4    ] {ai_face();};
+void() demon1_jump1 = [$leap1, demon1_jump2] {ai_face();};
+void() demon1_jump2 = [$leap2, demon1_jump3] {ai_face();};
+void() demon1_jump3 = [$leap3, demon1_jump4] {ai_face();};
 ```
 
 Each selects an animation frame, schedules its continuation, and invokes `ai_face()` to turn toward the enemy. The fourth state function performs the launch, nominally 0.3 seconds after entering the behavior sequence:
 
 ```c
-void()    demon1_jump4    =[    $leap4,        demon1_jump5    ]
+void() demon1_jump4 = [$leap4, demon1_jump5]
 {
     ai_face();
 
@@ -237,7 +237,7 @@ The standard Quake implementation (the non-`QUAKE2` branch) is:
 ```c
 void SV_Physics_Step (edict_t *ent)
 {
-    qboolean    hitsound;
+    qboolean hitsound;
 
 // freefall if not onground
     if ( ! ((int)ent->v.flags & (FL_ONGROUND | FL_FLY | FL_SWIM) ) )
@@ -285,8 +285,8 @@ With default gravity of 800 units/s² and the default entity gravity multiplier 
 The next five state functions after launch have empty bodies. Here are two consecutive examples from `demon.qc`:
 
 ```c
-void()    demon1_jump5    =[    $leap5,        demon1_jump6    ] {};
-void()    demon1_jump6    =[    $leap6,        demon1_jump7    ] {};
+void() demon1_jump5 = [$leap5, demon1_jump6] {};
+void() demon1_jump6 = [$leap6, demon1_jump7] {};
 ```
 
 They still select animation frames and establish scheduled continuations. They do not need to request movement or update the velocity because the engine performs airborne movement independently of those state functions. Multiple physics updates can occur between changes to the selected animation frame.
@@ -359,9 +359,9 @@ flowchart TD
 The touch callback has two responsibilities: attempt damage and determine whether the leap should end. The following opening excerpt from `Demon_JumpTouch()` in `demon.qc` handles damage:
 
 ```c
-void()    Demon_JumpTouch =
+void() Demon_JumpTouch =
 {
-    local    float    ldmg;
+    local float ldmg;
 
     if (self.health <= 0)
         return;
@@ -480,8 +480,8 @@ flowchart TD
 A successful support check provides the missing transition to the final two state functions in `demon.qc`:
 
 ```c
-void()    demon1_jump11    =[     $leap11,    demon1_jump12    ] {};
-void()    demon1_jump12    =[     $leap12,    demon1_run1    ] {};
+void() demon1_jump11 = [$leap11, demon1_jump12] {};
+void() demon1_jump12 = [$leap12, demon1_run1  ] {};
 ```
 
 These functions advance the last two animation frames and schedule a return to the ordinary running behavior. `demon1_run1()` invokes `ai_run()` and the Fiend can reconsider its enemy and select another attack or pursue it.
@@ -493,7 +493,7 @@ Returning to a running state function is distinct from physically returning to g
 A collision need not occur at a particular animation frame. It is possible for the Fiend to reach `demon1_jump10()` without a collision having changed its scheduled continuation. This state function in `demon.qc` provides a fallback:
 
 ```c
-void()    demon1_jump10    =[     $leap10,    demon1_jump1    ] {
+void() demon1_jump10 = [$leap10, demon1_jump1] {
 self.nextthink = time + 3;
 // if three seconds pass, assume demon is stuck and jump again
 };

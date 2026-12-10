@@ -18,7 +18,7 @@ An Ogre's grenade is different. Firing creates an entity that moves through the 
 The Ogre registers `ogre_nail1()` as its missile behavior callback in `monster_ogre()`. We examined the selection and initiation of this behavior in [*The Ogre: Choosing Between Attacks*](the_ogre_choosing_between_attacks.md). The grenade is created in the fourth state function of the firing behavior sequence in `ogre.qc`:
 
 ```c
-void() ogre_nail4    =[    $shoot3,        ogre_nail5    ] {ai_face();OgreFireGrenade();};
+void() ogre_nail4 = [$shoot3, ogre_nail5] {ai_face();OgreFireGrenade();};
 ```
 
 Each of the seven state functions invokes `ai_face()` to turn the Ogre toward its enemy. In `ogre_nail4()`, an immediate call to `OgreFireGrenade()` creates the grenade. The final default continuation of the sequence is `ogre_run1()`.
@@ -44,7 +44,7 @@ The function `OgreFireGrenade()` in `ogre.qc` creates and configures the project
 ```c
 void() OgreFireGrenade =
 {
-    local    entity missile, mpuff;
+    local entity missile, mpuff;
 
     self.effects = self.effects | EF_MUZZLEFLASH;
 
@@ -246,9 +246,9 @@ The shared function `T_RadiusDamage()` in `combat.qc` finds nearby entities, cal
 ```c
 void(entity inflictor, entity attacker, float damage, entity ignore) T_RadiusDamage =
 {
-    local    float     points;
-    local    entity    head;
-    local    vector    org;
+    local float  points;
+    local entity head;
+    local vector org;
 
     head = findradius(inflictor.origin, damage+40);
 
@@ -378,12 +378,12 @@ The function clears linear velocity, replaces the touch callback with `SUB_Null(
 The explosion animation is implemented by six shared state functions in `weapons.qc`:
 
 ```c
-void()    s_explode1    =    [0,        s_explode2] {};
-void()    s_explode2    =    [1,        s_explode3] {};
-void()    s_explode3    =    [2,        s_explode4] {};
-void()    s_explode4    =    [3,        s_explode5] {};
-void()    s_explode5    =    [4,        s_explode6] {};
-void()    s_explode6    =    [5,        SUB_Remove] {};
+void() s_explode1 = [0, s_explode2] {};
+void() s_explode2 = [1, s_explode3] {};
+void() s_explode3 = [2, s_explode4] {};
+void() s_explode4 = [3, s_explode5] {};
+void() s_explode5 = [4, s_explode6] {};
+void() s_explode6 = [5, SUB_Remove] {};
 ```
 
 The immediate invocation of `s_explode1()` selects frame 0 and schedules `s_explode2()`. The empty function bodies and default continuations advance the sprite animation without performing any additional damage attempts. The final state function schedules `SUB_Remove()` rather than another animation frame.
