@@ -24,10 +24,10 @@ theme = 'hugo-book'
   url = "/docs/"
   weight = 2
 
-# [[menu.after]]
-#   name = "Get on Kindle"
-#   url = "..."
-#   weight = 1
+[[menu.after]]
+  name = "Get on Kindle"
+  url = "https://link.amazon/B0eeIDfbf"
+  weight = 1
 # [[menu.after]]
 #   name = "Get Paperback"
 #   url = "..."
