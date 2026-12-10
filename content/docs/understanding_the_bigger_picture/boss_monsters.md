@@ -19,7 +19,6 @@ The spawn function `monster_boss()` removes the entity in deathmatch and precach
 
 ```c
 total_monsters = total_monsters + 1;
-
 self.use = boss_awake;
 ```
 
@@ -74,9 +73,9 @@ The 17 rising state functions play two sounds and advance the rising animation. 
 Chthon's attack behavior comprises 23 state functions, from `boss_missile1()` through `boss_missile23()`. The following declarations from `boss.qc` show the two launches and the continuation that repeats the sequence. Intervening state functions are omitted.
 
 ```c
-void() boss_missile9    =[    $attack9, boss_missile10 ] {boss_missile('100 100 200');};
-void() boss_missile20    =[    $attack20, boss_missile21 ] {boss_missile('100 -100 200');};
-void() boss_missile23    =[    $attack23, boss_missile1 ] {boss_face();};
+void() boss_missile9  = [$attack9,  boss_missile10] {boss_missile('100 100 200');};
+void() boss_missile20 = [$attack20, boss_missile21] {boss_missile('100 -100 200');};
+void() boss_missile23 = [$attack23, boss_missile1 ] {boss_face();};
 ```
 
 Most of the state functions invoke `boss_face()`. The ninth and twentieth instead launch a projectile. The last schedules the first state function again. There is no separate attack cooldown, range check or call to `CheckAnyAttack()` between repetitions.
@@ -99,7 +98,6 @@ The `boss_face()` function in `boss.qc` combines a simple form of enemy selectio
 ```c
 void() boss_face =
 {
-
 // go for another player if multi player
     if (self.enemy.health <= 0 || random() < 0.02)
     {
@@ -193,10 +191,9 @@ Notice that the search examines `target`, not `targetname`. It expects two entit
 The following condition establishes whether a discharge is allowed:
 
 ```c
-if (
- (le1.state != STATE_TOP && le1.state != STATE_BOTTOM)
-|| (le2.state != STATE_TOP && le2.state != STATE_BOTTOM)
-|| (le1.state != le2.state) )
+if (    (le1.state != STATE_TOP && le1.state != STATE_BOTTOM)
+    ||  (le2.state != STATE_TOP && le2.state != STATE_BOTTOM)
+    ||  (le1.state != le2.state) )
 {
 //        dprint ("not aligned\n");
     return;
@@ -343,9 +340,9 @@ The monster begins with 40,000 health and can receive damage. The function direc
 The idle behavior sequence contains 46 state functions, all with empty function bodies. The following declarations from `oldone.qc` show its structure, with intervening state functions omitted:
 
 ```c
-void() old_idle1        =[      $old1,  old_idle2       ] {};
-void() old_idle2        =[      $old2,  old_idle3       ] {};
-void() old_idle46       =[      $old46, old_idle1       ] {};
+void() old_idle1  = [$old1,  old_idle2] {};
+void() old_idle2  = [$old2,  old_idle3] {};
+void() old_idle46 = [$old46, old_idle1] {};
 ```
 
 The monster selects animation frames and schedules continuations without performing any shared monster AI. Unlike the Knight's idle behavior in [*Standing Idle*](../anatomy_of_a_monster/standing_idle.md), this sequence does not search for enemies. There is no attack behavior or registered pain callback. Although the monster can be injured, nonfatal damage does not initiate a pain behavior sequence or ordinary hunting.
@@ -377,7 +374,7 @@ The `spawn_tdeath()` function in `triggers.qc` creates the entity responsible fo
 ```c
 void(vector org, entity death_owner) spawn_tdeath =
 {
-local entity    death;
+    local entity death;
 
     death = spawn();
     death.classname = "teledeath";
@@ -487,10 +484,11 @@ The assignment changes `shub.think`, not the timer's `think`. It also leaves `sh
 The resulting behavior sequence contains 20 state functions. In addition to advancing the animation, most modify light style zero, changing the brightness of the surfaces associated with that style. The fifteenth state function, shown below from `oldone.qc`, controls repetition:
 
 ```c
-void() old_thrash15       =[      $shake15, old_thrash16      ] {lightstyle(0, "m");
-self.cnt = self.cnt + 1;
-if (self.cnt != 3)
-    self.think = old_thrash1;
+void() old_thrash15 = [$shake15, old_thrash16] {
+    lightstyle(0, "m");
+    self.cnt = self.cnt + 1;
+    if (self.cnt != 3)
+        self.think = old_thrash1;
 };
 ```
 

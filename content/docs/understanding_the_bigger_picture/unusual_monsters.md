@@ -18,10 +18,9 @@ The Death Knight (`monster_hell_knight`) uses the generic `CheckAttack()` functi
 The registered melee behavior callback references `hknight_melee()`. In `hknight.qc`, the function selects one of three behavior entry points using a global variable declared immediately above it.
 
 ```c
-float    hknight_type;
+float hknight_type;
 
-void() hknight_melee =
-{
+void() hknight_melee = {
     hknight_type = hknight_type + 1;
 
     sound (self, CHAN_WEAPON, "hknight/slash1.wav", 1, ATTN_NORM);
@@ -65,9 +64,11 @@ flowchart TD
 The Death Knight supplements the generic attack selector with a decision in its running behavior. The first state function in `hknight.qc` calls `CheckForCharge()` after `ai_run()`.
 
 ```c
-void()    hknight_run1    =[    $run1,        hknight_run2    ] {
-hk_idle_sound();
-ai_run (20); CheckForCharge (); };
+void() hknight_run1 = [$run1, hknight_run2] {
+    hk_idle_sound();
+    ai_run (20);
+    CheckForCharge ();
+};
 ```
 
 The other seven running state functions do not call `CheckForCharge()`. During uninterrupted running, the additional decision is therefore made once per eight-state behavior sequence.
@@ -78,19 +79,18 @@ The function tests visibility, the attack cooldown and the relative positions of
 void() CheckForCharge =
 {
 // check for mad charge
-if (!enemy_vis)
-    return;
-if (time < self.attack_finished)
-    return;
-if ( fabs(self.origin_z - self.enemy.origin_z) > 20)
-    return;        // too much height change
-if ( vlen (self.origin - self.enemy.origin) < 80)
-    return;        // use regular attack
+    if (!enemy_vis)
+        return;
+    if (time < self.attack_finished)
+        return;
+    if ( fabs(self.origin_z - self.enemy.origin_z) > 20)
+        return;        // too much height change
+    if ( vlen (self.origin - self.enemy.origin) < 80)
+        return;        // use regular attack
 
 // charge
     SUB_AttackFinished (2);
     hknight_char_a1 ();
-
 };
 ```
 
@@ -127,10 +127,10 @@ The active charging behavior consists of 16 state functions, `hknight_char_a1()`
 For example, the transition into the damage-attempt portion and the final state are defined as follows in `hknight.qc` (nonconsecutive excerpts):
 
 ```c
-void()    hknight_char_a5    =[    $char_a5,    hknight_char_a6    ] {ai_charge(14);};
-void()    hknight_char_a6    =[    $char_a6,    hknight_char_a7    ] {ai_charge(20); ai_melee();};
-void()    hknight_char_a11=[    $char_a11,    hknight_char_a12    ] {ai_charge(18); ai_melee();};
-void()    hknight_char_a16=[    $char_a16,    hknight_run1    ] {ai_charge(13);};
+void() hknight_char_a5  = [$char_a5,  hknight_char_a6 ] {ai_charge(14);};
+void() hknight_char_a6  = [$char_a6,  hknight_char_a7 ] {ai_charge(20); ai_melee();};
+void() hknight_char_a11 = [$char_a11, hknight_char_a12] {ai_charge(18); ai_melee();};
+void() hknight_char_a16 = [$char_a16, hknight_run1    ] {ai_charge(13);};
 ```
 
 The nominal uninterrupted duration is 1.6 seconds, from the entry function to the scheduled return to running. The two-second attack cooldown is separate from the continuation schedule. It does not determine how long the charge lasts. Actual movement depends on whether the engine accepts the requested movement steps.
@@ -148,12 +148,12 @@ The six B charge state functions form a closed loop: `hknight_char_b6()` schedul
 The missile behavior callback references `hknight_magicc1()`. The first five state functions call `ai_face()`; the remaining six call `hknight_shot()` with successive offsets. The firing states in `hknight.qc` are:
 
 ```c
-void()    hknight_magicc6 =[    $magicc6,    hknight_magicc7    ] {hknight_shot(-2);};
-void()    hknight_magicc7 =[    $magicc7,    hknight_magicc8    ] {hknight_shot(-1);};
-void()    hknight_magicc8 =[    $magicc8,    hknight_magicc9    ] {hknight_shot(0);};
-void()    hknight_magicc9 =[    $magicc9,    hknight_magicc10] {hknight_shot(1);};
-void()    hknight_magicc10 =[    $magicc10,    hknight_magicc11] {hknight_shot(2);};
-void()    hknight_magicc11 =[    $magicc11,    hknight_run1] {hknight_shot(3);};
+void() hknight_magicc6 =  [$magicc6,  hknight_magicc7 ] {hknight_shot(-2);};
+void() hknight_magicc7 =  [$magicc7,  hknight_magicc8 ] {hknight_shot(-1);};
+void() hknight_magicc8 =  [$magicc8,  hknight_magicc9 ] {hknight_shot(0);};
+void() hknight_magicc9 =  [$magicc9,  hknight_magicc10] {hknight_shot(1);};
+void() hknight_magicc10 = [$magicc10, hknight_magicc11] {hknight_shot(2);};
+void() hknight_magicc11 = [$magicc11, hknight_run1    ] {hknight_shot(3);};
 ```
 
 Each invocation occurs at a different scheduled time, nominally 0.1 seconds apart. The projectiles are not launched simultaneously. The final state schedules a return to running.
@@ -163,8 +163,8 @@ The function `hknight_shot()` calculates both the projectile origin and directio
 ```c
 void(float offset) hknight_shot =
 {
-    local    vector    offang;
-    local    vector    org, vec;
+    local vector offang;
+    local vector org, vec;
 
     offang = vectoangles (self.enemy.origin - self.origin);
     offang_y = offang_y + offset * 6;
@@ -229,9 +229,9 @@ When a map-supplied `target` is present, swimming initialization looks up the mo
 The Rotfish's standing, walking and running behavior sequences reuse the same swimming animation frames. The distinction is in the state functions and the game logic they invoke, as these nonconsecutive excerpts from `fish.qc` demonstrate:
 
 ```c
-void() f_stand2  =[      $swim2, f_stand3 ] {ai_stand();};
-void() f_walk2  =[      $swim2, f_walk3 ] {ai_walk(8);};
-void() f_run2  =[      $swim3, f_run3 ] {ai_run(12);};
+void() f_stand2 = [$swim2, f_stand3] {ai_stand();};
+void() f_walk2  = [$swim2, f_walk3 ] {ai_walk(8);};
+void() f_run2   = [$swim3, f_run3  ] {ai_run(12);};
 ```
 
 The standing and walking behaviors each use all 18 swimming animation frames. Standing invokes `ai_stand()`; walking invokes `ai_walk(8)`. Running uses only the nine odd-numbered swimming animation frames, with each state requesting `ai_run(12)`.
@@ -276,7 +276,7 @@ The Rotfish registers `f_death1` directly as its death callback. It does not imp
 The death behavior sequence contains 21 state functions. Unlike the Knight, which becomes non-solid relatively early in its death behavior, the Rotfish changes its solidity only in the final state function in `fish.qc`:
 
 ```c
-void() f_death21 =[      $death21,       f_death21       ] {self.solid = SOLID_NOT;};
+void() f_death21 = [$death21, f_death21] {self.solid = SOLID_NOT;};
 ```
 
 The nominal uninterrupted interval between the first and final death state functions is two seconds. Until the final function executes, the dying fish can continue to obstruct movement.
@@ -300,8 +300,7 @@ The Spawn's walking and running sequences in `tarbaby.qc` contain 25 state funct
 The first four jumping state functions call `ai_face()`. The fifth launches the Spawn:
 
 ```c
-void()    tbaby_jump5        =[    $jump5,    tbaby_jump6        ]
-{
+void() tbaby_jump5 = [$jump5, tbaby_jump6] {
     self.movetype = MOVETYPE_BOUNCE;
     self.touch = Tar_JumpTouch;
     makevectors (self.angles);
@@ -369,13 +368,13 @@ The engine's ordering is important here. `SV_Physics_Toss()` calls `SV_PushEntit
 The default continuation of `tbaby_jump5()` is `tbaby_jump6()`, which then schedules `tbaby_fly1()`. Four flying state functions form a loop. The fourth, in `tarbaby.qc`, contains additional game logic:
 
 ```c
-void()    tbaby_fly4        =[    $fly4,    tbaby_fly1    ] {
-self.cnt = self.cnt + 1;
-if (self.cnt == 4)
-{
-//dprint ("spawn hop\n");
-tbaby_jump5 ();
-}
+void() tbaby_fly4 = [$fly4, tbaby_fly1] {
+    self.cnt = self.cnt + 1;
+    if (self.cnt == 4)
+    {
+    //dprint ("spawn hop\n");
+    tbaby_jump5 ();
+    }
 };
 ```
 
@@ -404,11 +403,10 @@ The flying behavior can renew the launch without a landing event. Alternatively,
 The Spawn's death can inflict damage on nearby entities. The shared `Killed()` function disables damage reception and contact attacks, then invokes the registered death callback, `tbaby_die1()`. The two death state functions in `tarbaby.qc` are:
 
 ```c
-void()    tbaby_die1    =[    $exp,        tbaby_die2    ] {
-self.takedamage = DAMAGE_NO;
+void() tbaby_die1 = [$exp, tbaby_die2] {
+    self.takedamage = DAMAGE_NO;
 };
-void()    tbaby_die2    =[    $exp,        tbaby_run1    ]
-{
+void() tbaby_die2 = [$exp, tbaby_run1] {
     T_RadiusDamage (self, self, 120, world);
 
     sound (self, CHAN_VOICE, "blob/death1.wav", 1, ATTN_NORM);
@@ -533,7 +531,7 @@ The distance conditions apply to the jump check, not to melee selection or guara
 The final airborne state function in `dog.qc` has a self-referencing default continuation:
 
 ```c
-void() dog_leap9    =[    $leap9,        dog_leap9    ] {};
+void() dog_leap9 = [$leap9, dog_leap9] {};
 ```
 
 The corresponding Fiend state, `demon1_jump10()`, schedules another leap after three seconds. The Rottweiler has no equivalent timed recovery in its airborne behavior sequence; its ordinary recovery depends on the contact handler replacing the continuation. An external event can also interrupt the behavior.

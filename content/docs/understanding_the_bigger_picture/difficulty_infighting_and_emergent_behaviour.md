@@ -18,18 +18,18 @@ Quake distinguishes four difficulty levels, represented by the values 0 through 
 Map authors can specify which entities should be excluded at particular difficulty levels using the `spawnflags` entity field. The engine source defines the relevant flags in `server.h`:
 
 ```c
-#define    SPAWNFLAG_NOT_EASY            256
-#define    SPAWNFLAG_NOT_MEDIUM        512
-#define    SPAWNFLAG_NOT_HARD            1024
-#define    SPAWNFLAG_NOT_DEATHMATCH    2048
+#define SPAWNFLAG_NOT_EASY       256
+#define SPAWNFLAG_NOT_MEDIUM     512
+#define SPAWNFLAG_NOT_HARD       1024
+#define SPAWNFLAG_NOT_DEATHMATCH 2048
 ```
 
 When a server starts a map, `SV_SpawnServer()` in `sv_main.c` rounds and clamps the difficulty to an integer between 0 and 3, stores it in `current_skill`, and updates the `skill` console variable. In `pr_edict.c`, `ED_LoadFromFile()` parses the map entities and, outside deathmatch, applies the following exclusion test before looking up and invoking their spawn functions:
 
 ```c
 else if ((current_skill == 0 && ((int)ent->v.spawnflags & SPAWNFLAG_NOT_EASY))
-        || (current_skill == 1 && ((int)ent->v.spawnflags & SPAWNFLAG_NOT_MEDIUM))
-        || (current_skill >= 2 && ((int)ent->v.spawnflags & SPAWNFLAG_NOT_HARD)) )
+    ||   (current_skill == 1 && ((int)ent->v.spawnflags & SPAWNFLAG_NOT_MEDIUM))
+    ||   (current_skill >= 2 && ((int)ent->v.spawnflags & SPAWNFLAG_NOT_HARD)) )
 {
     ED_Free (ent);
     inhibit++;

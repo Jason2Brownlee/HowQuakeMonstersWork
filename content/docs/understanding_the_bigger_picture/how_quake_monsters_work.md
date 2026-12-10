@@ -64,19 +64,19 @@ State functions provide much of the structure for ongoing monster behavior. Each
 From `knight.qc`:
 
 ```c
-void()    knight_run2    =[    $runb2,        knight_run3    ] {ai_run(20);};
+void() knight_run2 = [$runb2, knight_run3] {ai_run(20);};
 ```
 
 From `soldier.qc`:
 
 ```c
-void()    army_run2    =[    $run2,        army_run3    ] {ai_run(15);};
+void() army_run2 = [$run2, army_run3] {ai_run(15);};
 ```
 
 From `ogre.qc`:
 
 ```c
-void() ogre_run2    =[    $run2,        ogre_run3    ] {ai_run(12);};
+void() ogre_run2 = [$run2, ogre_run3] {ai_run(12);};
 ```
 
 Each monster selects one of its own animation frames and establishes a continuation within its own running sequence. All three invoke `ai_run()`, supplying different requested movement distances: 20, 15 and 12 game-world units, respectively. These arguments do not guarantee movement of those distances. The shared function may choose another behavior instead, and a movement attempt may be obstructed or redirected.
