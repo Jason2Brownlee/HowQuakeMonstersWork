@@ -20,9 +20,9 @@ The Ogre's grenade and the Vore's projectile are both separate entities created 
 ```c
 void() ShalMissile =
 {
-    local    entity     missile;
-    local    vector    dir;
-    local    float    dist, flytime;
+    local entity missile;
+    local vector dir;
+    local float  dist, flytime;
 
     dir = normalize((self.enemy.origin + '0 0 10') - self.origin);
     dist = vlen (self.enemy.origin - self.origin);
@@ -98,7 +98,7 @@ When the first scheduled think time arrives, the engine invokes `ShalHome()` in 
 ```c
 void() ShalHome =
 {
-    local vector    dir, vtemp;
+    local vector dir, vtemp;
     vtemp = self.enemy.origin + '0 0 10';
     if (self.enemy.health < 1)
     {

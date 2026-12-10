@@ -32,10 +32,10 @@ The implementation of `ShamCheckAttack()` in `fight.qc` is similar to that of `O
 ```c
 float() ShamCheckAttack =
 {
-    local vector    spot1, spot2;
-    local entity    targ;
-    local float        chance;
-    local float        enemy_yaw;
+    local vector spot1, spot2;
+    local entity targ;
+    local float  chance;
+    local float  enemy_yaw;
 
     if (enemy_range == RANGE_MELEE)
     {
@@ -139,9 +139,9 @@ At other health values, the approximate probabilities are 40% for a smash and 30
 The smash behavior sequence comprises `sham_smash1()` through `sham_smash12()`. The tenth state function performs the only damage attempt:
 
 ```c
-void() sham_smash10    =[      $smash10,      sham_smash11   ] {
-local vector    delta;
-local float     ldmg;
+void() sham_smash10 = [$smash10, sham_smash11] {
+    local vector delta;
+    local float  ldmg;
 
     if (!self.enemy)
         return;
@@ -170,8 +170,8 @@ The enemy must be within 100 units, measured between the entities' origins, and 
 The left and right claw behavior sequences each contain nine state functions. Both invoke `ShamClaw()` in their seventh state function:
 
 ```c
-void() sham_swingl7 =[      $swingl7,      sham_swingl8   ] {ai_charge(5); ShamClaw(250);};
-void() sham_swingr7 =[      $swingr7,      sham_swingr8   ] {ai_charge(6); ShamClaw(-250);};
+void() sham_swingl7 = [$swingl7, sham_swingl8] {ai_charge(5); ShamClaw(250);};
+void() sham_swingr7 = [$swingr7, sham_swingr8] {ai_charge(6); ShamClaw(-250);};
 ```
 
 The implementation of `ShamClaw()` is also in `shambler.qc`:
@@ -179,8 +179,8 @@ The implementation of `ShamClaw()` is also in `shambler.qc`:
 ```c
 void(float side) ShamClaw =
 {
-local vector    delta;
-local float     ldmg;
+    local vector delta;
+    local float  ldmg;
 
     if (!self.enemy)
         return;
@@ -224,16 +224,16 @@ A swipe can therefore call `T_Damage()` when a smash at the same positions would
 The last state function of each swipe sequence establishes `sham_run1()` as its default continuation. The function body may replace that continuation with the opposite swipe. In `shambler.qc`:
 
 ```c
-void() sham_swingl9 =[      $swingl9,      sham_run1  ] {
-ai_charge(8);
-if (random()<0.5)
-    self.think = sham_swingr1;
+void() sham_swingl9 = [$swingl9, sham_run1] {
+    ai_charge(8);
+    if (random()<0.5)
+        self.think = sham_swingr1;
 };
 
-void() sham_swingr9 =[      $swingr9,      sham_run1  ] {ai_charge(1);
-ai_charge(10);
-if (random()<0.5)
-    self.think = sham_swingl1;
+void() sham_swingr9 = [$swingr9, sham_run1] {ai_charge(1);
+    ai_charge(10);
+    if (random()<0.5)
+        self.think = sham_swingl1;
 };
 ```
 
@@ -273,18 +273,20 @@ The missile behavior begins with `sham_magic1()`. It initially turns the Shamble
 The third state function in `shambler.qc` extends the preparation interval and creates a separate entity:
 
 ```c
-void() sham_magic3     =[      $magic3,       sham_magic4    ] {ai_face();self.nextthink = self.nextthink + 0.2;
-local entity o;
+void() sham_magic3 = [$magic3, sham_magic4] {
+    ai_face();
+    self.nextthink = self.nextthink + 0.2;
+    local entity o;
 
-self.effects = self.effects | EF_MUZZLEFLASH;
-ai_face();
-self.owner = spawn();
-o = self.owner;
-setmodel (o, "progs/s_light.mdl");
-setorigin (o, self.origin);
-o.angles = self.angles;
-o.nextthink = time + 0.7;
-o.think = SUB_Remove;
+    self.effects = self.effects | EF_MUZZLEFLASH;
+    ai_face();
+    self.owner = spawn();
+    o = self.owner;
+    setmodel (o, "progs/s_light.mdl");
+    setorigin (o, self.origin);
+    o.angles = self.angles;
+    o.nextthink = time + 0.7;
+    o.think = SUB_Remove;
 };
 ```
 
@@ -293,21 +295,21 @@ The adjustment to `nextthink` extends the interval before `sham_magic4()` from 0
 The following state functions control the effect's animation and begin the discharge:
 
 ```c
-void() sham_magic4     =[      $magic4,       sham_magic5    ]
+void() sham_magic4 = [$magic4, sham_magic5]
 {
-self.effects = self.effects | EF_MUZZLEFLASH;
-self.owner.frame = 1;
+    self.effects = self.effects | EF_MUZZLEFLASH;
+    self.owner.frame = 1;
 };
-void() sham_magic5     =[      $magic5,       sham_magic6    ]
+void() sham_magic5 = [$magic5, sham_magic6]
 {
-self.effects = self.effects | EF_MUZZLEFLASH;
-self.owner.frame = 2;
+    self.effects = self.effects | EF_MUZZLEFLASH;
+    self.owner.frame = 2;
 };
-void() sham_magic6     =[      $magic6,       sham_magic9    ]
+void() sham_magic6 = [$magic6, sham_magic9]
 {
-remove (self.owner);
-CastLightning();
-sound (self, CHAN_WEAPON, "shambler/sboom.wav", 1, ATTN_NORM);
+    remove (self.owner);
+    CastLightning();
+    sound (self, CHAN_WEAPON, "shambler/sboom.wav", 1, ATTN_NORM);
 };
 ```
 
@@ -316,16 +318,13 @@ The Shambler controls the effect entity's animation through `self.owner.frame` a
 The remaining state functions are:
 
 ```c
-void() sham_magic9     =[      $magic9,       sham_magic10   ]
-{CastLightning();};
-void() sham_magic10    =[      $magic10,      sham_magic11   ]
-{CastLightning();};
-void() sham_magic11    =[      $magic11,      sham_magic12   ]
-{
-if (skill == 3)
-    CastLightning();
+void() sham_magic9  = [$magic9,  sham_magic10] {CastLightning();};
+void() sham_magic10 = [$magic10, sham_magic11] {CastLightning();};
+void() sham_magic11 = [$magic11, sham_magic12] {
+    if (skill == 3)
+        CastLightning();
 };
-void() sham_magic12    =[      $magic12,      sham_run1       ] {};
+void() sham_magic12 = [$magic12, sham_run1   ] {};
 ```
 
 The sequence skips `$magic7` and `$magic8` and invokes `CastLightning()` three times, or four on Nightmare (`skill == 3`). The timeline shows the timing of the preparation effect, discharges and return to running.
@@ -349,7 +348,7 @@ Each invocation of `CastLightning()` produces a visible lightning effect and att
 ```c
 void() CastLightning =
 {
-    local    vector    org, dir;
+    local vector org, dir;
 
     self.effects = self.effects | EF_MUZZLEFLASH;
 
@@ -423,8 +422,8 @@ The message does not describe which entities are hit or how much damage they rec
 ```c
 void(vector p1, vector p2, entity from, float damage) LightningDamage =
 {
-    local entity        e1, e2;
-    local vector        f;
+    local entity e1, e2;
+    local vector f;
 
     f = p2 - p1;
     normalize (f);

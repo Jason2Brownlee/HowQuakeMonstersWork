@@ -197,7 +197,7 @@ The durations assume uninterrupted execution at the default 0.1-second schedulin
 Each sequence ends by scheduling `zombie_run1()`. This state function in `zombie.qc` is significant:
 
 ```c
-void() zombie_run1        =[    $run1,        zombie_run2    ] {ai_run(1);self.inpain = 0;};
+void() zombie_run1 = [$run1, zombie_run2] {ai_run(1);self.inpain = 0;};
 ```
 
 It clears `inpain` after invoking `ai_run()`. Thus, the ordinary pain sequence has not cleared `inpain` merely because its last state function has executed. The assignment occurs when the running behavior entry point executes. The pain deadline is not cleared, allowing it to influence later damage responses.
@@ -229,9 +229,9 @@ The extended knockdown and recovery behavior is implemented by `zombie_paine1()`
 The important change occurs in `zombie_paine10()`, in `zombie.qc`:
 
 ```c
-void() zombie_paine10    =[    $paine10,    zombie_paine11    ] {
-sound (self, CHAN_BODY, "zombie/z_fall.wav", 1, ATTN_NORM);
-self.solid = SOLID_NOT;
+void() zombie_paine10 = [$paine10, zombie_paine11] {
+    sound (self, CHAN_BODY, "zombie/z_fall.wav", 1, ATTN_NORM);
+    self.solid = SOLID_NOT;
 };
 ```
 
@@ -259,7 +259,7 @@ Consequently, `T_RadiusDamage()` cannot discover the downed Zombie using its ord
 The next state function in `zombie.qc` extends the scheduled think time:
 
 ```c
-void() zombie_paine11    =[    $paine11,    zombie_paine12    ] {self.nextthink = self.nextthink + 5;self.health = 60;};
+void() zombie_paine11 = [$paine11, zombie_paine12] {self.nextthink = self.nextthink + 5;self.health = 60;};
 ```
 
 The state declaration establishes `zombie_paine12()` as the default continuation, normally scheduled 0.1 seconds later. The function body adds five seconds to `nextthink`, producing a nominal delay of 5.1 seconds. Health is restored again.
@@ -271,17 +271,17 @@ No waiting loop is necessary. The selected animation frame persists and the mons
 While the Zombie is non-solid, another entity can occupy its position. Restoring solidity without checking the position could leave overlapping solid entities. The next state function, `zombie_paine12()` in `zombie.qc`, attempts to restore solidity:
 
 ```c
-void() zombie_paine12    =[    $paine12,    zombie_paine13    ]{
-// see if ok to stand up
-self.health = 60;
-sound (self, CHAN_VOICE, "zombie/z_idle.wav", 1, ATTN_IDLE);
-self.solid = SOLID_SLIDEBOX;
-if (!walkmove (0, 0))
-{
-    self.think = zombie_paine11;
-    self.solid = SOLID_NOT;
-    return;
-}
+void() zombie_paine12 = [$paine12, zombie_paine13]{
+    // see if ok to stand up
+    self.health = 60;
+    sound (self, CHAN_VOICE, "zombie/z_idle.wav", 1, ATTN_IDLE);
+    self.solid = SOLID_SLIDEBOX;
+    if (!walkmove (0, 0))
+    {
+        self.think = zombie_paine11;
+        self.solid = SOLID_NOT;
+        return;
+    }
 };
 ```
 
@@ -304,7 +304,7 @@ If `walkmove()` fails, the function replaces the scheduled continuation with `zo
 If the movement succeeds, the default continuation `zombie_paine13()` remains scheduled. The Zombie remains solid while the remaining state functions advance the animation sequence and request a few movement steps. The last state function, from `zombie.qc`, schedules running:
 
 ```c
-void() zombie_paine30    =[    $paine30,    zombie_run1        ] {};
+void() zombie_paine30 = [$paine30, zombie_run1] {};
 ```
 
 The monster can be hit again as soon as solidity is restored and the entity participates in ordinary collision queries, even though `inpain` remains 2. Nonfatal damage still cannot initiate a new pain behavior through `zombie_pain()`. `zombie_run1()` eventually executes and clears `inpain`.
