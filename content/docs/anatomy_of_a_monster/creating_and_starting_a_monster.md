@@ -305,14 +305,14 @@ A map can specify an initial destination for a monster using the string-valued f
 
 ```text
 {
-"classname" "monster_knight"
-"origin" "0 0 24"
-"target" "corner1"
+    "classname" "monster_knight"
+    "origin" "0 0 24"
+    "target" "corner1"
 }
 {
-"classname" "path_corner"
-"origin" "128 0 24"
-"targetname" "corner1"
+    "classname" "path_corner"
+    "origin" "128 0 24"
+    "targetname" "corner1"
 }
 ```
 

@@ -22,9 +22,10 @@ Each animation frame has a corresponding state function. Together, these functio
 
 ```c
 void() knight_walk1  =[$walk1,  knight_walk2  ] {
-if (random() < 0.2)
-    sound (self, CHAN_VOICE, "knight/idle.wav", 1,  ATTN_IDLE);
-ai_walk(3);};
+    if (random() < 0.2)
+        sound (self, CHAN_VOICE, "knight/idle.wav", 1,  ATTN_IDLE);
+    ai_walk(3);
+};
 void() knight_walk2  =[$walk2,  knight_walk3  ] {ai_walk(2);};
 void() knight_walk3  =[$walk3,  knight_walk4  ] {ai_walk(3);};
 void() knight_walk4  =[$walk4,  knight_walk5  ] {ai_walk(4);};
@@ -162,9 +163,7 @@ The `movetogoal()` and `walkmove()` built-in functions are declared in `defs.qc`
 
 ```c
 void(float step) movetogoal             = #67;
-```
-
-```c
+...
 float(float yaw, float dist) walkmove   = #32;  // returns TRUE or FALSE
 ```
 

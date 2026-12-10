@@ -1,6 +1,5 @@
 ---
 title: "How Quake Monsters Work"
-weight: 0
 layout: landing
 ---
 

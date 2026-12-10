@@ -21,8 +21,9 @@ The standing attack is implemented by ten state functions in `knight.qc`, select
 
 ```c
 void() knight_atk1  = [$attackb1,  knight_atk2] {
-sound (self, CHAN_WEAPON, "knight/sword1.wav", 1, ATTN_NORM);
-ai_charge(0);};
+    sound (self, CHAN_WEAPON, "knight/sword1.wav", 1, ATTN_NORM);
+    ai_charge(0);
+};
 void() knight_atk2  = [$attackb2,  knight_atk3 ] {ai_charge(7);};
 void() knight_atk3  = [$attackb3,  knight_atk4 ] {ai_charge(4);};
 void() knight_atk4  = [$attackb4,  knight_atk5 ] {ai_charge(0);};
@@ -173,13 +174,12 @@ Each eligible damage attempt calculates its damage independently.
 The running attack is implemented by eleven state functions in `knight.qc`, selecting animation frames `$runattack1` through `$runattack11`.
 
 ```c
-void() knight_runatk1  = [$runattack1,  knight_runatk2]
-{
-if (random() > 0.5)
-    sound (self, CHAN_WEAPON, "knight/sword2.wav", 1, ATTN_NORM);
-else
-    sound (self, CHAN_WEAPON, "knight/sword1.wav", 1, ATTN_NORM);
-ai_charge(20);
+void() knight_runatk1  = [$runattack1,  knight_runatk2] {
+    if (random() > 0.5)
+        sound (self, CHAN_WEAPON, "knight/sword2.wav", 1, ATTN_NORM);
+    else
+        sound (self, CHAN_WEAPON, "knight/sword1.wav", 1, ATTN_NORM);
+    ai_charge(20);
 };
 void() knight_runatk2  = [$runattack2,  knight_runatk3 ] {ai_charge_side();};
 void() knight_runatk3  = [$runattack3,  knight_runatk4 ] {ai_charge_side();};
