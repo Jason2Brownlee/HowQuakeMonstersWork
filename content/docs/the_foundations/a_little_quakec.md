@@ -61,8 +61,8 @@ An important question when reading monster code is whether a value is shared by 
 Global variables are declared outside functions. For example, `defs.qc` contains these declarations (selected lines):
 
 ```c
-float       time;
-float       total_monsters;
+float time;
+float total_monsters;
 ```
 
 There is one shared instance of each of these variables. All monsters read the same `time` variable, which is maintained by the engine. Monster initialization code updates the shared `total_monsters` counter.
@@ -70,8 +70,8 @@ There is one shared instance of each of these variables. All monsters read the s
 Local variables are declared with the `local` keyword. For example, `infront()` in `ai.qc` declares two local variables:
 
 ```c
-local vector    vec;
-local float     dot;
+local vector vec;
+local float  dot;
 ```
 
 These variables are used for calculations within the function. Function parameters are also local to the invocation. Neither kind of variable belongs to the monster itself.
@@ -79,11 +79,11 @@ These variables are used for calculations within the function. Function paramete
 Entity fields are declared using a leading dot before the type. The following are selected field declarations from `defs.qc`:
 
 ```c
-.float      health;
-.vector     origin;         // ***
-.string     classname;      // spawn function
-.entity     enemy;
-.void()     th_run;
+.float  health;
+.vector origin;         // ***
+.string classname;      // spawn function
+.entity enemy;
+.void() th_run;
 ```
 
 Each entity has its own values for these fields. A field declaration is not specific to a particular kind of entity: players, monsters, projectiles, and triggers use the same set of declared fields, although they make use of different subsets of them.
@@ -101,9 +101,9 @@ Field accesses can be chained. For example, `ai_run()` in `ai.qc` tests `self.en
 Many functions in the monster implementation operate on an entity without accepting that entity as an argument. They make use of the following global variables declared in `defs.qc`:
 
 ```c
-entity      self;
-entity      other;
-entity      world;
+entity self;
+entity other;
+entity world;
 ```
 
 `self` identifies the entity on which a function generally operates. For example, `ai_stand()` has no parameters but reads `self.pausetime` and may invoke `self.th_walk()`. The same function can operate on different monsters because `self` can identify a different entity on each invocation.
@@ -147,7 +147,6 @@ Game code may also save and restore the entity context. For example, `Killed()` 
 
 ```c
 local entity oself;
-
 oself = self;
 self = targ;
 ```
@@ -201,10 +200,10 @@ The multiplication produces the y component of `self.angles`, the same value ava
 Another unusual use of numeric values is to represent individual bits. The `flags` field can represent several entity flags simultaneously. Selected flag definitions in `defs.qc` include:
 
 ```c
-float   FL_FLY           = 1;
-float   FL_SWIM          = 2;
-float   FL_MONSTER       = 32;
-float   FL_ONGROUND      = 512;  // standing on something
+float FL_FLY      = 1;
+float FL_SWIM     = 2;
+float FL_MONSTER  = 32;
+float FL_ONGROUND = 512;  // standing on something
 ```
 
 Each of these powers of two represents a different bit. Although the operands are of type `float`, the engine converts them to integers to perform the bitwise `&` and `|` operations and represents the result as a `float`.
@@ -323,11 +322,11 @@ Not all globals are scratch variables. Some retain information used across monst
 Some functions declared in `defs.qc` have a number preceded by `#` in place of a function body. Examples include the following selected declarations:
 
 ```c
-void(vector ang)    makevectors     = #1;       // sets v_forward, etc globals
-float() random                      = #7;       // returns 0 - 1
-vector(vector v) normalize          = #9;
-float(vector v) vlen                = #12;
-float(vector v) vectoyaw            = #13;
+void(vector ang) makevectors = #1; // sets v_forward, etc globals
+float() random               = #7; // returns 0 - 1
+vector(vector v) normalize   = #9;
+float(vector v) vlen         = #12;
+float(vector v) vectoyaw     = #13;
 ```
 
 These are built-in functions. The declarations specify their interfaces and the numbers used to identify their implementations in the engine. They are invoked using the same syntax as ordinary functions, but their implementations are written in C rather than QuakeC.

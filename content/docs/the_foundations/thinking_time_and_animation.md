@@ -152,14 +152,14 @@ Importantly, the default continuation is established *before* the body executes.
 Related state functions are organized into behavior sequences. For example, the Grunt's standing sequence consists of eight functions in `soldier.qc`:
 
 ```c
-void() army_stand1 =[$stand1, army_stand2] {ai_stand();};
-void() army_stand2 =[$stand2, army_stand3] {ai_stand();};
-void() army_stand3 =[$stand3, army_stand4] {ai_stand();};
-void() army_stand4 =[$stand4, army_stand5] {ai_stand();};
-void() army_stand5 =[$stand5, army_stand6] {ai_stand();};
-void() army_stand6 =[$stand6, army_stand7] {ai_stand();};
-void() army_stand7 =[$stand7, army_stand8] {ai_stand();};
-void() army_stand8 =[$stand8, army_stand1] {ai_stand();};
+void() army_stand1 = [$stand1, army_stand2] {ai_stand();};
+void() army_stand2 = [$stand2, army_stand3] {ai_stand();};
+void() army_stand3 = [$stand3, army_stand4] {ai_stand();};
+void() army_stand4 = [$stand4, army_stand5] {ai_stand();};
+void() army_stand5 = [$stand5, army_stand6] {ai_stand();};
+void() army_stand6 = [$stand6, army_stand7] {ai_stand();};
+void() army_stand7 = [$stand7, army_stand8] {ai_stand();};
+void() army_stand8 = [$stand8, army_stand1] {ai_stand();};
 ```
 
 Each function selects the corresponding standing animation frame and invokes `ai_stand()`. The default continuation of each function is the next function in the sequence. The final function schedules the first, forming a repeating sequence.
@@ -184,8 +184,8 @@ The standing animation sequence consists of the eight model poses. The standing 
 Not all sequences form loops. Consider two state functions from separate locations in `soldier.qc`:
 
 ```c
-void() army_atk9  =[$shoot9,  army_run1]  {ai_face();};
-void() army_die10 =[$death10, army_die10] {};
+void() army_atk9  = [$shoot9,  army_run1 ]  {ai_face();};
+void() army_die10 = [$death10, army_die10] {};
 ```
 
 The final attack state function schedules the beginning of the running behavior. The final state function of one death sequence schedules itself, leaving the same animation frame selected while continuing to think. The default continuation determines how a sequence proceeds in the absence of other changes to its schedule.

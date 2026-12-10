@@ -47,10 +47,10 @@ A compiled Quake map contains textual entity definitions in addition to the data
 
 ```text
 {
-"classname" "monster_army"
-"origin" "128 256 24"
-"angle" "90"
-"target" "patrol_1"
+    "classname" "monster_army"
+    "origin" "128 256 24"
+    "angle" "90"
+    "target" "patrol_1"
 }
 ```
 
@@ -229,9 +229,9 @@ A map can identify relationships between entities using the string fields `targe
 
 ```text
 {
-"classname" "path_corner"
-"origin" "384 256 24"
-"targetname" "patrol_1"
+    "classname" "path_corner"
+    "origin" "384 256 24"
+    "targetname" "patrol_1"
 }
 ```
 
@@ -277,9 +277,9 @@ Entity fields can contain function references. These fields allow different enti
 The system fields in `defs.qc` include the following function-valued fields:
 
 ```c
-.void()     touch;
-.void()     use;
-.void()     think;
+.void() touch;
+.void() use;
+.void() think;
 ```
 
 The `touch` field registers a function responsible for responding to contact with another entity. The `use` field registers a function responsible for responding to activation. The `think` field identifies a function that can be scheduled for execution through the entity thinking mechanism, with its execution time specified by `nextthink`.
@@ -291,13 +291,13 @@ The engine has direct mechanisms for invoking `think` and `touch` callbacks. Ord
 The game-specific entity fields in `defs.qc` include the following declarations under the comment `monster ai`:
 
 ```c
-.void()     th_stand;
-.void()     th_walk;
-.void()     th_run;
-.void()     th_missile;
-.void()     th_melee;
+.void() th_stand;
+.void() th_walk;
+.void() th_run;
+.void() th_missile;
+.void() th_melee;
 .void(entity attacker, float damage) th_pain;
-.void()     th_die;
+.void() th_die;
 ```
 
 These are behavior callbacks. They make monster-specific functions available to shared game logic through a common set of fields.

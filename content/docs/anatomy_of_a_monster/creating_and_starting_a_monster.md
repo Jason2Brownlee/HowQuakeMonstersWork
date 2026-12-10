@@ -23,9 +23,9 @@ Consider the following illustrative map entity definition, which specifies a Kni
 
 ```text
 {
-"classname" "monster_knight"
-"origin" "128 256 64"
-"angle" "90"
+    "classname" "monster_knight"
+    "origin" "128 256 64"
+    "angle" "90"
 }
 ```
 
@@ -103,13 +103,13 @@ The assignment to `health` gives every Knight that reaches it an initial health 
 The spawn function assigns function references to the monster's behavior callback fields. These fields are declared in `defs.qc`:
 
 ```c
-.void()        th_stand;
-.void()        th_walk;
-.void()        th_run;
-.void()        th_missile;
-.void()        th_melee;
-.void(entity attacker, float damage)        th_pain;
-.void()        th_die;
+.void() th_stand;
+.void() th_walk;
+.void() th_run;
+.void() th_missile;
+.void() th_melee;
+.void(entity attacker, float damage) th_pain;
+.void() th_die;
 ```
 
 The Knight registers behavior entry points for standing, walking, running, melee attacks, pain and death. It leaves `th_missile` unassigned because it does not implement a ranged attack through this callback.
