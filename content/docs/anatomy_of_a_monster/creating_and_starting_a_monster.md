@@ -183,30 +183,65 @@ void() walkmonster_start_go =
 ```
 
 ```mermaid
-flowchart TD
+flowchart LR
     accTitle: Common initialization of a walking monster
-    accDescr: Raise origin, drop to floor, test placement, print a diagnostic on failure, establish common properties, then select initial behavior. A failed placement check does not stop initialization.
-    A["walkmonster_start_go()"] --> B["Raise origin_z by 1"]
-    B --> C["droptofloor()"]
-    C --> D{"walkmove(0,0)<br/>succeeds?"}
-    D -->|No| E["Print placement<br/>diagnostic"]
-    D -->|Yes| F["Set takedamage and<br/>ideal_yaw"]
-    E --> F
-    F --> G{"yaw_speed<br/>is zero?"}
-    G -->|Yes| H["Set yaw_speed = 20"]
-    G -->|No| I["Set view_ofs<br/>Register use callback"]
-    H --> I
-    I --> J["Set FL_MONSTER"]
-    J --> K["Initial behavior selection"]
+    accDescr: Two-column flowchart connected by matching continuation markers. A failed placement check does not stop initialization.
+
+    subgraph P["Placement and Initial Properties"]
+        direction TB
+
+        A["walkmonster_start_go()"]
+        B["Raise origin_z by 1"]
+        C["droptofloor()"]
+        D{"walkmove(0,0)<br/>succeeds?"}
+        E["Print placement<br/>diagnostic"]
+        F["Set takedamage and<br/>ideal_yaw"]
+        X(("1"))
+
+        A --> B
+        B --> C
+        C --> D
+        D -->|No| E
+        D -->|Yes| F
+        E --> F
+        F --> X
+    end
+
+    subgraph Q["Remaining Common Properties"]
+        direction TB
+
+        Y(("1"))
+        G{"yaw_speed<br/>is zero?"}
+        H["Set yaw_speed = 20"]
+        I["Set view_ofs<br/>Register use callback"]
+        J["Set FL_MONSTER"]
+        K["Initial behavior selection"]
+
+        Y --> G
+        G -->|Yes| H
+        G -->|No| I
+        H --> I
+        I --> J
+        J --> K
+    end
+
+    P ~~~ Q
+
     classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
     classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
-    classDef deferred fill:#eaf4f0,stroke:#28665e,color:#20313d,stroke-width:1.3px;
-    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef connector fill:#ffffff,stroke:#285b77,color:#20313d,stroke-width:1.5px;
+
+    style P fill:none,stroke:#a5b4bf
+    style Q fill:none,stroke:#a5b4bf
+
     linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    linkStyle 13 stroke:transparent,fill:none;
+
     class D,G decision;
+    class X,Y connector;
 ```
 
-*Figure: The first portion of `walkmonster_start_go()`. Solid arrows show control flow, including immediate calls to built-in functions. Initialization continues even if the placement check fails.*
+*Figure: The first portion of `walkmonster_start_go()`, read from top to bottom in the left column and then in the right column, following the matching numbered connectors. Solid arrows show control flow, including immediate calls to built-in functions. Initialization continues even if the placement check fails. The two groupings are explanatory rather than separate functions.*
 
 ### Floor Placement and Placement Checking
 
@@ -272,32 +307,72 @@ self.nextthink = self.nextthink + random()*0.5;
 ```
 
 ```mermaid
-flowchart TD
+flowchart LR
     accTitle: Initial behavior selection in walkmonster_start_go
-    accDescr: If target is present, resolve the movement target and desired yaw, report missing targets, and call th_walk for a path_corner. All paths directly call th_stand; non-path-corner paths also set pausetime. After the callback returns, add the random think-time offset before subsequent thinking.
-    A["After common monster properties"] --> B{"self.target<br/>is set?"}
-    B -->|Yes| C["Find matching targetname<br/>Set goalentity, movetarget<br/>Calculate ideal_yaw"]
-    C --> D{"movetarget<br/>is nonzero?"}
-    D -->|No| E["Print missing-target<br/>diagnostic"]
-    D -->|Yes| F{"movetarget.classname<br/>is path_corner?"}
-    E --> F
-    F -->|Yes| G["Call self.th_walk()"]
-    F -->|No| H["Set pausetime = 99999999"]
-    B -->|No| H
-    G -->|Callback returns| I["Call self.th_stand()"]
-    H --> I
-    I -->|Callback returns| J["Add random offset to nextthink"]
-    J -.->|Deferred execution| K["Function scheduled<br/>by behavior logic"]
+    accDescr: Two-column flowchart connected by matching numbered continuation markers. If target is present, resolve the movement target and desired yaw, report missing targets, and call th_walk for a path_corner. All paths directly call th_stand; non-path-corner paths also set pausetime. After the callback returns, add the random think-time offset before subsequent thinking.
+
+    subgraph P["Movement Target Resolution"]
+        direction TB
+
+        A["After common monster properties"]
+        B{"self.target<br/>is set?"}
+        C["Find matching targetname<br/>Set goalentity, movetarget<br/>Calculate ideal_yaw"]
+        D{"movetarget<br/>is nonzero?"}
+        E["Print missing-target<br/>diagnostic"]
+        X1(("1"))
+        X2(("2"))
+
+        A --> B
+        B -->|Yes| C
+        C --> D
+        D -->|No| E
+        D -->|Yes| X1
+        E --> X1
+        B -->|No| X2
+    end
+
+    subgraph Q["Initial Behavior and Scheduling"]
+        direction TB
+
+        Y1(("1"))
+        Y2(("2"))
+        F{"movetarget.classname<br/>is path_corner?"}
+        G["Call self.th_walk()"]
+        H["Set pausetime = 99999999"]
+        I["Call self.th_stand()"]
+        J["Add random offset<br/>to nextthink"]
+        K["Function scheduled<br/>by behavior logic"]
+
+        Y1 --> F
+        F -->|Yes| G
+        F -->|No| H
+        Y2 --> H
+        G -->|Callback returns| I
+        H --> I
+        I -->|Callback returns| J
+        J -.->|Deferred execution| K
+    end
+
+    P ~~~ Q
+
     classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
     classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
     classDef deferred fill:#eaf4f0,stroke:#28665e,color:#20313d,stroke-width:1.3px;
     classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef connector fill:#ffffff,stroke:#285b77,color:#20313d,stroke-width:1.5px;
+
+    style P fill:none,stroke:#a5b4bf
+    style Q fill:none,stroke:#a5b4bf
+
     linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    linkStyle 15 stroke:transparent,fill:none;
+
     class B,D,F decision;
     class K deferred;
+    class X1,X2,Y1,Y2 connector;
 ```
 
-*Figure: The second portion of `walkmonster_start_go()`. The solid arrows show control flow and immediate callback invocations, while the dashed arrow indicates subsequent thinking. The diagram shows the direct calls made by initialization, not every call made within the behavior callbacks.*
+*Figure: The second portion of `walkmonster_start_go()`, read from the left column to the right column using the matching numbered connectors. Solid arrows show control flow and immediate callback invocations, while the dashed arrow indicates subsequent thinking. The diagram shows the direct calls made by initialization, not every call made within the behavior callbacks. The two groupings are explanatory rather than separate functions.*
 
 ### Movement Targets
 
@@ -345,46 +420,79 @@ From this point on, the state functions ordinarily maintain the progression of t
 The following diagram brings together the monster-specific and shared initialization phases. It shows the startup path through the direct behavior callbacks and subsequent thinking, rather than the internal decisions made by every invoked state function.
 
 ```mermaid
-flowchart TD
+flowchart LR
     accTitle: Two-phase startup of a Knight
-    accDescr: During map loading the engine invokes monster_knight, removes the entity in deathmatch or configures it and calls walkmonster_start to schedule initialization. Later the engine invokes walkmonster_start_go, which establishes common properties and selects initial behavior. Path-corner targets call th_walk then th_stand. After the random offset, thinking continues through the function scheduled by behavior logic.
+    accDescr: Two-column flowchart connected by matching numbered continuation markers. During map loading the engine invokes monster_knight, removes the entity in deathmatch or configures it and calls walkmonster_start to schedule initialization. Later the engine invokes walkmonster_start_go, which establishes common properties and selects initial behavior. Path-corner targets call th_walk then th_stand. After the random offset, thinking continues through the function scheduled by behavior logic.
+
     subgraph P1["Phase 1: Map loading"]
         direction TB
-        A["Engine creates map entity<br/>Assigns self"] -->|Invoke spawn function| B["monster_knight()"]
-        B --> C{"Deathmatch?"}
-        C -->|Yes| D["Remove entity<br/>and return"]
-        C -->|No| E["Precache resources<br/>Set model, dimensions, health<br/>Configure solidity and movement<br/>Register behavior callbacks"]
-        E -->|Immediate call| F["walkmonster_start()<br/>Set think and nextthink<br/>Increment total_monsters"]
+
+        A["Engine creates map entity<br/>Assigns self"]
+        B["monster_knight()"]
+        C{"Deathmatch?"}
+        D["Remove entity<br/>and return"]
+        E["Precache resources<br/>Set model, dimensions, health<br/>Configure solidity and movement<br/>Register behavior callbacks"]
+        F["walkmonster_start()<br/>Set think and nextthink<br/>Increment total_monsters"]
+        X(("1"))
+
+        A -->|Invoke spawn function| B
+        B --> C
+        C -->|Yes| D
+        C -->|No| E
+        E -->|Immediate call| F
+        F -.-> X
     end
+
     subgraph P2["Phase 2: Deferred initialization"]
         direction TB
+
+        Y(("1"))
         G["walkmonster_start_go()<br/>Floor placement and check<br/>Common monster properties"]
-        G --> H{"self.target<br/>is set?"}
-        H -->|Yes| I["Resolve target and ideal_yaw<br/>Print diagnostic if missing"]
-        I --> J{"movetarget.classname<br/>is path_corner?"}
-        H -->|No| K["Set distant pause deadline"]
+        H{"self.target<br/>is set?"}
+        I["Resolve target and ideal_yaw<br/>Print diagnostic if missing"]
+        J{"movetarget.classname<br/>is path_corner?"}
+        K["Set distant pause deadline"]
+        L["Call self.th_walk()"]
+        M["Call self.th_stand()<br/>May invoke th_walk() again"]
+        N["Add random offset<br/>to nextthink"]
+        O["Function scheduled<br/>by behavior logic"]
+
+        Y -.->|Engine invokes scheduled function| G
+        G --> H
+        H -->|Yes| I
+        I --> J
+        H -->|No| K
         J -->|No| K
-        J -->|Yes| L["Call self.th_walk()"]
-        L -->|Callback returns| M["Call self.th_stand()<br/>May invoke th_walk() again"]
+        J -->|Yes| L
+        L -->|Callback returns| M
         K --> M
-        M -->|Callback returns| N["Add random offset to nextthink"]
+        M -->|Callback returns| N
+        N -.->|Subsequent thinking| O
     end
-    F -.->|Engine invokes scheduled function| G
-    N -.->|Subsequent thinking| O["Function scheduled<br/>by behavior logic"]
+
+    P1 ~~~ P2
+
     classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
     classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
     classDef deferred fill:#eaf4f0,stroke:#28665e,color:#20313d,stroke-width:1.3px;
     classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef connector fill:#ffffff,stroke:#285b77,color:#20313d,stroke-width:1.5px;
+
+    style P1 fill:#ffffff,stroke:#b2c0c9,color:#20313d;
+    style P2 fill:#ffffff,stroke:#b2c0c9,color:#20313d;
+
     linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    linkStyle 0,4 stroke:#285b77,stroke-width:1.7px;
+    linkStyle 17 stroke:transparent,fill:none;
+
     class C,H,J decision;
     class D terminal;
     class G,O deferred;
-    style P1 fill:#ffffff,stroke:#b2c0c9,color:#20313d;
-    style P2 fill:#ffffff,stroke:#b2c0c9,color:#20313d;
-    linkStyle 0,4 stroke:#285b77,stroke-width:1.7px;
+    class X,Y connector;
 ```
 
-*Figure: The complete startup process of a Knight. Solid arrows represent control flow and immediate calls; dashed arrows represent deferred execution. Monster-specific code registers behavior callbacks, shared game logic invokes them, and the engine executes scheduled functions. A path-corner target causes the direct calls to walking and then standing; the eventual scheduled function depends on the logic within those callbacks.*
+*Figure: The complete startup process of a Knight, read from the left column to the right column using the matching numbered connectors. Solid arrows represent control flow and immediate calls; dashed arrows represent deferred execution, including the transition between the two startup phases. Monster-specific code registers behavior callbacks, shared game logic invokes them, and the engine executes scheduled functions. A path-corner target causes the direct calls to walking and then standing; the eventual scheduled function depends on the logic within those callbacks.*
+
 
 ## Activating a Monster
 
@@ -427,33 +535,70 @@ The guard clauses reject activation if the monster already has an enemy or has n
 If activation is accepted, the function immediately assigns the activator to `enemy`. It then replaces the previously scheduled function with `FoundTarget()` and sets `nextthink` to `time + 0.1`. Thus, acquiring an enemy through the use callback can interrupt a behavior sequence, but the response to that enemy is deferred. The source comment explains the intended reason for delaying the response: if the monster is teleported, its sight sound should be heard from its new position.
 
 ```mermaid
-flowchart TD
+flowchart LR
     accTitle: Activation through monster_use
-    accDescr: Five guard conditions reject activation. Otherwise assign the activator to enemy, set nextthink to time plus 0.1 and think to FoundTarget. The engine invokes FoundTarget later if the schedule is not replaced.
-    A["monster_use()"] --> B{"self.enemy<br/>is nonzero?"}
-    B -->|Yes| R["Return without<br/>changes"]
-    B -->|No| C{"self.health &lt;= 0?"}
-    C -->|Yes| R
-    C -->|No| D{"Activator has<br/>IT_INVISIBILITY?"}
-    D -->|Yes| R
-    D -->|No| E{"Activator has<br/>FL_NOTARGET?"}
-    E -->|Yes| R
-    E -->|No| F{"activator.classname<br/>is player?"}
-    F -->|No| R
-    F -->|Yes| G["Assign enemy = activator"]
-    G --> H["Set nextthink = time + 0.1<br/>Set think = FoundTarget"]
-    H -.->|Deferred execution| I["FoundTarget()"]
+    accDescr: Two-column flowchart connected by matching numbered continuation markers. Five guard conditions reject activation. Otherwise assign the activator to enemy, set nextthink to time plus 0.1 and think to FoundTarget. The engine invokes FoundTarget later if the schedule is not replaced.
+
+    subgraph P["Initial Activation Checks"]
+        direction TB
+
+        A["monster_use()"]
+        B{"self.enemy<br/>is nonzero?"}
+        C{"self.health &lt;= 0?"}
+        D{"Activator has<br/>IT_INVISIBILITY?"}
+        R1["Return without<br/>changes"]
+        X(("1"))
+
+        A --> B
+        B -->|Yes| R1
+        B -->|No| C
+        C -->|Yes| R1
+        C -->|No| D
+        D -->|Yes| R1
+        D -->|No| X
+    end
+
+    subgraph Q["Remaining Checks and Activation"]
+        direction TB
+
+        Y(("1"))
+        E{"Activator has<br/>FL_NOTARGET?"}
+        F{"activator.classname<br/>is player?"}
+        R2["Return without<br/>changes"]
+        G["Assign enemy = activator"]
+        H["Set nextthink = time + 0.1<br/>Set think = FoundTarget"]
+        I["FoundTarget()"]
+
+        Y --> E
+        E -->|Yes| R2
+        E -->|No| F
+        F -->|No| R2
+        F -->|Yes| G
+        G --> H
+        H -.->|Deferred execution| I
+    end
+
+    P ~~~ Q
+
     classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
     classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
     classDef deferred fill:#eaf4f0,stroke:#28665e,color:#20313d,stroke-width:1.3px;
     classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef connector fill:#ffffff,stroke:#285b77,color:#20313d,stroke-width:1.5px;
+
+    style P fill:none,stroke:#a5b4bf
+    style Q fill:none,stroke:#a5b4bf
+
     linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    linkStyle 14 stroke:transparent,fill:none;
+
     class B,C,D,E,F decision;
-    class R terminal;
+    class R1,R2 terminal;
     class I deferred;
+    class X,Y connector;
 ```
 
-*Figure: Activation through the use callback. Solid arrows show control flow through the guard clauses and assignments; the dashed arrow indicates deferred execution. The enemy is assigned immediately, but the response is scheduled for subsequent execution. Rejected activations leave the existing schedule unchanged.*
+*Figure: Activation through the use callback, read from the left column to the right column using the matching numbered connectors. Solid arrows show control flow through the guard clauses and assignments; the dashed arrow indicates deferred execution. The enemy is assigned immediately, but the response is scheduled for subsequent execution. Both return nodes represent the same outcome: rejected activations leave the existing schedule unchanged.*
 
 When the engine executes `FoundTarget()` in `ai.qc`, that function invokes `HuntTarget()`, which prepares the monster to pursue its enemy and schedules its running behavior entry point. Both functions are examined in [*Waking Up and Hunting*](waking_up_and_hunting.md).
 

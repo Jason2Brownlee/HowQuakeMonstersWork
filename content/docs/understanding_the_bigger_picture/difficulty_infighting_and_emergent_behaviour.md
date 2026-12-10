@@ -274,35 +274,64 @@ From the player's perspective, the Knight has temporarily abandoned its pursuit 
 The entire interaction can now be traced across the entities involved:
 
 ```mermaid
-flowchart TB
+flowchart LR
     accTitle: Ogre and Knight infighting execution trace
-    accDescr: The Ogre creates a grenade, whose later explosion damages the Knight. Damage processing assigns the Ogre as enemy, schedules hunting, and invokes the pain callback. Later combat may kill the Ogre, after which ai_run can restore the player.
-    A["Ogre: OgreFireGrenade()<br/>owner = Ogre"]
-    B["Grenade: OgreGrenadeExplode()"]
-    C["T_RadiusDamage()"]
-    D["T_Damage()<br/>self = Knight after context switch"]
-    E["oldenemy = Player<br/>enemy = Ogre"]
-    F["FoundTarget()"]
-    G["HuntTarget()<br/>goalentity = Ogre<br/>schedule th_run"]
-    H["T_Damage(): th_pain()<br/>may replace continuation"]
-    I["Knight: later running and attacks"]
-    J["Ogre dies (assumed outcome)"]
-    K["Knight: ai_run()<br/>enemy = oldenemy"]
-    L["HuntTarget()<br/>goalentity = Player"]
-    A ==>|"later touch or timeout"| B
-    B --> C
-    C --> D
-    D ==>|"survives; eligible attacker"| E
-    E --> F
-    F --> G
-    G ==>|"return to T_Damage()"| H
-    H -.->|"later running, possibly after pain"| I
-    I ==>|"successful combat"| J
-    J ==>|"later enemy-health check"| K
-    K --> L
+    accDescr: Two-column execution trace connected by matching numbered continuation markers. The Ogre creates a grenade, whose later explosion damages the Knight. Damage processing assigns the Ogre as enemy, schedules hunting, and invokes the pain callback. Later combat may kill the Ogre, after which ai_run can restore the player.
+
+    subgraph P["Grenade Damage and Enemy Reassignment"]
+        direction TB
+
+        A["Ogre: OgreFireGrenade()<br/>owner = Ogre"]
+        B["Grenade: OgreGrenadeExplode()"]
+        C["T_RadiusDamage()"]
+        D["T_Damage()<br/>self = Knight after context switch"]
+        E["oldenemy = Player<br/>enemy = Ogre"]
+        F["FoundTarget()"]
+        G["HuntTarget()<br/>goalentity = Ogre<br/>schedule th_run"]
+        X(("1"))
+
+        A -->|Later touch or timeout| B
+        B --> C
+        C --> D
+        D -->|Survives and attacker is eligible| E
+        E --> F
+        F --> G
+        G -->|Return to T_Damage| X
+    end
+
+    subgraph Q["Infighting and Previous Enemy Recovery"]
+        direction TB
+
+        Y(("1"))
+        H["T_Damage(): th_pain()<br/>may replace continuation"]
+        I["Knight: later running and attacks"]
+        J["Ogre dies (assumed outcome)"]
+        K["Knight: ai_run()<br/>enemy = oldenemy"]
+        L["HuntTarget()<br/>goalentity = Player"]
+
+        Y --> H
+        H -.->|Later running, possibly after pain| I
+        I -->|Successful combat| J
+        J -->|Later enemy-health check| K
+        K --> L
+    end
+
+    P ~~~ Q
+
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    classDef connector fill:#ffffff,stroke:#285b77,color:#20313d,stroke-width:1.5px;
+
+    style P fill:none,stroke:#a5b4bf
+    style Q fill:none,stroke:#a5b4bf
+
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    linkStyle 0,3,6,7,9,10 stroke:#4c606e,stroke-width:3px;
+    linkStyle 12 stroke:transparent,fill:none;
+
+    class X,Y connector;
 ```
 
-*Figure: Illustrative cross-monster interaction trace from an Ogre grenade to recovery of the Knight's previous enemy. Solid thin arrows denote immediate function calls, dashed arrows denote deferred execution through scheduled continuations (intermediate state functions omitted), and thick arrows denote other labeled events, assignments or returns. The trace assumes the Knight survives and eventually kills the Ogre while the player remains alive.*
+*Figure: Illustrative cross-monster interaction trace from an Ogre grenade to recovery of the Knight's previous enemy, read from the left column to the right column using the matching numbered connectors. The left column traces grenade damage and enemy reassignment; the right column traces the pain response, subsequent infighting, and recovery of the previous enemy. Solid thin arrows denote immediate function calls, dashed arrows denote deferred execution through scheduled continuations (intermediate state functions omitted), and thick arrows denote other labeled events, assignments or returns, including the return to `T_Damage()` across the numbered connectors. The trace assumes the Knight survives and eventually kills the Ogre while the player remains alive.*
 
 The retaliation and recovery branches contain no difficulty checks. Difficulty can still affect the participants, frequency of attacks, damage delivered and interruptions to attack behavior sequences. The same infighting rules can therefore produce different outcomes on Hard and Nightmare.
 

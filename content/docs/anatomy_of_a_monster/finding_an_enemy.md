@@ -225,39 +225,77 @@ Notice the direction of the test: the engine looks up the monster's current leaf
 A successful PVS test does not establish actual line-of-sight visibility or account for a closed door between the entities. Nor does it test either entity's orientation. Those questions are left to later tests in the game code.
 
 ```mermaid
-flowchart TD
+flowchart LR
     accTitle: FindTarget candidate evaluation
-    accDescr: The candidate must pass the enemy, notarget, invisibility, range, and visibility checks. Melee needs no directional test. Near evaluates both the hostility deadline and infront, rejecting the candidate only if the deadline has expired and the candidate is outside the forward cone. Mid requires infront. Far has already been rejected.
-    A(["From candidate selection"]) --> B{"client == self.enemy?"}
-    B -->|Yes| R(["Return FALSE"])
-    B -->|No| C{"client.flags & FL_NOTARGET?"}
-    C -->|Yes| R
-    C -->|No| D{"client.items & IT_INVISIBILITY?"}
-    D -->|Yes| R
-    D -->|No| E["r = range(client)"]
-    E --> F{"r == RANGE_FAR?"}
-    F -->|Yes| R
-    F -->|No| G{"visible(client)?"}
-    G -->|No| R
-    G -->|Yes| H{"Range category?"}
-    H -->|Melee| N(["Continue to<br/>enemy resolution"])
-    H -->|Near| I{"client.show_hostile &lt; time<br/>and !infront(client)?"}
-    I -->|Yes| R
-    I -->|No| N
-    H -->|Mid| J{"infront(client)?"}
-    J -->|No| R
-    J -->|Yes| N
+    accDescr: Two-column flowchart connected by matching numbered continuation markers. The candidate must pass the enemy, notarget, invisibility, range, and visibility checks. Melee needs no directional test. Near evaluates both the hostility deadline and infront, rejecting the candidate only if the deadline has expired and the candidate is outside the forward cone. Mid requires infront. Far has already been rejected.
+
+    subgraph P["Candidate Eligibility and Visibility"]
+        direction TB
+
+        A(["From candidate selection"])
+        B{"client == self.enemy?"}
+        C{"client.flags & FL_NOTARGET?"}
+        D{"client.items & IT_INVISIBILITY?"}
+        E["r = range(client)"]
+        F{"r == RANGE_FAR?"}
+        G{"visible(client)?"}
+        R1(["Return FALSE"])
+        X(("1"))
+
+        A --> B
+        B -->|Yes| R1
+        B -->|No| C
+        C -->|Yes| R1
+        C -->|No| D
+        D -->|Yes| R1
+        D -->|No| E
+        E --> F
+        F -->|Yes| R1
+        F -->|No| G
+        G -->|No| R1
+        G -->|Yes| X
+    end
+
+    subgraph Q["Range-Dependent Evaluation"]
+        direction TB
+
+        Y(("1"))
+        H{"Range category?"}
+        I{"client.show_hostile &lt; time<br/>and !infront(client)?"}
+        J{"infront(client)?"}
+        R2(["Return FALSE"])
+        N(["Continue to<br/>enemy resolution"])
+
+        Y --> H
+        H -->|Melee| N
+        H -->|Near| I
+        I -->|Yes| R2
+        I -->|No| N
+        H -->|Mid| J
+        J -->|No| R2
+        J -->|Yes| N
+    end
+
+    P ~~~ Q
 
     classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
     classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
     classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
     classDef engine fill:#eaf4f0,stroke:#28665e,color:#20313d,stroke-width:1.3px;
+    classDef connector fill:#ffffff,stroke:#285b77,color:#20313d,stroke-width:1.5px;
+
+    style P fill:none,stroke:#a5b4bf
+    style Q fill:none,stroke:#a5b4bf
+
     linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    linkStyle 20 stroke:transparent,fill:none;
+
     class B,C,D,F,G,H,I,J decision;
-    class A,R,N terminal;
+    class A,R1,R2,N terminal;
+    class X,Y connector;
 ```
 
-*Figure: Candidate evaluation. At near range, both the hostility deadline and the direction test are evaluated. The candidate is rejected only if the deadline has expired and the direction test fails. The far range is rejected before visibility is tested.*
+*Figure: Candidate evaluation, read from the left column to the right column using the matching numbered connectors. The left column establishes candidate eligibility and visibility; the right column applies range-dependent tests. At near range, both the hostility deadline and the direction test are evaluated. The candidate is rejected only if the deadline has expired and the direction test fails. The far range is rejected before visibility is tested. Both return nodes represent the same outcome: `FindTarget()` returns `FALSE`.*
 
 ## Rejecting Unsuitable Candidates
 

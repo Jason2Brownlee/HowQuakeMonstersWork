@@ -260,24 +260,71 @@ Each health value selects a different shock behavior sequence. Each sequence con
 On easy difficulty, Chthon starts with one health, so the first successful shock initiates the final sequence. The immediate invocation of a shock state function replaces the monster's current scheduled continuation, interrupting an attack without any cooperation from the attack state functions.
 
 ```mermaid
-flowchart TD
+flowchart LR
     accTitle: Lightning event and Chthon's shock response
-    accDescr: An aligned pair of electrodes allows lightning_use to start a recurring visual effect and independently decrement Chthon's health if at STATE_TOP.
-    A["lightning_use() — event_lightning"] -->|find and inspect| B{"Both electrodes at the same endpoint?"}
-    B -->|No| X["Return"]
-    B -->|Yes| C["Hold electrodes; set lightning_end"]
-    C --> D["lightning_fire() — immediate call"]
-    D -.-> E["lightning_fire() — scheduled updates"]
-    E -.->|at expiry| F["Final lightning_fire()"]
-    F --> G["door_go_down() — each electrode"]
-    D -->|return to caller| H["lightning_use(): find monster_boss"]
-    H --> I{"Boss exists, STATE_TOP, health > 0?"}
-    I -->|No| Y["No health change"]
-    I -->|Yes| J["health = health - 1"]
-    J -->|Immediate call selected by health| K["boss_shocka1(), boss_shockb1() or boss_shockc1()"]
+    accDescr: Two-column flowchart connected by matching numbered continuation markers. An aligned pair of electrodes allows lightning_use to start a recurring visual effect and independently decrement Chthon's health if at STATE_TOP.
+
+    subgraph P["Lightning Activation and Visual Effect"]
+        direction TB
+
+        A["lightning_use()<br/>— event_lightning"]
+        B{"Both electrodes at<br/>the same endpoint?"}
+        X["Return"]
+        C["Hold electrodes;<br/>set lightning_end"]
+        D["lightning_fire()<br/>— immediate call"]
+        E["lightning_fire()<br/>— scheduled updates"]
+        F["Final lightning_fire()"]
+        G["door_go_down()<br/>— each electrode"]
+        X1(("1"))
+
+        A -->|find and inspect| B
+        B -->|No| X
+        B -->|Yes| C
+        C --> D
+        D -.-> E
+        E -.->|at expiry| F
+        F --> G
+        D -->|return to caller| X1
+    end
+
+    subgraph Q["Chthon's Shock Response"]
+        direction TB
+
+        Y1(("1"))
+        H["lightning_use():<br/>find monster_boss"]
+        I{"Boss exists,<br/>STATE_TOP, health > 0?"}
+        Y["No health change"]
+        J["health = health - 1"]
+        K["boss_shocka1(),<br/>boss_shockb1() or<br/>boss_shockc1()"]
+
+        Y1 --> H
+        H --> I
+        I -->|No| Y
+        I -->|Yes| J
+        J -->|Immediate call<br/>selected by health| K
+    end
+
+    P ~~~ Q
+
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef deferred fill:#eaf4f0,stroke:#28665e,color:#20313d,stroke-width:1.3px;
+    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef connector fill:#ffffff,stroke:#285b77,color:#20313d,stroke-width:1.5px;
+
+    style P fill:none,stroke:#a5b4bf
+    style Q fill:none,stroke:#a5b4bf
+
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    linkStyle 13 stroke:transparent,fill:none;
+
+    class B,I decision;
+    class E,F deferred;
+    class X,Y terminal;
+    class X1,Y1 connector;
 ```
 
-*Figure: A permitted lightning activation schedules a visual effect on the event entity and can initiate a shock behavior on the monster. Solid arrows within an ordinary function show control flow; call and return edges are labeled or identify a function. Dashed arrows show scheduled execution. The initial time guard and missing-electrode check are omitted.*
+*Figure: A permitted lightning activation schedules a visual effect on the event entity and can initiate a shock behavior on the monster. The left column shows lightning activation and subsequent visual updates; the right column shows Chthon's shock response. The matching numbered connectors represent the continuation of `lightning_use()` immediately after `lightning_fire()` returns, without waiting for the scheduled visual updates to complete. Solid arrows within an ordinary function show control flow; call and return edges are labeled or identify a function. Dashed arrows show scheduled execution. The initial time guard and missing-electrode check are omitted.*
 
 ### Dying
 

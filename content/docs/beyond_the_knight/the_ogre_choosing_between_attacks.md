@@ -115,23 +115,65 @@ After another cooldown check, `OgreCheckAttack()` rejects `RANGE_FAR`, correspon
 Unlike `SoldierCheckAttack()`, examined in [*The Grunt: Shooting at the Player*](the_grunt_shooting_at_the_player.md), `OgreCheckAttack()` assigns values to `chance` but never reads the variable. No random attack-selection test occurs. Once all the preceding checks succeed, the Ogre assigns `AS_MISSILE` to `attack_state`, establishes the cooldown and returns `TRUE` without invoking `th_missile`. The random value in `SUB_AttackFinished (1 + 2*random())` controls the cooldown duration, not whether the attack is selected.
 
 ```mermaid
-flowchart TD
+flowchart LR
     accTitle: Ogre attack selection
-    accDescr: Melee has priority; missile selection requires cooldown, visibility, clear attack path and non-far range.
-    A["CheckAnyAttack(): enemy visible?"] -->|No| N["No attack selected"]
-    A -->|Yes| B["OgreCheckAttack()"]
-    B --> C{"Melee range and CanDamage()?"}
-    C -->|Yes| M["attack_state = AS_MELEE<br/>Return TRUE"]
-    C -->|No| D{"Cooldown expired?"}
-    D -->|No| N
-    D -->|Yes| E{"Clear attack path?"}
-    E -->|No| N
-    E -->|Yes| F{"RANGE_FAR?"}
-    F -->|Yes| N
-    F -->|No| G["attack_state = AS_MISSILE<br/>Set cooldown; return TRUE"]
+    accDescr: Two-column flowchart connected by matching numbered continuation markers. Melee has priority; missile selection requires cooldown, visibility, clear attack path and non-far range.
+
+    subgraph P["Visibility and Melee Selection"]
+        direction TB
+
+        A["CheckAnyAttack():<br/>enemy visible?"]
+        B["OgreCheckAttack()"]
+        C{"Melee range and<br/>CanDamage()?"}
+        M["attack_state = AS_MELEE<br/>Return TRUE"]
+        N1["No attack selected"]
+        X(("1"))
+
+        A -->|No| N1
+        A -->|Yes| B
+        B --> C
+        C -->|Yes| M
+        C -->|No| X
+    end
+
+    subgraph Q["Missile Attack Selection"]
+        direction TB
+
+        Y(("1"))
+        D{"Cooldown expired?"}
+        E{"Clear attack path?"}
+        F{"RANGE_FAR?"}
+        G["attack_state = AS_MISSILE<br/>Set cooldown; return TRUE"]
+        N2["No attack selected"]
+
+        Y --> D
+        D -->|No| N2
+        D -->|Yes| E
+        E -->|No| N2
+        E -->|Yes| F
+        F -->|Yes| N2
+        F -->|No| G
+    end
+
+    P ~~~ Q
+
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef connector fill:#ffffff,stroke:#285b77,color:#20313d,stroke-width:1.5px;
+
+    style P fill:none,stroke:#a5b4bf
+    style Q fill:none,stroke:#a5b4bf
+
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    linkStyle 12 stroke:transparent,fill:none;
+
+    class C,D,E,F decision;
+    class M,G,N1,N2 terminal;
+    class X,Y connector;
 ```
 
-*Figure: The Ogre's attack selection decision flow. Arrows represent decision flow rather than scheduled continuations. Repeated visibility and cooldown checks are omitted. Neither successful outcome begins an attack behavior sequence.*
+*Figure: The Ogre's attack selection decision flow, read from the left column to the right column using the matching numbered connectors. The left column establishes visibility and evaluates melee attack eligibility; the right column evaluates missile attack eligibility when melee is not selected. Solid arrows represent decision flow rather than scheduled continuations. Repeated visibility and cooldown checks are omitted. Both rejection nodes represent the same outcome. Neither successful outcome begins an attack behavior sequence.*
 
 ### The Missile Attack Cooldown
 

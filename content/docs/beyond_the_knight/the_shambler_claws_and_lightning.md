@@ -88,24 +88,67 @@ The Shambler's selector adds a maximum lightning selection distance of 600 units
 The interval supplied to `SUB_AttackFinished()` is between two and four seconds, subject to the usual Nightmare exception. Unlike `SoldierCheckAttack()`, there is no probabilistic missile-selection test: the random value determines the cooldown interval, not whether an eligible attack is selected.
 
 ```mermaid
-flowchart TD
+flowchart LR
     accTitle: Shambler attack selection
-    accDescr: Melee has priority. If it is unavailable, the cooldown, visibility, distance and attack path must permit lightning.
-    A["ShamCheckAttack()"] --> B{"RANGE_MELEE and<br/>CanDamage()?"}
-    B -->|Yes| C["AS_MELEE<br/>Return TRUE"]
-    B -->|No| D{"Cooldown expired<br/>and enemy visible?"}
-    D -->|No| N["Return FALSE"]
-    D -->|Yes| E{"Viewing positions<br/>at most 600 units apart?"}
-    E -->|No| N
-    E -->|Yes| F["traceline()"]
-    F --> G{"No open-water crossing<br/>and trace_ent is enemy?"}
-    G -->|No| N
-    G -->|Yes| H{"Not RANGE_FAR?"}
-    H -->|No| N
-    H -->|Yes| I["AS_MISSILE<br/>SUB_AttackFinished()<br/>Return TRUE"]
+    accDescr: Two-column flowchart connected by matching numbered continuation markers. Melee has priority. If it is unavailable, the cooldown, visibility, distance and attack path must permit lightning.
+
+    subgraph P["Melee Selection and Lightning Eligibility"]
+        direction TB
+
+        A["ShamCheckAttack()"]
+        B{"RANGE_MELEE and<br/>CanDamage()?"}
+        C["AS_MELEE<br/>Return TRUE"]
+        D{"Cooldown expired<br/>and enemy visible?"}
+        E{"Viewing positions<br/>at most 600 units apart?"}
+        N1["Return FALSE"]
+        X(("1"))
+
+        A --> B
+        B -->|Yes| C
+        B -->|No| D
+        D -->|No| N1
+        D -->|Yes| E
+        E -->|No| N1
+        E -->|Yes| X
+    end
+
+    subgraph Q["Attack Path and Lightning Selection"]
+        direction TB
+
+        Y(("1"))
+        F["traceline()"]
+        G{"No open-water crossing<br/>and trace_ent is enemy?"}
+        H{"Not RANGE_FAR?"}
+        I["AS_MISSILE<br/>SUB_AttackFinished()<br/>Return TRUE"]
+        N2["Return FALSE"]
+
+        Y --> F
+        F --> G
+        G -->|No| N2
+        G -->|Yes| H
+        H -->|No| N2
+        H -->|Yes| I
+    end
+
+    P ~~~ Q
+
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef connector fill:#ffffff,stroke:#285b77,color:#20313d,stroke-width:1.5px;
+
+    style P fill:none,stroke:#a5b4bf
+    style Q fill:none,stroke:#a5b4bf
+
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    linkStyle 13 stroke:transparent,fill:none;
+
+    class B,D,E,G,H decision;
+    class C,I,N1,N2 terminal;
+    class X,Y connector;
 ```
 
-*Figure: Decision flow within `ShamCheckAttack()`. Arrows indicate control flow, not scheduled continuations. The caller has already checked `enemy_vis`.*
+*Figure: Decision flow within `ShamCheckAttack()`, read from the left column to the right column using the matching numbered connectors. The left column evaluates melee attack eligibility and the preliminary conditions for lightning; the right column completes the attack path and range checks before selecting a pending missile attack. Solid arrows indicate control flow, not scheduled continuations. Both rejection nodes represent the same outcome. The caller has already checked `enemy_vis`.*
 
 The selected attack is pending until the shared running logic invokes the applicable behavior callback.
 

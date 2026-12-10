@@ -771,38 +771,78 @@ if (!SV_CheckBottom (actor))
 The complete selection order can be summarized as follows:
 
 ```mermaid
-flowchart TD
+flowchart LR
     accTitle: Local directional search in SV_NewChaseDir
-    accDescr: Try an eligible diagonal, then eligible cardinal candidates, the previous quantized direction, the general angular search excluding turnaround, and finally turnaround. A successful step-direction result ends the search. If none succeeds, restore the previous quantized desired yaw and check floor support.
-    A["Calculate olddir, turnaround<br/>and goal-oriented candidates"] --> B{"Eligible diagonal<br/>succeeds?"}
-    B -->|Yes| Z["Return"]
-    B -->|No| C["Possibly swap cardinal<br/>candidate order"]
-    C --> D{"First eligible cardinal<br/>succeeds?"}
-    D -->|Yes| Z
-    D -->|No| E{"Second eligible cardinal<br/>succeeds?"}
-    E -->|Yes| Z
-    E -->|No| F{"Valid olddir<br/>succeeds?"}
-    F -->|Yes| Z
-    F -->|No| G["Choose ascending or<br/>descending angular order"]
-    G --> H{"Any 45-degree candidate<br/>except turnaround succeeds?"}
-    H -->|Yes| Z
-    H -->|No| I{"Valid turnaround<br/>succeeds?"}
-    I -->|Yes| Z
-    I -->|No| J["actor->v.ideal_yaw = olddir"]
-    J --> K{"SV_CheckBottom(actor)<br/>succeeds?"}
-    K -->|No| L["SV_FixCheckBottom(actor)<br/>Mark FL_PARTIALGROUND"]
-    K -->|Yes| X["End of function"]
-    L --> X
+    accDescr: Two-column flowchart connected by matching numbered continuation markers. Try an eligible diagonal, then eligible cardinal candidates, the previous quantized direction, the general angular search excluding turnaround, and finally turnaround. A successful step-direction result ends the search. If none succeeds, restore the previous quantized desired yaw and check floor support.
+
+    subgraph P["Goal-Oriented and Previous Directions"]
+        direction TB
+
+        A["Calculate olddir, turnaround<br/>and goal-oriented candidates"]
+        B{"Eligible diagonal<br/>succeeds?"}
+        C["Possibly swap cardinal<br/>candidate order"]
+        D{"First eligible cardinal<br/>succeeds?"}
+        E{"Second eligible cardinal<br/>succeeds?"}
+        F{"Valid olddir<br/>succeeds?"}
+        Z1["Return"]
+        X1(("1"))
+
+        A --> B
+        B -->|Yes| Z1
+        B -->|No| C
+        C --> D
+        D -->|Yes| Z1
+        D -->|No| E
+        E -->|Yes| Z1
+        E -->|No| F
+        F -->|Yes| Z1
+        F -->|No| X1
+    end
+
+    subgraph Q["General Search and Recovery"]
+        direction TB
+
+        Y1(("1"))
+        G["Choose ascending or<br/>descending angular order"]
+        H{"Any 45-degree candidate<br/>except turnaround succeeds?"}
+        I{"Valid turnaround<br/>succeeds?"}
+        J["actor->v.ideal_yaw = olddir"]
+        K{"SV_CheckBottom(actor)<br/>succeeds?"}
+        L["SV_FixCheckBottom(actor)<br/>Mark FL_PARTIALGROUND"]
+        Z2["Return"]
+        X["End of function"]
+
+        Y1 --> G
+        G --> H
+        H -->|Yes| Z2
+        H -->|No| I
+        I -->|Yes| Z2
+        I -->|No| J
+        J --> K
+        K -->|No| L
+        K -->|Yes| X
+        L --> X
+    end
+
+    P ~~~ Q
 
     classDef default fill:#eaf4f0,stroke:#28665e,color:#20313d,stroke-width:1.3px;
     classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
-    class B,D,E,F,H,I,K decision;
     classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
-    class Z,X terminal;
+    classDef connector fill:#ffffff,stroke:#285b77,color:#20313d,stroke-width:1.5px;
+
+    style P fill:none,stroke:#a5b4bf
+    style Q fill:none,stroke:#a5b4bf
+
     linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    linkStyle 20 stroke:transparent,fill:none;
+
+    class B,D,E,F,H,I,K decision;
+    class Z1,Z2,X terminal;
+    class X1,Y1 connector;
 ```
 
-*Figure: The local directional search performed by `SV_NewChaseDir()`. Teal operation nodes identify engine code; solid arrows represent control flow. Candidate eligibility checks and the individual iterations of the angular search are summarized. A successful direction means `SV_StepDirection()` returned true, not necessarily that actual displacement occurred.*
+*Figure: The local directional search performed by `SV_NewChaseDir()`, read from the left column to the right column using the matching numbered connectors. The left column examines goal-oriented candidates and the previous direction; the right column performs the general angular search, attempts turnaround, and handles search failure. Teal operation nodes identify engine code; solid arrows represent control flow. Candidate eligibility checks and the individual iterations of the angular search are summarized. Both return nodes represent successful termination of the search. A successful direction means `SV_StepDirection()` returned true, not necessarily that actual displacement occurred.*
 
 Randomness and the relative horizontal differences influence the order in which the cardinal directions are tried. The C code uses `abs()` in that comparison, so in the supplied implementation the floating-point differences are converted to integer arguments; it is not a floating-point absolute-value comparison. The fallback search then attempts angles at 45-degree intervals, in either ascending or descending order according to another random choice. The turnaround direction is excluded from the direct diagonal, cardinal and general fallback searches, and is normally considered last.
 

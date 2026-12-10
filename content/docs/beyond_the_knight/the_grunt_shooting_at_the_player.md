@@ -97,30 +97,77 @@ Finally, the selector uses the range category calculated by `ai_run()` to determ
 These are nominal probabilities per eligible evaluation of the selector, not probabilities per second or probabilities of hitting the enemy. At near range, for example, each evaluation that reaches the random test has approximately a 40% chance of initiating the shooting behavior. A failed test allows the Grunt to continue hunting and reconsider attacking during a subsequent running state function.
 
 ```mermaid
-flowchart TD
+flowchart LR
     accTitle: Grunt attack decision
-    accDescr: Visibility, clear attack path, cooldown and range are tested before a random decision starts the shooting sequence. Failed tests return to the running logic.
-    A["CheckAnyAttack()"] --> B{"Enemy visible?"}
-    B -->|No| N["No attack selected"]
-    B -->|Yes| C["SoldierCheckAttack()"]
-    C --> D["Trace between viewing positions"]
-    D --> E{"Crossed open space<br/>and water?"}
-    E -->|Yes| N
-    E -->|No| F{"Trace hit enemy?"}
-    F -->|No| N
-    F -->|Yes| G{"Cooldown expired?"}
-    G -->|No| N
-    G -->|Yes| H{"Far range?"}
-    H -->|Yes| N
-    H -->|No| I["Choose chance from range"]
-    I --> J{"random() less<br/>than chance?"}
-    J -->|No| N
-    J -->|Yes| K["Invoke th_missile()"]
-    K --> L["Set cooldown / reset refire count"]
-    L --> M["Return TRUE"]
+    accDescr: Two-column flowchart connected by matching numbered continuation markers. Visibility, clear attack path, cooldown and range are tested before a random decision starts the shooting sequence. Failed tests return to the running logic.
+
+    subgraph P["Visibility and Attack Path"]
+        direction TB
+
+        A["CheckAnyAttack()"]
+        B{"Enemy visible?"}
+        C["SoldierCheckAttack()"]
+        D["Trace between viewing positions"]
+        E{"Crossed open space<br/>and water?"}
+        F{"Trace hit enemy?"}
+        N1["No attack selected"]
+        X(("1"))
+
+        A --> B
+        B -->|No| N1
+        B -->|Yes| C
+        C --> D
+        D --> E
+        E -->|Yes| N1
+        E -->|No| F
+        F -->|No| N1
+        F -->|Yes| X
+    end
+
+    subgraph Q["Attack Eligibility and Selection"]
+        direction TB
+
+        Y(("1"))
+        G{"Cooldown expired?"}
+        H{"Far range?"}
+        I["Choose chance from range"]
+        J{"random() less<br/>than chance?"}
+        K["Invoke th_missile()"]
+        L["Set cooldown /<br/>reset refire count"]
+        M["Return TRUE"]
+        N2["No attack selected"]
+
+        Y --> G
+        G -->|No| N2
+        G -->|Yes| H
+        H -->|Yes| N2
+        H -->|No| I
+        I --> J
+        J -->|No| N2
+        J -->|Yes| K
+        K --> L
+        L --> M
+    end
+
+    P ~~~ Q
+
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef connector fill:#ffffff,stroke:#285b77,color:#20313d,stroke-width:1.5px;
+
+    style P fill:none,stroke:#a5b4bf
+    style Q fill:none,stroke:#a5b4bf
+
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    linkStyle 19 stroke:transparent,fill:none;
+
+    class B,E,F,G,H,J decision;
+    class N1,N2,M terminal;
+    class X,Y connector;
 ```
 
-*Figure: The Grunt's attack-decision tree. Arrows represent control flow through tests and operations, not scheduled continuations. The incidental change to `lefty` is omitted.*
+*Figure: The Grunt's attack-decision tree, read from the left column to the right column using the matching numbered connectors. The left column establishes visibility and an acceptable attack path; the right column evaluates attack eligibility and the probabilistic decision to shoot. Solid arrows represent control flow and immediate function calls, not scheduled continuations. Both rejection nodes represent the same outcome: no attack is selected and execution returns to the running logic. The incidental change to `lefty` is omitted.*
 
 ### Beginning the Attack
 

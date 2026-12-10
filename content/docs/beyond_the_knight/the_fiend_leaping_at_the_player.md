@@ -454,26 +454,69 @@ When support is sufficient, the callback schedules `demon1_jump11()` after 0.1 s
 Neither branch immediately invokes its scheduled state function. Neither explicitly clears velocity, sets the ground flag or changes the movement type. Physical collision handling remains the engine's responsibility.
 
 ```mermaid
-flowchart TD
+flowchart LR
     accTitle: Leap touch callback decision
-    accDescr: A living Fiend may damage a contacted entity at sufficient speed. Floor support and the ground flag then determine whether to continue, restart or complete the leap.
-    A["Demon_JumpTouch()"] --> B{"self.health > 0?"}
-    B -->|No| R["Return"]
-    B -->|Yes| C{"other.takedamage?"}
-    C -->|Yes| D{"Speed > 400?"}
-    D -->|Yes| E["T_Damage(other, self, self, ldmg)"]
-    C -->|No| F{"checkbottom(self)?"}
-    D -->|No| F
-    E --> F
-    F -->|Yes| L["touch = SUB_Null<br/>Schedule demon1_jump11"]
-    F -->|No| G{"FL_ONGROUND set?"}
-    G -->|Yes| J["touch = SUB_Null<br/>Schedule demon1_jump1"]
-    G -->|No| R
-    L --> R
-    J --> R
+    accDescr: Two-column flowchart connected by matching numbered continuation markers. A living Fiend may damage a contacted entity at sufficient speed. Floor support and the ground flag then determine whether to continue, restart or complete the leap.
+
+    subgraph P["Damage Check"]
+        direction TB
+
+        A["Demon_JumpTouch()"]
+        B{"self.health > 0?"}
+        C{"other.takedamage?"}
+        D{"Speed > 400?"}
+        E["T_Damage(other, self, self, ldmg)"]
+        R1["Return"]
+        X(("1"))
+
+        A --> B
+        B -->|No| R1
+        B -->|Yes| C
+        C -->|Yes| D
+        C -->|No| X
+        D -->|Yes| E
+        D -->|No| X
+        E --> X
+    end
+
+    subgraph Q["Leap Completion or Restart"]
+        direction TB
+
+        Y(("1"))
+        F{"checkbottom(self)?"}
+        G{"FL_ONGROUND set?"}
+        L["touch = SUB_Null<br/>Schedule demon1_jump11"]
+        J["touch = SUB_Null<br/>Schedule demon1_jump1"]
+        R2["Return"]
+
+        Y --> F
+        F -->|Yes| L
+        F -->|No| G
+        G -->|Yes| J
+        G -->|No| R2
+        L --> R2
+        J --> R2
+    end
+
+    P ~~~ Q
+
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef connector fill:#ffffff,stroke:#285b77,color:#20313d,stroke-width:1.5px;
+
+    style P fill:none,stroke:#a5b4bf
+    style Q fill:none,stroke:#a5b4bf
+
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    linkStyle 13 stroke:transparent,fill:none;
+
+    class B,C,D,F,G decision;
+    class R1,R2 terminal;
+    class X,Y connector;
 ```
 
-*Figure: Control flow of the complete leap touch callback. Arrows represent control flow. Damage and behavior completion are separate decisions: a collision can cause damage without ending the leap, end the leap without causing damage, do both, or do neither.*
+*Figure: Control flow of the complete leap touch callback, read from the left column to the right column using the matching numbered connectors. Arrows represent control flow. Damage and behavior completion are separate decisions: a collision can cause damage without ending the leap, end the leap without causing damage, do both, or do neither. The split into two columns and the duplicated return node are layout choices for readability.*
 
 ### Finishing the Behavior Sequence
 

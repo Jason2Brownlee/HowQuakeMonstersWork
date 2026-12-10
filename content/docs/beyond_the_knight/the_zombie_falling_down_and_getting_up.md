@@ -151,26 +151,73 @@ When the Zombie is no longer marked as performing a pain behavior, a qualifying 
 If neither condition applies, the callback sets `inpain` to 1 and selects one of four ordinary pain behavior sequences with approximately equal probability. This branch does not establish a pain deadline.
 
 ```mermaid
-flowchart TD
+flowchart LR
     accTitle: Pain callback decision flow
-    accDescr: Health is restored before ordered tests select an ordinary pain sequence, knockdown, deadline extension, or return.
-    A["zombie_pain(): health = 60"] --> B{"take < 9?"}
-    B -->|Yes| R["Return"]
-    B -->|No| C{"inpain == 2?"}
-    C -->|Yes| R
-    C -->|No| D{"take >= 25?"}
-    D -->|No| E{"inpain != 0?"}
-    E -->|Yes| F["pain_finished = time + 3"]
-    F --> R
-    E -->|No| G{"pain_finished > time?"}
-    G -->|No| H["inpain = 1; randomly select pain sequence"]
-    H --> I["zombie_paina1(), painb1(), painc1(), or paind1()"]
-    D -->|Yes| J["inpain = 2"]
-    G -->|Yes| J
-    J --> K["zombie_paine1()"]
+    accDescr: Two-column flowchart connected by matching numbered continuation markers. Health is restored before ordered tests select an ordinary pain sequence, knockdown, deadline extension, or return.
+
+    subgraph P["Damage and Existing Pain Checks"]
+        direction TB
+
+        A["zombie_pain(): health = 60"]
+        B{"take < 9?"}
+        C{"inpain == 2?"}
+        D{"take >= 25?"}
+        E{"inpain != 0?"}
+        F["pain_finished = time + 3"]
+        R["Return"]
+        X1(("1"))
+        X2(("2"))
+
+        A --> B
+        B -->|Yes| R
+        B -->|No| C
+        C -->|Yes| R
+        C -->|No| D
+        D -->|No| E
+        D -->|Yes| X2
+        E -->|Yes| F
+        F --> R
+        E -->|No| X1
+    end
+
+    subgraph Q["Ordinary Pain or Knockdown"]
+        direction TB
+
+        Y1(("1"))
+        Y2(("2"))
+        G{"pain_finished > time?"}
+        H["inpain = 1<br/>Randomly select pain sequence"]
+        I["zombie_paina1(), painb1(),<br/>painc1(), or paind1()"]
+        J["inpain = 2"]
+        K["zombie_paine1()"]
+
+        Y1 --> G
+        G -->|No| H
+        H --> I
+        G -->|Yes| J
+        Y2 --> J
+        J --> K
+    end
+
+    P ~~~ Q
+
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef connector fill:#ffffff,stroke:#285b77,color:#20313d,stroke-width:1.5px;
+
+    style P fill:none,stroke:#a5b4bf
+    style Q fill:none,stroke:#a5b4bf
+
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    linkStyle 16 stroke:transparent,fill:none;
+
+    class B,C,D,E,G decision;
+    class R terminal;
+    class X1,X2,Y1,Y2 connector;
 ```
 
-*Figure: Decision flow within `zombie_pain()`. Arrows represent control flow except the arrows to behavior entry points, which represent immediate function calls. The order of tests determines which response takes precedence.*
+*Figure: Decision flow within `zombie_pain()`, read from the left column to the right column using the matching numbered connectors. The left column evaluates the damage received and the existing pain state; the right column selects an ordinary pain sequence or knockdown. Connector 1 leads to the pain deadline check, while connector 2 bypasses that check and leads directly to knockdown. Solid arrows represent control flow or immediate function calls to behavior entry points. The order of tests determines which response takes precedence.*
 
 The following table summarizes the damage thresholds, assuming the Zombie begins damage processing with 60 health and the damage is applied.
 

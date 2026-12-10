@@ -87,8 +87,6 @@ flowchart TD
     class G result
 ```
 
-*Figure: Loading one ordinary monster from a map. Arrows indicate successive processing steps, not scheduled continuations. Rejected entities, missing functions, and additional initialization are omitted.*
-
 The map supplies the monster's initial location and optional configuration. The spawn function configures the existing entity with its model, bounding box, initial health, and other properties. We examine the complete initialization process in [*Creating and Starting a Monster*](../anatomy_of_a_monster/creating_and_starting_a_monster.md).
 
 Entities can also be created during gameplay rather than loaded from a map. For example, `W_FireRocket()` in `weapons.qc` begins configuring a new projectile using these statements:
@@ -321,35 +319,68 @@ Different types of monsters can assign different functions to the same fields. R
 A monster is an ordinary entity with a particular configuration of entity field values. The following figure groups selected fields according to their roles.
 
 ```mermaid
-flowchart TD
-    accTitle: Conceptual monster entity
-    accDescr: One entity contains groups of physical fields, health and flags, references to a player and patrol point, and function references.
+flowchart TB
+    accTitle: Conceptual monster entity — properties and entity references
+    accDescr: Selected monster entity fields describing identification, physical properties, combat properties, and references to other entities.
+
     subgraph M["Monster entity — selected fields"]
         direction TB
-        I["Identification and map configuration<br/>classname · spawnflags · target · targetname"]
-        A["Appearance and physical properties<br/>model · frame · origin · angles · velocity<br/>mins · maxs · solid · movetype · view_ofs"]
+
+        I["Identification and map configuration<br/>classname · spawnflags<br/>target · targetname"]
+
+        A["Appearance and physical properties<br/>model · frame · origin · angles<br/>velocity · mins · maxs<br/>solid · movetype · view_ofs"]
+
         S["Combat and other properties<br/>health · takedamage · flags"]
+
         R["Entity references<br/>enemy · goalentity · movetarget"]
-        C["Engine-facing callbacks and timing<br/>think · nextthink · touch · use"]
-        B["Behavior callbacks<br/>th_stand · th_walk · th_run<br/>th_melee · th_missile · th_pain · th_die"]
-        I ~~~ A ~~~ S ~~~ R ~~~ C ~~~ B
+
+        I ~~~ A
+        S ~~~ R
     end
+
     E["Player entity"]
     P["Patrol point"]
-    F["Functions in the game code"]
+
     R -->|enemy and goalentity| E
     R -->|movetarget| P
-    C -->|callback references| F
-    B -->|callback references| F
+
     classDef field fill:#e8eff7,stroke:#55799c,color:#172b40
     classDef ref fill:#e3f2eb,stroke:#48816a,color:#183c30
     classDef other fill:#f4f5f6,stroke:#8795a3,color:#243344
-    class I,A,S,C,B field
+
+    class I,A,S field
     class R ref
-    class E,P,F other
+    class E,P other
 ```
 
-*Figure: Conceptual organization of selected monster entity fields, illustrated with a monster pursuing a player while retaining a patrol point as its movement target. All fields belong to one entity; the groupings are explanatory, not separate structures or classes. Arrows indicate references to other entities or functions.*
+*Figure: Selected properties and entity references of a monster pursuing a player while retaining a patrol point as its movement target. Arrows indicate references to other entities.*
+
+```mermaid
+flowchart TB
+    accTitle: Conceptual monster entity — callbacks and timing
+    accDescr: Selected monster entity fields containing engine-facing callbacks, scheduling information, and behavior callbacks.
+
+    subgraph M["Monster entity — selected fields"]
+        direction LR
+
+        C["Engine-facing callbacks and timing<br/>think · nextthink<br/>touch · use"]
+
+        B["Behavior callbacks<br/>th_stand · th_walk · th_run<br/>th_melee · th_missile<br/>th_pain · th_die"]
+    end
+
+    F["Functions in the game code"]
+
+    C -->|callback references| F
+    B -->|callback references| F
+
+    classDef field fill:#e8eff7,stroke:#55799c,color:#172b40
+    classDef other fill:#f4f5f6,stroke:#8795a3,color:#243344
+
+    class C,B field
+    class F other
+```
+
+*Figure: Callback and timing fields belonging to the same monster entity shown in the preceding figure. Arrows indicate function references. All fields in both figures belong to one entity; the groupings are explanatory, not separate structures or classes.*
 
 Much of the monster's runtime state is distributed across these fields; it is not represented solely by an animation frame, a scheduled function, or a single behavioral state variable.
 

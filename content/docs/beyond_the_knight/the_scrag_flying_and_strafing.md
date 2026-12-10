@@ -261,26 +261,74 @@ If these checks pass, the selector uses the range category to determine the chan
 A successful random test establishes `AS_MISSILE` and returns true. This selects a pending missile attack rather than invoking the missile behavior callback immediately. If the random test fails at mid range, the selector establishes ordinary pursuit; at melee or near range, it establishes strafing. In either case, the corresponding behavior entry point is invoked only if the attack state changes.
 
 ```mermaid
-flowchart TD
+flowchart LR
     accTitle: Scrag attack selection
-    accDescr: Cooldown and visibility are checked first. Far range or a blocked attack path selects straight movement. A successful random test selects a pending missile attack; otherwise mid range selects straight movement and closer ranges select strafing.
-    A[WizardCheckAttack] --> B{Cooldown active<br/>or enemy not visible?}
-    B -->|Yes| R[Return FALSE]
-    B -->|No| C{Far range or<br/>trace_ent != enemy?}
-    C -->|Yes| S[Select AS_STRAIGHT]
-    C -->|No| D[Determine range-based chance]
-    D --> E{Random test succeeds?}
-    E -->|Yes| M[Set AS_MISSILE<br/>Return TRUE]
-    E -->|No| F{Mid range?}
-    F -->|Yes| S
-    F -->|No| L[Select AS_SLIDING]
-    S --> G[If changed: assign state<br/>and call wiz_run1]
-    L --> H[If changed: assign state<br/>and call wiz_side1]
-    G --> R
-    H --> R
+    accDescr: Two-column flowchart connected by matching numbered continuation markers. Cooldown and visibility are checked first. Far range or a blocked attack path selects straight movement. A successful random test selects a pending missile attack; otherwise mid range selects straight movement and closer ranges select strafing.
+
+    subgraph P["Attack Eligibility and Path Check"]
+        direction TB
+
+        A["WizardCheckAttack"]
+        B{"Cooldown active<br/>or enemy not visible?"}
+        C{"Far range or<br/>trace_ent != enemy?"}
+        R1["Return FALSE"]
+        S["Select AS_STRAIGHT"]
+        X1(("1"))
+        X2(("2"))
+
+        A --> B
+        B -->|Yes| R1
+        B -->|No| C
+        C -->|Yes| S
+        C -->|No| X1
+        S --> X2
+    end
+
+    subgraph Q["Attack Decision and Movement Selection"]
+        direction TB
+
+        Y1(("1"))
+        Y2(("2"))
+        D["Determine range-based chance"]
+        E{"Random test succeeds?"}
+        M["Set AS_MISSILE<br/>Return TRUE"]
+        F{"Mid range?"}
+        L["Select AS_SLIDING"]
+        G["If changed: assign state<br/>and call wiz_run1"]
+        H["If changed: assign state<br/>and call wiz_side1"]
+        R2["Return FALSE"]
+
+        Y1 --> D
+        D --> E
+        E -->|Yes| M
+        E -->|No| F
+        F -->|Yes| Y2
+        F -->|No| L
+        Y2 --> G
+        L --> H
+        G --> R2
+        H --> R2
+    end
+
+    P ~~~ Q
+
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef connector fill:#ffffff,stroke:#285b77,color:#20313d,stroke-width:1.5px;
+
+    style P fill:none,stroke:#a5b4bf
+    style Q fill:none,stroke:#a5b4bf
+
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    linkStyle 14 stroke:transparent,fill:none;
+
+    class B,C,E,F decision;
+    class R1,R2,M terminal;
+    class X1,X2,Y1,Y2 connector;
 ```
 
-*Figure: Control flow in `WizardCheckAttack()`, combining the far-range and obstructed-path branches. Solid arrows denote the order of operations within the function, not scheduled continuations. Nested calls are not expanded.*
+*Figure: Control flow in `WizardCheckAttack()`, read from the left column to the right column using the matching numbered connectors. Solid arrows denote the order of operations within the function, not scheduled continuations. Nested calls are not expanded.*
 
 These decisions explain why the Scrag tends to approach from a distance, then either attack or move sideways at closer range. There is no explicit calculation of a preferred distance to maintain. The probabilities apply to individual eligible evaluations, not to an entire encounter or a fixed time interval.
 

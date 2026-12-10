@@ -104,24 +104,67 @@ float() CheckAttack =
 The following diagram summarizes the first part of the function. The missile branch is expanded later in this chapter.
 
 ```mermaid
-flowchart TD
-    A["CheckAttack()"] --> B["traceline() with FALSE"]
-    B --> C{"trace_ent == targ?"}
-    C -->|No| N["Return FALSE"]
-    C -->|Yes| D{"Both trace_inopen<br/>and trace_inwater?"}
-    D -->|Yes| N
-    D -->|No| E{"enemy_range == RANGE_MELEE?"}
-    E -->|No| M["Proceed to missile branch"]
-    E -->|Yes| F{"th_melee registered?"}
-    F -->|No| M
-    F -->|Yes| G{"monster_knight?"}
-    G -->|No| H["Invoke self.th_melee()"]
-    G -->|Yes| I["Invoke knight_attack()"]
-    H --> Y["Return TRUE"]
-    I --> Y
+flowchart LR
+    subgraph P["Attack Path Tests"]
+        direction TB
+
+        A["CheckAttack()"]
+        B["traceline() with FALSE"]
+        C{"trace_ent == targ?"}
+        D{"Both trace_inopen<br/>and trace_inwater?"}
+        N["Return FALSE"]
+        X(("1"))
+
+        A --> B
+        B --> C
+        C -->|No| N
+        C -->|Yes| D
+        D -->|Yes| N
+        D -->|No| X
+    end
+
+    subgraph Q["Melee Attack Selection"]
+        direction TB
+
+        Z(("1"))
+        E{"enemy_range == RANGE_MELEE?"}
+        F{"th_melee registered?"}
+        G{"monster_knight?"}
+        H["Invoke self.th_melee()"]
+        I["Invoke knight_attack()"]
+        M["Proceed to missile branch"]
+        Y["Return TRUE"]
+
+        Z --> E
+        E -->|No| M
+        E -->|Yes| F
+        F -->|No| M
+        F -->|Yes| G
+        G -->|No| H
+        G -->|Yes| I
+        H --> Y
+        I --> Y
+    end
+
+    P ~~~ Q
+
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef connector fill:#ffffff,stroke:#285b77,color:#20313d,stroke-width:1.5px;
+
+    style P fill:none,stroke:#a5b4bf
+    style Q fill:none,stroke:#a5b4bf
+
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    linkStyle 15 stroke:transparent,fill:none;
+
+    class C,D,E,F,G decision;
+    class N,M,Y terminal;
+    class X,Z connector;
 ```
 
-*Figure: Control flow through the attack path tests and melee branch of `CheckAttack()`. A successful melee decision invokes the appropriate function immediately and returns without entering the missile branch. Arrows represent decision control flow.*
+*Figure: Control flow through the attack path tests and melee branch of `CheckAttack()`, read from the left column to the right column using the matching numbered connectors. The left column establishes whether the attack path is acceptable; the right column evaluates melee attack eligibility and selects the appropriate function. A successful melee decision invokes the function immediately and returns without entering the missile branch. Solid arrows represent control flow and immediate function calls.*
 
 ## Checking the Attack Path
 
@@ -288,22 +331,64 @@ Three guards require a registered missile behavior callback, an expired attack c
 The thresholds apply to each eligible evaluation of the generic selector, not to a fixed interval of game time. In the melee-range missile case, the code also resets `attack_finished` to zero after the initial cooldown check succeeds, whether or not the subsequent random test succeeds.
 
 ```mermaid
-flowchart TD
-    A["Enter missile branch"] --> B{"th_missile registered?"}
-    B -->|No| N["Return FALSE"]
-    B -->|Yes| C{"time < attack_finished?"}
-    C -->|Yes| N
-    C -->|No| D{"enemy_range == RANGE_FAR?"}
-    D -->|Yes| N
-    D -->|No| E["Set chance from range category<br/>and melee callback as applicable<br/>Reset attack_finished in melee range"]
-    E --> F{"random() < chance?"}
-    F -->|No| N
-    F -->|Yes| G["Invoke self.th_missile()"]
-    G --> H["SUB_AttackFinished(2 * random())"]
-    H --> Y["Return TRUE"]
+flowchart LR
+    subgraph P["Missile Attack Eligibility"]
+        direction TB
+
+        A["Enter missile branch"]
+        B{"th_missile registered?"}
+        C{"time < attack_finished?"}
+        D{"enemy_range == RANGE_FAR?"}
+        N1["Return FALSE"]
+        X(("1"))
+
+        A --> B
+        B -->|No| N1
+        B -->|Yes| C
+        C -->|Yes| N1
+        C -->|No| D
+        D -->|Yes| N1
+        D -->|No| X
+    end
+
+    subgraph Q["Missile Attack Selection and Execution"]
+        direction TB
+
+        Z(("1"))
+        E["Set chance from range category<br/>and melee callback as applicable<br/>Reset attack_finished in melee range"]
+        F{"random() < chance?"}
+        N2["Return FALSE"]
+        G["Invoke self.th_missile()"]
+        H["SUB_AttackFinished(2 * random())"]
+        Y["Return TRUE"]
+
+        Z --> E
+        E --> F
+        F -->|No| N2
+        F -->|Yes| G
+        G --> H
+        H --> Y
+    end
+
+    P ~~~ Q
+
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef connector fill:#ffffff,stroke:#285b77,color:#20313d,stroke-width:1.5px;
+
+    style P fill:none,stroke:#a5b4bf
+    style Q fill:none,stroke:#a5b4bf
+
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    linkStyle 13 stroke:transparent,fill:none;
+
+    class B,C,D,F decision;
+    class N1,N2,Y terminal;
+    class X,Z connector;
 ```
 
-*Figure: Control flow through the missile branch of `CheckAttack()`. This continues the earlier diagram at the missile branch. The missile callback is invoked before `SUB_AttackFinished()` is called.*
+*Figure: Control flow through the missile branch of `CheckAttack()`, read from the left column to the right column using the matching numbered connectors. This continues the earlier diagram at the missile branch. The left column establishes missile attack eligibility; the right column determines the attack chance, evaluates the random test, and invokes the attack if selected. The missile callback is invoked before `SUB_AttackFinished()` is called. Both `Return FALSE` nodes represent the same outcome.*
 
 If the random test succeeds, the missile behavior callback is invoked immediately, `SUB_AttackFinished()` is called with a randomly selected duration of up to two seconds, and the function returns `TRUE`. The helper's effects depend on difficulty, as discussed in [*Waking Up and Hunting*](waking_up_and_hunting.md). Specialized attack-selection functions need not use these guards or probabilities.
 

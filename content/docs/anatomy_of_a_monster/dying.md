@@ -76,24 +76,69 @@ Health is clamped to a minimum of -99. Although the source comment concerns the 
 Entities with movement types `MOVETYPE_PUSH` or `MOVETYPE_NONE` take an early branch that invokes their death callback directly. The Knight uses `MOVETYPE_STEP`, so it follows the remaining code. Its `enemy` field is assigned the attacker responsible for the fatal damage, which will be used when activating death targets.
 
 ```mermaid
-flowchart TD
-    A["Killed(targ, attacker)"] --> B["Save self; set self = targ"]
-    B --> C["Clamp health to a minimum of -99"]
-    C --> D{"MOVETYPE_PUSH or MOVETYPE_NONE?"}
-    D -->|Yes| E["Invoke self.th_die()"]
-    E --> R["Restore self; return"]
-    D -->|No| F["Set enemy = attacker"]
-    F --> G{"FL_MONSTER set?"}
-    G -->|Yes| H["Increment killed_monsters; notify clients"]
-    G -->|No| I["ClientObituary()"]
-    H --> I
-    I --> J["Disable damage and touch handling"]
-    J --> K["monster_death_use()"]
-    K --> L["Invoke self.th_die()"]
-    L --> R
+flowchart LR
+    subgraph P["Initial Death Processing"]
+        direction TB
+
+        A["Killed(targ, attacker)"]
+        B["Save self; set self = targ"]
+        C["Clamp health to a minimum of -99"]
+        D{"MOVETYPE_PUSH or<br/>MOVETYPE_NONE?"}
+        E["Invoke self.th_die()"]
+        R1["Restore self; return"]
+        X(("1"))
+
+        A --> B
+        B --> C
+        C --> D
+        D -->|Yes| E
+        E --> R1
+        D -->|No| X
+    end
+
+    subgraph Q["Common Death Processing"]
+        direction TB
+
+        Y(("1"))
+        F["Set enemy = attacker"]
+        G{"FL_MONSTER set?"}
+        H["Increment killed_monsters;<br/>notify clients"]
+        I["ClientObituary()"]
+        J["Disable damage<br/>and touch handling"]
+        K["monster_death_use()"]
+        L["Invoke self.th_die()"]
+        R2["Restore self; return"]
+
+        Y --> F
+        F --> G
+        G -->|Yes| H
+        G -->|No| I
+        H --> I
+        I --> J
+        J --> K
+        K --> L
+        L --> R2
+    end
+
+    P ~~~ Q
+
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef connector fill:#ffffff,stroke:#285b77,color:#20313d,stroke-width:1.5px;
+
+    style P fill:none,stroke:#a5b4bf
+    style Q fill:none,stroke:#a5b4bf
+
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    linkStyle 15 stroke:transparent,fill:none;
+
+    class D,G decision;
+    class R1,R2 terminal;
+    class X,Y connector;
 ```
 
-*Figure: Control flow within `Killed()`. Solid arrows show execution order, including immediate calls. The early return bypasses the common death-processing path followed by the Knight.*
+*Figure: Control flow within `Killed()`, read from the left column to the right column using the matching numbered connectors. The left column establishes the entity context and handles the special case for certain movement types; the right column shows the common death-processing path followed by the Knight. Solid arrows show execution order, including immediate calls. The early return bypasses common death processing. Both return nodes restore the original value of `self` before returning to the caller.*
 
 The Knight's spawn function in `knight.qc` registers its death callback as follows.
 

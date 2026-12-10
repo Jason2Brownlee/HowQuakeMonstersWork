@@ -212,28 +212,72 @@ The enemy-selection logic in the second portion of `T_Damage()` provides an alte
 The following flowchart expands all of the conditions governing the assignment of an attacker as the new enemy, including the exception for Grunts and the preservation of a previous player enemy.
 
 ```mermaid
-flowchart TD
-    A[Surviving entity response] --> B{"self.flags & FL_MONSTER?"}
-    B -->|No| P[Proceed to pain callback check]
-    B -->|Yes| C{"attacker != world?"}
-    C -->|No| P
-    C -->|Yes| D{"self != attacker?"}
-    D -->|No| P
-    D -->|Yes| E{"attacker != self.enemy?"}
-    E -->|No| P
-    E -->|Yes| F{"self.classname != attacker.classname?"}
-    F -->|Yes| H{"self.enemy.classname == #quot;player#quot;?"}
-    F -->|No| G{"self.classname == #quot;monster_army#quot;?"}
-    G -->|No| P
-    G -->|Yes| H
-    H -->|Yes| I["self.oldenemy = self.enemy"]
-    H -->|No| J["self.enemy = attacker"]
-    I --> J
-    J --> K["FoundTarget()"]
-    K --> P
+flowchart LR
+    subgraph P["Enemy Reassignment Eligibility"]
+        direction TB
+
+        A["Surviving entity response"]
+        B{"self.flags & FL_MONSTER?"}
+        C{"attacker != world?"}
+        D{"self != attacker?"}
+        E{"attacker != self.enemy?"}
+        P1["Proceed to pain<br/>callback check"]
+        X(("1"))
+
+        A --> B
+        B -->|No| P1
+        B -->|Yes| C
+        C -->|No| P1
+        C -->|Yes| D
+        D -->|No| P1
+        D -->|Yes| E
+        E -->|No| P1
+        E -->|Yes| X
+    end
+
+    subgraph Q["Enemy Selection and Reassignment"]
+        direction TB
+
+        Y(("1"))
+        F{"self.classname !=<br/>attacker.classname?"}
+        G{"self.classname ==<br/>#quot;monster_army#quot;?"}
+        H{"self.enemy.classname ==<br/>#quot;player#quot;?"}
+        I["self.oldenemy = self.enemy"]
+        J["self.enemy = attacker"]
+        K["FoundTarget()"]
+        P2["Proceed to pain<br/>callback check"]
+
+        Y --> F
+        F -->|Yes| H
+        F -->|No| G
+        G -->|No| P2
+        G -->|Yes| H
+        H -->|Yes| I
+        H -->|No| J
+        I --> J
+        J --> K
+        K --> P2
+    end
+
+    P ~~~ Q
+
+    classDef default fill:#edf4f8,stroke:#285b77,color:#20313d,stroke-width:1.3px;
+    classDef decision fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef terminal fill:#f3f5f6,stroke:#4c606e,color:#20313d,stroke-width:1.3px;
+    classDef connector fill:#ffffff,stroke:#285b77,color:#20313d,stroke-width:1.5px;
+
+    style P fill:none,stroke:#a5b4bf
+    style Q fill:none,stroke:#a5b4bf
+
+    linkStyle default stroke:#4c606e,stroke-width:1.5px;
+    linkStyle 19 stroke:transparent,fill:none;
+
+    class B,C,D,E,F,G,H decision;
+    class P1,P2 terminal;
+    class X,Y connector;
 ```
 
-*Figure: Complete enemy-selection logic for a surviving entity in `T_Damage()`. Solid arrows indicate immediate control flow. Every path proceeds to the pain callback check, whether or not the enemy is reassigned.*
+*Figure: Complete enemy-selection logic for a surviving entity in `T_Damage()`, read from the left column to the right column using the matching numbered connectors. The left column establishes eligibility for enemy reassignment; the right column evaluates classname restrictions, preserves the previous player enemy where applicable, and assigns the new enemy. Solid arrows indicate immediate control flow. Both pain callback check nodes represent the same continuation within `T_Damage()`. Every path proceeds to this check, whether or not the enemy is reassigned.*
 
 ### Acquiring or Changing an Enemy
 
