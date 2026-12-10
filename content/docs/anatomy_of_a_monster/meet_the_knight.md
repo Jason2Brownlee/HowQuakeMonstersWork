@@ -52,7 +52,7 @@ These declarations name the individual animation frames, allowing state function
 Most of `knight.qc` consists of state functions. For example, the second state function of the walking sequence is defined as follows:
 
 ```c
-void()  knight_walk2    =[  $walk2,     knight_walk3    ] {ai_walk(2);};
+void() knight_walk2 = [$walk2, knight_walk3] {ai_walk(2);};
 ```
 
 When invoked, `knight_walk2()` selects the animation frame `$walk2`, establishes `knight_walk3()` as its default continuation and executes the function body, which calls `ai_walk(2)`. The call to `ai_walk()` is immediate, whereas execution of the scheduled continuation is deferred. The shared logic invoked by the function body may change that continuation.
@@ -84,19 +84,19 @@ The ten bowing state functions have no ordinary entry path in the game code and 
 The Knight uses three patterns of default continuation, illustrated by the final state functions of three behavior sequences. The walking sequence ends with:
 
 ```c
-void()  knight_walk14   =[  $walk14,    knight_walk1    ] {ai_walk(3);};
+void() knight_walk14 = [$walk14, knight_walk1] {ai_walk(3);};
 ```
 
 The standing attack sequence ends with:
 
 ```c
-void()  knight_atk10=[  $attackb10,     knight_run1 ] {ai_charge(5);};
+void() knight_atk10 = [$attackb10, knight_run1] {ai_charge(5);};
 ```
 
 The first death sequence ends with:
 
 ```c
-void()  knight_die10=[  $death10,   knight_die10] {};
+void() knight_die10 = [$death10, knight_die10] {};
 ```
 
 | Pattern | Continuation | Behaviors |
@@ -122,8 +122,8 @@ Much of the logic that determines what the Knight does is implemented outside `k
 Consider two consecutive state functions from the Knight's running sequence:
 
 ```c
-void()  knight_run2 =[  $runb2,     knight_run3 ] {ai_run(20);};
-void()  knight_run3 =[  $runb3,     knight_run4 ] {ai_run(13);};
+void() knight_run2 = [$runb2, knight_run3] {ai_run(20);};
+void() knight_run3 = [$runb3, knight_run4] {ai_run(13);};
 ```
 
 Both functions delegate running behavior to `ai_run()`, but specify different animation frames, continuations and requested movement distances. The Knight-specific code supplies parameters appropriate to the animation, while shared code handles pursuit and combat decisions. A call to `ai_run()` may result in a change of behavior rather than movement.
