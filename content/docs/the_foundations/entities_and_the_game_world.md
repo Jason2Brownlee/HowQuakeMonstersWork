@@ -87,6 +87,8 @@ flowchart TD
     class G result
 ```
 
+*Figure: Loading one ordinary monster from a map. Arrows indicate successive processing steps, not scheduled continuations. Rejected entities, missing functions, and additional initialization are omitted.*
+
 The map supplies the monster's initial location and optional configuration. The spawn function configures the existing entity with its model, bounding box, initial health, and other properties. We examine the complete initialization process in [*Creating and Starting a Monster*](../anatomy_of_a_monster/creating_and_starting_a_monster.md).
 
 Entities can also be created during gameplay rather than loaded from a map. For example, `W_FireRocket()` in `weapons.qc` begins configuring a new projectile using these statements:
